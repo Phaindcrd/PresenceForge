@@ -2,35 +2,44 @@ package phaindcrd.presenceforge.ui.preview
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.*
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.LightMode
+import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import coil.compose.AsyncImage
 import kotlinx.coroutines.delay
 import phaindcrd.presenceforge.R
 import phaindcrd.presenceforge.data.prefs.CustomizationPrefs
 import phaindcrd.presenceforge.data.prefs.PreviewDensity
+import phaindcrd.presenceforge.domain.PresenceTextStyle
+import phaindcrd.presenceforge.domain.StyleHelper
 import phaindcrd.presenceforge.engine.*
+import phaindcrd.presenceforge.ui.components.ManagedAsyncImage
 import phaindcrd.presenceforge.ui.theme.*
 
 @Composable
@@ -63,6 +72,7 @@ fun LivePreviewCard(
     }
 
     val scale = customization.clampedScale
+    val textStyle = customization.previewTextStyle
     val padDp = when (customization.density) {
         PreviewDensity.COMPACT -> 8.dp
         PreviewDensity.STANDARD -> 12.dp
@@ -74,8 +84,16 @@ fun LivePreviewCard(
     val discordTextPrimary = if (previewDark) Color(0xFFF2F3F5) else Color(0xFF060607)
     val discordTextSecondary = if (previewDark) Color(0xFFB5BAC1) else Color(0xFF4E5058)
 
+    val fallbackUsername = stringResource(R.string.fallback_username)
+    val previewUserName = customization.previewDisplayName.trim().ifBlank {
+        connectedUser?.displayName?.ifBlank { connectedUser.username }?.ifBlank { fallbackUsername }
+            ?: fallbackUsername
+    }
+    val isCustomPreviewName = customization.previewDisplayName.isNotBlank()
+
     val hasAnyContent = activity.name.isNotBlank() || activity.details.isNotBlank() || activity.state.isNotBlank()
-    val displayTitle = activity.name.ifBlank { "PresenceForge" }
+    val rawTitle = activity.name.ifBlank { "PresenceForge" }
+    val displayTitle = remember(rawTitle, textStyle) { StyleHelper.transformText(rawTitle, textStyle) }
 
     GlassSurface(
         cornerDp = customization.clampedCornerDp,
@@ -86,24 +104,27 @@ fun LivePreviewCard(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 46.dp)
-                    .clickable { onToggleExpanded() },
+                    .heightIn(min = 48.dp)
+                    .clippedClickable(shape = RoundedCornerShape(12.dp), role = Role.Button) { onToggleExpanded() }
+                    .padding(horizontal = 4.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                AssetThumb(
+                ManagedAsyncImage(
                     source = activity.largeImage,
-                    modifier = Modifier
-                        .size((36 * scale).dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(MaterialTheme.colorScheme.primaryContainer)
+                    contentDescription = null,
+                    targetSizePx = 128,
+                    modifier = Modifier.size((36 * scale).dp).clip(RoundedCornerShape(10.dp))
                 )
                 Column(modifier = Modifier.weight(1f)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(
                             text = "${verbFor(activity.type)} $displayTitle".trim(),
                             color = MaterialTheme.colorScheme.onSurface,
-                            fontWeight = FontWeight.SemiBold,
+                            fontWeight = previewFontWeight(textStyle, FontWeight.SemiBold),
+                            fontStyle = previewFontStyle(textStyle),
+                            fontFamily = previewFontFamilyOverride(textStyle),
+                            letterSpacing = previewLetterSpacing(textStyle),
                             fontSize = (13 * scale).sp,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -113,7 +134,10 @@ fun LivePreviewCard(
                     }
                     Text(
                         text = if (hasAnyContent) {
-                            activity.details.ifBlank { activity.state.ifBlank { stringResource(R.string.preview_approx_label) } }
+                            StyleHelper.transformText(
+                                activity.details.ifBlank { activity.state.ifBlank { stringResource(R.string.preview_approx_label) } },
+                                textStyle
+                            )
                         } else {
                             stringResource(R.string.preview_empty_hint)
                         },
@@ -124,7 +148,7 @@ fun LivePreviewCard(
                     )
                 }
                 Icon(
-                    imageVector = if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                    imageVector = if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
                     contentDescription = stringResource(if (expanded) R.string.preview_collapse_cd else R.string.preview_expand_cd),
                     tint = semantic.mutedText
                 )
@@ -138,9 +162,9 @@ fun LivePreviewCard(
                             style = MaterialTheme.typography.labelSmall,
                             color = semantic.mutedText
                         )
-                        IconButton(onClick = { previewDarkOverride = !previewDark }, modifier = Modifier.size(32.dp)) {
+                        IconButton(onClick = { previewDarkOverride = !previewDark }, modifier = Modifier.size(36.dp)) {
                             Icon(
-                                if (previewDark) Icons.Default.LightMode else Icons.Default.DarkMode,
+                                if (previewDark) Icons.Rounded.LightMode else Icons.Rounded.DarkMode,
                                 contentDescription = stringResource(R.string.preview_toggle_mode_cd),
                                 tint = semantic.mutedText
                             )
@@ -160,7 +184,6 @@ fun LivePreviewCard(
                     val timerText = computeTimer(activity, nowSec, sessionStartSec)
                     val progress = computeProgress(activity, nowSec, sessionStartSec)
 
-                    // Optional Local Preview Cover Backdrop (clearly preview-only)
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -168,10 +191,11 @@ fun LivePreviewCard(
                             .background(discordOuterBg)
                     ) {
                         if (customization.localCoverUri.isNotBlank()) {
-                            AsyncImage(
-                                model = customization.localCoverUri,
+                            ManagedAsyncImage(
+                                source = customization.localCoverUri,
                                 contentDescription = null,
                                 contentScale = ContentScale.Crop,
+                                targetSizePx = 720,
                                 modifier = Modifier.matchParentSize()
                             )
                             Box(
@@ -181,33 +205,37 @@ fun LivePreviewCard(
                             )
                         }
                         Box(modifier = Modifier.padding(padDp)) {
+                            val cardBg = if (customization.localCoverUri.isNotBlank()) discordInnerBg.copy(alpha = 0.88f) else discordInnerBg
                             when (styleIdx) {
                                 0 -> PopoutPreview(
                                     a = activity,
+                                    userLabel = previewUserName,
+                                    isLocalAlias = isCustomPreviewName,
+                                    textStyle = textStyle,
                                     timer = timerText,
                                     progress = progress,
                                     scale = scale,
-                                    bg = if (customization.localCoverUri.isNotBlank()) discordInnerBg.copy(alpha = 0.86f) else discordInnerBg,
+                                    bg = cardBg,
                                     tp = discordTextPrimary,
                                     ts = discordTextSecondary
                                 )
                                 1 -> CompactRowPreview(
                                     a = activity,
-                                    user = connectedUser,
-                                    customLabel = customization.previewDisplayName,
+                                    userLabel = previewUserName,
+                                    textStyle = textStyle,
                                     prefix = null,
                                     scale = scale,
-                                    bg = discordInnerBg,
+                                    bg = cardBg,
                                     tp = discordTextPrimary,
                                     ts = discordTextSecondary
                                 )
                                 else -> CompactRowPreview(
                                     a = activity,
-                                    user = connectedUser,
-                                    customLabel = customization.previewDisplayName,
+                                    userLabel = previewUserName,
+                                    textStyle = textStyle,
                                     prefix = "Online · ",
                                     scale = scale,
-                                    bg = discordInnerBg,
+                                    bg = cardBg,
                                     tp = discordTextPrimary,
                                     ts = discordTextSecondary
                                 )
@@ -223,7 +251,6 @@ fun LivePreviewCard(
 @Composable
 private fun StatusPill(isLive: Boolean, hasUnpublishedEdits: Boolean) {
     val semantic = LocalPresenceColors.current
-    val reduced = LocalReducedMotion.current
     val label = when {
         isLive && hasUnpublishedEdits -> stringResource(R.string.preview_badge_edited)
         isLive -> stringResource(R.string.preview_badge_live)
@@ -241,9 +268,7 @@ private fun StatusPill(isLive: Boolean, hasUnpublishedEdits: Boolean) {
             .padding(horizontal = 6.dp, vertical = 2.dp)
     ) {
         if (isLive && !hasUnpublishedEdits) {
-            val alpha = if (reduced) 1f else rememberInfiniteTransition(label = "p")
-                .animateFloat(1f, 0.4f, infiniteRepeatable(tween(900), RepeatMode.Reverse), label = "a").value
-            Box(Modifier.size(6.dp).alpha(alpha).background(color, CircleShape))
+            Box(Modifier.size(6.dp).background(color, CircleShape))
             Spacer(Modifier.width(4.dp))
         }
         Text(label, color = color, fontSize = 9.sp, fontWeight = FontWeight.Bold)
@@ -251,10 +276,44 @@ private fun StatusPill(isLive: Boolean, hasUnpublishedEdits: Boolean) {
 }
 
 @Composable
-private fun PopoutPreview(a: ActivityModel, timer: String?, progress: Float?, scale: Float, bg: Color, tp: Color, ts: Color) {
-    val title = a.name.ifBlank { "PresenceForge" }
+private fun PopoutPreview(
+    a: ActivityModel,
+    userLabel: String,
+    isLocalAlias: Boolean,
+    textStyle: PresenceTextStyle,
+    timer: String?,
+    progress: Float?,
+    scale: Float,
+    bg: Color,
+    tp: Color,
+    ts: Color
+) {
+    val title = StyleHelper.transformText(a.name.ifBlank { "PresenceForge" }, textStyle)
+    val detailsText = StyleHelper.transformText(a.details, textStyle)
     val party = if ((a.partyCur ?: 0) > 0 && (a.partyMax ?: 0) >= (a.partyCur ?: 0)) " (${a.partyCur} of ${a.partyMax})" else ""
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(bg).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    val stateText = StyleHelper.transformText("${a.state}$party".trim(), textStyle)
+
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(bg).padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Box(Modifier.size((28 * scale).dp)) {
+                Box(Modifier.fillMaxSize().clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Rounded.Person, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size((16 * scale).dp))
+                }
+                Box(Modifier.size(9.dp).align(Alignment.BottomEnd).clip(CircleShape).background(Color(0xFF23A55A)).border(1.5.dp, bg, CircleShape))
+            }
+            Text(userLabel, color = tp, fontWeight = FontWeight.SemiBold, fontSize = (13 * scale).sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+            if (isLocalAlias) {
+                Text(
+                    text = stringResource(R.string.preview_local_tag),
+                    color = ts,
+                    fontSize = (9.5f * scale).sp,
+                    modifier = Modifier.background(ts.copy(alpha = 0.14f), RoundedCornerShape(6.dp)).padding(horizontal = 5.dp, vertical = 1.dp)
+                )
+            }
+        }
         Text(
             text = "${verbFor(a.type).uppercase()} $title".trim(),
             fontSize = (10.5f * scale).sp,
@@ -265,26 +324,43 @@ private fun PopoutPreview(a: ActivityModel, timer: String?, progress: Float?, sc
         )
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Box(Modifier.size((62 * scale).dp)) {
-                AssetThumb(a.largeImage, Modifier.fillMaxSize().clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.primaryContainer))
+                ManagedAsyncImage(a.largeImage, null, targetSizePx = 192, modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(12.dp)))
                 if (a.smallImage.isNotBlank()) {
-                    AssetThumb(
-                        a.smallImage,
-                        Modifier.size((22 * scale).dp).align(Alignment.BottomEnd).clip(CircleShape).background(bg).border(2.dp, bg, CircleShape)
+                    ManagedAsyncImage(
+                        a.smallImage, null, targetSizePx = 96,
+                        modifier = Modifier.size((22 * scale).dp).align(Alignment.BottomEnd).clip(CircleShape).background(bg).border(2.dp, bg, CircleShape)
                     )
                 }
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(title, color = tp, fontWeight = FontWeight.SemiBold, fontSize = (14 * scale).sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                if (a.details.isNotBlank()) {
+                Text(
+                    text = title, color = tp,
+                    fontWeight = previewFontWeight(textStyle, FontWeight.SemiBold),
+                    fontStyle = previewFontStyle(textStyle),
+                    fontFamily = previewFontFamilyOverride(textStyle),
+                    letterSpacing = previewLetterSpacing(textStyle),
+                    fontSize = (14 * scale).sp, maxLines = 1, overflow = TextOverflow.Ellipsis
+                )
+                if (detailsText.isNotBlank()) {
                     Text(
-                        text = a.details, color = ts, fontSize = (12.5f * scale).sp,
+                        text = detailsText, color = ts,
+                        fontWeight = previewFontWeight(textStyle, FontWeight.Normal),
+                        fontStyle = previewFontStyle(textStyle),
+                        fontFamily = previewFontFamilyOverride(textStyle),
+                        letterSpacing = previewLetterSpacing(textStyle),
+                        fontSize = (12.5f * scale).sp,
                         textDecoration = if (a.detailsUrl.isNotBlank()) TextDecoration.Underline else null,
                         maxLines = 1, overflow = TextOverflow.Ellipsis
                     )
                 }
-                if (a.state.isNotBlank() || party.isNotEmpty()) {
+                if (stateText.isNotBlank()) {
                     Text(
-                        text = "${a.state}$party".trim(), color = ts, fontSize = (12.5f * scale).sp,
+                        text = stateText, color = ts,
+                        fontWeight = previewFontWeight(textStyle, FontWeight.Normal),
+                        fontStyle = previewFontStyle(textStyle),
+                        fontFamily = previewFontFamilyOverride(textStyle),
+                        letterSpacing = previewLetterSpacing(textStyle),
+                        fontSize = (12.5f * scale).sp,
                         textDecoration = if (a.stateUrl.isNotBlank()) TextDecoration.Underline else null,
                         maxLines = 1, overflow = TextOverflow.Ellipsis
                     )
@@ -297,8 +373,7 @@ private fun PopoutPreview(a: ActivityModel, timer: String?, progress: Float?, sc
         }
         a.buttons.filter { it.label.isNotBlank() }.take(2).forEach { btn ->
             Box(
-                modifier = Modifier.fillMaxWidth().height((34 * scale).dp).clip(RoundedCornerShape(8.dp))
-                    .background(Color(0xFF4E5058).copy(alpha = 0.35f)),
+                modifier = Modifier.fillMaxWidth().height((34 * scale).dp).clip(RoundedCornerShape(8.dp)).background(Color(0xFF4E5058).copy(alpha = 0.35f)),
                 contentAlignment = Alignment.Center
             ) {
                 Text(btn.label, color = tp, fontSize = (12 * scale).sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -310,22 +385,20 @@ private fun PopoutPreview(a: ActivityModel, timer: String?, progress: Float?, sc
 @Composable
 private fun CompactRowPreview(
     a: ActivityModel,
-    user: ConnectedDiscordUser?,
-    customLabel: String,
+    userLabel: String,
+    textStyle: PresenceTextStyle,
     prefix: String?,
     scale: Float,
     bg: Color,
     tp: Color,
     ts: Color
 ) {
-    val subject = when (a.statusDisplay) {
+    val rawSubject = when (a.statusDisplay) {
         StatusDisplay.NAME -> a.name.ifBlank { "PresenceForge" }
         StatusDisplay.STATE -> a.state.ifBlank { a.name.ifBlank { "PresenceForge" } }
         StatusDisplay.DETAILS -> a.details.ifBlank { a.name.ifBlank { "PresenceForge" } }
     }
-    // Real connected Discord user always takes priority over local preview label
-    val userLabel = user?.displayName?.ifBlank { user.username }
-        ?: customLabel.ifBlank { "Discord User" }
+    val subject = StyleHelper.transformText(rawSubject, textStyle)
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(bg).padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -333,31 +406,54 @@ private fun CompactRowPreview(
     ) {
         Box(Modifier.size((38 * scale).dp)) {
             Box(Modifier.fillMaxSize().clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
-                Icon(Icons.Default.Person, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
+                Icon(Icons.Rounded.Person, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
             }
             Box(Modifier.size(12.dp).align(Alignment.BottomEnd).clip(CircleShape).background(Color(0xFF23A55A)).border(2.dp, bg, CircleShape))
         }
         Column(Modifier.weight(1f)) {
             Text(userLabel, color = tp, fontWeight = FontWeight.SemiBold, fontSize = (14 * scale).sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text("${prefix.orEmpty()}${verbFor(a.type)} $subject".trim(), color = ts, fontSize = (12 * scale).sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(
+                text = "${prefix.orEmpty()}${verbFor(a.type)} $subject".trim(),
+                color = ts,
+                fontWeight = previewFontWeight(textStyle, FontWeight.Normal),
+                fontStyle = previewFontStyle(textStyle),
+                fontFamily = previewFontFamilyOverride(textStyle),
+                letterSpacing = previewLetterSpacing(textStyle),
+                fontSize = (12 * scale).sp, maxLines = 1, overflow = TextOverflow.Ellipsis
+            )
         }
     }
 }
 
-@Composable
-private fun AssetThumb(source: String, modifier: Modifier) {
-    if (source.startsWith("http://") || source.startsWith("https://")) {
-        AsyncImage(model = source, contentDescription = null, contentScale = ContentScale.Crop, modifier = modifier)
-    } else {
-        Box(contentAlignment = Alignment.Center, modifier = modifier) {
-            Icon(Icons.Default.Image, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.75f), modifier = Modifier.size(20.dp))
-        }
-    }
+fun previewFontWeight(style: PresenceTextStyle, defaultWeight: FontWeight): FontWeight = when (style) {
+    PresenceTextStyle.LIGHT -> FontWeight.Light
+    PresenceTextStyle.REGULAR -> FontWeight.Normal
+    PresenceTextStyle.MEDIUM -> FontWeight.Medium
+    PresenceTextStyle.SEMIBOLD -> FontWeight.SemiBold
+    PresenceTextStyle.BOLD -> FontWeight.Bold
+    else -> defaultWeight
+}
+
+fun previewFontStyle(style: PresenceTextStyle): FontStyle =
+    if (style == PresenceTextStyle.ITALIC) FontStyle.Italic else FontStyle.Normal
+
+fun previewFontFamilyOverride(style: PresenceTextStyle): FontFamily? =
+    if (style == PresenceTextStyle.MONOSPACE) FontFamily.Monospace else null
+
+fun previewLetterSpacing(style: PresenceTextStyle): TextUnit = when (style) {
+    PresenceTextStyle.COMPACT -> (-0.4).sp
+    PresenceTextStyle.SPACED -> 1.8.sp
+    else -> TextUnit.Unspecified
 }
 
 private fun verbFor(t: ActivityType): String = when (t) {
-    ActivityType.PLAYING -> "Playing"; ActivityType.STREAMING -> "Streaming"; ActivityType.LISTENING -> "Listening to"
-    ActivityType.WATCHING -> "Watching"; ActivityType.CUSTOM_STATUS -> ""; ActivityType.COMPETING -> "Competing in"; ActivityType.HANG_STATUS -> "Hanging out:"
+    ActivityType.PLAYING -> "Playing"
+    ActivityType.STREAMING -> "Streaming"
+    ActivityType.LISTENING -> "Listening to"
+    ActivityType.WATCHING -> "Watching"
+    ActivityType.CUSTOM_STATUS -> ""
+    ActivityType.COMPETING -> "Competing in"
+    ActivityType.HANG_STATUS -> "Hanging out:"
 }
 
 private fun computeTimer(a: ActivityModel, now: Long, start: Long): String? = when (a.timeMode) {

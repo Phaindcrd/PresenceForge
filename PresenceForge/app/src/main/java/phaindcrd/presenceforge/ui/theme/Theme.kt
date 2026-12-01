@@ -30,33 +30,20 @@ data class PresenceSemanticColors(
     val pillActiveFg: Color
 )
 
-private val DarkSemantic = PresenceSemanticColors(
+private val DefaultDarkSemantic = PresenceSemanticColors(
     isDark = true,
-    cardSurface = Color(0xFF16181C),
-    elevatedSurface = Color(0xFF21242B),
-    border = Color(0xFF2A2E37),
-    mutedText = Color(0xFF9EA4B0),
+    cardSurface = Color(0xFF181C24),
+    elevatedSurface = Color(0xFF222732),
+    border = Color(0xFF2D3340),
+    mutedText = Color(0xFF9AA3B2),
     success = Color(0xFF4CC38A),
     warning = Color(0xFFE8B054),
     error = Color(0xFFEF6060),
-    pillActiveBg = Color(0xFFF3F4F6),
-    pillActiveFg = Color(0xFF0E1014)
+    pillActiveBg = Color(0xFFEDF1F7),
+    pillActiveFg = Color(0xFF101318)
 )
 
-private val LightSemantic = PresenceSemanticColors(
-    isDark = false,
-    cardSurface = Color(0xFFFFFFFF),
-    elevatedSurface = Color(0xFFF0F2F6),
-    border = Color(0xFFDCDFE6),
-    mutedText = Color(0xFF5A606E),
-    success = Color(0xFF1A8A54),
-    warning = Color(0xFFB36D09),
-    error = Color(0xFFC83232),
-    pillActiveBg = Color(0xFF181A20),
-    pillActiveFg = Color(0xFFFFFFFF)
-)
-
-val LocalPresenceColors = staticCompositionLocalOf { DarkSemantic }
+val LocalPresenceColors = staticCompositionLocalOf { DefaultDarkSemantic }
 val LocalReducedMotion = staticCompositionLocalOf { false }
 
 @Composable
@@ -72,7 +59,8 @@ fun rememberReducedMotion(): Boolean {
 @Composable
 fun PresenceForgeTheme(
     themeMode: ThemeMode = ThemeMode.SYSTEM,
-    colorTheme: AppColorTheme = AppColorTheme.SAGE_MINT,
+    colorTheme: AppColorTheme = AppColorTheme.MIDNIGHT_GRAPHITE,
+    fontFamily: AppFontFamily = AppFontFamily.INTER,
     content: @Composable () -> Unit
 ) {
     val systemDark = isSystemInDarkTheme()
@@ -84,51 +72,75 @@ fun PresenceForgeTheme(
     val reducedMotion = rememberReducedMotion()
     val colorSpec = if (reducedMotion) snap<Color>() else spring<Color>(stiffness = Spring.StiffnessMediumLow)
 
-    val targetPrimary = if (isDark) colorTheme.darkPrimary else colorTheme.lightPrimary
-    val targetOnPrimary = if (isDark) colorTheme.darkOnPrimary else colorTheme.lightOnPrimary
-    val targetContainer = if (isDark) colorTheme.darkContainer else colorTheme.lightContainer
-    val semantic = if (isDark) DarkSemantic else LightSemantic
+    val p = colorTheme.palette(isDark)
+    val primary by animateColorAsState(p.primary, colorSpec, label = "primary")
+    val onPrimary by animateColorAsState(p.onPrimary, colorSpec, label = "onPrimary")
+    val primaryContainer by animateColorAsState(p.primaryContainer, colorSpec, label = "primaryContainer")
+    val bg by animateColorAsState(p.background, colorSpec, label = "bg")
+    val surface by animateColorAsState(p.surface, colorSpec, label = "surface")
+    val cardSurface by animateColorAsState(p.cardSurface, colorSpec, label = "cardSurface")
+    val elevatedSurface by animateColorAsState(p.elevatedSurface, colorSpec, label = "elevatedSurface")
+    val border by animateColorAsState(p.border, colorSpec, label = "border")
 
-    val primary by animateColorAsState(targetPrimary, colorSpec, label = "primary")
-    val onPrimary by animateColorAsState(targetOnPrimary, colorSpec, label = "onPrimary")
-    val primaryContainer by animateColorAsState(targetContainer, colorSpec, label = "primaryContainer")
-    val bg by animateColorAsState(if (isDark) Color(0xFF090A0C) else Color(0xFFF4F5F8), colorSpec, label = "bg")
-    val surface by animateColorAsState(if (isDark) Color(0xFF111317) else Color(0xFFFFFFFF), colorSpec, label = "surface")
+    val semantic = PresenceSemanticColors(
+        isDark = isDark,
+        cardSurface = cardSurface,
+        elevatedSurface = elevatedSurface,
+        border = border,
+        mutedText = p.mutedText,
+        success = if (isDark) Color(0xFF4CC38A) else Color(0xFF15804A),
+        warning = if (isDark) Color(0xFFE8B054) else Color(0xFFA86407),
+        error = if (isDark) Color(0xFFEF6060) else Color(0xFFC52C2C),
+        pillActiveBg = p.pillActiveBg,
+        pillActiveFg = p.pillActiveFg
+    )
 
     val scheme = if (isDark) {
         darkColorScheme(
             primary = primary,
             onPrimary = onPrimary,
             primaryContainer = primaryContainer,
-            onPrimaryContainer = Color(0xFFF3F4F6),
+            onPrimaryContainer = p.onPrimaryContainer,
             secondary = primary,
             onSecondary = onPrimary,
+            secondaryContainer = primaryContainer,
+            onSecondaryContainer = p.onPrimaryContainer,
             background = bg,
-            onBackground = Color(0xFFF3F4F6),
+            onBackground = p.onSurface,
             surface = surface,
-            onSurface = Color(0xFFF3F4F6),
-            surfaceVariant = semantic.cardSurface,
-            onSurfaceVariant = semantic.mutedText,
-            outline = semantic.border,
-            error = semantic.error
+            onSurface = p.onSurface,
+            surfaceVariant = cardSurface,
+            onSurfaceVariant = p.mutedText,
+            outline = border,
+            outlineVariant = border.copy(alpha = 0.6f),
+            error = semantic.error,
+            onError = Color(0xFF2B0707)
         )
     } else {
         lightColorScheme(
             primary = primary,
             onPrimary = onPrimary,
             primaryContainer = primaryContainer,
-            onPrimaryContainer = Color(0xFF14171F),
+            onPrimaryContainer = p.onPrimaryContainer,
             secondary = primary,
             onSecondary = onPrimary,
+            secondaryContainer = primaryContainer,
+            onSecondaryContainer = p.onPrimaryContainer,
             background = bg,
-            onBackground = Color(0xFF14171F),
+            onBackground = p.onSurface,
             surface = surface,
-            onSurface = Color(0xFF14171F),
-            surfaceVariant = semantic.elevatedSurface,
-            onSurfaceVariant = semantic.mutedText,
-            outline = semantic.border,
-            error = semantic.error
+            onSurface = p.onSurface,
+            surfaceVariant = elevatedSurface,
+            onSurfaceVariant = p.mutedText,
+            outline = border,
+            outlineVariant = border.copy(alpha = 0.6f),
+            error = semantic.error,
+            onError = Color.White
         )
+    }
+
+    val typography = remember(fontFamily) {
+        buildPresenceTypography(fontFamily.toComposeFontFamily())
     }
 
     val view = LocalView.current
@@ -146,6 +158,10 @@ fun PresenceForgeTheme(
         LocalPresenceColors provides semantic,
         LocalReducedMotion provides reducedMotion
     ) {
-        MaterialTheme(colorScheme = scheme, content = content)
+        MaterialTheme(
+            colorScheme = scheme,
+            typography = typography,
+            content = content
+        )
     }
 }

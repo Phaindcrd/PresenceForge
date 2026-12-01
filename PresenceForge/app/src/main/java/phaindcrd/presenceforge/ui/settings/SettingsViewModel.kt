@@ -14,10 +14,12 @@ import phaindcrd.presenceforge.data.prefs.*
 import phaindcrd.presenceforge.domain.AppIdValidation
 import phaindcrd.presenceforge.domain.AppIdValidator
 import phaindcrd.presenceforge.domain.FullBackupManager
+import phaindcrd.presenceforge.domain.LocalImageStorage
 import phaindcrd.presenceforge.domain.PresetTransfer
 import phaindcrd.presenceforge.service.KeeperPublishStatus
 import phaindcrd.presenceforge.service.PresenceKeeperService
 import phaindcrd.presenceforge.ui.theme.AppColorTheme
+import phaindcrd.presenceforge.ui.theme.AppFontFamily
 import phaindcrd.presenceforge.ui.theme.ThemeMode
 import javax.inject.Inject
 
@@ -37,14 +39,18 @@ class SettingsViewModel @Inject constructor(
     private val _message = MutableStateFlow<String?>(null)
     val message: StateFlow<String?> = _message.asStateFlow()
 
+    init {
+        viewModelScope.launch {
+            appPreferences.prefs.map { it.appId }.distinctUntilChanged().collect { id ->
+                if (id > 0L && _saveState.value == AppIdSaveState.IDLE) _saveState.value = AppIdSaveState.SAVED
+            }
+        }
+    }
+
     fun onAppIdEdited(currentInput: String) {
         val persisted = prefs.value.appId
         val persistedStr = if (persisted > 0L) persisted.toString() else ""
-        _saveState.value = if (currentInput.trim() == persistedStr && persisted > 0L) {
-            AppIdSaveState.SAVED
-        } else {
-            AppIdSaveState.UNSAVED
-        }
+        _saveState.value = if (currentInput.trim() == persistedStr && persisted > 0L) AppIdSaveState.SAVED else AppIdSaveState.UNSAVED
     }
 
     fun saveAppId(raw: String) = viewModelScope.launch {
@@ -64,9 +70,7 @@ class SettingsViewModel @Inject constructor(
                     PresenceKeeperService.sendAction(context, PresenceKeeperService.ACTION_CLEAR)
                 }
             }
-            AppIdValidation.InvalidFormat -> {
-                _saveState.value = AppIdSaveState.ERROR
-            }
+            AppIdValidation.InvalidFormat -> _saveState.value = AppIdSaveState.ERROR
         }
     }
 
@@ -74,6 +78,7 @@ class SettingsViewModel @Inject constructor(
     fun setRestoreOnBoot(enabled: Boolean) = viewModelScope.launch { appPreferences.setRestoreOnBoot(enabled) }
     fun setThemeMode(mode: ThemeMode) = viewModelScope.launch { appPreferences.setThemeMode(mode.name) }
     fun setColorTheme(theme: AppColorTheme) = viewModelScope.launch { appPreferences.setColorTheme(theme.name) }
+    fun setFontFamily(font: AppFontFamily) = viewModelScope.launch { appPreferences.setFontFamily(font.name) }
     fun setRefreshRateHz(hz: Int) = viewModelScope.launch { appPreferences.setRefreshRateHz(hz) }
 
     fun setLanguage(tag: String) = viewModelScope.launch {
@@ -86,18 +91,31 @@ class SettingsViewModel @Inject constructor(
     fun setGlassEnabled(enabled: Boolean) = viewModelScope.launch { appPreferences.updateCustomization { it.copy(glassEnabled = enabled) } }
     fun setPreviewDensity(d: PreviewDensity) = viewModelScope.launch { appPreferences.updateCustomization { it.copy(density = d) } }
     fun setLocalCoverOverlayPct(pct: Int) = viewModelScope.launch { appPreferences.updateCustomization { it.copy(localCoverOverlayPct = pct) } }
-    fun setPreviewDisplayName(name: String) = viewModelScope.launch { appPreferences.updateCustomization { it.copy(previewDisplayName = name) } }
+    fun setPreviewDisplayName(name: String) = viewModelScope.launch {
+        appPreferences.updateCustomization { it.copy(previewDisplayName = AppPreferences.sanitizeDisplayName(name)) }
+    }
 
     fun setLocalCoverUri(uri: Uri?) = viewModelScope.launch {
-        val str = uri?.toString().orEmpty()
-        appPreferences.updateCustomization { it.copy(localCoverUri = str) }
+        val prev = prefs.value.customization.localCoverUri
+        if (uri == null) {
+            LocalImageStorage.deleteIfOwnedLocalFile(context, prev)
+            appPreferences.updateCustomization { it.copy(localCoverUri = "") }
+            return@launch
+        }
+        LocalImageStorage.persistLocalCover(context, uri)
+            .onSuccess { persistedUri ->
+                appPreferences.updateCustomization { it.copy(localCoverUri = persistedUri.toString()) }
+                _message.value = null
+            }
+            .onFailure { err -> _message.value = "Cover image failed: ${err.message}" }
     }
 
-    fun resetCustomization() = viewModelScope.launch { appPreferences.resetCustomization() }
-
-    fun exportFullBackup() = viewModelScope.launch {
-        PresetTransfer.shareText(context, "Full Backup", backupManager.exportAll())
+    fun resetCustomization() = viewModelScope.launch {
+        LocalImageStorage.deleteIfOwnedLocalFile(context, prefs.value.customization.localCoverUri)
+        appPreferences.resetCustomization()
     }
+
+    fun exportFullBackup() = viewModelScope.launch { PresetTransfer.shareText(context, "Full Backup", backupManager.exportAll()) }
 
     fun restoreFullBackup(raw: String) = viewModelScope.launch {
         backupManager.restoreAll(raw)

@@ -4,7 +4,7 @@ import android.graphics.Bitmap
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -13,27 +13,39 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil.compose.AsyncImage
 import phaindcrd.presenceforge.R
 import phaindcrd.presenceforge.data.db.ImageAssetEntity
 import phaindcrd.presenceforge.data.db.PresetEntity
 import phaindcrd.presenceforge.domain.*
 import phaindcrd.presenceforge.engine.ActivityModel
+import phaindcrd.presenceforge.ui.components.ImageSourceClassifier
+import phaindcrd.presenceforge.ui.components.ImageSourceKind
+import phaindcrd.presenceforge.ui.components.ManagedAsyncImage
+import phaindcrd.presenceforge.ui.preview.previewFontFamilyOverride
+import phaindcrd.presenceforge.ui.preview.previewFontStyle
+import phaindcrd.presenceforge.ui.preview.previewFontWeight
+import phaindcrd.presenceforge.ui.preview.previewLetterSpacing
 import phaindcrd.presenceforge.ui.theme.*
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -42,6 +54,7 @@ fun LibraryScreen(
     onLoadPreset: (PresetEntity) -> Unit,
     onLoadTemplate: (ActivityModel) -> Unit,
     onApplyImageToStudio: (String, Boolean) -> Unit,
+    onApplyStyledTextToStudio: (String) -> Unit = {},
     viewModel: LibraryViewModel = hiltViewModel()
 ) {
     val semantic = LocalPresenceColors.current
@@ -80,29 +93,47 @@ fun LibraryScreen(
                     }
                 }
                 LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(vertical = 12.dp)) {
-                    item { OutlinedTextField(value = ui.searchQuery, onValueChange = viewModel::onSearchChanged, label = { Text(stringResource(R.string.lib_search_hint)) }, leadingIcon = { Icon(Icons.Default.Search, null) }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
-                    item {
+                    item(key = "preset_search") {
+                        OutlinedTextField(
+                            value = ui.searchQuery,
+                            onValueChange = viewModel::onSearchChanged,
+                            label = { Text(stringResource(R.string.lib_search_hint)) },
+                            leadingIcon = { Icon(Icons.Rounded.Search, null) },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                    item(key = "preset_actions") {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             FilterChip(selected = ui.favoritesOnly, onClick = viewModel::onToggleFavoritesOnly, label = { Text(stringResource(R.string.lib_favorites)) })
-                            OutlinedButton(onClick = { clipboard.setText(AnnotatedString(viewModel.exportAllJson())) }) { Text(stringResource(R.string.lib_export_json)) }
-                            OutlinedButton(onClick = { showImport = true }) { Text(stringResource(R.string.lib_import_json)) }
+                            OutlinedButton(onClick = { clipboard.setText(AnnotatedString(viewModel.exportAllJson())) }, shape = RoundedCornerShape(14.dp)) { Text(stringResource(R.string.lib_export_json)) }
+                            OutlinedButton(onClick = { showImport = true }, shape = RoundedCornerShape(14.dp)) { Text(stringResource(R.string.lib_import_json)) }
                         }
                     }
-                    item { LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) { items(folders) { f -> FilterChip(selected = ui.selectedFolder == f, onClick = { viewModel.onFolderSelected(f) }, label = { Text(f) }) } } }
+                    item(key = "preset_folders") {
+                        LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            items(folders, key = { it }) { f -> FilterChip(selected = ui.selectedFolder == f, onClick = { viewModel.onFolderSelected(f) }, label = { Text(f) }) }
+                        }
+                    }
                     if (filtered.isEmpty()) {
-                        item { Text(stringResource(R.string.lib_empty_presets), color = semantic.mutedText, style = MaterialTheme.typography.bodySmall) }
+                        item(key = "preset_empty") { Text(stringResource(R.string.lib_empty_presets), color = semantic.mutedText, style = MaterialTheme.typography.bodySmall) }
                     }
                     items(filtered, key = { it.id }) { p ->
                         ThemedCard {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Column(Modifier.weight(1f)) { Text(p.title, fontWeight = FontWeight.SemiBold); Text(p.folder, style = MaterialTheme.typography.labelSmall, color = semantic.mutedText) }
-                                IconButton(onClick = { viewModel.toggleFavorite(p.id) }) { Icon(if (p.favorite) Icons.Default.Star else Icons.Default.StarBorder, stringResource(R.string.lib_favorites), tint = if (p.favorite) semantic.warning else semantic.mutedText) }
+                                Column(Modifier.weight(1f)) {
+                                    Text(p.title, fontWeight = FontWeight.SemiBold)
+                                    Text(p.folder, style = MaterialTheme.typography.labelSmall, color = semantic.mutedText)
+                                }
+                                IconButton(onClick = { viewModel.toggleFavorite(p.id) }) {
+                                    Icon(if (p.favorite) Icons.Rounded.Star else Icons.Rounded.StarBorder, stringResource(R.string.lib_favorites), tint = if (p.favorite) semantic.warning else semantic.mutedText)
+                                }
                             }
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                FilledTonalButton(onClick = { onLoadPreset(p) }) { Text(stringResource(R.string.lib_load)) }
-                                OutlinedButton(onClick = { viewModel.sharePreset(p) }) { Text(stringResource(R.string.lib_share)) }
-                                IconButton(onClick = { qrBitmap = PresetTransfer.generateQrBitmap(viewModel.exportSingleJson(p)) }) { Icon(Icons.Default.QrCode, stringResource(R.string.lib_qr_title)) }
-                                IconButton(onClick = { viewModel.deletePreset(p.id) }) { Icon(Icons.Default.Delete, stringResource(R.string.action_delete)) }
+                                FilledTonalButton(onClick = { onLoadPreset(p) }, shape = RoundedCornerShape(12.dp)) { Text(stringResource(R.string.lib_load)) }
+                                OutlinedButton(onClick = { viewModel.sharePreset(p) }, shape = RoundedCornerShape(12.dp)) { Text(stringResource(R.string.lib_share)) }
+                                IconButton(onClick = { qrBitmap = PresetTransfer.generateQrBitmap(viewModel.exportSingleJson(p)) }) { Icon(Icons.Rounded.QrCode, stringResource(R.string.lib_qr_title)) }
+                                IconButton(onClick = { viewModel.deletePreset(p.id) }) { Icon(Icons.Rounded.Delete, stringResource(R.string.action_delete)) }
                             }
                         }
                     }
@@ -114,29 +145,60 @@ fun LibraryScreen(
                     if (templateCategory == "All") BuiltInTemplates.all else BuiltInTemplates.all.filter { it.folder == templateCategory }
                 }
                 LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(vertical = 12.dp)) {
-                    item {
+                    item(key = "tpl_cats") {
                         LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            items(cats) { c -> FilterChip(selected = templateCategory == c, onClick = { templateCategory = c }, label = { Text(c) }) }
+                            items(cats, key = { it }) { c ->
+                                FilterChip(selected = templateCategory == c, onClick = { templateCategory = c }, label = { Text(c) })
+                            }
                         }
                     }
                     items(shown, key = { it.id }) { tpl ->
                         ThemedCard {
-                            Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-                                Column(Modifier.weight(1f)) {
-                                    Text(tpl.title, fontWeight = FontWeight.SemiBold)
-                                    Text("${tpl.folder} · ${tpl.activity.type.label} · ${tpl.activity.name}", style = MaterialTheme.typography.bodySmall, color = semantic.mutedText)
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                Box(
+                                    modifier = Modifier.size(42.dp).clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.primaryContainer),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(templateCategoryIcon(tpl.iconCategory), contentDescription = tpl.folder, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(22.dp))
                                 }
-                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    FilledTonalButton(onClick = { onLoadTemplate(tpl.activity) }) { Text(stringResource(R.string.lib_use)) }
-                                    IconButton(onClick = { viewModel.saveTemplateToLibrary(tpl) }) { Icon(Icons.Default.BookmarkAdd, stringResource(R.string.action_save)) }
+                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text(tpl.title, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall)
+                                    Text(tpl.description, style = MaterialTheme.typography.bodySmall, color = semantic.mutedText, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                    Text(
+                                        text = "${tpl.activity.type.label} · ${tpl.activity.name} — ${tpl.activity.details}",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.primary,
+                                        maxLines = 1, overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                            }
+                            Spacer(Modifier.height(10.dp))
+                            Row(Modifier.fillMaxWidth(), Arrangement.End, Alignment.CenterVertically) {
+                                IconButton(onClick = { viewModel.saveTemplateToLibrary(tpl) }) {
+                                    Icon(Icons.Rounded.BookmarkAdd, contentDescription = stringResource(R.string.action_save))
+                                }
+                                Spacer(Modifier.width(4.dp))
+                                FilledTonalButton(onClick = { onLoadTemplate(tpl.activity) }, shape = RoundedCornerShape(12.dp)) {
+                                    Text(stringResource(R.string.lib_use))
                                 }
                             }
                         }
                     }
                 }
             }
-            2 -> ImageManagerPane(images, ui, viewModel::validateImageUrl, viewModel::saveImageAsset, viewModel::deleteImageAsset, viewModel::cropGalleryImage, onApplyImageToStudio)
-            else -> StyleHelperPane()
+            2 -> ImageManagerPane(
+                images = images, ui = ui,
+                onValidate = viewModel::validateImageUrl,
+                onSave = viewModel::saveImageAsset,
+                onDelete = viewModel::deleteImageAsset,
+                onCrop = viewModel::cropGalleryImage,
+                onApply = onApplyImageToStudio
+            )
+            else -> StyleHelperPane(
+                selectedStyle = PresenceTextStyle.fromKey(ui.selectedPreviewStyleKey),
+                onSelectPreviewStyle = viewModel::selectPreviewTextStyle,
+                onApplyToStudio = onApplyStyledTextToStudio
+            )
         }
     }
 
@@ -160,23 +222,43 @@ fun LibraryScreen(
     }
 }
 
+private fun templateCategoryIcon(category: TemplateIconCategory): ImageVector = when (category) {
+    TemplateIconCategory.GAMING -> Icons.Rounded.SportsEsports
+    TemplateIconCategory.CODING -> Icons.Rounded.Code
+    TemplateIconCategory.STUDYING -> Icons.Rounded.MenuBook
+    TemplateIconCategory.MUSIC -> Icons.Rounded.Headphones
+    TemplateIconCategory.WATCHING -> Icons.Rounded.Movie
+    TemplateIconCategory.WORKING -> Icons.Rounded.Work
+    TemplateIconCategory.BREAK -> Icons.Rounded.Coffee
+    TemplateIconCategory.FITNESS -> Icons.Rounded.FitnessCenter
+    TemplateIconCategory.TRAVEL -> Icons.Rounded.FlightTakeoff
+    TemplateIconCategory.AESTHETIC -> Icons.Rounded.AutoAwesome
+}
+
 @Composable
 private fun ImageManagerPane(
-    images: List<ImageAssetEntity>, ui: LibraryUiState,
-    onValidate: (String, Boolean) -> Unit, onSave: (String, String, Boolean, String) -> Unit,
-    onDelete: (Long) -> Unit, onCrop: (android.net.Uri, Float) -> Unit, onApply: (String, Boolean) -> Unit
+    images: List<ImageAssetEntity>,
+    ui: LibraryUiState,
+    onValidate: (String, Boolean) -> Unit,
+    onSave: (String, String, Boolean, String) -> Unit,
+    onDelete: (ImageAssetEntity) -> Unit,
+    onCrop: (android.net.Uri, Float) -> Unit,
+    onApply: (String, Boolean) -> Unit
 ) {
     val semantic = LocalPresenceColors.current
     var label by remember { mutableStateOf("") }
     var urlOrKey by remember { mutableStateOf("") }
     var ghRaw by remember { mutableStateOf(false) }
     var zoom by remember { mutableFloatStateOf(1f) }
+    var previewAsset by remember { mutableStateOf<ImageAssetEntity?>(null) }
     val context = LocalContext.current
     var searchKeyword by remember { mutableStateOf("") }
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> if (uri != null) onCrop(uri, zoom) }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) onCrop(uri, zoom)
+    }
 
     LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(vertical = 12.dp)) {
-        item {
+        item(key = "img_add_card") {
             ThemedCard {
                 Text(stringResource(R.string.lib_img_header), fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.height(8.dp))
@@ -188,25 +270,35 @@ private fun ImageManagerPane(
                     Switch(checked = ghRaw, onCheckedChange = { ghRaw = it })
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { onValidate(urlOrKey, ghRaw) }, enabled = !ui.isValidatingUrl) {
+                    OutlinedButton(onClick = { onValidate(urlOrKey, ghRaw) }, enabled = !ui.isValidatingUrl, shape = RoundedCornerShape(14.dp)) {
                         Text(stringResource(if (ui.isValidatingUrl) R.string.lib_img_checking else R.string.lib_img_validate))
                     }
-                    Button(onClick = { onSave(label, urlOrKey, urlOrKey.trim().startsWith("https://"), ui.urlCheckResult?.mimeType.orEmpty()) }) {
-                        Text(stringResource(R.string.action_save))
-                    }
+                    Button(
+                        onClick = { onSave(label, urlOrKey, ghRaw, ui.urlCheckResult?.mimeType.orEmpty()); label = ""; urlOrKey = "" },
+                        enabled = urlOrKey.isNotBlank(),
+                        shape = RoundedCornerShape(14.dp)
+                    ) { Text(stringResource(R.string.action_save)) }
                 }
-                ui.urlCheckResult?.let { Text(it.message, color = if (it.ok) semantic.success else semantic.error, style = MaterialTheme.typography.bodySmall) }
-                if (urlOrKey.startsWith("https://")) {
-                    Spacer(Modifier.height(6.dp))
-                    AsyncImage(model = urlOrKey, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.size(92.dp).clip(RoundedCornerShape(14.dp)).background(semantic.elevatedSurface))
+                ui.urlCheckResult?.let { Text(it.message, color = if (it.ok) semantic.success else semantic.error, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp)) }
+                if (ImageSourceClassifier.isRenderableByCoil(urlOrKey)) {
+                    Spacer(Modifier.height(8.dp))
+                    ManagedAsyncImage(urlOrKey, label.ifBlank { null }, targetSizePx = 256, showRetryOnError = true, modifier = Modifier.size(96.dp).clip(RoundedCornerShape(14.dp)))
                 }
             }
         }
-        item {
+        item(key = "img_crop_card") {
             ThemedCard {
                 Text(stringResource(R.string.lib_img_crop_title), fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.lib_img_local_note), style = MaterialTheme.typography.labelSmall, color = semantic.mutedText)
                 Slider(value = zoom, onValueChange = { zoom = it }, valueRange = 1f..3f)
-                OutlinedButton(onClick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }) { Text(stringResource(R.string.lib_img_crop_btn)) }
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    OutlinedButton(
+                        onClick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+                        enabled = !ui.isCroppingImage,
+                        shape = RoundedCornerShape(14.dp)
+                    ) { Text(stringResource(R.string.lib_img_crop_btn)) }
+                    if (ui.isCroppingImage) CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                }
                 Spacer(Modifier.height(10.dp))
                 Text(stringResource(R.string.lib_img_search_title), fontWeight = FontWeight.SemiBold)
                 OutlinedTextField(value = searchKeyword, onValueChange = { searchKeyword = it }, label = { Text(stringResource(R.string.lib_img_search_hint)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
@@ -218,39 +310,150 @@ private fun ImageManagerPane(
                 }
             }
         }
+        if (images.isEmpty()) {
+            item(key = "img_empty") { Text(stringResource(R.string.lib_img_empty), color = semantic.mutedText, style = MaterialTheme.typography.bodySmall) }
+        }
         items(images, key = { it.id }) { img ->
+            val kind = remember(img.value) { ImageSourceClassifier.classify(img.value) }
+            val kindBadge = when (kind) {
+                ImageSourceKind.REMOTE_HTTPS -> stringResource(R.string.lib_img_badge_url)
+                ImageSourceKind.LOCAL_URI -> stringResource(R.string.lib_img_badge_local)
+                else -> stringResource(R.string.lib_img_badge_key)
+            }
             ThemedCard {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (img.isExternalUrl) AsyncImage(model = img.value, contentDescription = img.label, contentScale = ContentScale.Crop, modifier = Modifier.size(44.dp).clip(RoundedCornerShape(10.dp)))
-                    else Icon(Icons.Default.Image, null, Modifier.size(36.dp))
-                    Column(Modifier.weight(1f)) { Text(img.label, fontWeight = FontWeight.SemiBold); Text(img.value, style = MaterialTheme.typography.labelSmall, color = semantic.mutedText, maxLines = 1) }
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    ManagedAsyncImage(
+                        source = img.value, contentDescription = img.label, targetSizePx = 160, showRetryOnError = true,
+                        modifier = Modifier.size(52.dp).clip(RoundedCornerShape(12.dp)).clippedClickable(shape = RoundedCornerShape(12.dp), role = Role.Image) { previewAsset = img }
+                    )
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text(img.label, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                            Text(
+                                text = kindBadge, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(6.dp)).padding(horizontal = 6.dp, vertical = 1.dp)
+                            )
+                        }
+                        Text(img.value, style = MaterialTheme.typography.labelSmall, color = semantic.mutedText, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+                Row(Modifier.fillMaxWidth(), Arrangement.End, Alignment.CenterVertically) {
                     TextButton(onClick = { onApply(img.value, true) }) { Text(stringResource(R.string.lib_img_set_large)) }
                     TextButton(onClick = { onApply(img.value, false) }) { Text(stringResource(R.string.lib_img_set_small)) }
-                    IconButton(onClick = { onDelete(img.id) }) { Icon(Icons.Default.Delete, stringResource(R.string.action_delete)) }
+                    IconButton(onClick = { onDelete(img) }) { Icon(Icons.Rounded.Delete, stringResource(R.string.action_delete)) }
                 }
             }
         }
+    }
+
+    previewAsset?.let { asset ->
+        AlertDialog(
+            onDismissRequest = { previewAsset = null },
+            title = { Text(asset.label) },
+            text = {
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    ManagedAsyncImage(
+                        source = asset.value, contentDescription = asset.label, contentScale = ContentScale.Fit, targetSizePx = 720, showRetryOnError = true,
+                        modifier = Modifier.fillMaxWidth().height(240.dp).clip(RoundedCornerShape(14.dp))
+                    )
+                    Text(asset.value, style = MaterialTheme.typography.labelSmall, color = semantic.mutedText, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                }
+            },
+            confirmButton = { TextButton(onClick = { previewAsset = null }) { Text(stringResource(R.string.action_close)) } }
+        )
     }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun StyleHelperPane() {
+private fun StyleHelperPane(
+    selectedStyle: PresenceTextStyle,
+    onSelectPreviewStyle: (PresenceTextStyle) -> Unit,
+    onApplyToStudio: (String) -> Unit
+) {
     val semantic = LocalPresenceColors.current
     val clipboard = LocalClipboardManager.current
-    var sample by remember { mutableStateOf("PresenceForge") }
+    val isVi = LocalContext.current.resources.configuration.locales[0]?.language == "vi"
+    var sample by remember { mutableStateOf("PresenceForge — Custom Status") }
+
+    val previewOnlyStyles = remember { PresenceTextStyle.entries.filter { !it.isDiscordPublishable } }
+    val discordTextStyles = remember { PresenceTextStyle.entries.filter { it.isDiscordPublishable } }
+
     LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(vertical = 12.dp)) {
-        item { OutlinedTextField(value = sample, onValueChange = { sample = it }, label = { Text(stringResource(R.string.lib_style_hint)) }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
-        items(UnicodeFontStyle.entries) { style ->
-            val out = remember(sample, style) { StyleHelper.transform(sample, style) }
-            ThemedCard {
-                Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) { Text(style.label, style = MaterialTheme.typography.labelSmall, color = semantic.mutedText); Text(out) }
-                    OutlinedButton(onClick = { clipboard.setText(AnnotatedString(out)) }) { Text(stringResource(R.string.lib_copy)) }
+        item(key = "style_input") {
+            OutlinedTextField(value = sample, onValueChange = { sample = it }, label = { Text(stringResource(R.string.lib_style_hint)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        }
+        item(key = "style_preview_header") {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.padding(top = 4.dp)) {
+                Text(stringResource(R.string.style_group_preview_title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.style_group_preview_desc), style = MaterialTheme.typography.bodySmall, color = semantic.mutedText)
+            }
+        }
+        items(previewOnlyStyles, key = { it.name }) { style ->
+            val isSelected = selectedStyle == style
+            val shape = RoundedCornerShape(16.dp)
+            Surface(
+                color = if (isSelected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f) else semantic.cardSurface,
+                shape = shape,
+                border = BorderStroke(if (isSelected) 1.5.dp else 1.dp, if (isSelected) MaterialTheme.colorScheme.primary else semantic.border),
+                modifier = Modifier.fillMaxWidth().semantics { selected = isSelected }.clippedClickable(shape = shape, role = Role.RadioButton) { onSelectPreviewStyle(style) }
+            ) {
+                Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(style.localizedLabel(isVi), style = MaterialTheme.typography.labelSmall, color = if (isSelected) MaterialTheme.colorScheme.primary else semantic.mutedText, fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium)
+                        Text(
+                            text = sample.ifBlank { "PresenceForge" },
+                            style = MaterialTheme.typography.bodyLarge,
+                            fontWeight = previewFontWeight(style, FontWeight.Normal),
+                            fontStyle = previewFontStyle(style),
+                            fontFamily = previewFontFamilyOverride(style),
+                            letterSpacing = previewLetterSpacing(style),
+                            maxLines = 2, overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                    if (isSelected) {
+                        Text(stringResource(R.string.style_active_badge), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 10.dp))
+                    }
                 }
             }
         }
-        item { FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) { StyleHelper.separators.forEach { s -> AssistChip(onClick = { clipboard.setText(AnnotatedString(s)) }, label = { Text(s) }) } } }
-        item { FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) { StyleHelper.emojis.forEach { e -> AssistChip(onClick = { clipboard.setText(AnnotatedString(e)) }, label = { Text(e) }) } } }
+        item(key = "style_discord_header") {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.padding(top = 8.dp)) {
+                Text(stringResource(R.string.style_group_discord_title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.style_group_discord_desc), style = MaterialTheme.typography.bodySmall, color = semantic.mutedText)
+            }
+        }
+        items(discordTextStyles, key = { it.name }) { style ->
+            val out = remember(sample, style) { StyleHelper.transformText(sample.ifBlank { "PresenceForge" }, style) }
+            val isSelected = selectedStyle == style
+            val shape = RoundedCornerShape(16.dp)
+            Surface(
+                color = if (isSelected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f) else semantic.cardSurface,
+                shape = shape,
+                border = BorderStroke(if (isSelected) 1.5.dp else 1.dp, if (isSelected) MaterialTheme.colorScheme.primary else semantic.border),
+                modifier = Modifier.fillMaxWidth().semantics { selected = isSelected }.clippedClickable(shape = shape, role = Role.RadioButton) { onSelectPreviewStyle(style) }
+            ) {
+                Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+                        Text(style.localizedLabel(isVi), style = MaterialTheme.typography.labelSmall, color = if (isSelected) MaterialTheme.colorScheme.primary else semantic.mutedText, fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium)
+                        if (isSelected) Text(stringResource(R.string.style_active_badge), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                    }
+                    Text(out, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = { clipboard.setText(AnnotatedString(out)) }, shape = RoundedCornerShape(12.dp)) { Text(stringResource(R.string.lib_copy)) }
+                        FilledTonalButton(onClick = { onApplyToStudio(out) }, shape = RoundedCornerShape(12.dp)) { Text(stringResource(R.string.style_use_in_studio)) }
+                    }
+                }
+            }
+        }
+        item(key = "style_separators") {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 4.dp)) {
+                Text(stringResource(R.string.style_separators_title), style = MaterialTheme.typography.labelMedium, color = semantic.mutedText)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    StyleHelper.separators.forEach { s -> AssistChip(onClick = { clipboard.setText(AnnotatedString(s)) }, label = { Text(s) }) }
+                }
+            }
+        }
     }
 }

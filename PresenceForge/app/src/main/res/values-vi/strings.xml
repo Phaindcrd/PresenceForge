@@ -210,4 +210,23 @@
     <string name="lib_img_search_hint">Từ khóa (vd: cyberpunk neon)</string>
     <string name="easter_egg_title">⚡ Lõi Forge Đã Ép Xung</string>
     <string name="easter_egg_body">Chế tác bởi Phaindcrd. Cảm ơn bạn đã khám phá PresenceForge!</string>
+
+    <string name="fallback_username">your username</string>
+    <string name="preview_local_tag">Cục bộ</string>
+    <string name="status_publishing">Đang phát…</string>
+    <string name="status_clearing">Đang tắt…</string>
+    <string name="settings_font_label">Phông chữ ứng dụng</string>
+    <string name="lib_img_load_error">Không thể tải hình ảnh</string>
+    <string name="lib_img_local_note">Ảnh PNG 1024×1024 được lưu cục bộ để xem trước hoặc tải lên Discord Developer Portal.</string>
+    <string name="lib_img_empty">Chưa có ảnh nào. Hãy thêm URL HTTPS, khóa asset Discord hoặc chọn ảnh từ máy.</string>
+    <string name="lib_img_badge_url">HTTPS</string>
+    <string name="lib_img_badge_local">PNG cục bộ</string>
+    <string name="lib_img_badge_key">Khóa Portal</string>
+    <string name="style_group_preview_title">Kiểu chữ Xem trước</string>
+    <string name="style_group_preview_desc">Chỉ áp dụng cho thẻ Xem trước cục bộ (không làm thay đổi văn bản gửi lên Discord).</string>
+    <string name="style_group_discord_title">Biến đổi văn bản Discord</string>
+    <string name="style_group_discord_desc">Các kiểu chữ an toàn có thể sao chép hoặc áp dụng trực tiếp vào tên Rich Presence.</string>
+    <string name="style_active_badge">Đang chọn</string>
+    <string name="style_use_in_studio">Dùng ở Studio</string>
+    <string name="style_separators_title">Ký tự ngăn cách gọn gàng</string>
 </resources>

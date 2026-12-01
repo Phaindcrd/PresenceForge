@@ -1,13 +1,53 @@
 package phaindcrd.presenceforge.domain
 
+import java.util.Locale
+
 enum class UnicodeFontStyle(val label: String) {
-    BOLD("Bold"), ITALIC("Italic"), MONOSPACE("Monospace"),
-    FULLWIDTH("Aesthetic Wide"), SMALL_CAPS("Small Caps"), DOUBLE_STRUCK("Double-Struck")
+    BOLD("Bold"),
+    ITALIC("Italic"),
+    MONOSPACE("Monospace"),
+    FULLWIDTH("Aesthetic Wide"),
+    SMALL_CAPS("Small Caps"),
+    DOUBLE_STRUCK("Double-Struck")
+}
+
+/**
+ * Distinct text styles for the icon-free Style studio.
+ * - `isDiscordPublishable == false`: visual typography styles applied to Local Preview.
+ * - `isDiscordPublishable == true`: safe text transformations that can be copied or applied to Discord fields.
+ */
+enum class PresenceTextStyle(
+    val labelEn: String,
+    val labelVi: String,
+    val isDiscordPublishable: Boolean
+) {
+    REGULAR("Regular", "Thường", false),
+    LIGHT("Light", "Mảnh", false),
+    MEDIUM("Medium", "Trung bình", false),
+    SEMIBOLD("Semibold", "Hơi đậm", false),
+    BOLD("Bold", "Đậm", false),
+    ITALIC("Italic", "Nghiêng", false),
+    MONOSPACE("Monospace", "Đơn cách", false),
+    COMPACT("Compact", "Thu gọn", false),
+    SPACED("Spaced Lettering", "Giãn chữ", false),
+    UPPERCASE("Uppercase", "CHỮ IN HOA", true),
+    LOWERCASE("Lowercase", "chữ thường", true),
+    TITLE_CASE("Title Case", "Viết Hoa Đầu Từ", true),
+    SMALL_CAPS("Small Caps", "Chữ Hoa Nhỏ", true),
+    UNICODE_BOLD("Discord Bold (Unicode)", "Đậm Discord (Unicode)", true),
+    UNICODE_ITALIC("Discord Italic (Unicode)", "Nghiêng Discord (Unicode)", true),
+    UNICODE_MONOSPACE("Discord Mono (Unicode)", "Đơn cách Discord (Unicode)", true);
+
+    fun localizedLabel(isVi: Boolean): String = if (isVi) labelVi else labelEn
+
+    companion object {
+        fun fromKey(key: String): PresenceTextStyle = entries.firstOrNull { it.name == key } ?: REGULAR
+    }
 }
 
 object StyleHelper {
-    val separators = listOf("•", "│", "✦", "➤", "✧", "❖", "—", "·", "»", "⚡")
-    val emojis = listOf("✦", "🎧", "💻", "☕", "🌙", "🔥", "⚡", "🎮", "📚", "🎨", "🚀", "🌧️", "✨", "🎵", "🏋️", "✈️", "📷", "🍜", "🌌", "💜")
+    val separators = listOf("•", "│", "—", "·", "/", "|", "»", ":")
+
     private val smallCaps = mapOf(
         'a' to 'ᴀ', 'b' to 'ʙ', 'c' to 'ᴄ', 'd' to 'ᴅ', 'e' to 'ᴇ', 'f' to 'ғ', 'g' to 'ɢ', 'h' to 'ʜ',
         'i' to 'ɪ', 'j' to 'ᴊ', 'k' to 'ᴋ', 'l' to 'ʟ', 'm' to 'ᴍ', 'n' to 'ɴ', 'o' to 'ᴏ', 'p' to 'ᴘ',
@@ -21,10 +61,44 @@ object StyleHelper {
                 UnicodeFontStyle.ITALIC -> append(String(Character.toChars(shift(ch, 0x1D608, 0x1D622, null))))
                 UnicodeFontStyle.MONOSPACE -> append(String(Character.toChars(shift(ch, 0x1D670, 0x1D68A, 0x1D7F6))))
                 UnicodeFontStyle.DOUBLE_STRUCK -> append(String(Character.toChars(shiftDouble(ch))))
-                UnicodeFontStyle.FULLWIDTH -> append(if (ch == ' ') '\u3000' else if (ch.code in 0x21..0x7E) (ch.code + 0xFEE0).toChar() else ch)
+                UnicodeFontStyle.FULLWIDTH -> append(if (ch == ' ') '　' else if (ch.code in 0x21..0x7E) (ch.code + 0xFEE0).toChar() else ch)
                 UnicodeFontStyle.SMALL_CAPS -> append(smallCaps[ch.lowercaseChar()] ?: ch)
             }
         }
+    }
+
+    /**
+     * Safely transforms user-entered text without corrupting Vietnamese diacritics, emoji, or whitespace.
+     */
+    fun transformText(input: String, style: PresenceTextStyle): String {
+        if (input.isEmpty()) return ""
+        return when (style) {
+            PresenceTextStyle.UPPERCASE -> input.uppercase(Locale.getDefault())
+            PresenceTextStyle.LOWERCASE -> input.lowercase(Locale.getDefault())
+            PresenceTextStyle.TITLE_CASE -> toTitleCase(input)
+            PresenceTextStyle.SMALL_CAPS -> transform(input, UnicodeFontStyle.SMALL_CAPS)
+            PresenceTextStyle.UNICODE_BOLD -> transform(input, UnicodeFontStyle.BOLD)
+            PresenceTextStyle.UNICODE_ITALIC -> transform(input, UnicodeFontStyle.ITALIC)
+            PresenceTextStyle.UNICODE_MONOSPACE -> transform(input, UnicodeFontStyle.MONOSPACE)
+            else -> input
+        }
+    }
+
+    private fun toTitleCase(input: String): String {
+        val sb = StringBuilder(input.length)
+        var capNext = true
+        for (ch in input) {
+            if (ch.isWhitespace() || ch == '-' || ch == '/' || ch == '(') {
+                sb.append(ch)
+                capNext = true
+            } else if (capNext) {
+                sb.append(ch.toString().uppercase(Locale.getDefault()))
+                capNext = false
+            } else {
+                sb.append(ch.toString().lowercase(Locale.getDefault()))
+            }
+        }
+        return sb.toString()
     }
 
     private fun shift(ch: Char, u: Int, l: Int, d: Int?): Int = when (ch) {

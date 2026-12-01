@@ -3,31 +3,31 @@ package phaindcrd.presenceforge.ui.settings
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.*
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.OpenInNew
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.OpenInNew
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import phaindcrd.presenceforge.BuildConfig
 import phaindcrd.presenceforge.R
 import phaindcrd.presenceforge.ui.theme.LocalPresenceColors
-import phaindcrd.presenceforge.ui.theme.LocalReducedMotion
 import phaindcrd.presenceforge.ui.theme.ThemedCard
+import phaindcrd.presenceforge.ui.theme.clippedClickable
 
 private const val REPO_URL = "https://github.com/Phaindcrd/PresenceForge"
 private const val EASTER_EGG_TAPS = 7
@@ -35,7 +35,6 @@ private const val EASTER_EGG_TAPS = 7
 @Composable
 fun AboutSection() {
     val semantic = LocalPresenceColors.current
-    val reduced = LocalReducedMotion.current
     val context = LocalContext.current
     var tapCount by remember { mutableIntStateOf(0) }
     var easterEggUnlocked by remember { mutableStateOf(false) }
@@ -44,13 +43,15 @@ fun AboutSection() {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable {
+                .heightIn(min = 48.dp)
+                .clippedClickable(shape = RoundedCornerShape(12.dp), role = Role.Button) {
                     tapCount++
                     if (tapCount >= EASTER_EGG_TAPS) {
                         easterEggUnlocked = !easterEggUnlocked
                         tapCount = 0
                     }
-                },
+                }
+                .padding(horizontal = 4.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -65,24 +66,15 @@ fun AboutSection() {
         AboutRow(stringResource(R.string.about_package_label), BuildConfig.APPLICATION_ID)
         AboutRow(stringResource(R.string.about_author_label), "Phaindcrd")
 
-        AnimatedVisibility(visible = easterEggUnlocked) {
-            val glowAlpha = if (reduced) 0.9f else rememberInfiniteTransition(label = "egg")
-                .animateFloat(0.65f, 1f, infiniteRepeatable(tween(1100), RepeatMode.Reverse), label = "eggA").value
+        AnimatedVisibility(visible = easterEggUnlocked, enter = fadeIn() + expandVertically(), exit = fadeOut() + shrinkVertically()) {
             Surface(
-                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
+                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
                 shape = RoundedCornerShape(14.dp),
-                border = BorderStroke(
-                    1.dp,
-                    Brush.horizontalGradient(listOf(Color(0xFF3AD6E8).copy(alpha = glowAlpha), Color(0xFFF462B8).copy(alpha = glowAlpha)))
-                ),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.55f)),
                 modifier = Modifier.fillMaxWidth().padding(top = 10.dp)
             ) {
-                Row(
-                    modifier = Modifier.padding(12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = Color(0xFF3AD6E8), modifier = Modifier.alpha(glowAlpha))
+                Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                     Column(Modifier.weight(1f)) {
                         Text(stringResource(R.string.easter_egg_title), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelLarge)
                         Text(stringResource(R.string.easter_egg_body), style = MaterialTheme.typography.bodySmall, color = semantic.mutedText)
@@ -99,16 +91,13 @@ fun AboutSection() {
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 48.dp)
-                .clickable { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(REPO_URL))) } }
+                .clippedClickable(shape = RoundedCornerShape(12.dp), role = Role.Button) {
+                    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(REPO_URL))) }
+                }
+                .padding(horizontal = 4.dp)
         ) {
-            Text(
-                text = REPO_URL,
-                color = MaterialTheme.colorScheme.primary,
-                textDecoration = TextDecoration.Underline,
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.weight(1f)
-            )
-            Icon(Icons.Default.OpenInNew, contentDescription = stringResource(R.string.about_open_repo_cd), tint = MaterialTheme.colorScheme.primary)
+            Text(REPO_URL, color = MaterialTheme.colorScheme.primary, textDecoration = TextDecoration.Underline, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+            Icon(Icons.Rounded.OpenInNew, contentDescription = stringResource(R.string.about_open_repo_cd), tint = MaterialTheme.colorScheme.primary)
         }
     }
 }

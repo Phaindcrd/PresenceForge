@@ -26,15 +26,28 @@ data class StudioUiState(
     val activity: ActivityModel = ActivityModel(name = "PresenceForge", details = "Custom Rich Presence", state = "On Android"),
     val validation: ValidationResult = ValidationResult(),
     val keeper: KeeperSnapshot = KeeperSnapshot(),
-    val isToggling: Boolean = false,
+    val requestedEnabled: Boolean = false,
     val showMissingAppIdDialog: Boolean = false,
     val statusBanner: String? = null,
     val canUndo: Boolean = false,
     val canRedo: Boolean = false,
     val userPrefs: UserPrefs = UserPrefs()
 ) {
+    val isBusy: Boolean
+        get() = keeper.status == KeeperPublishStatus.CONNECTING ||
+            keeper.status == KeeperPublishStatus.PUBLISHING ||
+            keeper.status == KeeperPublishStatus.CLEARING
+
     val isRichPresenceOn: Boolean
-        get() = keeper.status == KeeperPublishStatus.LIVE || keeper.status == KeeperPublishStatus.PUBLISHING
+        get() = when (keeper.status) {
+            KeeperPublishStatus.LIVE,
+            KeeperPublishStatus.CONNECTING,
+            KeeperPublishStatus.PUBLISHING -> true
+            KeeperPublishStatus.CLEARING,
+            KeeperPublishStatus.OFF,
+            KeeperPublishStatus.PAUSED -> false
+            KeeperPublishStatus.ERROR -> keeper.requestedEnabled
+        }
 
     val hasUnpublishedEdits: Boolean
         get() = keeper.status == KeeperPublishStatus.LIVE && keeper.publishedActivity != null && keeper.publishedActivity != activity
@@ -53,7 +66,6 @@ class StudioViewModel @Inject constructor(
 
     private val undoStack = ArrayDeque<ActivityModel>()
     private val redoStack = ArrayDeque<ActivityModel>()
-    private var lastToggleAtMs = 0L
     private var restoredOnce = false
 
     init {
@@ -73,7 +85,7 @@ class StudioViewModel @Inject constructor(
                 _uiState.update {
                     it.copy(
                         keeper = snap,
-                        isToggling = snap.status == KeeperPublishStatus.PUBLISHING
+                        requestedEnabled = snap.requestedEnabled
                     )
                 }
             }
@@ -85,7 +97,8 @@ class StudioViewModel @Inject constructor(
         val upd = transform(cur)
         if (upd == cur) return
         if (undoStack.size >= 40) undoStack.removeFirst()
-        undoStack.addLast(cur); redoStack.clear()
+        undoStack.addLast(cur)
+        redoStack.clear()
         applyEdited(upd)
     }
 
@@ -98,8 +111,17 @@ class StudioViewModel @Inject constructor(
         _uiState.update { it.copy(showMissingAppIdDialog = false) }
     }
 
-    fun undo() { val p = undoStack.removeLastOrNull() ?: return; redoStack.addLast(_uiState.value.activity); applyEdited(p) }
-    fun redo() { val n = redoStack.removeLastOrNull() ?: return; undoStack.addLast(_uiState.value.activity); applyEdited(n) }
+    fun undo() {
+        val p = undoStack.removeLastOrNull() ?: return
+        redoStack.addLast(_uiState.value.activity)
+        applyEdited(p)
+    }
+
+    fun redo() {
+        val n = redoStack.removeLastOrNull() ?: return
+        undoStack.addLast(_uiState.value.activity)
+        applyEdited(n)
+    }
 
     private fun applyEdited(upd: ActivityModel) {
         _uiState.update {
@@ -112,31 +134,32 @@ class StudioViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Responsive toggle: never locks out turning OFF while connecting/publishing.
+     * Rapid On/Off/On sequences are serialized cleanly inside PresenceSessionController.
+     */
     fun onToggleRichPresence(enabled: Boolean) {
-        val now = System.currentTimeMillis()
-        if (now - lastToggleAtMs < 600L || _uiState.value.isToggling) return
-        lastToggleAtMs = now
         if (enabled) applyPresence() else clearPresence()
     }
 
     fun applyPresence() {
         val cur = _uiState.value
         if (!AppIdValidator.isConfigured(cur.userPrefs.appId)) {
-            _uiState.update { it.copy(showMissingAppIdDialog = true) }
+            _uiState.update { it.copy(showMissingAppIdDialog = true, requestedEnabled = false) }
             return
         }
         val v = ActivityValidator.validate(cur.activity)
         _uiState.update { it.copy(validation = v) }
         if (!v.isValid) {
-            _uiState.update { it.copy(statusBanner = v.errors.first()) }
+            _uiState.update { it.copy(statusBanner = v.errors.first(), requestedEnabled = false) }
             return
         }
-        _uiState.update { it.copy(isToggling = true, statusBanner = null) }
+        _uiState.update { it.copy(requestedEnabled = true, statusBanner = null) }
         PresenceKeeperService.startPublish(context, json.encodeToString(cur.activity))
     }
 
     fun clearPresence() {
-        _uiState.update { it.copy(statusBanner = null) }
+        _uiState.update { it.copy(requestedEnabled = false, statusBanner = null) }
         PresenceKeeperService.sendAction(context, PresenceKeeperService.ACTION_CLEAR)
     }
 
@@ -152,7 +175,7 @@ class StudioViewModel @Inject constructor(
                     updatedAt = now
                 )
             )
-            _uiState.update { it.copy(statusBanner = "Saved \"$clean\"") }
+            _uiState.update { it.copy(statusBanner = "Saved "$clean"") }
         }
     }
 
@@ -160,7 +183,7 @@ class StudioViewModel @Inject constructor(
         runCatching { json.decodeFromString<ActivityModel>(entity.activityJson) }
             .onSuccess { d ->
                 updateActivity { d }
-                _uiState.update { it.copy(statusBanner = "Loaded \"${entity.title}\"") }
+                _uiState.update { it.copy(statusBanner = "Loaded "${entity.title}"") }
             }
             .onFailure { e ->
                 _uiState.update { it.copy(statusBanner = "Load failed: ${e.message}") }

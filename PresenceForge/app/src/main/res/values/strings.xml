@@ -210,4 +210,23 @@
     <string name="lib_img_search_hint">Keyword (e.g. cyberpunk neon)</string>
     <string name="easter_egg_title">⚡ Forge Core Overclocked</string>
     <string name="easter_egg_body">Crafted with care by Phaindcrd. Thanks for exploring PresenceForge!</string>
+
+    <string name="fallback_username">your username</string>
+    <string name="preview_local_tag">Local</string>
+    <string name="status_publishing">Publishing…</string>
+    <string name="status_clearing">Clearing…</string>
+    <string name="settings_font_label">App Font</string>
+    <string name="lib_img_load_error">Image could not be loaded</string>
+    <string name="lib_img_local_note">Cropped 1024×1024 PNGs are saved locally for preview or upload to Discord Developer Portal.</string>
+    <string name="lib_img_empty">No saved images yet. Add an HTTPS URL, Discord asset key, or import a photo.</string>
+    <string name="lib_img_badge_url">HTTPS</string>
+    <string name="lib_img_badge_local">Local PNG</string>
+    <string name="lib_img_badge_key">Portal Key</string>
+    <string name="style_group_preview_title">Preview Typography</string>
+    <string name="style_group_preview_desc">Applies to your Local Preview card only (does not alter text sent to Discord).</string>
+    <string name="style_group_discord_title">Discord Text Transforms</string>
+    <string name="style_group_discord_desc">Safe text styles you can copy or apply directly to your Rich Presence name.</string>
+    <string name="style_active_badge">Selected</string>
+    <string name="style_use_in_studio">Use in Studio</string>
+    <string name="style_separators_title">Clean Text Separators</string>
 </resources>

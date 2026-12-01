@@ -16,6 +16,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -26,31 +27,63 @@ import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 object PresenceDesignTokens {
     val CornerSmall: Dp = 12.dp
-    val CornerMedium: Dp = 18.dp
+    val CornerMedium: Dp = 16.dp
     val CornerCard: Dp = 20.dp
     val SpaceSm: Dp = 8.dp
     val SpaceMd: Dp = 12.dp
     val SpaceLg: Dp = 16.dp
 }
 
-fun Modifier.smoothPressScale(pressedScale: Float = 0.97f): Modifier = composed {
+/**
+ * Observes a shared `MutableInteractionSource` so press-scale actually tracks the control's
+ * real pressed state instead of creating an isolated, unused interaction source.
+ */
+fun Modifier.smoothPressScale(
+    interactionSource: MutableInteractionSource,
+    pressedScale: Float = 0.98f
+): Modifier = composed {
     val reduced = LocalReducedMotion.current
     if (reduced) return@composed this
-    val interaction = remember { MutableInteractionSource() }
-    val pressed by interaction.collectIsPressedAsState()
+    val pressed by interactionSource.collectIsPressedAsState()
     val scale by animateFloatAsState(
         targetValue = if (pressed) pressedScale else 1f,
         animationSpec = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMedium),
         label = "pressScale"
     )
     this.graphicsLayer { scaleX = scale; scaleY = scale }
+}
+
+/**
+ * Shape-clipped clickable modifier that ensures the Material ripple always respects
+ * the visible rounded/circular boundary (preventing harsh rectangular/square flashes).
+ */
+fun Modifier.clippedClickable(
+    shape: Shape = RoundedCornerShape(PresenceDesignTokens.CornerSmall),
+    enabled: Boolean = true,
+    role: Role? = null,
+    onClick: () -> Unit
+): Modifier = composed {
+    val interactionSource = remember { MutableInteractionSource() }
+    this
+        .clip(shape)
+        .clickable(
+            interactionSource = interactionSource,
+            indication = ripple(bounded = true),
+            enabled = enabled,
+            role = role,
+            onClick = onClick
+        )
 }
 
 @Composable
@@ -65,7 +98,7 @@ fun ThemedCard(
         color = containerColor,
         shape = RoundedCornerShape(cornerDp.dp),
         border = BorderStroke(1.dp, colors.border),
-        tonalElevation = if (colors.isDark) 0.dp else 1.dp,
+        tonalElevation = 0.dp,
         shadowElevation = if (colors.isDark) 0.dp else 1.dp,
         modifier = modifier.fillMaxWidth()
     ) {
@@ -95,8 +128,8 @@ fun GlassSurface(
     val bgBrush = if (glassEnabled) {
         Brush.linearGradient(
             colors = listOf(
-                colors.cardSurface.copy(alpha = if (colors.isDark) 0.86f else 0.92f),
-                accent.copy(alpha = if (colors.isDark) 0.12f else 0.08f)
+                colors.cardSurface.copy(alpha = if (colors.isDark) 0.88f else 0.94f),
+                accent.copy(alpha = if (colors.isDark) 0.10f else 0.06f)
             )
         )
     } else {
@@ -105,7 +138,7 @@ fun GlassSurface(
 
     val borderBrush = Brush.linearGradient(
         colors = listOf(
-            if (glassEnabled) accent.copy(alpha = if (colors.isDark) 0.35f else 0.25f) else colors.border,
+            if (glassEnabled) accent.copy(alpha = if (colors.isDark) 0.30f else 0.22f) else colors.border,
             colors.border
         )
     )
@@ -114,7 +147,7 @@ fun GlassSurface(
         color = Color.Transparent,
         shape = shape,
         border = BorderStroke(1.dp, borderBrush),
-        tonalElevation = if (colors.isDark) 0.dp else 1.dp,
+        tonalElevation = 0.dp,
         modifier = modifier.fillMaxWidth()
     ) {
         Box(modifier = Modifier.fillMaxWidth().clip(shape)) {
@@ -139,27 +172,28 @@ fun PillSegmentRow(
     val colors = LocalPresenceColors.current
     val reduced = LocalReducedMotion.current
     val spec = if (reduced) snap<Color>() else spring<Color>(stiffness = Spring.StiffnessMedium)
+    val itemShape = RoundedCornerShape(16.dp)
 
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(22.dp))
+            .clip(RoundedCornerShape(20.dp))
             .background(colors.elevatedSurface)
             .padding(4.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         items.forEachIndexed { idx, label ->
-            val selected = idx == selectedIndex
-            val bg by animateColorAsState(if (selected) colors.pillActiveBg else Color.Transparent, spec, label = "pillBg")
-            val fg by animateColorAsState(if (selected) colors.pillActiveFg else colors.mutedText, spec, label = "pillFg")
+            val isSelected = idx == selectedIndex
+            val bg by animateColorAsState(if (isSelected) colors.pillActiveBg else Color.Transparent, spec, label = "pillBg")
+            val fg by animateColorAsState(if (isSelected) colors.pillActiveFg else colors.mutedText, spec, label = "pillFg")
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
                     .weight(1f)
-                    .heightIn(min = 38.dp)
-                    .clip(RoundedCornerShape(18.dp))
-                    .background(bg)
-                    .clickable { onSelect(idx) }
+                    .heightIn(min = 40.dp)
+                    .background(bg, itemShape)
+                    .semantics { selected = isSelected }
+                    .clippedClickable(shape = itemShape, role = Role.Tab) { onSelect(idx) }
                     .padding(horizontal = 6.dp)
             ) {
                 Text(

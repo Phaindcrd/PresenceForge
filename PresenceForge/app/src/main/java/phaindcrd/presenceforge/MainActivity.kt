@@ -11,9 +11,11 @@ import dagger.hilt.android.AndroidEntryPoint
 import phaindcrd.presenceforge.data.prefs.AppPreferences
 import phaindcrd.presenceforge.data.prefs.UserPrefs
 import phaindcrd.presenceforge.engine.DiscordSdkAndroidBridge
+import phaindcrd.presenceforge.service.KeeperPublishStatus
 import phaindcrd.presenceforge.service.PresenceKeeperService
 import phaindcrd.presenceforge.ui.PresenceForgeNavHost
 import phaindcrd.presenceforge.ui.theme.AppColorTheme
+import phaindcrd.presenceforge.ui.theme.AppFontFamily
 import phaindcrd.presenceforge.ui.theme.PresenceForgeTheme
 import phaindcrd.presenceforge.ui.theme.ThemeMode
 import phaindcrd.presenceforge.ui.util.DisplayRefreshHelper
@@ -36,7 +38,8 @@ class MainActivity : AppCompatActivity() {
             }
             PresenceForgeTheme(
                 themeMode = ThemeMode.fromKey(prefs.themeModeKey),
-                colorTheme = AppColorTheme.fromKey(prefs.colorThemeKey)
+                colorTheme = AppColorTheme.fromKey(prefs.colorThemeKey),
+                fontFamily = AppFontFamily.fromKey(prefs.fontFamilyKey)
             ) {
                 PresenceForgeNavHost()
             }
@@ -47,7 +50,7 @@ class MainActivity : AppCompatActivity() {
         super.onResume()
         DiscordSdkAndroidBridge.attachActivity(this)
         val snap = PresenceKeeperService.snapshot.value
-        if (snap.running && !snap.paused) {
+        if (snap.running && !snap.paused && snap.status != KeeperPublishStatus.LIVE) {
             PresenceKeeperService.sendAction(this, PresenceKeeperService.ACTION_FOREGROUND_SYNC)
         }
     }

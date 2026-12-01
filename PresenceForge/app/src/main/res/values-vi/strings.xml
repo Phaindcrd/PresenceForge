@@ -1,0 +1,179 @@
+<resources>
+    <string name="app_name">PresenceForge</string>
+
+    <!-- Điều hướng -->
+    <string name="nav_studio">Studio</string>
+    <string name="nav_library">Thư viện</string>
+    <string name="nav_settings">Cài đặt</string>
+
+    <!-- Kết nối & Hiển thị -->
+    <string name="toggle_show_presence">Hiển thị Rich Presence</string>
+    <string name="status_disconnected">Chưa kết nối · Đang tắt</string>
+    <string name="status_connecting">Đang kết nối với Discord…</string>
+    <string name="status_connected">Đã kết nối với Discord</string>
+    <string name="status_connected_simulated">Đã kết nối (Chế độ mô phỏng)</string>
+    <string name="status_paused">Đang tạm dừng</string>
+    <string name="status_error_prefix">Lỗi: %1$s</string>
+    <string name="connected_account_label">Tài khoản Discord: %1$s</string>
+    <string name="connected_account_unavailable">Đã kết nối qua RPC cục bộ (Discord SDK không trả về username trong phiên này)</string>
+
+    <!-- Bản xem trước -->
+    <string name="preview_approx_label">Bản xem trước gần đúng</string>
+    <string name="preview_tab_popout">Hồ sơ</string>
+    <string name="preview_tab_member">Thành viên</string>
+    <string name="preview_tab_dm">Bạn bè / DM</string>
+    <string name="preview_badge_live">ĐANG PHÁT</string>
+    <string name="preview_badge_edited">CHƯA LƯU</string>
+    <string name="preview_badge_draft">XEM TRƯỚC</string>
+    <string name="preview_empty_hint">Nhập Tên hoặc Chi tiết bên dưới để xem trước hoạt động</string>
+    <string name="preview_expand_cd">Mở rộng bản xem trước</string>
+    <string name="preview_collapse_cd">Thu gọn bản xem trước</string>
+    <string name="preview_toggle_mode_cd">Chuyển giao diện sáng hoặc tối cho bản xem trước</string>
+
+    <!-- Thao tác Studio -->
+    <string name="action_apply">Áp dụng lên Discord</string>
+    <string name="action_applying">Đang gửi…</string>
+    <string name="action_update_live">Cập nhật Presence đang phát</string>
+    <string name="action_resend_live">Đang phát · Gửi lại Discord</string>
+    <string name="action_retry">Lỗi · Thử lại</string>
+    <string name="action_save_preset">Lưu Preset</string>
+    <string name="action_reset">Đặt lại</string>
+    <string name="action_undo">Hoàn tác</string>
+    <string name="action_redo">Làm lại</string>
+    <string name="action_cancel">Hủy</string>
+    <string name="action_save">Lưu</string>
+    <string name="action_close">Đóng</string>
+    <string name="action_ok">Đồng ý</string>
+    <string name="action_delete">Xóa</string>
+
+    <!-- Nhóm trường Studio -->
+    <string name="section_core">Hoạt động &amp; Nội dung chính</string>
+    <string name="section_artwork">Hình ảnh &amp; Artwork</string>
+    <string name="section_links_buttons">Liên kết &amp; Nút bấm (Tối đa 2)</string>
+    <string name="section_timer">Bộ đếm thời gian</string>
+    <string name="section_party">Nhóm (Party) &amp; Quyền riêng tư</string>
+
+    <!-- Trường nhập & Gợi ý Studio -->
+    <string name="label_supported_types">Loại hoạt động được hỗ trợ</string>
+    <string name="label_experimental_types">Loại SDK thử nghiệm (có giới hạn)</string>
+    <string name="hint_experimental_warning">Lưu ý: Discord Social SDK không có trường stream_url cho Streaming, còn Custom/Hang qua RPC không phải Custom Status tài khoản hay Voice Hang Status của Discord.</string>
+    <string name="label_status_source">Nguồn hiển thị dòng trạng thái (danh sách thành viên)</string>
+    <string name="field_name">Tên hoạt động (ghi đè dòng tiêu đề)</string>
+    <string name="field_details">Chi tiết — Details (dòng 2, 2–128 ký tự)</string>
+    <string name="field_state">Trạng thái — State (dòng 3, 2–128 ký tự)</string>
+    <string name="field_details_url">URL khi bấm vào Chi tiết (https://)</string>
+    <string name="field_state_url">URL khi bấm vào Trạng thái (https://)</string>
+    <string name="hint_artwork">Dùng Asset Key chữ thường từ Discord Developer Portal HOẶC URL ảnh/GIF công khai (https://). Icon/Cover mặc định của App được cấu hình trong Discord Developer Portal.</string>
+    <string name="field_large_image">Ảnh lớn — Large Image (ảnh vuông chính)</string>
+    <string name="field_large_text">Chú thích ảnh lớn (hiển thị khi di chuột)</string>
+    <string name="field_large_url">URL khi bấm vào ảnh lớn (https://)</string>
+    <string name="field_small_image">Ảnh nhỏ — Small Image (huy hiệu góc)</string>
+    <string name="field_small_text">Chú thích ảnh nhỏ (hiển thị khi di chuột)</string>
+    <string name="field_small_url">URL khi bấm vào ảnh nhỏ (https://)</string>
+    <string name="field_invite_cover">Ảnh bìa lời mời (chỉ dùng cho Game Invite)</string>
+    <string name="hint_buttons_other_users">Nút bấm chỉ hiển thị với người khác — hãy kiểm tra bằng tài khoản Discord thứ hai.</string>
+    <string name="field_btn1_label">Nhãn nút 1 (1–32 ký tự)</string>
+    <string name="field_btn1_url">URL nút 1 (https://)</string>
+    <string name="field_btn2_label">Nhãn nút 2 (1–32 ký tự)</string>
+    <string name="field_btn2_url">URL nút 2 (https://)</string>
+    <string name="field_duration_min">Thời lượng (phút)</string>
+    <string name="field_start_epoch">Mốc bắt đầu Unix Epoch (giây)</string>
+    <string name="field_end_epoch">Mốc kết thúc Unix Epoch (giây)</string>
+    <string name="field_party_cur">Hiện tại</string>
+    <string name="field_party_max">Tối đa</string>
+
+    <!-- Hộp thoại -->
+    <string name="save_dialog_title">Lưu thành Preset</string>
+    <string name="save_dialog_hint">Tên preset</string>
+    <string name="reset_dialog_title">Đặt lại trình chỉnh sửa?</string>
+    <string name="reset_dialog_body">Thao tác này sẽ xóa các ô đang nhập. Preset đã lưu và trạng thái đang phát trên Discord sẽ không bị ảnh hưởng cho tới khi bạn bấm Áp dụng.</string>
+
+    <!-- Thư viện -->
+    <string name="lib_tab_presets">Preset</string>
+    <string name="lib_tab_templates">Mẫu sẵn</string>
+    <string name="lib_tab_images">Hình ảnh</string>
+    <string name="lib_tab_style">Kiểu chữ</string>
+    <string name="lib_search_hint">Tìm kiếm preset hoặc thẻ</string>
+    <string name="lib_favorites">Yêu thích</string>
+    <string name="lib_export_json">Xuất JSON</string>
+    <string name="lib_import_json">Nhập JSON</string>
+    <string name="lib_empty_presets">Chưa có preset nào. Hãy lưu từ Studio hoặc chọn từ Mẫu sẵn.</string>
+    <string name="lib_load">Tải lên</string>
+    <string name="lib_share">Chia sẻ</string>
+    <string name="lib_use">Dùng mẫu</string>
+    <string name="lib_qr_title">Mã QR Preset</string>
+    <string name="lib_import_title">Nhập Preset từ JSON</string>
+    <string name="lib_import_hint">Dán chuỗi JSON đã xuất</string>
+    <string name="lib_img_header">URL ảnh (PNG/JPG/GIF/WebP/AVIF) hoặc Asset Key</string>
+    <string name="lib_img_label">Tên gợi nhớ</string>
+    <string name="lib_img_value">URL https:// hoặc asset key</string>
+    <string name="lib_img_gh_raw">Tự đổi link GitHub blob sang raw</string>
+    <string name="lib_img_validate">Kiểm tra URL</string>
+    <string name="lib_img_checking">Đang kiểm tra…</string>
+    <string name="lib_img_crop_title">Cắt ảnh 1:1 (PNG 1024×1024)</string>
+    <string name="lib_img_crop_btn">Chọn &amp; Cắt ảnh</string>
+    <string name="lib_img_set_large">Ảnh lớn</string>
+    <string name="lib_img_set_small">Ảnh nhỏ</string>
+    <string name="lib_style_hint">Nhập văn bản cần tạo kiểu (bấm Sao chép)</string>
+    <string name="lib_copy">Sao chép</string>
+
+    <!-- Cài đặt -->
+    <string name="settings_title">Cài đặt</string>
+    <string name="settings_sdk_section">Discord Social SDK</string>
+    <string name="settings_app_id">Discord Application ID</string>
+    <string name="settings_save_app_id">Lưu Application ID</string>
+    <string name="settings_use_real_sdk">Dùng SDK thật (AAR: %1$s)</string>
+    <string name="settings_appearance_section">Giao diện &amp; Hiển thị</string>
+    <string name="settings_theme_label">Chế độ sáng / tối (Theme)</string>
+    <string name="settings_theme_system">Theo hệ thống</string>
+    <string name="settings_theme_dark">Tối (Dark)</string>
+    <string name="settings_theme_light">Sáng (Light)</string>
+    <string name="settings_color_theme_label">Bảng màu (Color Theme)</string>
+    <string name="settings_language_label">Ngôn ngữ (Language)</string>
+    <string name="settings_refresh_rate_label">Tần số quét (Refresh Rate)</string>
+    <string name="settings_refresh_auto">Tự động (Tối đa: %1$s Hz)</string>
+    <string name="settings_refresh_hz">%1$d Hz</string>
+    <string name="settings_refresh_helper">Màn hình hỗ trợ: %1$s Hz</string>
+    <string name="settings_extras_section">Công cụ phụ (Tùy chọn)</string>
+    <string name="settings_open_auto">Tự động hóa</string>
+    <string name="settings_open_quests">Theo dõi Quest ngoại tuyến</string>
+    <string name="settings_data_section">Dữ liệu &amp; Quyền riêng tư</string>
+    <string name="settings_backup_json">Sao lưu JSON</string>
+    <string name="settings_restore_json">Khôi phục JSON</string>
+    <string name="settings_privacy_btn">Chính sách riêng tư trên thiết bị</string>
+    <string name="settings_restore_title">Khôi phục bản sao lưu JSON</string>
+    <string name="settings_privacy_title">Cam kết quyền riêng tư</string>
+    <string name="settings_privacy_body">• Lưu trữ 100% trên thiết bị, không thu thập dữ liệu phân tích.\n• Chỉ sử dụng Discord Social SDK RPC chính thức qua Application ID của bạn.\n• Không bao giờ yêu cầu, lưu trữ hay ghi log token hoặc mật khẩu Discord.</string>
+    <string name="settings_app_id_saved">Đã lưu Application ID</string>
+
+    <!-- Kiểm tra hệ thống & Giới thiệu -->
+    <string name="health_title">Kiểm tra hệ thống &amp; Tương thích</string>
+    <string name="health_discord_app">Ứng dụng Discord (com.discord)</string>
+    <string name="health_sdk_aar">Thư viện Discord Social SDK AAR</string>
+    <string name="health_sdk_attached">Gắn Activity cho SDK</string>
+    <string name="health_app_id">Application ID</string>
+    <string name="health_keeper">Trạng thái dịch vụ nền</string>
+    <string name="health_battery">Tối ưu hóa pin</string>
+    <string name="health_installed">Đã cài (%1$s)</string>
+    <string name="health_missing">Chưa cài</string>
+    <string name="health_bundled">Đã tích hợp</string>
+    <string name="health_fake_mode">Chưa có (Mô phỏng)</string>
+    <string name="health_yes">Có</string>
+    <string name="health_no">Chưa</string>
+    <string name="health_not_set">Chưa thiết lập</string>
+    <string name="health_unrestricted">Không hạn chế</string>
+    <string name="health_optimized">Đang tối ưu hóa</string>
+    <string name="health_account_guide">Nếu một tài khoản Discord hoạt động còn tài khoản khác không hiện:\n1. Mở Discord → Cài đặt → Quyền riêng tư hoạt động → bật \"Chia sẻ hoạt động của tôi\".\n2. Đảm bảo trạng thái Discord là Online/Idle/DND (Ẩn/Invisible sẽ ẩn Rich Presence).\n3. Cập nhật ứng dụng Discord Android và đăng nhập đúng tài khoản.\n4. Nút bấm chỉ hiển thị với người khác — kiểm tra bằng tài khoản thứ hai.</string>
+    <string name="health_restore_boot">Khôi phục trạng thái khi khởi động máy</string>
+    <string name="health_btn_notifs">Thông báo</string>
+    <string name="health_btn_battery">Pin</string>
+    <string name="health_btn_logs">Xuất Log</string>
+
+    <string name="about_title">Giới thiệu PresenceForge</string>
+    <string name="about_desc">PresenceForge giúp bạn thiết kế, xem trước và phát Discord Rich Presence tùy chỉnh ngay trên Android thông qua giao thức RPC cục bộ chính thức của Discord Social SDK.</string>
+    <string name="about_app_label">Ứng dụng</string>
+    <string name="about_version_label">Phiên bản</string>
+    <string name="about_package_label">Mã gói (Package ID)</string>
+    <string name="about_author_label">Tác giả</string>
+    <string name="about_open_repo_cd">Mở kho mã nguồn GitHub</string>
+</resources>

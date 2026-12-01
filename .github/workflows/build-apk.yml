@@ -4,12 +4,13 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - 'PresenceForge.zip'
+      - 'PresenceForge/PresenceForge/**'
       - '.github/workflows/build-apk.yml'
 
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -20,23 +21,27 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Gradle 8.9
+      - name: Set up Gradle 8.10.2
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.9'
+          gradle-version: '8.10.2'
 
-      - name: Extract project
+      - name: Verify source files
+        working-directory: PresenceForge/PresenceForge
         run: |
-          unzip -q PresenceForge.zip -d extracted
-          test -f extracted/PresenceForge/PresenceForge/settings.gradle.kts
+          test -f settings.gradle.kts
+          test -f app/build.gradle.kts
+          test -f engine/build.gradle.kts
+          test -f discord_sdk/build.gradle.kts
+          test -f engine/libs/discord_partner_sdk.aar
 
       - name: Build debug APK
-        working-directory: extracted/PresenceForge/PresenceForge
+        working-directory: PresenceForge/PresenceForge
         run: gradle assembleDebug --no-daemon
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: PresenceForge-debug-apk
-          path: extracted/PresenceForge/PresenceForge/app/build/outputs/apk/debug/*.apk
+          path: PresenceForge/PresenceForge/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error

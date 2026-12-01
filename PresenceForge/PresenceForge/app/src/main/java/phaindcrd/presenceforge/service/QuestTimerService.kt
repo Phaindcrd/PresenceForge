@@ -1,0 +1,123 @@
+package phaindcrd.presenceforge.service
+
+import android.app.*
+import android.content.Context
+import android.content.Intent
+import android.content.pm.ServiceInfo
+import android.os.Build
+import android.os.IBinder
+import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
+import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import phaindcrd.presenceforge.MainActivity
+import phaindcrd.presenceforge.data.db.QuestDao
+import phaindcrd.presenceforge.data.db.QuestStatus
+import javax.inject.Inject
+
+data class ActiveQuestTimer(val questId: Long = -1L, val title: String = "", val elapsedSec: Long = 0L, val targetSec: Long = 900L, val paused: Boolean = false)
+
+@AndroidEntryPoint
+class QuestTimerService : Service() {
+    @Inject lateinit var questDao: QuestDao
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private var tickJob: Job? = null
+
+    override fun onCreate() { super.onCreate(); ensureChannel() }
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        when (intent?.action) {
+            ACTION_START -> {
+                val id = intent.getLongExtra(EXTRA_QUEST_ID, -1L)
+                if (id > 0L) { promote(); startForQuest(id) }
+            }
+            ACTION_TOGGLE_PAUSE -> {
+                val c = _timer.value
+                if (c.questId > 0L) { _timer.value = c.copy(paused = !c.paused); notifyState() }
+            }
+            ACTION_STOP -> { tickJob?.cancel(); _timer.value = ActiveQuestTimer(); stopForeground(STOP_FOREGROUND_REMOVE); stopSelf() }
+        }
+        return START_NOT_STICKY
+    }
+
+    private fun startForQuest(questId: Long) {
+        tickJob?.cancel()
+        tickJob = scope.launch {
+            val q = questDao.getById(questId) ?: return@launch
+            val target = q.requiredMin.coerceAtLeast(1) * 60L
+            var elapsed = q.loggedSec
+            _timer.value = ActiveQuestTimer(q.id, q.title, elapsed, target, false)
+            if (q.status == QuestStatus.TODO.name) questDao.updateStatus(q.id, QuestStatus.DOING.name)
+            notifyState()
+            while (isActive) {
+                delay(1000L)
+                val st = _timer.value
+                if (st.questId != questId) break
+                if (!st.paused) {
+                    elapsed++
+                    val done = elapsed >= target
+                    _timer.value = st.copy(elapsedSec = elapsed)
+                    if (elapsed % 5L == 0L || done) questDao.updateProgress(questId, elapsed, if (done) QuestStatus.DONE.name else QuestStatus.DOING.name)
+                    notifyState()
+                    if (done) break
+                }
+            }
+        }
+    }
+
+    private fun promote() {
+        val n = buildNotification(_timer.value)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) startForeground(NOTIF_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+        else startForeground(NOTIF_ID, n)
+    }
+
+    private fun notifyState() { getSystemService(NotificationManager::class.java)?.notify(NOTIF_ID, buildNotification(_timer.value)) }
+
+    private fun buildNotification(t: ActiveQuestTimer): Notification {
+        val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
+        val pausePi = PendingIntent.getService(this, 11, Intent(this, QuestTimerService::class.java).setAction(ACTION_TOGGLE_PAUSE), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        val stopPi = PendingIntent.getService(this, 12, Intent(this, QuestTimerService::class.java).setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        val rem = (t.targetSec - t.elapsedSec).coerceAtLeast(0L)
+        return NotificationCompat.Builder(this, CHANNEL_ID)
+            .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+            .setContentTitle("Quest Timer · ${t.title.ifBlank { "Session" }}")
+            .setContentText(if (rem == 0L) "Goal reached!" else "${rem / 60}m ${rem % 60}s left" + if (t.paused) " (Paused)" else "")
+            .setOngoing(true).setContentIntent(open)
+            .addAction(0, if (t.paused) "Resume" else "Pause", pausePi)
+            .addAction(0, "Stop", stopPi)
+            .build()
+    }
+
+    private fun ensureChannel() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            getSystemService(NotificationManager::class.java)?.createNotificationChannel(
+                NotificationChannel(CHANNEL_ID, "Quest Session Timer", NotificationManager.IMPORTANCE_LOW)
+            )
+        }
+    }
+
+    override fun onDestroy() { scope.cancel(); _timer.value = ActiveQuestTimer(); super.onDestroy() }
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    companion object {
+        private const val CHANNEL_ID = "presenceforge_quest_timer"
+        private const val NOTIF_ID = 1002
+        const val ACTION_START = "phaindcrd.presenceforge.quest.START"
+        const val ACTION_TOGGLE_PAUSE = "phaindcrd.presenceforge.quest.TOGGLE_PAUSE"
+        const val ACTION_STOP = "phaindcrd.presenceforge.quest.STOP"
+        const val EXTRA_QUEST_ID = "extra_quest_id"
+        private val _timer = MutableStateFlow(ActiveQuestTimer())
+        val timer: StateFlow<ActiveQuestTimer> = _timer.asStateFlow()
+
+        fun start(context: Context, questId: Long) {
+            runCatching { ContextCompat.startForegroundService(context, Intent(context, QuestTimerService::class.java).setAction(ACTION_START).putExtra(EXTRA_QUEST_ID, questId)) }
+        }
+        fun togglePause(context: Context) {
+            runCatching { ContextCompat.startForegroundService(context, Intent(context, QuestTimerService::class.java).setAction(ACTION_TOGGLE_PAUSE)) }
+        }
+        fun stop(context: Context) { context.startService(Intent(context, QuestTimerService::class.java).setAction(ACTION_STOP)) }
+    }
+}

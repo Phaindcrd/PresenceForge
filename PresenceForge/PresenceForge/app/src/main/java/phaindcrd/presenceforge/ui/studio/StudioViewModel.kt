@@ -1,0 +1,163 @@
+package phaindcrd.presenceforge.ui.studio
+
+import android.content.Context
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.launch
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+import phaindcrd.presenceforge.data.db.PresetDao
+import phaindcrd.presenceforge.data.db.PresetEntity
+import phaindcrd.presenceforge.data.prefs.AppPreferences
+import phaindcrd.presenceforge.data.prefs.UserPrefs
+import phaindcrd.presenceforge.domain.ActivityValidator
+import phaindcrd.presenceforge.domain.ValidationResult
+import phaindcrd.presenceforge.engine.ActivityModel
+import phaindcrd.presenceforge.service.KeeperPublishStatus
+import phaindcrd.presenceforge.service.KeeperSnapshot
+import phaindcrd.presenceforge.service.PresenceKeeperService
+import javax.inject.Inject
+
+data class StudioUiState(
+    val activity: ActivityModel = ActivityModel(name = "PresenceForge", details = "Custom Rich Presence", state = "On Android"),
+    val validation: ValidationResult = ValidationResult(),
+    val keeper: KeeperSnapshot = KeeperSnapshot(),
+    val isToggling: Boolean = false,
+    val statusBanner: String? = null,
+    val canUndo: Boolean = false,
+    val canRedo: Boolean = false,
+    val userPrefs: UserPrefs = UserPrefs()
+) {
+    val isRichPresenceOn: Boolean
+        get() = keeper.status == KeeperPublishStatus.LIVE || keeper.status == KeeperPublishStatus.PUBLISHING
+
+    val hasUnpublishedEdits: Boolean
+        get() = keeper.status == KeeperPublishStatus.LIVE && keeper.publishedActivity != null && keeper.publishedActivity != activity
+}
+
+@HiltViewModel
+class StudioViewModel @Inject constructor(
+    @ApplicationContext private val context: Context,
+    private val presetDao: PresetDao,
+    private val appPreferences: AppPreferences,
+    private val json: Json
+) : ViewModel() {
+
+    private val _uiState = MutableStateFlow(StudioUiState())
+    val uiState: StateFlow<StudioUiState> = _uiState.asStateFlow()
+
+    private val undoStack = ArrayDeque<ActivityModel>()
+    private val redoStack = ArrayDeque<ActivityModel>()
+    private var lastToggleAtMs = 0L
+    private var restoredOnce = false
+
+    init {
+        viewModelScope.launch {
+            appPreferences.prefs.collect { p ->
+                _uiState.update { state ->
+                    val act = if (!restoredOnce && p.lastActivityJson.isNotBlank()) {
+                        restoredOnce = true
+                        runCatching { json.decodeFromString<ActivityModel>(p.lastActivityJson) }.getOrDefault(state.activity)
+                    } else state.activity
+                    state.copy(userPrefs = p, activity = act, validation = ActivityValidator.validate(act))
+                }
+            }
+        }
+        viewModelScope.launch {
+            PresenceKeeperService.snapshot.collect { snap ->
+                _uiState.update {
+                    it.copy(
+                        keeper = snap,
+                        isToggling = snap.status == KeeperPublishStatus.PUBLISHING
+                    )
+                }
+            }
+        }
+    }
+
+    fun updateActivity(transform: (ActivityModel) -> ActivityModel) {
+        val cur = _uiState.value.activity
+        val upd = transform(cur)
+        if (upd == cur) return
+        if (undoStack.size >= 40) undoStack.removeFirst()
+        undoStack.addLast(cur); redoStack.clear()
+        applyEdited(upd)
+    }
+
+    fun resetActivity() {
+        updateActivity { ActivityModel() }
+        _uiState.update { it.copy(statusBanner = "Editor reset to blank") }
+    }
+
+    fun undo() { val p = undoStack.removeLastOrNull() ?: return; redoStack.addLast(_uiState.value.activity); applyEdited(p) }
+    fun redo() { val n = redoStack.removeLastOrNull() ?: return; undoStack.addLast(_uiState.value.activity); applyEdited(n) }
+
+    private fun applyEdited(upd: ActivityModel) {
+        _uiState.update {
+            it.copy(
+                activity = upd,
+                validation = ActivityValidator.validate(upd),
+                canUndo = undoStack.isNotEmpty(),
+                canRedo = redoStack.isNotEmpty()
+            )
+        }
+    }
+
+    fun onToggleRichPresence(enabled: Boolean) {
+        val now = System.currentTimeMillis()
+        if (now - lastToggleAtMs < 600L || _uiState.value.isToggling) return
+        lastToggleAtMs = now
+        if (enabled) applyPresence() else clearPresence()
+    }
+
+    fun applyPresence() {
+        val cur = _uiState.value
+        val v = ActivityValidator.validate(cur.activity)
+        _uiState.update { it.copy(validation = v) }
+        if (!v.isValid) {
+            _uiState.update { it.copy(statusBanner = v.errors.first()) }
+            return
+        }
+        if (cur.userPrefs.appId <= 0L) {
+            _uiState.update { it.copy(statusBanner = "Set your Discord Application ID in Settings first.") }
+            return
+        }
+        _uiState.update { it.copy(isToggling = true, statusBanner = null) }
+        PresenceKeeperService.startPublish(context, json.encodeToString(cur.activity))
+    }
+
+    fun clearPresence() {
+        _uiState.update { it.copy(statusBanner = null) }
+        PresenceKeeperService.sendAction(context, PresenceKeeperService.ACTION_CLEAR)
+    }
+
+    fun saveAsPreset(title: String) {
+        val clean = title.trim().ifEmpty { _uiState.value.activity.name.ifBlank { "Untitled Preset" } }
+        viewModelScope.launch {
+            val now = System.currentTimeMillis()
+            presetDao.upsert(
+                PresetEntity(
+                    title = clean,
+                    activityJson = json.encodeToString(_uiState.value.activity),
+                    createdAt = now,
+                    updatedAt = now
+                )
+            )
+            _uiState.update { it.copy(statusBanner = "Saved \"$clean\" to Presets") }
+        }
+    }
+
+    fun loadPreset(entity: PresetEntity) {
+        runCatching { json.decodeFromString<ActivityModel>(entity.activityJson) }
+            .onSuccess { d ->
+                updateActivity { d }
+                _uiState.update { it.copy(statusBanner = "Loaded \"${entity.title}\"") }
+            }
+            .onFailure { e ->
+                _uiState.update { it.copy(statusBanner = "Load failed: ${e.message}") }
+            }
+    }
+}

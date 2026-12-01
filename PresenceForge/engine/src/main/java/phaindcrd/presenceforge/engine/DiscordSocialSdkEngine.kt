@@ -66,7 +66,7 @@ class DiscordSocialSdkEngine : PresenceEngine {
                 a.largeImage, a.largeText, a.largeUrl,
                 a.smallImage, a.smallText, a.smallUrl, a.inviteCoverImage,
                 b1?.label.orEmpty(), b1?.url.orEmpty(), b2?.label.orEmpty(), b2?.url.orEmpty(),
-                a.partyCur ?: 0, a.partyMax ?: 0, a.partyPrivacy.sdkOrdinal
+                a.partyId.trim().ifEmpty { "pf_party" }, a.partyCur ?: 0, a.partyMax ?: 0, a.partyPrivacy.sdkOrdinal
             )
             val parsed = parse(raw)
             when (parsed) {

@@ -247,7 +247,7 @@ Java_phaindcrd_presenceforge_engine_NativeDiscordBridge_nativePublish(
     jstring state, jstring stateUrl, jint statusDisplayOrdinal, jlong startEpochSec, jlong endEpochSec,
     jstring largeImage, jstring largeText, jstring largeUrl, jstring smallImage, jstring smallText,
     jstring smallUrl, jstring inviteCoverImage, jstring btn1Label, jstring btn1Url,
-    jstring btn2Label, jstring btn2Url, jint partyCur, jint partyMax, jint partyPrivacyOrdinal
+    jstring btn2Label, jstring btn2Url, jstring partyId, jint partyCur, jint partyMax, jint partyPrivacyOrdinal
 ) {
     discordpp::Activity activity;
     activity.SetType(toSdkActivityType(typeOrdinal));
@@ -320,7 +320,8 @@ Java_phaindcrd_presenceforge_engine_NativeDiscordBridge_nativePublish(
 
     if (partyCur > 0 && partyMax >= partyCur) {
         discordpp::ActivityParty party;
-        party.SetId("pf_party");
+        const std::string sPartyId = jstringToStdString(env, partyId);
+        party.SetId(sPartyId.empty() ? "pf_party" : sPartyId);
         party.SetCurrentSize(partyCur);
         party.SetMaxSize(partyMax);
         party.SetPrivacy(toSdkPartyPrivacy(partyPrivacyOrdinal));

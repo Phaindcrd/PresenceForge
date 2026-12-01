@@ -1,6 +1,7 @@
 package phaindcrd.presenceforge.ui.settings
 
 import android.content.Context
+import android.net.Uri
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.ViewModel
@@ -9,14 +10,18 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
-import phaindcrd.presenceforge.R
-import phaindcrd.presenceforge.data.prefs.AppPreferences
-import phaindcrd.presenceforge.data.prefs.UserPrefs
+import phaindcrd.presenceforge.data.prefs.*
+import phaindcrd.presenceforge.domain.AppIdValidation
+import phaindcrd.presenceforge.domain.AppIdValidator
 import phaindcrd.presenceforge.domain.FullBackupManager
 import phaindcrd.presenceforge.domain.PresetTransfer
+import phaindcrd.presenceforge.service.KeeperPublishStatus
+import phaindcrd.presenceforge.service.PresenceKeeperService
 import phaindcrd.presenceforge.ui.theme.AppColorTheme
 import phaindcrd.presenceforge.ui.theme.ThemeMode
 import javax.inject.Inject
+
+enum class AppIdSaveState { IDLE, SAVED, UNSAVED, ERROR }
 
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
@@ -25,12 +30,44 @@ class SettingsViewModel @Inject constructor(
     private val backupManager: FullBackupManager
 ) : ViewModel() {
     val prefs: StateFlow<UserPrefs> = appPreferences.prefs.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), UserPrefs())
+
+    private val _saveState = MutableStateFlow(AppIdSaveState.IDLE)
+    val saveState: StateFlow<AppIdSaveState> = _saveState.asStateFlow()
+
     private val _message = MutableStateFlow<String?>(null)
     val message: StateFlow<String?> = _message.asStateFlow()
 
+    fun onAppIdEdited(currentInput: String) {
+        val persisted = prefs.value.appId
+        val persistedStr = if (persisted > 0L) persisted.toString() else ""
+        _saveState.value = if (currentInput.trim() == persistedStr && persisted > 0L) {
+            AppIdSaveState.SAVED
+        } else {
+            AppIdSaveState.UNSAVED
+        }
+    }
+
     fun saveAppId(raw: String) = viewModelScope.launch {
-        appPreferences.setAppId(raw.filter { it.isDigit() }.toLongOrNull() ?: 0L)
-        _message.value = context.getString(R.string.settings_app_id_saved)
+        when (val check = AppIdValidator.validate(raw)) {
+            is AppIdValidation.Valid -> {
+                val previous = prefs.value.appId
+                appPreferences.setAppId(check.id)
+                _saveState.value = AppIdSaveState.SAVED
+                if (previous != check.id && PresenceKeeperService.snapshot.value.status == KeeperPublishStatus.LIVE) {
+                    PresenceKeeperService.sendAction(context, PresenceKeeperService.ACTION_FOREGROUND_SYNC)
+                }
+            }
+            AppIdValidation.Empty -> {
+                appPreferences.setAppId(0L)
+                _saveState.value = AppIdSaveState.IDLE
+                if (PresenceKeeperService.snapshot.value.running) {
+                    PresenceKeeperService.sendAction(context, PresenceKeeperService.ACTION_CLEAR)
+                }
+            }
+            AppIdValidation.InvalidFormat -> {
+                _saveState.value = AppIdSaveState.ERROR
+            }
+        }
     }
 
     fun setUseRealSdk(useReal: Boolean) = viewModelScope.launch { appPreferences.setUseRealSdk(useReal) }
@@ -43,6 +80,20 @@ class SettingsViewModel @Inject constructor(
         appPreferences.setLanguageTag(tag)
         AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag))
     }
+
+    fun setPreviewScalePct(pct: Int) = viewModelScope.launch { appPreferences.updateCustomization { it.copy(previewScalePct = pct) } }
+    fun setCardCornerDp(dp: Int) = viewModelScope.launch { appPreferences.updateCustomization { it.copy(cardCornerDp = dp) } }
+    fun setGlassEnabled(enabled: Boolean) = viewModelScope.launch { appPreferences.updateCustomization { it.copy(glassEnabled = enabled) } }
+    fun setPreviewDensity(d: PreviewDensity) = viewModelScope.launch { appPreferences.updateCustomization { it.copy(density = d) } }
+    fun setLocalCoverOverlayPct(pct: Int) = viewModelScope.launch { appPreferences.updateCustomization { it.copy(localCoverOverlayPct = pct) } }
+    fun setPreviewDisplayName(name: String) = viewModelScope.launch { appPreferences.updateCustomization { it.copy(previewDisplayName = name) } }
+
+    fun setLocalCoverUri(uri: Uri?) = viewModelScope.launch {
+        val str = uri?.toString().orEmpty()
+        appPreferences.updateCustomization { it.copy(localCoverUri = str) }
+    }
+
+    fun resetCustomization() = viewModelScope.launch { appPreferences.resetCustomization() }
 
     fun exportFullBackup() = viewModelScope.launch {
         PresetTransfer.shareText(context, "Full Backup", backupManager.exportAll())

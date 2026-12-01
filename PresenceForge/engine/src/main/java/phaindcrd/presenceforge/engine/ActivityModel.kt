@@ -61,6 +61,7 @@ data class ActivityModel(
     val smallUrl: String = "",
     val inviteCoverImage: String = "",
     val buttons: List<ActivityButtonModel> = emptyList(),
+    val partyId: String = "",
     val partyCur: Int? = null,
     val partyMax: Int? = null,
     val partyPrivacy: PartyPrivacy = PartyPrivacy.PRIVATE,

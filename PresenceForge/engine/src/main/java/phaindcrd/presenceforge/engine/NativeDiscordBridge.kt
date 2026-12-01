@@ -12,7 +12,7 @@ internal object NativeDiscordBridge {
         largeImage: String, largeText: String, largeUrl: String,
         smallImage: String, smallText: String, smallUrl: String, inviteCoverImage: String,
         btn1Label: String, btn1Url: String, btn2Label: String, btn2Url: String,
-        partyCur: Int, partyMax: Int, partyPrivacyOrdinal: Int
+        partyId: String, partyCur: Int, partyMax: Int, partyPrivacyOrdinal: Int
     ): String
     external fun nativeGetConnectedUser(appId: Long): String
     external fun nativeClear(): String

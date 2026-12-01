@@ -2,7 +2,9 @@ package phaindcrd.presenceforge.ui.library
 
 import android.graphics.Bitmap
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -169,7 +171,9 @@ private fun ImageManagerPane(
     var urlOrKey by remember { mutableStateOf("") }
     var ghRaw by remember { mutableStateOf(false) }
     var zoom by remember { mutableFloatStateOf(1f) }
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri -> if (uri != null) onCrop(uri, zoom) }
+    val context = LocalContext.current
+    var searchKeyword by remember { mutableStateOf("") }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> if (uri != null) onCrop(uri, zoom) }
 
     LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(vertical = 12.dp)) {
         item {
@@ -202,7 +206,16 @@ private fun ImageManagerPane(
             ThemedCard {
                 Text(stringResource(R.string.lib_img_crop_title), fontWeight = FontWeight.SemiBold)
                 Slider(value = zoom, onValueChange = { zoom = it }, valueRange = 1f..3f)
-                OutlinedButton(onClick = { picker.launch("image/*") }) { Text(stringResource(R.string.lib_img_crop_btn)) }
+                OutlinedButton(onClick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }) { Text(stringResource(R.string.lib_img_crop_btn)) }
+                Spacer(Modifier.height(10.dp))
+                Text(stringResource(R.string.lib_img_search_title), fontWeight = FontWeight.SemiBold)
+                OutlinedTextField(value = searchKeyword, onValueChange = { searchKeyword = it }, label = { Text(stringResource(R.string.lib_img_search_hint)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                Spacer(Modifier.height(6.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    ExternalImageSearchLauncher.Source.entries.forEach { src ->
+                        AssistChip(onClick = { ExternalImageSearchLauncher.openInBrowser(context, src, searchKeyword) }, label = { Text(src.label) })
+                    }
+                }
             }
         }
         items(images, key = { it.id }) { img ->

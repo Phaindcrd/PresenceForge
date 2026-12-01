@@ -67,7 +67,18 @@ fun PresenceForgeNavHost(studioViewModel: StudioViewModel = hiltViewModel()) {
             exitTransition = { fadeOut(tween(160)) },
             modifier = Modifier.padding(innerPadding)
         ) {
-            composable(CoreTab.STUDIO.route) { StudioScreen(studioViewModel) }
+            composable(CoreTab.STUDIO.route) {
+                StudioScreen(
+                    viewModel = studioViewModel,
+                    onNavigateToSettings = {
+                        navController.navigate(CoreTab.SETTINGS.route) {
+                            popUpTo(CoreTab.STUDIO.route) { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    }
+                )
+            }
             composable(CoreTab.LIBRARY.route) {
                 LibraryScreen(
                     onLoadPreset = { e ->

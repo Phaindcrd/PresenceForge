@@ -4,11 +4,11 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -33,13 +33,23 @@ import phaindcrd.presenceforge.ui.theme.*
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun StudioScreen(viewModel: StudioViewModel) {
+fun StudioScreen(
+    viewModel: StudioViewModel,
+    onNavigateToSettings: () -> Unit = {}
+) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val semantic = LocalPresenceColors.current
     val a = state.activity
     val keeper = state.keeper
+    val cust = state.userPrefs.customization
 
-    var previewExpanded by remember { mutableStateOf(false) }
+    val listState = rememberLazyListState()
+    val isScrolledDown by remember {
+        derivedStateOf { listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 48 }
+    }
+    var userPinnedExpanded by remember { mutableStateOf<Boolean?>(null) }
+    val previewExpanded = userPinnedExpanded ?: !isScrolledDown
+
     var showExperimentalTypes by remember { mutableStateOf(a.type.experimental) }
     var showSaveDialog by remember { mutableStateOf(false) }
     var showResetDialog by remember { mutableStateOf(false) }
@@ -50,13 +60,11 @@ fun StudioScreen(viewModel: StudioViewModel) {
             .imePadding()
             .padding(horizontal = 16.dp)
     ) {
-        // 1. Connection Status + Discord Username + Show Rich Presence Toggle
-        Surface(
-            color = semantic.cardSurface,
-            shape = RoundedCornerShape(18.dp),
-            border = BorderStroke(1.dp, semantic.border),
-            tonalElevation = if (semantic.isDark) 0.dp else 1.dp,
-            modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 6.dp)
+        // 1. Connection Status + Real Discord Username + Show Rich Presence Toggle
+        GlassSurface(
+            cornerDp = cust.clampedCornerDp,
+            glassEnabled = cust.glassEnabled,
+            modifier = Modifier.padding(top = 8.dp, bottom = 6.dp)
         ) {
             Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
@@ -84,7 +92,6 @@ fun StudioScreen(viewModel: StudioViewModel) {
                     }
                 }
 
-                // Real Discord Username row when connected (never fabricated)
                 if (keeper.status == KeeperPublishStatus.LIVE && !keeper.isSimulatedMode) {
                     val user = keeper.connectedUser
                     Text(
@@ -102,14 +109,15 @@ fun StudioScreen(viewModel: StudioViewModel) {
             }
         }
 
-        // 2. Compact Collapsible Rich Presence Preview
+        // 2. Scroll-Collapsing Glass Preview
         LivePreviewCard(
             activity = a,
             isLive = keeper.status == KeeperPublishStatus.LIVE,
             hasUnpublishedEdits = state.hasUnpublishedEdits,
             connectedUser = keeper.connectedUser,
+            customization = cust,
             expanded = previewExpanded,
-            onToggleExpanded = { previewExpanded = !previewExpanded },
+            onToggleExpanded = { userPinnedExpanded = !previewExpanded },
             modifier = Modifier.padding(bottom = 6.dp)
         )
 
@@ -139,12 +147,13 @@ fun StudioScreen(viewModel: StudioViewModel) {
 
         // 4. Scrollable Editor Form
         LazyColumn(
+            state = listState,
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(10.dp),
             contentPadding = PaddingValues(bottom = 12.dp)
         ) {
             item(key = "core_text") {
-                CollapsibleSection(stringResource(R.string.section_core), initiallyExpanded = true) {
+                CollapsibleSection(stringResource(R.string.section_core), cust.clampedCornerDp, initiallyExpanded = true) {
                     Text(stringResource(R.string.label_supported_types), style = MaterialTheme.typography.labelMedium, color = semantic.mutedText)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         ActivityType.entries.filter { !it.experimental }.forEach { t ->
@@ -181,7 +190,7 @@ fun StudioScreen(viewModel: StudioViewModel) {
             }
 
             item(key = "artwork") {
-                CollapsibleSection(stringResource(R.string.section_artwork)) {
+                CollapsibleSection(stringResource(R.string.section_artwork), cust.clampedCornerDp) {
                     Text(stringResource(R.string.hint_artwork), style = MaterialTheme.typography.labelSmall, color = semantic.mutedText)
                     ClearableCountedField(stringResource(R.string.field_large_image), a.largeImage, DiscordLimits.ASSET_KEY_MAX) { v -> viewModel.updateActivity { it.copy(largeImage = v) } }
                     CountedField(stringResource(R.string.field_large_text), a.largeText, DiscordLimits.ASSET_TEXT_MAX) { v -> viewModel.updateActivity { it.copy(largeText = v) } }
@@ -196,7 +205,7 @@ fun StudioScreen(viewModel: StudioViewModel) {
             }
 
             item(key = "urls_buttons") {
-                CollapsibleSection(stringResource(R.string.section_links_buttons)) {
+                CollapsibleSection(stringResource(R.string.section_links_buttons), cust.clampedCornerDp) {
                     CountedField(stringResource(R.string.field_details_url), a.detailsUrl, DiscordLimits.FIELD_URL_MAX) { v -> viewModel.updateActivity { it.copy(detailsUrl = v) } }
                     CountedField(stringResource(R.string.field_state_url), a.stateUrl, DiscordLimits.FIELD_URL_MAX) { v -> viewModel.updateActivity { it.copy(stateUrl = v) } }
                     Text(stringResource(R.string.hint_buttons_other_users), style = MaterialTheme.typography.labelSmall, color = semantic.warning)
@@ -213,7 +222,7 @@ fun StudioScreen(viewModel: StudioViewModel) {
             }
 
             item(key = "timer") {
-                CollapsibleSection(stringResource(R.string.section_timer)) {
+                CollapsibleSection(stringResource(R.string.section_timer), cust.clampedCornerDp) {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         TimeMode.entries.forEach { m -> FilterChip(selected = a.timeMode == m, onClick = { viewModel.updateActivity { it.copy(timeMode = m) } }, label = { Text(m.label) }) }
                     }
@@ -259,7 +268,8 @@ fun StudioScreen(viewModel: StudioViewModel) {
             }
 
             item(key = "party") {
-                CollapsibleSection(stringResource(R.string.section_party)) {
+                CollapsibleSection(stringResource(R.string.section_party), cust.clampedCornerDp) {
+                    CountedField(stringResource(R.string.field_party_id), a.partyId, 128) { v -> viewModel.updateActivity { it.copy(partyId = v) } }
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         OutlinedTextField(value = a.partyCur?.toString().orEmpty(), onValueChange = { r -> viewModel.updateActivity { it.copy(partyCur = r.filter { c -> c.isDigit() }.toIntOrNull()) } }, label = { Text(stringResource(R.string.field_party_cur)) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true, modifier = Modifier.weight(1f))
                         OutlinedTextField(value = a.partyMax?.toString().orEmpty(), onValueChange = { r -> viewModel.updateActivity { it.copy(partyMax = r.filter { c -> c.isDigit() }.toIntOrNull()) } }, label = { Text(stringResource(R.string.field_party_max)) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true, modifier = Modifier.weight(1f))
@@ -284,10 +294,29 @@ fun StudioScreen(viewModel: StudioViewModel) {
         Button(
             onClick = viewModel::applyPresence,
             enabled = keeper.status != KeeperPublishStatus.PUBLISHING && state.validation.isValid,
-            shape = RoundedCornerShape(24.dp),
+            shape = RoundedCornerShape(18.dp),
             colors = ButtonDefaults.buttonColors(containerColor = if (keeper.status == KeeperPublishStatus.ERROR) semantic.error else MaterialTheme.colorScheme.primary),
             modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).height(50.dp).smoothPressScale()
         ) { Text(btnText, fontWeight = FontWeight.Bold) }
+    }
+
+    // Missing Application ID Guard Dialog (Section 2.1)
+    if (state.showMissingAppIdDialog) {
+        AlertDialog(
+            onDismissRequest = viewModel::dismissMissingAppIdDialog,
+            icon = { Icon(Icons.Default.WarningAmber, contentDescription = null, tint = semantic.warning) },
+            title = { Text(stringResource(R.string.missing_appid_title)) },
+            text = { Text(stringResource(R.string.missing_appid_body)) },
+            confirmButton = {
+                Button(onClick = {
+                    viewModel.dismissMissingAppIdDialog()
+                    onNavigateToSettings()
+                }) { Text(stringResource(R.string.action_go_to_settings)) }
+            },
+            dismissButton = {
+                TextButton(onClick = viewModel::dismissMissingAppIdDialog) { Text(stringResource(R.string.action_cancel)) }
+            }
+        )
     }
 
     if (showSaveDialog) {
@@ -313,10 +342,13 @@ fun StudioScreen(viewModel: StudioViewModel) {
 }
 
 @Composable
-private fun CollapsibleSection(title: String, initiallyExpanded: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
+private fun CollapsibleSection(title: String, cornerDp: Int, initiallyExpanded: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
     val reduced = LocalReducedMotion.current
     var expanded by remember { mutableStateOf(initiallyExpanded) }
-    ThemedCard(modifier = if (reduced) Modifier else Modifier.animateContentSize(spring(stiffness = Spring.StiffnessMediumLow))) {
+    ThemedCard(
+        cornerDp = cornerDp,
+        modifier = if (reduced) Modifier else Modifier.animateContentSize(spring(stiffness = Spring.StiffnessMediumLow))
+    ) {
         Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { expanded = !expanded }, Arrangement.SpaceBetween, Alignment.CenterVertically) {
             Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
             Icon(if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore, contentDescription = title)

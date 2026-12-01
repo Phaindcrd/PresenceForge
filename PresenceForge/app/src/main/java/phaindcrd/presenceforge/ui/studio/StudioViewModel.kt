@@ -14,6 +14,7 @@ import phaindcrd.presenceforge.data.db.PresetEntity
 import phaindcrd.presenceforge.data.prefs.AppPreferences
 import phaindcrd.presenceforge.data.prefs.UserPrefs
 import phaindcrd.presenceforge.domain.ActivityValidator
+import phaindcrd.presenceforge.domain.AppIdValidator
 import phaindcrd.presenceforge.domain.ValidationResult
 import phaindcrd.presenceforge.engine.ActivityModel
 import phaindcrd.presenceforge.service.KeeperPublishStatus
@@ -26,6 +27,7 @@ data class StudioUiState(
     val validation: ValidationResult = ValidationResult(),
     val keeper: KeeperSnapshot = KeeperSnapshot(),
     val isToggling: Boolean = false,
+    val showMissingAppIdDialog: Boolean = false,
     val statusBanner: String? = null,
     val canUndo: Boolean = false,
     val canRedo: Boolean = false,
@@ -89,7 +91,11 @@ class StudioViewModel @Inject constructor(
 
     fun resetActivity() {
         updateActivity { ActivityModel() }
-        _uiState.update { it.copy(statusBanner = "Editor reset to blank") }
+        _uiState.update { it.copy(statusBanner = null) }
+    }
+
+    fun dismissMissingAppIdDialog() {
+        _uiState.update { it.copy(showMissingAppIdDialog = false) }
     }
 
     fun undo() { val p = undoStack.removeLastOrNull() ?: return; redoStack.addLast(_uiState.value.activity); applyEdited(p) }
@@ -115,14 +121,14 @@ class StudioViewModel @Inject constructor(
 
     fun applyPresence() {
         val cur = _uiState.value
+        if (!AppIdValidator.isConfigured(cur.userPrefs.appId)) {
+            _uiState.update { it.copy(showMissingAppIdDialog = true) }
+            return
+        }
         val v = ActivityValidator.validate(cur.activity)
         _uiState.update { it.copy(validation = v) }
         if (!v.isValid) {
             _uiState.update { it.copy(statusBanner = v.errors.first()) }
-            return
-        }
-        if (cur.userPrefs.appId <= 0L) {
-            _uiState.update { it.copy(statusBanner = "Set your Discord Application ID in Settings first.") }
             return
         }
         _uiState.update { it.copy(isToggling = true, statusBanner = null) }
@@ -146,7 +152,7 @@ class StudioViewModel @Inject constructor(
                     updatedAt = now
                 )
             )
-            _uiState.update { it.copy(statusBanner = "Saved \"$clean\" to Presets") }
+            _uiState.update { it.copy(statusBanner = "Saved \"$clean\"") }
         }
     }
 

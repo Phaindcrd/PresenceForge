@@ -176,4 +176,38 @@
     <string name="about_package_label">Mã gói (Package ID)</string>
     <string name="about_author_label">Tác giả</string>
     <string name="about_open_repo_cd">Mở kho mã nguồn GitHub</string>
+
+    <!-- Bổ sung Phase 1-4 -->
+    <string name="missing_appid_title">Cần cấu hình Application ID</string>
+    <string name="missing_appid_body">Bạn cần nhập Discord Application ID hợp lệ trước khi bật Rich Presence.</string>
+    <string name="action_go_to_settings">Mở Cài đặt</string>
+    <string name="action_paste">Dán</string>
+    <string name="state_saved">Đã lưu</string>
+    <string name="state_unsaved">Chưa lưu</string>
+    <string name="state_save_error">ID không hợp lệ</string>
+    <string name="settings_app_id_invalid">Vui lòng nhập Discord Application ID hợp lệ (17–20 chữ số).</string>
+    <string name="settings_open_portal">Dev Portal</string>
+    <string name="settings_appid_guide_toggle">Hướng dẫn lấy Discord Application ID</string>
+    <string name="settings_appid_guide_steps">1. Đăng nhập Discord Developer Portal.
+2. Tạo ứng dụng mới (gắn vào một Team) hoặc chọn ứng dụng có sẵn.
+3. Mở mục General Information.
+4. Sao chép Application ID (17–20 chữ số).
+5. Dán vào ô trên và bấm Lưu. Không bao giờ nhập mật khẩu hay bot token.</string>
+    <string name="field_party_id">Party ID (tùy chọn, mặc định pf_party)</string>
+    <string name="cust_section_title">Trang trí &amp; Tỉ lệ xem trước</string>
+    <string name="cust_scale_label">Tỉ lệ Preview: %1$d%%</string>
+    <string name="cust_corner_label">Độ bo góc Card: %1$ddp</string>
+    <string name="cust_glass_toggle">Hiệu ứng kính mờ (Glassmorphism)</string>
+    <string name="cust_density_label">Mật độ bố cục Preview</string>
+    <string name="cust_local_cover_title">Ảnh bìa Preview cục bộ (chỉ hiện trong ứng dụng)</string>
+    <string name="cust_pick_cover">Chọn ảnh bìa</string>
+    <string name="cust_overlay_label">Độ tối lớp phủ ảnh bìa: %1$d%%</string>
+    <string name="cust_preview_label_field">Tên hiển thị Preview (chỉ xem trước nội bộ)</string>
+    <string name="cust_preview_label_hint">Discord Rich Presence không thể đổi username thật của tài khoản Discord.</string>
+    <string name="cust_reset_title">Đặt lại tùy chỉnh trang trí?</string>
+    <string name="cust_reset_body">Khôi phục tỉ lệ preview (100%), bo góc, hiệu ứng kính, mật độ và ảnh bìa cục bộ về mặc định.</string>
+    <string name="lib_img_search_title">Tìm ảnh tham khảo (Mở trình duyệt)</string>
+    <string name="lib_img_search_hint">Từ khóa (vd: cyberpunk neon)</string>
+    <string name="easter_egg_title">⚡ Lõi Forge Đã Ép Xung</string>
+    <string name="easter_egg_body">Chế tác bởi Phaindcrd. Cảm ơn bạn đã khám phá PresenceForge!</string>
 </resources>

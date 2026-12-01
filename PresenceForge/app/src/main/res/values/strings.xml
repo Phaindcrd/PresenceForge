@@ -176,4 +176,38 @@
     <string name="about_package_label">Package ID</string>
     <string name="about_author_label">Author</string>
     <string name="about_open_repo_cd">Open GitHub repository</string>
+
+    <!-- Phase 1-4 Additions -->
+    <string name="missing_appid_title">Application ID Required</string>
+    <string name="missing_appid_body">You need to configure a valid Discord Application ID before turning on Rich Presence.</string>
+    <string name="action_go_to_settings">Go to Settings</string>
+    <string name="action_paste">Paste</string>
+    <string name="state_saved">Saved</string>
+    <string name="state_unsaved">Unsaved changes</string>
+    <string name="state_save_error">Invalid ID</string>
+    <string name="settings_app_id_invalid">Enter a valid 17–20 digit Discord Application ID.</string>
+    <string name="settings_open_portal">Dev Portal</string>
+    <string name="settings_appid_guide_toggle">How to get a Discord Application ID</string>
+    <string name="settings_appid_guide_steps">1. Sign in at Discord Developer Portal.
+2. Create an application (assign to a Team) or select an existing one.
+3. Open General Information.
+4. Copy the Application ID (17–20 digits).
+5. Paste it above and tap Save. Never enter passwords or bot tokens.</string>
+    <string name="field_party_id">Party ID (optional, default pf_party)</string>
+    <string name="cust_section_title">Decoration &amp; Preview Scale</string>
+    <string name="cust_scale_label">Preview Scale: %1$d%%</string>
+    <string name="cust_corner_label">Card Corner Radius: %1$ddp</string>
+    <string name="cust_glass_toggle">Glassmorphism surface effect</string>
+    <string name="cust_density_label">Preview density</string>
+    <string name="cust_local_cover_title">Local Preview Cover (in-app preview only)</string>
+    <string name="cust_pick_cover">Pick Cover Photo</string>
+    <string name="cust_overlay_label">Cover dark overlay: %1$d%%</string>
+    <string name="cust_preview_label_field">Preview Display Name (local preview only)</string>
+    <string name="cust_preview_label_hint">Discord Rich Presence cannot change your real Discord username.</string>
+    <string name="cust_reset_title">Reset Decoration Settings?</string>
+    <string name="cust_reset_body">Restores preview scale (100%), corner radius, glass effect, density, and local preview cover to defaults.</string>
+    <string name="lib_img_search_title">Find Reference Images (Browser)</string>
+    <string name="lib_img_search_hint">Keyword (e.g. cyberpunk neon)</string>
+    <string name="easter_egg_title">⚡ Forge Core Overclocked</string>
+    <string name="easter_egg_body">Crafted with care by Phaindcrd. Thanks for exploring PresenceForge!</string>
 </resources>

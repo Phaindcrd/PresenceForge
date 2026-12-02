@@ -341,7 +341,11 @@ fun SettingsScreen(
 
                         Text(stringResource(R.string.cust_density_label), style = MaterialTheme.typography.labelMedium, color = semantic.mutedText)
                         val densities = PreviewDensity.entries
-                        PillSegmentRow(densities.map { it.localized(isVi) }, densities.indexOf(cust.density).coerceAtLeast(0)) { viewModel.setPreviewDensity(densities[it]) }
+                        PillSegmentRow(
+                items = densities.map { it.localized(isVi) },
+                selectedIndex = densities.indexOf(cust.density).coerceAtLeast(0),
+                onSelect = { index -> viewModel.setPreviewDensity(densities[index]) }
+            )
 
                         Spacer(Modifier.height(4.dp))
                         Text(stringResource(R.string.cust_local_cover_title), style = MaterialTheme.typography.labelMedium, color = semantic.mutedText)

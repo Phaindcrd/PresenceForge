@@ -20,11 +20,19 @@ enum class PresencePhase {
     ERROR
 }
 
+enum class UserLookupState {
+    IDLE,
+    LOADING,
+    LOADED,
+    UNAVAILABLE
+}
+
 data class PresenceSessionState(
     val requestedEnabled: Boolean = false,
     val phase: PresencePhase = PresencePhase.DISABLED,
     val activeActivity: ActivityModel? = null,
     val connectedUser: ConnectedDiscordUser? = null,
+    val userLookupState: UserLookupState = UserLookupState.IDLE,
     val statusMessage: String = "",
     val errorKind: EngineErrorKind = EngineErrorKind.NONE,
     val isSimulatedMode: Boolean = false,
@@ -34,11 +42,11 @@ data class PresenceSessionState(
 /**
  * Single source of truth and deterministic state machine for Show Rich Presence.
  *
- * Guarantees:
- * - Separates user intent (`requestedEnabled`) from actual SDK lifecycle (`phase`).
- * - Monotonic sequence (`opSeq`) + cancellation of previous `activeOpJob` ensures rapid
- *   On -> Off -> On toggles never allow a stale coroutine to overwrite newer state.
- * - Bounded exponential backoff (`maxRetries`) prevents endless reconnect loops.
+ * Key guarantees:
+ * - Latest-wins coalescing (`coalesceDelayMs`) prevents spamming Discord RPC during rapid type/field switches.
+ * - `fetchConnectedUser()` runs asynchronously after `PUBLISHED` is confirmed and is cached for 30s per App ID,
+ *   so slow IPC user lookups never delay `Playing -> Listening -> Competing -> Watching` transitions.
+ * - Monotonic sequence (`opSeq`) guarantees callbacks from older sessions never overwrite newer state.
  */
 class PresenceSessionController(
     private val scope: CoroutineScope,
@@ -50,26 +58,35 @@ class PresenceSessionController(
     private val onStateChanged: suspend (PresenceSessionState) -> Unit = {},
     private val maxRetries: Int = DEFAULT_MAX_RETRIES,
     private val baseBackoffMs: Long = DEFAULT_BASE_BACKOFF_MS,
-    private val maxBackoffMs: Long = DEFAULT_MAX_BACKOFF_MS
+    private val maxBackoffMs: Long = DEFAULT_MAX_BACKOFF_MS,
+    private val nowMsProvider: () -> Long = { System.currentTimeMillis() }
 ) {
     private val _state = MutableStateFlow(PresenceSessionState())
     val state: StateFlow<PresenceSessionState> = _state.asStateFlow()
 
     private val opSeq = AtomicLong(0L)
     private var activeOpJob: Job? = null
+    private var userLookupJob: Job? = null
     private var backoffJob: Job? = null
     private var initializedAppId: Long = 0L
     private var lastEngine: PresenceEngine? = null
     private var lastPublishedSignature: String? = null
     private var lastRequestedActivity: ActivityModel? = null
+    private var cachedUserAppId: Long = 0L
+    private var cachedUser: ConnectedDiscordUser? = null
+    private var cachedUserAtMs: Long = 0L
 
-    fun requestPublish(activity: ActivityModel, force: Boolean = false) {
+    fun requestPublish(activity: ActivityModel, force: Boolean = false, coalesceDelayMs: Long = 0L) {
         lastRequestedActivity = activity
         backoffJob?.cancel()
         activeOpJob?.cancel()
         val seq = opSeq.incrementAndGet()
 
         activeOpJob = scope.launch {
+            if (coalesceDelayMs > 0L) {
+                delay(coalesceDelayMs)
+                if (seq != opSeq.get()) return@launch
+            }
             runPublishSequence(seq, activity, force = force, retryAttempt = 0)
         }
     }
@@ -78,6 +95,7 @@ class PresenceSessionController(
         lastRequestedActivity = null
         lastPublishedSignature = null
         backoffJob?.cancel()
+        userLookupJob?.cancel()
         activeOpJob?.cancel()
         val seq = opSeq.incrementAndGet()
 
@@ -97,7 +115,7 @@ class PresenceSessionController(
                     retryAttempt = 0
                 )
             )
-            val (engine, simulated) = runCatching { engineProvider() }.getOrElse {
+            val (engine, useRealSdk) = runCatching { engineProvider() }.getOrElse {
                 emitIfCurrent(seq, PresenceSessionState(requestedEnabled = false, phase = PresencePhase.DISABLED))
                 onPersistShowRp(false)
                 return@launch
@@ -110,7 +128,8 @@ class PresenceSessionController(
                 PresenceSessionState(
                     requestedEnabled = false,
                     phase = PresencePhase.DISABLED,
-                    isSimulatedMode = simulated
+                    userLookupState = UserLookupState.IDLE,
+                    isSimulatedMode = !useRealSdk
                 )
             )
         }
@@ -118,11 +137,12 @@ class PresenceSessionController(
 
     fun requestPause() {
         backoffJob?.cancel()
+        userLookupJob?.cancel()
         activeOpJob?.cancel()
         val seq = opSeq.incrementAndGet()
 
         activeOpJob = scope.launch {
-            val (engine, simulated) = engineProvider()
+            val (engine, useRealSdk) = engineProvider()
             runCatching { engine.clear() }
             if (seq != opSeq.get()) return@launch
             lastPublishedSignature = null
@@ -133,9 +153,10 @@ class PresenceSessionController(
                     phase = PresencePhase.PAUSED,
                     activeActivity = null,
                     connectedUser = null,
+                    userLookupState = UserLookupState.IDLE,
                     statusMessage = "",
                     errorKind = EngineErrorKind.NONE,
-                    isSimulatedMode = simulated,
+                    isSimulatedMode = !useRealSdk,
                     retryAttempt = 0
                 )
             )
@@ -146,7 +167,6 @@ class PresenceSessionController(
         val current = _state.value
         val act = lastRequestedActivity ?: return
         if (!current.requestedEnabled || current.phase == PresencePhase.PAUSED) return
-        // Avoid redundant RPC republish when already cleanly LIVE with the exact same activity.
         val sig = json.encodeToString(act)
         if (current.phase == PresencePhase.PUBLISHED && sig == lastPublishedSignature) return
         requestPublish(act, force = true)
@@ -155,6 +175,7 @@ class PresenceSessionController(
     fun cancelAll() {
         opSeq.incrementAndGet()
         backoffJob?.cancel()
+        userLookupJob?.cancel()
         activeOpJob?.cancel()
     }
 
@@ -237,6 +258,11 @@ class PresenceSessionController(
                 )
                 return
             }
+            if (initializedAppId != appId) {
+                cachedUser = null
+                cachedUserAppId = 0L
+                cachedUserAtMs = 0L
+            }
             initializedAppId = appId
             lastEngine = engine
         }
@@ -265,22 +291,55 @@ class PresenceSessionController(
         when (result) {
             is EngineResult.Success -> {
                 lastPublishedSignature = sig
-                val user = if (useRealSdk) runCatching { engine.fetchConnectedUser() }.getOrNull() else null
-                if (seq != opSeq.get()) return
                 onPersistShowRp(true)
+                val now = nowMsProvider()
+                val hasFreshUser = useRealSdk && cachedUserAppId == appId && cachedUser != null && (now - cachedUserAtMs) < USER_CACHE_TTL_MS
+                val initialUser = if (hasFreshUser) cachedUser else null
+                val initialLookupState = when {
+                    !useRealSdk -> UserLookupState.IDLE
+                    hasFreshUser -> UserLookupState.LOADED
+                    else -> UserLookupState.LOADING
+                }
+
+                // Emit PUBLISHED immediately once SDK confirms UpdateRichPresence succeeded.
                 emitIfCurrent(
                     seq,
                     PresenceSessionState(
                         requestedEnabled = true,
                         phase = PresencePhase.PUBLISHED,
                         activeActivity = activity,
-                        connectedUser = user,
+                        connectedUser = initialUser,
+                        userLookupState = initialLookupState,
                         statusMessage = result.message,
                         errorKind = EngineErrorKind.NONE,
                         isSimulatedMode = simulated,
                         retryAttempt = 0
                     )
                 )
+
+                // Fetch connected Discord username asynchronously without blocking next activity transitions.
+                if (useRealSdk && !hasFreshUser) {
+                    userLookupJob?.cancel()
+                    userLookupJob = scope.launch {
+                        val fetched = runCatching { engine.fetchConnectedUser() }.getOrNull()
+                        if (seq != opSeq.get()) return@launch
+                        if (fetched != null) {
+                            cachedUser = fetched
+                            cachedUserAppId = appId
+                            cachedUserAtMs = nowMsProvider()
+                        }
+                        val cur = _state.value
+                        if (cur.phase == PresencePhase.PUBLISHED) {
+                            emitIfCurrent(
+                                seq,
+                                cur.copy(
+                                    connectedUser = fetched,
+                                    userLookupState = if (fetched != null) UserLookupState.LOADED else UserLookupState.UNAVAILABLE
+                                )
+                            )
+                        }
+                    }
+                }
             }
             is EngineResult.Failure -> {
                 val canRetry = result.retryable && retryAttempt < maxRetries
@@ -291,6 +350,7 @@ class PresenceSessionController(
                         phase = PresencePhase.ERROR,
                         activeActivity = null,
                         connectedUser = null,
+                        userLookupState = UserLookupState.IDLE,
                         statusMessage = result.message,
                         errorKind = result.kind,
                         isSimulatedMode = simulated,
@@ -328,5 +388,6 @@ class PresenceSessionController(
         const val DEFAULT_MAX_RETRIES = 3
         const val DEFAULT_BASE_BACKOFF_MS = 2_000L
         const val DEFAULT_MAX_BACKOFF_MS = 30_000L
+        const val USER_CACHE_TTL_MS = 30_000L
     }
 }

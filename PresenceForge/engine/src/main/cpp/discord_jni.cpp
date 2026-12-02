@@ -89,10 +89,7 @@ public:
         }
         client_->SetApplicationId(appId);
         startPumpLocked();
-        __android_log_print(
-            ANDROID_LOG_INFO, kLogTag, "Initialized Discord Social SDK client appId=%llu",
-            static_cast<unsigned long long>(appId)
-        );
+        __android_log_print(ANDROID_LOG_INFO, kLogTag, "Initialized Discord Social SDK client");
         return "OK|Initialized";
     }
 

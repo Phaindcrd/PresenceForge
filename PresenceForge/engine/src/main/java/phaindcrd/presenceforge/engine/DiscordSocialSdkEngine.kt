@@ -7,15 +7,17 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import java.util.Locale
 
 class DiscordSocialSdkEngine : PresenceEngine {
     private val _state = MutableStateFlow<EngineState>(EngineState.Uninitialized)
     override val state: StateFlow<EngineState> = _state.asStateFlow()
-    private val opMutex = Mutex()
-    private var currentAppId: Long = 0L
+    private val publishMutex = Mutex()
+    private val userLookupMutex = Mutex()
+    @Volatile private var currentAppId: Long = 0L
 
     override suspend fun init(appId: Long) = withContext(Dispatchers.IO) {
-        opMutex.withLock {
+        publishMutex.withLock {
             if (appId <= 0L) {
                 _state.value = EngineState.Error("Enter a valid numeric Discord Application ID.", EngineErrorKind.INVALID_APP_ID)
                 return@withLock
@@ -38,7 +40,7 @@ class DiscordSocialSdkEngine : PresenceEngine {
     }
 
     override suspend fun publish(a: ActivityModel): EngineResult = withContext(Dispatchers.IO) {
-        opMutex.withLock {
+        publishMutex.withLock {
             if (currentAppId <= 0L) {
                 return@withLock EngineResult.Failure("Engine not initialized. Set Application ID first.", kind = EngineErrorKind.INVALID_APP_ID)
             }
@@ -63,8 +65,8 @@ class DiscordSocialSdkEngine : PresenceEngine {
                 a.type.sdkOrdinal, a.name, a.details, a.detailsUrl,
                 a.state, a.stateUrl, a.statusDisplay.sdkOrdinal,
                 startSec, endSec,
-                a.largeImage, a.largeText, a.largeUrl,
-                a.smallImage, a.smallText, a.smallUrl, a.inviteCoverImage,
+                normalizeAssetRef(a.largeImage), a.largeText, a.largeUrl,
+                normalizeAssetRef(a.smallImage), a.smallText, a.smallUrl, normalizeAssetRef(a.inviteCoverImage),
                 b1?.label.orEmpty(), b1?.url.orEmpty(), b2?.label.orEmpty(), b2?.url.orEmpty(),
                 a.partyId.trim().ifEmpty { "pf_party" }, a.partyCur ?: 0, a.partyMax ?: 0, a.partyPrivacy.sdkOrdinal
             )
@@ -77,12 +79,17 @@ class DiscordSocialSdkEngine : PresenceEngine {
         }
     }
 
+    /**
+     * Uses its own mutex so a slow Discord IPC user-lookup (up to 4s) never blocks rapid
+     * Rich Presence updates (e.g. switching Playing -> Listening -> Watching).
+     */
     override suspend fun fetchConnectedUser(): ConnectedDiscordUser? = withContext(Dispatchers.IO) {
-        opMutex.withLock {
-            if (currentAppId <= 0L || !BuildConfig.HAS_DISCORD_SDK || !NativeDiscordBridge.isLoaded) {
+        userLookupMutex.withLock {
+            val appId = currentAppId
+            if (appId <= 0L || !BuildConfig.HAS_DISCORD_SDK || !NativeDiscordBridge.isLoaded) {
                 return@withLock null
             }
-            val raw = NativeDiscordBridge.nativeGetConnectedUser(currentAppId)
+            val raw = NativeDiscordBridge.nativeGetConnectedUser(appId)
             if (!raw.startsWith("USER|")) return@withLock null
             val parts = raw.split("|", limit = 3)
             if (parts.size == 3) {
@@ -96,7 +103,7 @@ class DiscordSocialSdkEngine : PresenceEngine {
     }
 
     override suspend fun clear(): EngineResult = withContext(Dispatchers.IO) {
-        opMutex.withLock {
+        publishMutex.withLock {
             if (!BuildConfig.HAS_DISCORD_SDK || !NativeDiscordBridge.isLoaded) {
                 _state.value = EngineState.Uninitialized
                 return@withLock EngineResult.Success("Cleared (SDK not bundled)")
@@ -107,6 +114,18 @@ class DiscordSocialSdkEngine : PresenceEngine {
             }
             parsed
         }
+    }
+
+    /**
+     * Discord Developer Portal automatically lowercases uploaded asset keys; external HTTPS URLs stay case-sensitive.
+     */
+    private fun normalizeAssetRef(raw: String): String {
+        val trimmed = raw.trim()
+        if (trimmed.isEmpty()) return ""
+        if (trimmed.startsWith("https://", ignoreCase = true) || trimmed.startsWith("http://", ignoreCase = true)) {
+            return trimmed
+        }
+        return trimmed.lowercase(Locale.ROOT)
     }
 
     private fun parse(raw: String): EngineResult {

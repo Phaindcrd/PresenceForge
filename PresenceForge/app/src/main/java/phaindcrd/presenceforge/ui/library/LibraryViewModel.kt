@@ -24,7 +24,9 @@ data class LibraryUiState(
     val urlCheckResult: UrlValidationOutcome? = null,
     val isValidatingUrl: Boolean = false,
     val isCroppingImage: Boolean = false,
-    val selectedPreviewStyleKey: String = PresenceTextStyle.REGULAR.name
+    val selectedPreviewStyleKey: String = PresenceTextStyle.REGULAR.name,
+    val configuredAppId: Long = 0L,
+    val portalAssetsState: PortalAssetsResult = PortalAssetsResult.Idle
 )
 
 @HiltViewModel
@@ -42,10 +44,31 @@ class LibraryViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            appPreferences.prefs.map { it.customization.previewTextStyleKey }.distinctUntilChanged().collect { key ->
-                _uiState.update { it.copy(selectedPreviewStyleKey = key) }
+            appPreferences.prefs.collect { p ->
+                val prevAppId = _uiState.value.configuredAppId
+                _uiState.update {
+                    it.copy(
+                        selectedPreviewStyleKey = p.customization.previewTextStyleKey,
+                        configuredAppId = p.appId
+                    )
+                }
+                if (AppIdValidator.isConfigured(p.appId) && prevAppId != p.appId) {
+                    loadPortalAssets(forceRefresh = false)
+                }
             }
         }
+    }
+
+    fun loadPortalAssets(forceRefresh: Boolean = true) = viewModelScope.launch {
+        val appId = _uiState.value.configuredAppId
+        if (!AppIdValidator.isConfigured(appId)) {
+            _uiState.update { it.copy(portalAssetsState = PortalAssetsResult.Error("Set a valid Application ID in Settings first.")) }
+            return@launch
+        }
+        _uiState.update { it.copy(portalAssetsState = PortalAssetsResult.Loading) }
+        DiscordPortalAssetsClient.fetchAssets(appId, forceRefresh)
+            .onSuccess { list -> _uiState.update { it.copy(portalAssetsState = PortalAssetsResult.Success(list)) } }
+            .onFailure { err -> _uiState.update { it.copy(portalAssetsState = PortalAssetsResult.Error(err.message ?: "Failed to load Portal assets")) } }
     }
 
     fun onSearchChanged(q: String) = _uiState.update { it.copy(searchQuery = q) }
@@ -70,7 +93,7 @@ class LibraryViewModel @Inject constructor(
                 updatedAt = now
             )
         )
-        _uiState.update { it.copy(statusMessage = "Saved \"${t.title}\"") }
+        _uiState.update { it.copy(statusMessage = "Saved "${t.title}"") }
     }
 
     fun exportAllJson(): String = PresetTransfer.encodeBundle(json, presets.value.mapNotNull { e ->

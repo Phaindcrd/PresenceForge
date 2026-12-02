@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.serialization.json.Json
 import phaindcrd.presenceforge.MainActivity
+import phaindcrd.presenceforge.R
 import phaindcrd.presenceforge.data.db.PresetDao
 import phaindcrd.presenceforge.data.prefs.AppPreferences
 import phaindcrd.presenceforge.di.FakeEngine
@@ -42,6 +43,7 @@ data class KeeperSnapshot(
     val errorKind: EngineErrorKind = EngineErrorKind.NONE,
     val publishedActivity: ActivityModel? = null,
     val connectedUser: ConnectedDiscordUser? = null,
+    val userLookupState: UserLookupState = UserLookupState.IDLE,
     val isSimulatedMode: Boolean = false
 )
 
@@ -57,14 +59,11 @@ class PresenceKeeperService : Service() {
     private var heartbeatJob: Job? = null
     private var lastActivity: ActivityModel? = null
     private var currentPresetIndex = 0
-
     private lateinit var controller: PresenceSessionController
 
     private val networkCallback = object : ConnectivityManager.NetworkCallback() {
         override fun onAvailable(network: Network) {
-            if (::controller.isInitialized) {
-                controller.syncIfNeeded()
-            }
+            if (::controller.isInitialized) controller.syncIfNeeded()
         }
     }
 
@@ -93,11 +92,12 @@ class PresenceKeeperService : Service() {
         when (intent?.action) {
             ACTION_PUBLISH -> {
                 val raw = intent.getStringExtra(EXTRA_ACTIVITY_JSON)
+                val coalesceMs = intent.getLongExtra(EXTRA_COALESCE_MS, 0L)
                 val model = raw?.let { runCatching { json.decodeFromString<ActivityModel>(it) }.getOrNull() }
                 if (model != null && raw != null) {
                     lastActivity = model
                     scope.launch { appPreferences.setLastActivityJson(raw) }
-                    controller.requestPublish(model, force = false)
+                    controller.requestPublish(model, force = true, coalesceDelayMs = coalesceMs)
                     startHeartbeat()
                 }
             }
@@ -138,9 +138,7 @@ class PresenceKeeperService : Service() {
                     }
                 }
             }
-            ACTION_FOREGROUND_SYNC -> {
-                controller.syncIfNeeded()
-            }
+            ACTION_FOREGROUND_SYNC -> controller.syncIfNeeded()
         }
         return START_STICKY
     }
@@ -161,14 +159,9 @@ class PresenceKeeperService : Service() {
         when (session.phase) {
             PresencePhase.PUBLISHED -> {
                 DiagnosticsLogger.clearError()
-                DiagnosticsLogger.info(
-                    "FGS",
-                    "Published: ${session.activeActivity?.name?.ifBlank { session.activeActivity.type.label }.orEmpty()}"
-                )
+                DiagnosticsLogger.info("FGS", "Published: ${session.activeActivity?.name?.ifBlank { session.activeActivity.type.label }.orEmpty()}")
             }
-            PresencePhase.ERROR -> {
-                DiagnosticsLogger.error("FGS", "${session.errorKind}: ${session.statusMessage}")
-            }
+            PresencePhase.ERROR -> DiagnosticsLogger.error("FGS", "${session.errorKind}: ${session.statusMessage}")
             else -> Unit
         }
 
@@ -178,19 +171,20 @@ class PresenceKeeperService : Service() {
             requestedEnabled = session.requestedEnabled,
             status = status,
             activeTitle = when (status) {
-                KeeperPublishStatus.OFF -> "Off"
-                KeeperPublishStatus.PAUSED -> "Paused"
-                KeeperPublishStatus.CONNECTING -> "Connecting…"
-                KeeperPublishStatus.PUBLISHING -> "Publishing…"
-                KeeperPublishStatus.CLEARING -> "Clearing…"
-                KeeperPublishStatus.ERROR -> "Error"
-                KeeperPublishStatus.LIVE -> session.activeActivity?.name?.ifBlank { session.activeActivity.type.label } ?: "Live"
+                KeeperPublishStatus.OFF -> getString(R.string.status_disconnected)
+                KeeperPublishStatus.PAUSED -> getString(R.string.status_paused)
+                KeeperPublishStatus.CONNECTING -> getString(R.string.status_connecting)
+                KeeperPublishStatus.PUBLISHING -> getString(R.string.status_publishing)
+                KeeperPublishStatus.CLEARING -> getString(R.string.status_clearing)
+                KeeperPublishStatus.ERROR -> getString(R.string.notif_status_error)
+                KeeperPublishStatus.LIVE -> session.activeActivity?.name?.ifBlank { session.activeActivity.type.label } ?: getString(R.string.preview_badge_live)
             },
             activeDetails = if (status == KeeperPublishStatus.LIVE) session.activeActivity?.details.orEmpty() else session.statusMessage,
             statusMessage = session.statusMessage,
             errorKind = session.errorKind,
             publishedActivity = session.activeActivity,
             connectedUser = session.connectedUser,
+            userLookupState = session.userLookupState,
             isSimulatedMode = session.isSimulatedMode
         )
         _snapshot.value = snap
@@ -203,12 +197,7 @@ class PresenceKeeperService : Service() {
             stopSelf()
         }
         runCatching { PresenceGlanceWidget().updateAll(this@PresenceKeeperService) }
-        runCatching {
-            TileService.requestListeningState(
-                this@PresenceKeeperService,
-                ComponentName(this@PresenceKeeperService, PresenceTileService::class.java)
-            )
-        }
+        runCatching { TileService.requestListeningState(this@PresenceKeeperService, ComponentName(this@PresenceKeeperService, PresenceTileService::class.java)) }
     }
 
     private suspend fun loadSavedLastActivity(): ActivityModel? {
@@ -221,11 +210,7 @@ class PresenceKeeperService : Service() {
         heartbeatJob = scope.launch {
             while (isActive) {
                 val act = lastActivity ?: break
-                val ms = if (act.timeMode == TimeMode.LOOPING) {
-                    ((act.durationSec ?: 120L).coerceAtLeast(30L) * 1000L)
-                } else {
-                    120_000L
-                }
+                val ms = if (act.timeMode == TimeMode.LOOPING) ((act.durationSec ?: 120L).coerceAtLeast(30L) * 1000L) else 120_000L
                 delay(ms)
                 val snap = _snapshot.value
                 if (!snap.paused && snap.requestedEnabled && lastActivity != null) {
@@ -253,9 +238,9 @@ class PresenceKeeperService : Service() {
             .setContentText(snap.activeDetails.ifBlank { snap.statusMessage.ifBlank { "Rich Presence" } })
             .setOngoing(true)
             .setContentIntent(open)
-            .addAction(0, if (snap.paused) "Resume" else "Pause", actionPi(if (snap.paused) ACTION_RESUME else ACTION_PAUSE, 1))
-            .addAction(0, "Clear", actionPi(ACTION_CLEAR, 2))
-            .addAction(0, "Next", actionPi(ACTION_NEXT_PRESET, 3))
+            .addAction(0, getString(if (snap.paused) R.string.notif_action_resume else R.string.notif_action_pause), actionPi(if (snap.paused) ACTION_RESUME else ACTION_PAUSE, 1))
+            .addAction(0, getString(R.string.notif_action_clear), actionPi(ACTION_CLEAR, 2))
+            .addAction(0, getString(R.string.notif_action_next), actionPi(ACTION_NEXT_PRESET, 3))
             .build()
     }
 
@@ -266,7 +251,7 @@ class PresenceKeeperService : Service() {
 
     private fun ensureChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val ch = NotificationChannel(CHANNEL_ID, "PresenceForge Keepalive", NotificationManager.IMPORTANCE_LOW)
+            val ch = NotificationChannel(CHANNEL_ID, getString(R.string.notif_channel_name), NotificationManager.IMPORTANCE_LOW)
             getSystemService(NotificationManager::class.java)?.createNotificationChannel(ch)
         }
     }
@@ -291,19 +276,20 @@ class PresenceKeeperService : Service() {
         const val ACTION_NEXT_PRESET = "phaindcrd.presenceforge.action.NEXT_PRESET"
         const val ACTION_FOREGROUND_SYNC = "phaindcrd.presenceforge.action.FOREGROUND_SYNC"
         const val EXTRA_ACTIVITY_JSON = "extra_activity_json"
+        const val EXTRA_COALESCE_MS = "extra_coalesce_ms"
 
         private val _snapshot = MutableStateFlow(KeeperSnapshot())
         val snapshot: StateFlow<KeeperSnapshot> = _snapshot.asStateFlow()
 
-        fun startPublish(context: Context, activityJson: String) {
+        fun startPublish(context: Context, activityJson: String, coalesceMs: Long = 0L) {
             val i = Intent(context, PresenceKeeperService::class.java)
                 .setAction(ACTION_PUBLISH)
                 .putExtra(EXTRA_ACTIVITY_JSON, activityJson)
+                .putExtra(EXTRA_COALESCE_MS, coalesceMs)
             ContextCompat.startForegroundService(context, i)
         }
 
         fun sendAction(context: Context, action: String) {
-            // Avoid launching a foreground service solely to clear when it is already OFF.
             if (action == ACTION_CLEAR && !_snapshot.value.running) {
                 _snapshot.value = KeeperSnapshot()
                 return

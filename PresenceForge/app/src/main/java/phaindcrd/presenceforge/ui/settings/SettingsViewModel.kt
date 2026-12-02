@@ -10,12 +10,9 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import phaindcrd.presenceforge.BuildConfig
 import phaindcrd.presenceforge.data.prefs.*
-import phaindcrd.presenceforge.domain.AppIdValidation
-import phaindcrd.presenceforge.domain.AppIdValidator
-import phaindcrd.presenceforge.domain.FullBackupManager
-import phaindcrd.presenceforge.domain.LocalImageStorage
-import phaindcrd.presenceforge.domain.PresetTransfer
+import phaindcrd.presenceforge.domain.*
 import phaindcrd.presenceforge.service.KeeperPublishStatus
 import phaindcrd.presenceforge.service.PresenceKeeperService
 import phaindcrd.presenceforge.ui.theme.AppColorTheme
@@ -23,7 +20,7 @@ import phaindcrd.presenceforge.ui.theme.AppFontFamily
 import phaindcrd.presenceforge.ui.theme.ThemeMode
 import javax.inject.Inject
 
-enum class AppIdSaveState { IDLE, SAVED, UNSAVED, ERROR }
+enum class AppIdSaveState { LOADING, IDLE, SAVED, UNSAVED, ERROR }
 
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
@@ -31,26 +28,41 @@ class SettingsViewModel @Inject constructor(
     private val appPreferences: AppPreferences,
     private val backupManager: FullBackupManager
 ) : ViewModel() {
-    val prefs: StateFlow<UserPrefs> = appPreferences.prefs.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), UserPrefs())
+    val prefs: StateFlow<UserPrefs> = appPreferences.prefs.stateIn(viewModelScope, SharingStarted.Eagerly, UserPrefs())
 
-    private val _saveState = MutableStateFlow(AppIdSaveState.IDLE)
+    private val _prefsLoaded = MutableStateFlow(false)
+    val prefsLoaded: StateFlow<Boolean> = _prefsLoaded.asStateFlow()
+
+    private val _saveState = MutableStateFlow(AppIdSaveState.LOADING)
     val saveState: StateFlow<AppIdSaveState> = _saveState.asStateFlow()
+
+    private val _updateState = MutableStateFlow<UpdateCheckState>(UpdateCheckState.Idle)
+    val updateState: StateFlow<UpdateCheckState> = _updateState.asStateFlow()
 
     private val _message = MutableStateFlow<String?>(null)
     val message: StateFlow<String?> = _message.asStateFlow()
 
     init {
         viewModelScope.launch {
-            appPreferences.prefs.map { it.appId }.distinctUntilChanged().collect { id ->
-                if (id > 0L && _saveState.value == AppIdSaveState.IDLE) _saveState.value = AppIdSaveState.SAVED
+            appPreferences.prefs.collect { p ->
+                val firstLoad = !_prefsLoaded.value
+                _prefsLoaded.value = true
+                if (firstLoad || _saveState.value == AppIdSaveState.LOADING) {
+                    _saveState.value = if (AppIdValidator.isConfigured(p.appId)) AppIdSaveState.SAVED else AppIdSaveState.IDLE
+                }
             }
         }
     }
 
     fun onAppIdEdited(currentInput: String) {
+        if (!_prefsLoaded.value) return
         val persisted = prefs.value.appId
         val persistedStr = if (persisted > 0L) persisted.toString() else ""
-        _saveState.value = if (currentInput.trim() == persistedStr && persisted > 0L) AppIdSaveState.SAVED else AppIdSaveState.UNSAVED
+        _saveState.value = when {
+            currentInput.trim() == persistedStr && AppIdValidator.isConfigured(persisted) -> AppIdSaveState.SAVED
+            currentInput.trim().isEmpty() && persisted == 0L -> AppIdSaveState.IDLE
+            else -> AppIdSaveState.UNSAVED
+        }
     }
 
     fun saveAppId(raw: String) = viewModelScope.launch {
@@ -72,6 +84,12 @@ class SettingsViewModel @Inject constructor(
             }
             AppIdValidation.InvalidFormat -> _saveState.value = AppIdSaveState.ERROR
         }
+    }
+
+    fun checkForUpdates() = viewModelScope.launch {
+        if (_updateState.value is UpdateCheckState.Checking) return@launch
+        _updateState.value = UpdateCheckState.Checking
+        _updateState.value = UpdateChecker.checkLatestRelease(BuildConfig.VERSION_NAME)
     }
 
     fun setUseRealSdk(useReal: Boolean) = viewModelScope.launch { appPreferences.setUseRealSdk(useReal) }

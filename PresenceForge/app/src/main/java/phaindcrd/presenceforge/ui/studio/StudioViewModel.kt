@@ -13,10 +13,9 @@ import phaindcrd.presenceforge.data.db.PresetDao
 import phaindcrd.presenceforge.data.db.PresetEntity
 import phaindcrd.presenceforge.data.prefs.AppPreferences
 import phaindcrd.presenceforge.data.prefs.UserPrefs
-import phaindcrd.presenceforge.domain.ActivityValidator
-import phaindcrd.presenceforge.domain.AppIdValidator
-import phaindcrd.presenceforge.domain.ValidationResult
+import phaindcrd.presenceforge.domain.*
 import phaindcrd.presenceforge.engine.ActivityModel
+import phaindcrd.presenceforge.engine.ActivityType
 import phaindcrd.presenceforge.service.KeeperPublishStatus
 import phaindcrd.presenceforge.service.KeeperSnapshot
 import phaindcrd.presenceforge.service.PresenceKeeperService
@@ -27,11 +26,13 @@ data class StudioUiState(
     val validation: ValidationResult = ValidationResult(),
     val keeper: KeeperSnapshot = KeeperSnapshot(),
     val requestedEnabled: Boolean = false,
+    val prefsLoaded: Boolean = false,
     val showMissingAppIdDialog: Boolean = false,
     val statusBanner: String? = null,
     val canUndo: Boolean = false,
     val canRedo: Boolean = false,
-    val userPrefs: UserPrefs = UserPrefs()
+    val userPrefs: UserPrefs = UserPrefs(),
+    val portalAssetUrls: Map<String, String> = emptyMap()
 ) {
     val isBusy: Boolean
         get() = keeper.status == KeeperPublishStatus.CONNECTING ||
@@ -67,6 +68,7 @@ class StudioViewModel @Inject constructor(
     private val undoStack = ArrayDeque<ActivityModel>()
     private val redoStack = ArrayDeque<ActivityModel>()
     private var restoredOnce = false
+    private var loadedPortalAppId: Long = 0L
 
     init {
         viewModelScope.launch {
@@ -76,7 +78,16 @@ class StudioViewModel @Inject constructor(
                         restoredOnce = true
                         runCatching { json.decodeFromString<ActivityModel>(p.lastActivityJson) }.getOrDefault(state.activity)
                     } else state.activity
-                    state.copy(userPrefs = p, activity = act, validation = ActivityValidator.validate(act))
+                    state.copy(
+                        prefsLoaded = true,
+                        userPrefs = p,
+                        activity = act,
+                        validation = ActivityValidator.validate(act)
+                    )
+                }
+                if (AppIdValidator.isConfigured(p.appId) && loadedPortalAppId != p.appId) {
+                    loadedPortalAppId = p.appId
+                    refreshPortalAssetPreviews(p.appId)
                 }
             }
         }
@@ -92,6 +103,14 @@ class StudioViewModel @Inject constructor(
         }
     }
 
+    private fun refreshPortalAssetPreviews(appId: Long) = viewModelScope.launch {
+        DiscordPortalAssetsClient.fetchAssets(appId).onSuccess { list ->
+            _uiState.update { state ->
+                state.copy(portalAssetUrls = list.associate { it.key to it.previewUrl })
+            }
+        }
+    }
+
     fun updateActivity(transform: (ActivityModel) -> ActivityModel) {
         val cur = _uiState.value.activity
         val upd = transform(cur)
@@ -100,6 +119,15 @@ class StudioViewModel @Inject constructor(
         undoStack.addLast(cur)
         redoStack.clear()
         applyEdited(upd)
+
+        // When LIVE and user switches ActivityType (Playing/Listening/Competing/Watching),
+        // coalesce rapid switches (180ms) and sync the latest state automatically to Discord.
+        if (cur.type != upd.type && _uiState.value.keeper.status == KeeperPublishStatus.LIVE) {
+            val v = ActivityValidator.validate(upd)
+            if (v.isValid && AppIdValidator.isConfigured(_uiState.value.userPrefs.appId)) {
+                PresenceKeeperService.startPublish(context, json.encodeToString(upd), coalesceMs = 180L)
+            }
+        }
     }
 
     fun resetActivity() {
@@ -134,16 +162,25 @@ class StudioViewModel @Inject constructor(
         }
     }
 
-    /**
-     * Responsive toggle: never locks out turning OFF while connecting/publishing.
-     * Rapid On/Off/On sequences are serialized cleanly inside PresenceSessionController.
-     */
     fun onToggleRichPresence(enabled: Boolean) {
         if (enabled) applyPresence() else clearPresence()
     }
 
     fun applyPresence() {
         val cur = _uiState.value
+        if (!cur.prefsLoaded) {
+            // Wait for DataStore to finish initial read instead of falsely claiming App ID is missing.
+            viewModelScope.launch {
+                val loaded = appPreferences.prefs.first()
+                _uiState.update { it.copy(prefsLoaded = true, userPrefs = loaded) }
+                applyPresenceInternal(_uiState.value)
+            }
+            return
+        }
+        applyPresenceInternal(cur)
+    }
+
+    private fun applyPresenceInternal(cur: StudioUiState) {
         if (!AppIdValidator.isConfigured(cur.userPrefs.appId)) {
             _uiState.update { it.copy(showMissingAppIdDialog = true, requestedEnabled = false) }
             return
@@ -175,7 +212,7 @@ class StudioViewModel @Inject constructor(
                     updatedAt = now
                 )
             )
-            _uiState.update { it.copy(statusBanner = "Saved \"$clean\"") }
+            _uiState.update { it.copy(statusBanner = "Saved "$clean"") }
         }
     }
 
@@ -183,7 +220,7 @@ class StudioViewModel @Inject constructor(
         runCatching { json.decodeFromString<ActivityModel>(entity.activityJson) }
             .onSuccess { d ->
                 updateActivity { d }
-                  _uiState.update { it.copy(statusBanner = "Loaded \"${entity.title}\"") }
+                _uiState.update { it.copy(statusBanner = "Loaded "${entity.title}"") }
             }
             .onFailure { e ->
                 _uiState.update { it.copy(statusBanner = "Load failed: ${e.message}") }

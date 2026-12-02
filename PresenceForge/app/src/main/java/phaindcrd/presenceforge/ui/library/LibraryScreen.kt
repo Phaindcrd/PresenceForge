@@ -24,6 +24,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
@@ -155,11 +158,25 @@ fun LibraryScreen(
                     items(shown, key = { it.id }) { tpl ->
                         ThemedCard {
                             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                Box(
-                                    modifier = Modifier.size(42.dp).clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.primaryContainer),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(templateCategoryIcon(tpl.iconCategory), contentDescription = tpl.folder, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(22.dp))
+                                Box(modifier = Modifier.size(54.dp)) {
+                                    Image(
+                                        painter = painterResource(id = tpl.primaryArtworkRes),
+                                        contentDescription = tpl.title,
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(14.dp))
+                                    )
+                                    tpl.secondaryArtworkRes?.let { badgeRes ->
+                                        Image(
+                                            painter = painterResource(id = badgeRes),
+                                            contentDescription = null,
+                                            contentScale = ContentScale.Crop,
+                                            modifier = Modifier
+                                                .size(20.dp)
+                                                .align(Alignment.BottomEnd)
+                                                .clip(CircleShape)
+                                                .border(1.5.dp, semantic.cardSurface, CircleShape)
+                                        )
+                                    }
                                 }
                                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                     Text(tpl.title, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall)
@@ -192,6 +209,7 @@ fun LibraryScreen(
                 onSave = viewModel::saveImageAsset,
                 onDelete = viewModel::deleteImageAsset,
                 onCrop = viewModel::cropGalleryImage,
+                onRefreshPortal = { viewModel.loadPortalAssets(true) },
                 onApply = onApplyImageToStudio
             )
             else -> StyleHelperPane(
@@ -243,6 +261,7 @@ private fun ImageManagerPane(
     onSave: (String, String, Boolean, String) -> Unit,
     onDelete: (ImageAssetEntity) -> Unit,
     onCrop: (android.net.Uri, Float) -> Unit,
+    onRefreshPortal: () -> Unit,
     onApply: (String, Boolean) -> Unit
 ) {
     val semantic = LocalPresenceColors.current
@@ -258,6 +277,55 @@ private fun ImageManagerPane(
     }
 
     LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(vertical = 12.dp)) {
+        item(key = "img_portal_assets") {
+            ThemedCard {
+                Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.lib_portal_title), fontWeight = FontWeight.SemiBold)
+                        Text(stringResource(R.string.lib_portal_subtitle), style = MaterialTheme.typography.labelSmall, color = semantic.mutedText)
+                    }
+                    OutlinedButton(onClick = onRefreshPortal, shape = RoundedCornerShape(12.dp)) {
+                        Text(stringResource(R.string.lib_portal_refresh))
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+                when (val ps = ui.portalAssetsState) {
+                    PortalAssetsResult.Idle -> Text(stringResource(R.string.lib_portal_idle), style = MaterialTheme.typography.bodySmall, color = semantic.mutedText)
+                    PortalAssetsResult.Loading -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+                        Text(stringResource(R.string.lib_portal_loading), style = MaterialTheme.typography.bodySmall, color = semantic.mutedText)
+                    }
+                    is PortalAssetsResult.Error -> Text(ps.message, style = MaterialTheme.typography.bodySmall, color = semantic.error)
+                    is PortalAssetsResult.Success -> {
+                        if (ps.assets.isEmpty()) {
+                            Text(stringResource(R.string.lib_portal_empty), style = MaterialTheme.typography.bodySmall, color = semantic.mutedText)
+                        } else {
+                            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                items(ps.assets, key = { it.id }) { asset ->
+                                    Column(
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                                        modifier = Modifier
+                                            .width(84.dp)
+                                            .clippedClickable(shape = RoundedCornerShape(12.dp), role = Role.Button) { onApply(asset.key, true) }
+                                            .padding(4.dp)
+                                    ) {
+                                        ManagedAsyncImage(
+                                            source = asset.previewUrl,
+                                            contentDescription = asset.key,
+                                            targetSizePx = 160,
+                                            showRetryOnError = true,
+                                            modifier = Modifier.size(64.dp).clip(RoundedCornerShape(12.dp))
+                                        )
+                                        Text(asset.key, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
         item(key = "img_add_card") {
             ThemedCard {
                 Text(stringResource(R.string.lib_img_header), fontWeight = FontWeight.SemiBold)

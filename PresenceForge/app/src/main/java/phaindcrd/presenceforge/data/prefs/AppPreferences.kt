@@ -26,7 +26,7 @@ enum class PreviewDensity(val labelEn: String, val labelVi: String) {
 }
 
 data class CustomizationPrefs(
-    val previewScalePct: Int = 100,          // 80..120%
+    val previewScalePct: Int = 90,          // 80..120%
     val cardCornerDp: Int = 20,              // 12..26dp
     val glassEnabled: Boolean = true,
     val density: PreviewDensity = PreviewDensity.STANDARD,
@@ -57,7 +57,7 @@ data class UserPrefs(
     val lastActivityJson: String = "",
     val languageTag: String = "en",
     val themeModeKey: String = ThemeMode.SYSTEM.name,
-    val colorThemeKey: String = AppColorTheme.MIDNIGHT_GRAPHITE.name,
+    val colorThemeKey: String = AppColorTheme.AMOLED_BLACK.name,
     val fontFamilyKey: String = AppFontFamily.INTER.name,
     val refreshRateHz: Int = 0,
     val customization: CustomizationPrefs = CustomizationPrefs()
@@ -95,11 +95,11 @@ class AppPreferences(private val context: Context) {
             lastActivityJson = d[keyLastActivity].orEmpty(),
             languageTag = d[keyLanguage] ?: "en",
             themeModeKey = d[keyThemeMode] ?: ThemeMode.SYSTEM.name,
-            colorThemeKey = d[keyColorTheme] ?: AppColorTheme.MIDNIGHT_GRAPHITE.name,
+            colorThemeKey = d[keyColorTheme] ?: AppColorTheme.AMOLED_BLACK.name,
             fontFamilyKey = d[keyFontFamily] ?: AppFontFamily.INTER.name,
             refreshRateHz = d[keyRefreshRate] ?: 0,
             customization = CustomizationPrefs(
-                previewScalePct = (d[keyPreviewScale] ?: 100).coerceIn(CustomizationPrefs.MIN_SCALE_PCT, CustomizationPrefs.MAX_SCALE_PCT),
+                previewScalePct = (d[keyPreviewScale] ?: 90).coerceIn(CustomizationPrefs.MIN_SCALE_PCT, CustomizationPrefs.MAX_SCALE_PCT),
                 cardCornerDp = (d[keyCardCorner] ?: 20).coerceIn(CustomizationPrefs.MIN_CORNER_DP, CustomizationPrefs.MAX_CORNER_DP),
                 glassEnabled = d[keyGlassEnabled] ?: true,
                 density = PreviewDensity.fromKey(d[keyDensity] ?: PreviewDensity.STANDARD.name),
@@ -125,7 +125,7 @@ class AppPreferences(private val context: Context) {
     suspend fun updateCustomization(transform: (CustomizationPrefs) -> CustomizationPrefs) {
         context.dataStore.edit { d ->
             val current = CustomizationPrefs(
-                previewScalePct = d[keyPreviewScale] ?: 100,
+                previewScalePct = d[keyPreviewScale] ?: 90,
                 cardCornerDp = d[keyCardCorner] ?: 20,
                 glassEnabled = d[keyGlassEnabled] ?: true,
                 density = PreviewDensity.fromKey(d[keyDensity] ?: PreviewDensity.STANDARD.name),
@@ -150,6 +150,8 @@ class AppPreferences(private val context: Context) {
 
     companion object {
         fun sanitizeDisplayName(raw: String): String =
-            raw.replace("\n", " ").trim().take(CustomizationPrefs.MAX_DISPLAY_NAME_LEN)
+            raw.replace("
+", " ").replace("
+", " ").trim().take(CustomizationPrefs.MAX_DISPLAY_NAME_LEN)
     }
 }

@@ -29,12 +29,15 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import phaindcrd.presenceforge.R
 import phaindcrd.presenceforge.domain.DiscordLimits
+import phaindcrd.presenceforge.domain.TimerRangeError
+import phaindcrd.presenceforge.domain.TimerScheduleHelper
 import phaindcrd.presenceforge.engine.*
 import phaindcrd.presenceforge.service.KeeperPublishStatus
+import phaindcrd.presenceforge.service.UserLookupState
 import phaindcrd.presenceforge.ui.preview.LivePreviewCard
 import phaindcrd.presenceforge.ui.theme.*
 
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun StudioScreen(
     viewModel: StudioViewModel,
@@ -55,26 +58,37 @@ fun StudioScreen(
     val previewExpanded = userPinnedExpanded ?: !isScrolledDown
 
     var showExperimentalTypes by remember { mutableStateOf(a.type.experimental) }
+    var showExperimentalInfo by remember { mutableStateOf(false) }
     var showSaveDialog by remember { mutableStateOf(false) }
     var showResetDialog by remember { mutableStateOf(false) }
+
+    // Date & Time Picker dialog state for Advanced Timer (Start / End)
+    var pickingForStart by remember { mutableStateOf<Boolean?>(null) }
+    var pendingDateMillis by remember { mutableStateOf<Long?>(null) }
+
+    val timerValidation = remember(a.startEpoch, a.endEpoch, a.timeMode) {
+        if (a.timeMode == TimeMode.START_AND_END) TimerScheduleHelper.validateRange(a.startEpoch, a.endEpoch)
+        else TimerScheduleHelper.validateRange(null, null)
+    }
 
     val livePulse = remember { Animatable(1f) }
     var prevStatus by remember { mutableStateOf(keeper.status) }
     LaunchedEffect(keeper.status) {
         if (!reduced && prevStatus != KeeperPublishStatus.LIVE && keeper.status == KeeperPublishStatus.LIVE) {
-            livePulse.animateTo(1.02f, spring(stiffness = Spring.StiffnessMedium))
+            livePulse.animateTo(1.018f, spring(stiffness = Spring.StiffnessMedium))
             livePulse.animateTo(1f, spring(stiffness = Spring.StiffnessLow))
         }
         prevStatus = keeper.status
     }
 
-    Column(modifier = Modifier.fillMaxSize().imePadding().padding(horizontal = 16.dp)) {
+    Column(modifier = Modifier.fillMaxSize().imePadding().padding(horizontal = 14.dp)) {
+        // 1. Compact Connection + Discord Username + Always-Responsive Toggle
         GlassSurface(
             cornerDp = cust.clampedCornerDp,
             glassEnabled = cust.glassEnabled,
-            modifier = Modifier.padding(top = 8.dp, bottom = 6.dp).graphicsLayer { scaleX = livePulse.value; scaleY = livePulse.value }
+            modifier = Modifier.padding(top = 6.dp, bottom = 6.dp).graphicsLayer { scaleX = livePulse.value; scaleY = livePulse.value }
         ) {
-            Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(stringResource(R.string.toggle_show_presence), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
@@ -103,20 +117,28 @@ fun StudioScreen(
                 }
 
                 if (keeper.status == KeeperPublishStatus.LIVE && !keeper.isSimulatedMode) {
-                    val user = keeper.connectedUser
                     val fallbackUsername = stringResource(R.string.fallback_username)
-                    val accountLabel = user?.formattedLabel?.ifBlank { fallbackUsername } ?: fallbackUsername
-                    Text(
-                        text = stringResource(R.string.connected_account_label, accountLabel),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = if (user != null) MaterialTheme.colorScheme.primary else semantic.mutedText,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        if (keeper.userLookupState == UserLookupState.LOADING) {
+                            CircularProgressIndicator(modifier = Modifier.size(11.dp), strokeWidth = 1.5.dp, color = MaterialTheme.colorScheme.primary)
+                            Text(stringResource(R.string.connected_account_loading), style = MaterialTheme.typography.labelSmall, color = semantic.mutedText)
+                        } else {
+                            val user = keeper.connectedUser
+                            val accountLabel = user?.formattedLabel?.ifBlank { fallbackUsername } ?: fallbackUsername
+                            Text(
+                                text = stringResource(R.string.connected_account_label, accountLabel),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = if (user != null) MaterialTheme.colorScheme.primary else semantic.mutedText,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
                 }
             }
         }
 
+        // 2. Scroll-Collapsing Local Preview (with resolved Discord Portal Asset previews)
         LivePreviewCard(
             activity = a,
             isLive = keeper.status == KeeperPublishStatus.LIVE,
@@ -125,9 +147,11 @@ fun StudioScreen(
             customization = cust,
             expanded = previewExpanded,
             onToggleExpanded = { userPinnedExpanded = !previewExpanded },
-            modifier = Modifier.padding(bottom = 6.dp)
+            portalAssetUrls = state.portalAssetUrls,
+            modifier = Modifier.padding(bottom = 4.dp)
         )
 
+        // 3. Compact Action Toolbar
         Row(Modifier.fillMaxWidth().padding(bottom = 4.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
             Row {
                 IconButton(onClick = viewModel::undo, enabled = state.canUndo) {
@@ -138,47 +162,74 @@ fun StudioScreen(
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                FilledTonalButton(onClick = { showSaveDialog = true }, shape = RoundedCornerShape(14.dp), contentPadding = PaddingValues(horizontal = 12.dp)) {
+                FilledTonalButton(onClick = { showSaveDialog = true }, shape = RoundedCornerShape(12.dp), contentPadding = PaddingValues(horizontal = 10.dp)) {
                     Text(stringResource(R.string.action_save_preset))
                 }
-                OutlinedButton(onClick = { showResetDialog = true }, shape = RoundedCornerShape(14.dp), contentPadding = PaddingValues(horizontal = 10.dp)) {
+                OutlinedButton(onClick = { showResetDialog = true }, shape = RoundedCornerShape(12.dp), contentPadding = PaddingValues(horizontal = 10.dp)) {
                     Text(stringResource(R.string.action_reset))
                 }
             }
         }
 
         state.validation.errors.firstOrNull()?.let { Text(it, color = semantic.error, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(bottom = 4.dp)) }
+        if (!timerValidation.isValid && timerValidation.error == TimerRangeError.END_BEFORE_OR_EQUAL_START) {
+            Text(stringResource(R.string.timer_err_end_before_start), color = semantic.error, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(bottom = 4.dp))
+        }
         state.validation.warnings.firstOrNull()?.let { Text(it, color = semantic.warning, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(bottom = 4.dp)) }
         state.statusBanner?.let { Text(it, color = semantic.mutedText, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(bottom = 4.dp)) }
 
-        LazyColumn(state = listState, modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(bottom = 12.dp)) {
+        // 4. Scrollable Editor Form
+        LazyColumn(state = listState, modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(bottom = 10.dp)) {
             item(key = "core_text") {
                 CollapsibleSection(stringResource(R.string.section_core), cust.clampedCornerDp, initiallyExpanded = true) {
                     Text(stringResource(R.string.label_supported_types), style = MaterialTheme.typography.labelMedium, color = semantic.mutedText)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         ActivityType.entries.filter { !it.experimental }.forEach { t ->
                             FilterChip(selected = a.type == t, onClick = { viewModel.updateActivity { it.copy(type = t) } }, label = { Text(t.label) })
                         }
                     }
+
+                    // Compact Experimental SDK Types disclosure (Section 7.4)
                     Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-                        Text(stringResource(R.string.label_experimental_types), style = MaterialTheme.typography.bodySmall, color = semantic.mutedText)
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            modifier = Modifier
+                                .clippedClickable(shape = RoundedCornerShape(8.dp), role = Role.Button) { showExperimentalInfo = !showExperimentalInfo }
+                                .padding(horizontal = 4.dp, vertical = 4.dp)
+                        ) {
+                            Text(stringResource(R.string.label_experimental_types), style = MaterialTheme.typography.labelMedium, color = semantic.mutedText)
+                            Icon(Icons.Rounded.Info, contentDescription = stringResource(R.string.experimental_info_cd), tint = semantic.warning, modifier = Modifier.size(16.dp))
+                        }
                         Switch(checked = showExperimentalTypes, onCheckedChange = { showExperimentalTypes = it })
                     }
-                    AnimatedVisibility(visible = showExperimentalTypes) {
-                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                ActivityType.entries.filter { it.experimental }.forEach { t ->
-                                    FilterChip(selected = a.type == t, onClick = { viewModel.updateActivity { it.copy(type = t) } }, label = { Text("${t.label} (exp)") })
-                                }
-                            }
-                            Text(stringResource(R.string.hint_experimental_warning), style = MaterialTheme.typography.labelSmall, color = semantic.warning)
+                    AnimatedVisibility(visible = showExperimentalInfo) {
+                        Surface(
+                            color = semantic.warning.copy(alpha = 0.12f),
+                            shape = RoundedCornerShape(10.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                text = stringResource(R.string.hint_experimental_warning),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = semantic.warning,
+                                modifier = Modifier.padding(10.dp)
+                            )
                         }
                     }
+                    AnimatedVisibility(visible = showExperimentalTypes) {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            ActivityType.entries.filter { it.experimental }.forEach { t ->
+                                FilterChip(selected = a.type == t, onClick = { viewModel.updateActivity { it.copy(type = t) } }, label = { Text("${t.label} (exp)") })
+                            }
+                        }
+                    }
+
                     CountedField(stringResource(R.string.field_name), a.name, DiscordLimits.NAME_MAX) { v -> viewModel.updateActivity { it.copy(name = v) } }
                     CountedField(stringResource(R.string.field_details), a.details, DiscordLimits.DETAILS_MAX) { v -> viewModel.updateActivity { it.copy(details = v) } }
                     CountedField(stringResource(R.string.field_state), a.state, DiscordLimits.STATE_MAX) { v -> viewModel.updateActivity { it.copy(state = v) } }
                     Text(stringResource(R.string.label_status_source), style = MaterialTheme.typography.labelMedium, color = semantic.mutedText)
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         StatusDisplay.entries.forEach { sd ->
                             FilterChip(selected = a.statusDisplay == sd, onClick = { viewModel.updateActivity { it.copy(statusDisplay = sd) } }, label = { Text(sd.label) })
                         }
@@ -215,7 +266,9 @@ fun StudioScreen(
             }
             item(key = "timer") {
                 CollapsibleSection(stringResource(R.string.section_timer), cust.clampedCornerDp) {
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    val tzLabel = remember { TimerScheduleHelper.currentTimeZoneLabel() }
+                    Text(stringResource(R.string.timer_timezone_label, tzLabel), style = MaterialTheme.typography.labelSmall, color = semantic.mutedText)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         TimeMode.entries.forEach { m -> FilterChip(selected = a.timeMode == m, onClick = { viewModel.updateActivity { it.copy(timeMode = m) } }, label = { Text(m.label) }) }
                     }
                     if (a.timeMode == TimeMode.COUNTDOWN_DURATION || a.timeMode == TimeMode.LOOPING || a.timeMode == TimeMode.START_AND_END) {
@@ -228,30 +281,40 @@ fun StudioScreen(
                         )
                     }
                     if (a.timeMode == TimeMode.COUNT_UP_PAST || a.timeMode == TimeMode.START_AND_END) {
+                        val startFormatted = a.startEpoch?.let { TimerScheduleHelper.formatDateTime(it) } ?: stringResource(R.string.timer_not_set)
+                        Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text(stringResource(R.string.timer_start_datetime), style = MaterialTheme.typography.labelSmall, color = semantic.mutedText)
+                                Text(startFormatted, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                            }
+                            FilledTonalButton(onClick = { pickingForStart = true }, shape = RoundedCornerShape(12.dp)) {
+                                Text(stringResource(R.string.timer_pick_btn))
+                            }
+                        }
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             AssistChip(onClick = { viewModel.updateActivity { it.copy(startEpoch = System.currentTimeMillis() / 1000L - 1800L) } }, label = { Text("-30m") })
                             AssistChip(onClick = { viewModel.updateActivity { it.copy(startEpoch = System.currentTimeMillis() / 1000L - 3600L) } }, label = { Text("-1h") })
                         }
-                        OutlinedTextField(
-                            value = a.startEpoch?.toString().orEmpty(),
-                            onValueChange = { r -> viewModel.updateActivity { it.copy(startEpoch = r.filter { c -> c.isDigit() }.toLongOrNull()) } },
-                            label = { Text(stringResource(R.string.field_start_epoch)) },
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                            singleLine = true, modifier = Modifier.fillMaxWidth()
-                        )
                     }
                     if (a.timeMode == TimeMode.COUNTDOWN_EXACT || a.timeMode == TimeMode.START_AND_END) {
+                        val endFormatted = a.endEpoch?.let { TimerScheduleHelper.formatDateTime(it) } ?: stringResource(R.string.timer_not_set)
+                        Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text(stringResource(R.string.timer_end_datetime), style = MaterialTheme.typography.labelSmall, color = semantic.mutedText)
+                                Text(endFormatted, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                            }
+                            FilledTonalButton(onClick = { pickingForStart = false }, shape = RoundedCornerShape(12.dp)) {
+                                Text(stringResource(R.string.timer_pick_btn))
+                            }
+                        }
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             AssistChip(onClick = { viewModel.updateActivity { it.copy(endEpoch = System.currentTimeMillis() / 1000L + 900L) } }, label = { Text("+15m") })
                             AssistChip(onClick = { viewModel.updateActivity { it.copy(endEpoch = System.currentTimeMillis() / 1000L + 3600L) } }, label = { Text("+1h") })
+                            AssistChip(onClick = { viewModel.updateActivity { it.copy(endEpoch = System.currentTimeMillis() / 1000L + 14400L) } }, label = { Text("+4h") })
                         }
-                        OutlinedTextField(
-                            value = a.endEpoch?.toString().orEmpty(),
-                            onValueChange = { r -> viewModel.updateActivity { it.copy(endEpoch = r.filter { c -> c.isDigit() }.toLongOrNull()) } },
-                            label = { Text(stringResource(R.string.field_end_epoch)) },
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                            singleLine = true, modifier = Modifier.fillMaxWidth()
-                        )
+                    }
+                    if (!timerValidation.isValid && timerValidation.error == TimerRangeError.END_BEFORE_OR_EQUAL_START) {
+                        Text(stringResource(R.string.timer_err_end_before_start), color = semantic.error, style = MaterialTheme.typography.labelSmall)
                     }
                 }
             }
@@ -271,6 +334,7 @@ fun StudioScreen(
             }
         }
 
+        // 5. Sticky Primary CTA (accessible above IME)
         val ctaInteraction = remember { MutableInteractionSource() }
         val btnText = when {
             state.isBusy -> stringResource(R.string.action_applying)
@@ -281,12 +345,52 @@ fun StudioScreen(
         }
         Button(
             onClick = viewModel::applyPresence,
-            enabled = !state.isBusy && state.validation.isValid,
+            enabled = !state.isBusy && state.validation.isValid && timerValidation.isValid,
             interactionSource = ctaInteraction,
             shape = RoundedCornerShape(16.dp),
             colors = ButtonDefaults.buttonColors(containerColor = if (keeper.status == KeeperPublishStatus.ERROR) semantic.error else MaterialTheme.colorScheme.primary),
-            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).height(50.dp).smoothPressScale(ctaInteraction)
+            modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp).height(48.dp).smoothPressScale(ctaInteraction)
         ) { Text(btnText, fontWeight = FontWeight.Bold) }
+    }
+
+    // Step 1 of Advanced Timer Picker: DatePickerDialog
+    val isPickingStart = pickingForStart
+    if (isPickingStart != null && pendingDateMillis == null) {
+        val initialSec = if (isPickingStart) (a.startEpoch ?: (System.currentTimeMillis() / 1000L)) else (a.endEpoch ?: (System.currentTimeMillis() / 1000L + 3600L))
+        val datePickerState = rememberDatePickerState(initialSelectedDateMillis = initialSec * 1000L)
+        DatePickerDialog(
+            onDismissRequest = { pickingForStart = null },
+            confirmButton = {
+                TextButton(onClick = { pendingDateMillis = datePickerState.selectedDateMillis ?: (initialSec * 1000L) }) {
+                    Text(stringResource(R.string.timer_next_time))
+                }
+            },
+            dismissButton = { TextButton(onClick = { pickingForStart = null }) { Text(stringResource(R.string.action_cancel)) } }
+        ) {
+            DatePicker(state = datePickerState)
+        }
+    }
+
+    // Step 2 of Advanced Timer Picker: TimePicker Dialog
+    val pickedDate = pendingDateMillis
+    if (isPickingStart != null && pickedDate != null) {
+        val initialSec = if (isPickingStart) (a.startEpoch ?: (System.currentTimeMillis() / 1000L)) else (a.endEpoch ?: (System.currentTimeMillis() / 1000L + 3600L))
+        val (initH, initM) = remember(initialSec) { TimerScheduleHelper.extractHourMinute(initialSec) }
+        val timePickerState = rememberTimePickerState(initialHour = initH, initialMinute = initM, is24Hour = true)
+        AlertDialog(
+            onDismissRequest = { pendingDateMillis = null; pickingForStart = null },
+            title = { Text(stringResource(if (isPickingStart) R.string.timer_start_datetime else R.string.timer_end_datetime)) },
+            text = { Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { TimePicker(state = timePickerState) } },
+            confirmButton = {
+                TextButton(onClick = {
+                    val epoch = TimerScheduleHelper.combineDateAndTime(pickedDate, timePickerState.hour, timePickerState.minute)
+                    viewModel.updateActivity { if (isPickingStart) it.copy(startEpoch = epoch) else it.copy(endEpoch = epoch) }
+                    pendingDateMillis = null
+                    pickingForStart = null
+                }) { Text(stringResource(R.string.action_ok)) }
+            },
+            dismissButton = { TextButton(onClick = { pendingDateMillis = null; pickingForStart = null }) { Text(stringResource(R.string.action_cancel)) } }
+        )
     }
 
     if (state.showMissingAppIdDialog) {
@@ -340,7 +444,7 @@ private fun CollapsibleSection(title: String, cornerDp: Int, initiallyExpanded: 
             Icon(if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, contentDescription = title)
         }
         AnimatedVisibility(visible = expanded) {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 8.dp), content = content)
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 6.dp), content = content)
         }
     }
 }
@@ -362,7 +466,7 @@ private fun ClearableCountedField(label: String, value: String, maxLen: Int, onV
         value = value, onValueChange = onValueChange, label = { Text(label) },
         trailingIcon = {
             if (value.isNotEmpty()) {
-                IconButton(onClick = { onValueChange("") }) { Icon(Icons.Rounded.Clear, contentDescription = "Clear $label") }
+                IconButton(onClick = { onValueChange("") }) { Icon(Icons.Rounded.Clear, contentDescription = stringResource(R.string.action_delete)) }
             }
         },
         supportingText = { Text("${value.length} / $maxLen", color = if (value.length > maxLen) semantic.error else semantic.mutedText) },

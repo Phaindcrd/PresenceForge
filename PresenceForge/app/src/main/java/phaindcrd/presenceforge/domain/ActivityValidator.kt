@@ -110,9 +110,7 @@ object ActivityValidator {
             }
         }
 
-        val startEpoch = a.startEpoch
-        val endEpoch = a.endEpoch
-        if (startEpoch != null && endEpoch != null && endEpoch < startEpoch) {
+        if (a.startEpoch != null && a.endEpoch != null && a.endEpoch < a.startEpoch) {
             errors += "End timestamp must be greater than or equal to Start timestamp."
         }
 

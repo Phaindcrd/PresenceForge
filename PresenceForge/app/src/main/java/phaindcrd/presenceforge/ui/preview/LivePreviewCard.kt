@@ -51,6 +51,7 @@ fun LivePreviewCard(
     customization: CustomizationPrefs,
     expanded: Boolean,
     onToggleExpanded: () -> Unit,
+    portalAssetUrls: Map<String, String> = emptyMap(),
     modifier: Modifier = Modifier
 ) {
     val semantic = LocalPresenceColors.current
@@ -91,6 +92,9 @@ fun LivePreviewCard(
     }
     val isCustomPreviewName = customization.previewDisplayName.isNotBlank()
 
+    val resolvedLargeImage = remember(activity.largeImage, portalAssetUrls) { portalAssetUrls[activity.largeImage.trim().lowercase()] ?: activity.largeImage }
+    val resolvedSmallImage = remember(activity.smallImage, portalAssetUrls) { portalAssetUrls[activity.smallImage.trim().lowercase()] ?: activity.smallImage }
+    val previewActivity = remember(activity, resolvedLargeImage, resolvedSmallImage) { activity.copy(largeImage = resolvedLargeImage, smallImage = resolvedSmallImage) }
     val hasAnyContent = activity.name.isNotBlank() || activity.details.isNotBlank() || activity.state.isNotBlank()
     val rawTitle = activity.name.ifBlank { "PresenceForge" }
     val displayTitle = remember(rawTitle, textStyle) { StyleHelper.transformText(rawTitle, textStyle) }
@@ -111,7 +115,7 @@ fun LivePreviewCard(
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 ManagedAsyncImage(
-                    source = activity.largeImage,
+                    source = resolvedLargeImage,
                     contentDescription = null,
                     targetSizePx = 128,
                     modifier = Modifier.size((36 * scale).dp).clip(RoundedCornerShape(10.dp))
@@ -208,7 +212,7 @@ fun LivePreviewCard(
                             val cardBg = if (customization.localCoverUri.isNotBlank()) discordInnerBg.copy(alpha = 0.88f) else discordInnerBg
                             when (styleIdx) {
                                 0 -> PopoutPreview(
-                                    a = activity,
+                                    a = previewActivity,
                                     userLabel = previewUserName,
                                     isLocalAlias = isCustomPreviewName,
                                     textStyle = textStyle,
@@ -220,7 +224,7 @@ fun LivePreviewCard(
                                     ts = discordTextSecondary
                                 )
                                 1 -> CompactRowPreview(
-                                    a = activity,
+                                    a = previewActivity,
                                     userLabel = previewUserName,
                                     textStyle = textStyle,
                                     prefix = null,
@@ -230,7 +234,7 @@ fun LivePreviewCard(
                                     ts = discordTextSecondary
                                 )
                                 else -> CompactRowPreview(
-                                    a = activity,
+                                    a = previewActivity,
                                     userLabel = previewUserName,
                                     textStyle = textStyle,
                                     prefix = "Online · ",

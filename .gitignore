@@ -26,3 +26,6 @@ secrets.properties
 
 # Local backups
 .github/workflows/*.bak
+
+# Local repair backups
+.local-fix-backup/

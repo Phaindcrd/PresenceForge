@@ -212,7 +212,7 @@ class StudioViewModel @Inject constructor(
                     updatedAt = now
                 )
             )
-            _uiState.update { it.copy(statusBanner = "Saved "$clean"") }
+            _uiState.update { it.copy(statusBanner = "Saved \"$clean\"") }
         }
     }
 
@@ -236,7 +236,7 @@ class StudioViewModel @Inject constructor(
         runCatching { json.decodeFromString<ActivityModel>(entity.activityJson) }
             .onSuccess { d ->
                 updateActivity { d }
-                _uiState.update { it.copy(statusBanner = "Loaded "${entity.title}"") }
+                _uiState.update { it.copy(statusBanner = "Loaded \"${entity.title}\"") }
             }
             .onFailure { e ->
                 _uiState.update { it.copy(statusBanner = "Load failed: ${e.message}") }

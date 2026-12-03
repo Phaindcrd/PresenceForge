@@ -150,8 +150,6 @@ class AppPreferences(private val context: Context) {
 
     companion object {
         fun sanitizeDisplayName(raw: String): String =
-            raw.replace("
-", " ").replace("
-", " ").trim().take(CustomizationPrefs.MAX_DISPLAY_NAME_LEN)
+            raw.replace("\n", " ").replace("\r", " ").trim().take(CustomizationPrefs.MAX_DISPLAY_NAME_LEN)
     }
 }

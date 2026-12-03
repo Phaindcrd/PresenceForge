@@ -17,7 +17,7 @@ class CustomizationPrefsTest {
     }
 
     @Test fun preservesLegacyColorThemeKeys() {
-        assertEquals(AppColorTheme.GRAPHITE, AppColorTheme.fromKey("OBSIDIAN_MONO"))
+        assertEquals(AppColorTheme.MONOCHROME, AppColorTheme.fromKey("OBSIDIAN_MONO"))
         assertEquals(AppColorTheme.DISCORD_BLURPLE, AppColorTheme.fromKey("BLURPLE_SLATE"))
     }
 }

@@ -1,0 +1,28 @@
+# Gradle and Android build outputs
+.gradle/
+**/.gradle/
+**/build/
+local.properties
+**/local.properties
+
+# Local signing keys and secrets
+*.jks
+*.keystore
+keystore.properties
+secrets.properties
+
+# Generated packages and local archives
+*.apk
+*.aab
+*.zip
+
+# Discord Social SDK: local-only, do not commit
+/engine/libs/discord_partner_sdk.aar
+
+# IDE and operating-system files
+.idea/
+*.iml
+.DS_Store
+
+# Local backups
+.github/workflows/*.bak

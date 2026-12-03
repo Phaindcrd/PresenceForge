@@ -1,0 +1,328 @@
+<resources>
+    <string name="app_name">PresenceForge</string>
+
+    <!-- Navigation -->
+    <string name="nav_studio">Studio</string>
+    <string name="nav_library">Library</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Connection & Visibility -->
+    <string name="toggle_show_presence">Show Rich Presence</string>
+    <string name="status_disconnected">Disconnected · Off</string>
+    <string name="status_connecting">Connecting to Discord…</string>
+    <string name="status_connected">Connected to Discord</string>
+    <string name="status_connected_simulated">Connected (Simulated Mode)</string>
+    <string name="status_paused">Paused</string>
+    <string name="status_error_prefix">Error: %1$s</string>
+    <string name="connected_account_label">Discord account: %1$s</string>
+    <string name="connected_account_unavailable">Connected via local RPC (Discord SDK did not return a username for this session)</string>
+
+    <!-- Preview -->
+    <string name="preview_approx_label">Approximate preview</string>
+    <string name="preview_tab_popout">Popout</string>
+    <string name="preview_tab_member">Member</string>
+    <string name="preview_tab_dm">Friends / DM</string>
+    <string name="preview_badge_live">LIVE</string>
+    <string name="preview_badge_edited">EDITED</string>
+    <string name="preview_badge_draft">PREVIEW</string>
+    <string name="preview_empty_hint">Enter a Name or Details below to preview your activity</string>
+    <string name="preview_expand_cd">Expand preview</string>
+    <string name="preview_collapse_cd">Collapse preview</string>
+    <string name="preview_toggle_mode_cd">Toggle preview dark or light appearance</string>
+
+    <!-- Studio Actions -->
+    <string name="action_apply">Apply to Discord</string>
+    <string name="action_applying">Publishing…</string>
+    <string name="action_update_live">Update Live Presence</string>
+    <string name="action_resend_live">Live · Re-send to Discord</string>
+    <string name="action_retry">Error · Retry</string>
+    <string name="action_save_preset">Save Preset</string>
+    <string name="action_reset">Reset</string>
+    <string name="action_undo">Undo</string>
+    <string name="action_redo">Redo</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_save">Save</string>
+    <string name="action_close">Close</string>
+    <string name="action_ok">OK</string>
+    <string name="action_delete">Delete</string>
+
+    <!-- Studio Sections -->
+    <string name="section_core">Core Activity &amp; Text</string>
+    <string name="section_artwork">Artwork &amp; Images</string>
+    <string name="section_links_buttons">Clickable Links &amp; Buttons (Max 2)</string>
+    <string name="section_timer">Timer</string>
+    <string name="section_party">Party Size &amp; Privacy</string>
+
+    <!-- Studio Fields & Hints -->
+    <string name="label_supported_types">Supported Activity Types</string>
+    <string name="label_experimental_types">Experimental SDK types (limited)</string>
+    <string name="hint_experimental_warning">Note: Discord Social SDK has no stream_url field for Streaming, and RPC Custom/Hang types are not Discord account Custom Status or Voice Hang Status.</string>
+    <string name="label_status_source">Status line source (member list)</string>
+    <string name="field_name">Name (top line override)</string>
+    <string name="field_details">Details (line 2, 2–128 chars)</string>
+    <string name="field_state">State (line 3, 2–128 chars)</string>
+    <string name="field_details_url">Details Click URL (https://)</string>
+    <string name="field_state_url">State Click URL (https://)</string>
+    <string name="hint_artwork">Use a lowercase Discord Developer Portal Art Asset key OR a public https:// image/GIF URL. Default App Icon/Cover is set in Discord Developer Portal.</string>
+    <string name="field_large_image">Large Image (main square artwork)</string>
+    <string name="field_large_text">Large Image Tooltip (hover text)</string>
+    <string name="field_large_url">Large Image Click URL (https://)</string>
+    <string name="field_small_image">Small Image (corner badge)</string>
+    <string name="field_small_text">Small Image Tooltip (hover text)</string>
+    <string name="field_small_url">Small Image Click URL (https://)</string>
+    <string name="field_invite_cover">Invite Cover Banner (Game Invites only)</string>
+    <string name="hint_buttons_other_users">Buttons are only visible to other users — test with a second Discord account.</string>
+    <string name="field_btn1_label">Button 1 Label (1–32)</string>
+    <string name="field_btn1_url">Button 1 URL (https://)</string>
+    <string name="field_btn2_label">Button 2 Label (1–32)</string>
+    <string name="field_btn2_url">Button 2 URL (https://)</string>
+    <string name="field_duration_min">Duration (minutes)</string>
+    <string name="field_start_epoch">Start Unix Epoch (seconds)</string>
+    <string name="field_end_epoch">End Unix Epoch (seconds)</string>
+    <string name="field_party_cur">Current</string>
+    <string name="field_party_max">Max</string>
+
+    <!-- Dialogs -->
+    <string name="save_dialog_title">Save as Preset</string>
+    <string name="save_dialog_hint">Preset title</string>
+    <string name="reset_dialog_title">Reset Editor?</string>
+    <string name="reset_dialog_body">This clears all fields in the editor. Saved presets and your live Discord presence stay untouched until you apply.</string>
+
+    <!-- Library -->
+    <string name="lib_tab_presets">Presets</string>
+    <string name="lib_tab_templates">Templates</string>
+    <string name="lib_tab_images">Images</string>
+    <string name="lib_tab_style">Style</string>
+    <string name="lib_search_hint">Search presets or tags</string>
+    <string name="lib_favorites">Favorites</string>
+    <string name="lib_export_json">Export JSON</string>
+    <string name="lib_import_json">Import</string>
+    <string name="lib_empty_presets">No presets yet. Save one from Studio or pick a Template.</string>
+    <string name="lib_load">Load</string>
+    <string name="lib_share">Share</string>
+    <string name="lib_use">Use</string>
+    <string name="lib_qr_title">Preset QR Code</string>
+    <string name="lib_import_title">Import Preset JSON</string>
+    <string name="lib_import_hint">Paste exported JSON</string>
+    <string name="lib_img_header">Image URL (PNG/JPG/GIF/WebP/AVIF) or Asset Key</string>
+    <string name="lib_img_label">Label</string>
+    <string name="lib_img_value">https:// URL or asset key</string>
+    <string name="lib_img_gh_raw">Auto-convert GitHub blob to raw</string>
+    <string name="lib_img_validate">Validate</string>
+    <string name="lib_img_checking">Checking…</string>
+    <string name="lib_img_crop_title">1:1 Cropper (1024×1024 PNG)</string>
+    <string name="lib_img_crop_btn">Pick &amp; Crop Photo</string>
+    <string name="lib_img_set_large">Large</string>
+    <string name="lib_img_set_small">Small</string>
+    <string name="lib_style_hint">Type text to stylize (tap Copy)</string>
+    <string name="lib_copy">Copy</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_sdk_section">Discord Social SDK</string>
+    <string name="settings_app_id">Discord Application ID</string>
+    <string name="settings_save_app_id">Save Application ID</string>
+    <string name="settings_use_real_sdk">Use Real SDK (AAR: %1$s)</string>
+    <string name="settings_appearance_section">Appearance &amp; Display</string>
+    <string name="settings_theme_label">Theme</string>
+    <string name="settings_theme_system">System</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_color_theme_label">Color Theme</string>
+    <string name="settings_language_label">Language</string>
+    <string name="settings_refresh_rate_label">Refresh Rate</string>
+    <string name="settings_refresh_auto">Auto (Max: %1$s Hz)</string>
+    <string name="settings_refresh_hz">%1$d Hz</string>
+    <string name="settings_refresh_helper">Supported by this screen: %1$s Hz</string>
+    <string name="settings_extras_section">Additional Tools (Optional)</string>
+    <string name="settings_open_auto">Automations</string>
+    <string name="settings_open_quests">Offline Quests</string>
+    <string name="settings_data_section">Data &amp; Privacy</string>
+    <string name="settings_backup_json">Backup JSON</string>
+    <string name="settings_restore_json">Restore JSON</string>
+    <string name="settings_privacy_btn">On-Device Privacy Policy</string>
+    <string name="settings_restore_title">Restore Backup JSON</string>
+    <string name="settings_privacy_title">Privacy Guarantee</string>
+    <string name="settings_privacy_body">• 100% on-device storage with zero analytics.\n• Uses only the official Discord Social SDK local RPC with your Application ID.\n• Never requests, stores, or logs Discord user tokens or passwords.</string>
+    <string name="settings_app_id_saved">Application ID saved</string>
+
+    <!-- Health Check & About -->
+    <string name="health_title">Health Check &amp; Compatibility</string>
+    <string name="health_discord_app">Discord app (com.discord)</string>
+    <string name="health_sdk_aar">Discord Social SDK AAR</string>
+    <string name="health_sdk_attached">SDK Activity Attached</string>
+    <string name="health_app_id">Application ID</string>
+    <string name="health_keeper">Keeper Status</string>
+    <string name="health_battery">Battery optimization</string>
+    <string name="health_installed">Installed (%1$s)</string>
+    <string name="health_missing">Missing</string>
+    <string name="health_bundled">Bundled</string>
+    <string name="health_fake_mode">Missing (Simulated)</string>
+    <string name="health_yes">Yes</string>
+    <string name="health_no">No</string>
+    <string name="health_not_set">Not set</string>
+    <string name="health_unrestricted">Unrestricted</string>
+    <string name="health_optimized">Optimized</string>
+    <string name="health_account_guide">If one Discord account works and another does not:\n1. Open Discord → Settings → Activity Privacy → enable \"Share my activity\".\n2. Ensure your Discord status is Online/Idle/DND (Invisible hides Rich Presence).\n3. Keep the Discord Android app updated and signed into the target account.\n4. Buttons are only visible to other users — check with a second account.</string>
+    <string name="health_restore_boot">Restore last presence on boot</string>
+    <string name="health_btn_notifs">Notifs</string>
+    <string name="health_btn_battery">Battery</string>
+    <string name="health_btn_logs">Logs</string>
+
+    <string name="about_title">About PresenceForge</string>
+    <string name="about_desc">PresenceForge lets you design, preview, and publish custom Discord Rich Presence directly from Android using the official Discord Social SDK local RPC transport.</string>
+    <string name="about_app_label">Application</string>
+    <string name="about_version_label">Version</string>
+    <string name="about_package_label">Package ID</string>
+    <string name="about_author_label">Author</string>
+    <string name="about_open_repo_cd">Open GitHub repository</string>
+
+    <!-- Phase 1-4 Additions -->
+    <string name="missing_appid_title">Application ID Required</string>
+    <string name="missing_appid_body">You need to configure a valid Discord Application ID before turning on Rich Presence.</string>
+    <string name="action_go_to_settings">Go to Settings</string>
+    <string name="action_paste">Paste</string>
+    <string name="state_saved">Saved</string>
+    <string name="state_unsaved">Unsaved changes</string>
+    <string name="state_save_error">Invalid ID</string>
+    <string name="settings_app_id_invalid">Enter a valid 17–20 digit Discord Application ID.</string>
+    <string name="settings_open_portal">Dev Portal</string>
+    <string name="settings_appid_guide_toggle">How to get a Discord Application ID</string>
+    <string name="settings_appid_guide_steps">1. Sign in at Discord Developer Portal.
+2. Create an application (assign to a Team) or select an existing one.
+3. Open General Information.
+4. Copy the Application ID (17–20 digits).
+5. Paste it above and tap Save. Never enter passwords or bot tokens.</string>
+    <string name="field_party_id">Party ID (optional, default pf_party)</string>
+    <string name="cust_section_title">Decoration &amp; Preview Scale</string>
+    <string name="cust_scale_label">Preview Scale: %1$d%%</string>
+    <string name="cust_corner_label">Card Corner Radius: %1$ddp</string>
+    <string name="cust_glass_toggle">Glassmorphism surface effect</string>
+    <string name="cust_density_label">Preview density</string>
+    <string name="cust_local_cover_title">Local Preview Cover (in-app preview only)</string>
+    <string name="cust_pick_cover">Pick Cover Photo</string>
+    <string name="cust_overlay_label">Cover dark overlay: %1$d%%</string>
+    <string name="cust_preview_label_field">Preview Display Name (local preview only)</string>
+    <string name="cust_preview_label_hint">Discord Rich Presence cannot change your real Discord username.</string>
+    <string name="cust_reset_title">Reset Decoration Settings?</string>
+    <string name="cust_reset_body">Restores preview scale (100%), corner radius, glass effect, density, and local preview cover to defaults.</string>
+    <string name="lib_img_search_title">Find Reference Images (Browser)</string>
+    <string name="lib_img_search_hint">Keyword (e.g. cyberpunk neon)</string>
+    <string name="easter_egg_title">⚡ Forge Core Overclocked</string>
+    <string name="easter_egg_body">Crafted with care by Phaindcrd. Thanks for exploring PresenceForge!</string>
+
+    <string name="fallback_username">your username</string>
+    <string name="preview_local_tag">Local</string>
+    <string name="status_publishing">Publishing…</string>
+    <string name="status_clearing">Clearing…</string>
+    <string name="settings_font_label">App Font</string>
+    <string name="lib_img_load_error">Image could not be loaded</string>
+    <string name="lib_img_local_note">Cropped 1024×1024 PNGs are saved locally for preview or upload to Discord Developer Portal.</string>
+    <string name="lib_img_empty">No saved images yet. Add an HTTPS URL, Discord asset key, or import a photo.</string>
+    <string name="lib_img_badge_url">HTTPS</string>
+    <string name="lib_img_badge_local">Local PNG</string>
+    <string name="lib_img_badge_key">Portal Key</string>
+    <string name="style_group_preview_title">Preview Typography</string>
+    <string name="style_group_preview_desc">Applies to your Local Preview card only (does not alter text sent to Discord).</string>
+    <string name="style_group_discord_title">Discord Text Transforms</string>
+    <string name="style_group_discord_desc">Safe text styles you can copy or apply directly to your Rich Presence name.</string>
+    <string name="style_active_badge">Selected</string>
+    <string name="style_use_in_studio">Use in Studio</string>
+    <string name="style_separators_title">Clean Text Separators</string>
+
+    <string name="connected_account_loading">Fetching Discord account…</string>
+    <string name="experimental_info_cd">Experimental SDK types information</string>
+    <string name="timer_timezone_label">Timezone: %1$s</string>
+    <string name="timer_start_datetime">Start date &amp; time</string>
+    <string name="timer_end_datetime">End date &amp; time</string>
+    <string name="timer_not_set">Not set</string>
+    <string name="timer_pick_btn">Pick</string>
+    <string name="timer_next_time">Next: Time</string>
+    <string name="timer_err_end_before_start">End date &amp; time must be after Start date &amp; time.</string>
+    <string name="notif_channel_name">PresenceForge Keepalive</string>
+    <string name="notif_status_error">Error</string>
+    <string name="notif_action_pause">Pause</string>
+    <string name="notif_action_resume">Resume</string>
+    <string name="notif_action_clear">Clear</string>
+    <string name="notif_action_next">Next</string>
+    <string name="lib_portal_title">Discord Developer Portal Assets</string>
+    <string name="lib_portal_subtitle">Art assets uploaded under your configured Application ID</string>
+    <string name="lib_portal_refresh">Refresh</string>
+    <string name="lib_portal_idle">Tap Refresh to load assets from your Discord Developer Portal.</string>
+    <string name="lib_portal_loading">Loading Portal assets…</string>
+    <string name="lib_portal_empty">No art assets found for this Application ID. Upload 1024×1024 PNGs in Discord Developer Portal → Rich Presence → Art Assets.</string>
+    <string name="update_section_title">App Updates</string>
+    <string name="update_current_version">Current version: v%1$s</string>
+    <string name="update_check_btn">Check for updates</string>
+    <string name="update_checking">Checking…</string>
+    <string name="update_up_to_date">You are up to date (v%1$s).</string>
+    <string name="update_available_title">Update available: v%1$s</string>
+    <string name="update_published_date">Published: %1$s</string>
+    <string name="update_view_release">Open GitHub Release</string>
+    <string name="update_failed">Check failed: %1$s</string>
+    <string name="easter_egg_hint">%1$d more taps…</string>
+    <string name="easter_egg_thanks">Thank you for crafting your presence with PresenceForge.</string>
+    <string name="easter_egg_story_label">A Symbolic Forge Tale</string>
+    <string name="easter_egg_story_body">Legend says PresenceForge began on a quiet midnight screen—when a lone status indicator refused to fade out. A tiny spark forged a bridge between what we build, what we listen to, and the friends who notice we are here.</string>
+    <string name="easter_egg_sound_cd">Toggle celebration chime</string>
+    <string name="auto_engine_title">Automation Engine</string>
+    <string name="auto_evaluate_now">Evaluate Now</string>
+    <string name="auto_refresh_vars">Refresh Vars</string>
+    <string name="auto_live_vars">Live vars: %1$s</string>
+    <string name="auto_now_playing_title">Now Playing → Listening</string>
+    <string name="auto_fallback_image">Fallback image</string>
+    <string name="auto_media_on">Media: ON</string>
+    <string name="auto_grant_media">Grant Media</string>
+    <string name="auto_usage_on">App Access: ON</string>
+    <string name="auto_grant_usage">Grant App Access</string>
+    <string name="auto_rotation_title">Rotation Playlist (%1$ds, min %2$ds)</string>
+    <string name="auto_rules_title">Rules (%1$d)</string>
+    <string name="auto_add_rule">+ Add Rule</string>
+    <string name="auto_new_rule_title">New Rule</string>
+    <string name="auto_rule_name">Name</string>
+    <string name="auto_rule_priority">Priority</string>
+    <string name="quests_tab_quests">Quests (%1$d)</string>
+    <string name="quests_tab_orbs">Orbs (%1$d) &amp; Shop</string>
+    <string name="quests_tracker_title">Offline Quest Tracker</string>
+    <string name="quests_tracker_hint">Discord: Avatar → Settings → Quests</string>
+    <string name="quests_open_discord">Open Discord</string>
+    <string name="quests_ending_soon">Ending Soon (&lt;48h): %1$d</string>
+    <string name="quests_stop_timer">Stop</string>
+    <string name="quests_add_manual">+ Add Manual Quest</string>
+    <string name="quests_start_timer">Start Timer</string>
+    <string name="quests_log_orbs">+ Log Orbs</string>
+    <string name="quests_add_wishlist">+ Wishlist</string>
+    <string name="quests_ready_redeem">Ready to redeem!</string>
+    <string name="quests_need_orbs">Need %1$d Orbs (~%2$d quests ETA)</string>
+    <string name="quests_add_title">Add Quest</string>
+    <string name="quests_game_label">Game / Sponsor</string>
+    <string name="quests_min_label">Min</string>
+    <string name="quests_days_label">Days</string>
+
+    <string name="theme_amoled_black">AMOLED Black</string>
+    <string name="theme_midnight_graphite">Midnight Graphite</string>
+    <string name="theme_cyberpunk_neon">Cyberpunk Neon</string>
+    <string name="theme_vaporwave">Vaporwave</string>
+    <string name="theme_purple_violet">Midnight Purple</string>
+    <string name="theme_ocean_blue">Ocean Teal</string>
+    <string name="theme_sakura_pastel">Sakura Pastel</string>
+    <string name="theme_crimson">Crimson</string>
+    <string name="theme_emerald">Emerald</string>
+    <string name="theme_amber_gold">Amber Gold</string>
+    <string name="theme_arctic_ice">Arctic Ice</string>
+    <string name="theme_monochrome">Monochrome</string>
+    <string name="theme_warm_sunset">Warm Sunset</string>
+    <string name="theme_forest">Forest</string>
+    <string name="theme_lavender">Lavender</string>
+    <string name="theme_retro_terminal">Retro Terminal</string>
+    <string name="theme_synthwave">Synthwave</string>
+    <string name="theme_discord_blurple">Discord Blurple</string>
+    <string name="theme_sage_mint">Sage Mint</string>
+    <string name="theme_rose_quartz">Rose Quartz</string>
+    <string name="settings_refresh_helper_effective">Screen supports: %1$s Hz · Active target: %2$d Hz</string>
+    <string name="update_egg_title">Secret Update Check</string>
+    <string name="update_egg_message">Lastest vesion! What do you want after lastest? Bro? Stop? Please!</string>
+    <string name="update_egg_rickroll_label">Click here to get free robux and vex sideo</string>
+    <string name="update_egg_no_browser">No browser or YouTube app found to open this link.</string>
+    <string name="update_egg_pick_gif">Pick Local GIF</string>
+</resources>

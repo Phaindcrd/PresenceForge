@@ -93,7 +93,7 @@ class LibraryViewModel @Inject constructor(
                 updatedAt = now
             )
         )
-        _uiState.update { it.copy(statusMessage = "Saved "${t.title}"") }
+        _uiState.update { it.copy(statusMessage = "Saved \"${t.title}\"") }
     }
 
     fun exportAllJson(): String = PresetTransfer.encodeBundle(json, presets.value.mapNotNull { e ->

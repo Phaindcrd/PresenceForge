@@ -80,7 +80,8 @@ fun SettingsScreen(
     var showRestore by remember { mutableStateOf(false) }
     var showPrivacy by remember { mutableStateOf(false) }
     var showResetCust by remember { mutableStateOf(false) }
-    val updateEggCounter = remember { EasterEggTapCounter(requiredTaps = 5, timeoutMs = 2_500L) }
+    val updateEggController = remember { UpdateEasterEggController(easterEggThreshold = 4, resetTimeoutMs = 15_000L) }
+    var updateEggStage by remember { mutableIntStateOf(0) }
     var showUpdateEasterEgg by remember { mutableStateOf(false) }
 
     var draftScale by remember(cust.previewScalePct) { mutableFloatStateOf(cust.previewScalePct.toFloat()) }
@@ -351,11 +352,7 @@ fun SettingsScreen(
 
                         Text(stringResource(R.string.cust_density_label), style = MaterialTheme.typography.labelMedium, color = semantic.mutedText)
                         val densities = PreviewDensity.entries
-                        PillSegmentRow(
-                            items = densities.map { it.localized(isVi) },
-                            selectedIndex = densities.indexOf(cust.density).coerceAtLeast(0),
-                            onSelect = { viewModel.setPreviewDensity(densities[it]) }
-                        )
+                        PillSegmentRow(densities.map { it.localized(isVi) }, densities.indexOf(cust.density).coerceAtLeast(0)) { viewModel.setPreviewDensity(densities[it]) }
 
                         Spacer(Modifier.height(4.dp))
                         Text(stringResource(R.string.cust_local_cover_title), style = MaterialTheme.typography.labelMedium, color = semantic.mutedText)
@@ -404,7 +401,7 @@ fun SettingsScreen(
                         Modifier
                             .weight(1f)
                             .clippedClickable(shape = RoundedCornerShape(10.dp), role = Role.Button) {
-                                if (updateEggCounter.registerTap()) showUpdateEasterEgg = true
+                                if (updateEggController.onCheckUpdatesClicked() == UpdateButtonOutcome.OpenEasterEggDialog) showUpdateEasterEgg = true
                             }
                             .padding(vertical = 2.dp, horizontal = 4.dp)
                     ) {
@@ -412,12 +409,41 @@ fun SettingsScreen(
                         Text(stringResource(R.string.update_current_version, BuildConfig.VERSION_NAME), style = MaterialTheme.typography.labelSmall, color = semantic.mutedText)
                     }
                     OutlinedButton(
-                        onClick = viewModel::checkForUpdates,
+                        onClick = {
+                            when (val outcome = updateEggController.onCheckUpdatesClicked()) {
+                                UpdateButtonOutcome.RunNormalUpdateCheck -> {
+                                    updateEggStage = 0
+                                    viewModel.checkForUpdates()
+                                }
+                                is UpdateButtonOutcome.ShowEasterEggStage -> {
+                                    updateEggStage = outcome.stage
+                                }
+                                UpdateButtonOutcome.OpenEasterEggDialog -> {
+                                    updateEggStage = 4
+                                    showUpdateEasterEgg = true
+                                }
+                            }
+                        },
                         enabled = updateState !is UpdateCheckState.Checking,
                         shape = RoundedCornerShape(12.dp)
                     ) {
                         Text(stringResource(if (updateState is UpdateCheckState.Checking) R.string.update_checking else R.string.update_check_btn))
                     }
+                }
+                if (updateEggStage in 1..4) {
+                    val stageRes = when (updateEggStage) {
+                        1 -> R.string.update_egg_stage_1
+                        2 -> R.string.update_egg_stage_2
+                        3 -> R.string.update_egg_stage_3
+                        else -> R.string.update_egg_stage_4
+                    }
+                    Text(
+                        text = stringResource(stageRes),
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(top = 6.dp)
+                    )
                 }
                 when (val us = updateState) {
                     UpdateCheckState.Idle -> Unit

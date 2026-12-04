@@ -55,7 +55,8 @@ import phaindcrd.presenceforge.ui.theme.*
 @Composable
 fun LibraryScreen(
     onLoadPreset: (PresetEntity) -> Unit,
-    onLoadTemplate: (ActivityModel) -> Unit,
+    onLoadTemplate: (String, ActivityModel, Boolean) -> Unit,
+    activeTemplateId: String? = null,
     onApplyImageToStudio: (String, Boolean) -> Unit,
     onApplyStyledTextToStudio: (String) -> Unit = {},
     viewModel: LibraryViewModel = hiltViewModel()
@@ -156,47 +157,71 @@ fun LibraryScreen(
                         }
                     }
                     items(shown, key = { it.id }) { tpl ->
-                        ThemedCard {
-                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                Box(modifier = Modifier.size(54.dp)) {
-                                    Image(
-                                        painter = painterResource(id = tpl.primaryArtworkRes),
-                                        contentDescription = tpl.title,
-                                        contentScale = ContentScale.Crop,
-                                        modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(14.dp))
-                                    )
-                                    tpl.secondaryArtworkRes?.let { badgeRes ->
+                        val isActive = activeTemplateId == tpl.id
+                        Surface(
+                            color = if (isActive) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.25f) else semantic.cardSurface,
+                            shape = RoundedCornerShape(18.dp),
+                            border = BorderStroke(if (isActive) 1.5.dp else 1.dp, if (isActive) MaterialTheme.colorScheme.primary else semantic.border),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                    Box(modifier = Modifier.size(64.dp)) {
                                         Image(
-                                            painter = painterResource(id = badgeRes),
-                                            contentDescription = null,
+                                            painter = painterResource(id = tpl.primaryArtworkRes),
+                                            contentDescription = tpl.title,
                                             contentScale = ContentScale.Crop,
-                                            modifier = Modifier
-                                                .size(20.dp)
-                                                .align(Alignment.BottomEnd)
-                                                .clip(CircleShape)
-                                                .border(1.5.dp, semantic.cardSurface, CircleShape)
+                                            modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(16.dp))
+                                        )
+                                        tpl.secondaryArtworkRes?.let { badgeRes ->
+                                            Image(
+                                                painter = painterResource(id = badgeRes),
+                                                contentDescription = null,
+                                                contentScale = ContentScale.Crop,
+                                                modifier = Modifier
+                                                    .size(22.dp)
+                                                    .align(Alignment.BottomEnd)
+                                                    .clip(CircleShape)
+                                                    .border(2.dp, semantic.cardSurface, CircleShape)
+                                            )
+                                        }
+                                    }
+                                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                            Text(tpl.title, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                                            Text(
+                                                text = tpl.activity.type.label,
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = MaterialTheme.colorScheme.primary,
+                                                modifier = Modifier.background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(6.dp)).padding(horizontal = 6.dp, vertical = 1.dp)
+                                            )
+                                        }
+                                        Text(tpl.description, style = MaterialTheme.typography.bodySmall, color = semantic.mutedText, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                        Text(
+                                            text = "${tpl.activity.name} · ${tpl.activity.details}",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            maxLines = 1, overflow = TextOverflow.Ellipsis
                                         )
                                     }
                                 }
-                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                    Text(tpl.title, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall)
-                                    Text(tpl.description, style = MaterialTheme.typography.bodySmall, color = semantic.mutedText, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                                    Text(
-                                        text = "${tpl.activity.type.label} · ${tpl.activity.name} — ${tpl.activity.details}",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.primary,
-                                        maxLines = 1, overflow = TextOverflow.Ellipsis
-                                    )
-                                }
-                            }
-                            Spacer(Modifier.height(10.dp))
-                            Row(Modifier.fillMaxWidth(), Arrangement.End, Alignment.CenterVertically) {
-                                IconButton(onClick = { viewModel.saveTemplateToLibrary(tpl) }) {
-                                    Icon(Icons.Rounded.BookmarkAdd, contentDescription = stringResource(R.string.action_save))
-                                }
-                                Spacer(Modifier.width(4.dp))
-                                FilledTonalButton(onClick = { onLoadTemplate(tpl.activity) }, shape = RoundedCornerShape(12.dp)) {
-                                    Text(stringResource(R.string.lib_use))
+                                Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+                                    if (isActive) {
+                                        Text(stringResource(R.string.lib_template_active_badge), style = MaterialTheme.typography.labelSmall, color = semantic.success, fontWeight = FontWeight.Bold)
+                                    } else {
+                                        Spacer(Modifier.width(1.dp))
+                                    }
+                                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                                        IconButton(onClick = { viewModel.saveTemplateToLibrary(tpl) }) {
+                                            Icon(Icons.Rounded.BookmarkAdd, contentDescription = stringResource(R.string.action_save))
+                                        }
+                                        OutlinedButton(onClick = { onLoadTemplate(tpl.id, tpl.activity, false) }, shape = RoundedCornerShape(12.dp), contentPadding = PaddingValues(horizontal = 12.dp)) {
+                                            Text(stringResource(R.string.lib_preview_btn))
+                                        }
+                                        Button(onClick = { onLoadTemplate(tpl.id, tpl.activity, true) }, shape = RoundedCornerShape(12.dp), contentPadding = PaddingValues(horizontal = 14.dp)) {
+                                            Text(stringResource(R.string.lib_apply_now_btn))
+                                        }
+                                    }
                                 }
                             }
                         }

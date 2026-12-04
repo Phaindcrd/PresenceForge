@@ -166,7 +166,7 @@
     <string name="settings_app_id_invalid">17~20자리 숫자로 된 유효한 Discord Application ID를 입력하세요.</string>
     <string name="settings_open_portal">Dev Portal</string>
     <string name="settings_appid_guide_toggle">Discord Application ID 얻는 방법</string>
-    <string name="settings_appid_guide_steps">1. Discord Developer Portal에 로그인합니다.\n2. 새 애플리케이션을 생성합니다.\n3. General Information에서 Application ID를 복사합니다.\n4. 위 입력란에 붙여넣고 저장합니다.\n5. 필요 시 Rich Presence → Art Assets에 이미지를 업로드합니다.</string>
+    <string name="settings_appid_guide_steps">1. Discord Developer Portal을 엽니다.\n2. 애플리케이션을 선택하거나 새로 만듭니다.\n3. 애플리케이션 설정에서 Application ID를 복사합니다.</string>
     <string name="field_party_id">파티 ID (선택, 기본값 pf_party)</string>
     <string name="cust_section_title">꾸미기 및 미리보기 배율</string>
     <string name="cust_scale_label">미리보기 배율: %1$d%%</string>
@@ -294,7 +294,15 @@
     <string name="settings_refresh_helper_effective">화면 지원: %1$s Hz · 적용 목표: %2$d Hz</string>
     <string name="update_egg_title">비밀 업데이트 확인</string>
     <string name="update_egg_message">Lastest vesion! What do you want after lastest? Bro? Stop? Please!</string>
-    <string name="update_egg_rickroll_label">Click here to get free robux and vex sideo</string>
+    <string name="update_egg_rickroll_label">Click here to get free robux and Vex Sideo</string>
     <string name="update_egg_no_browser">링크를 열 브라우저나 YouTube 앱을 찾을 수 없습니다.</string>
     <string name="update_egg_pick_gif">로컬 GIF 선택</string>
+
+    <string name="update_egg_stage_1">Hey.</string>
+    <string name="update_egg_stage_2">Stop.</string>
+    <string name="update_egg_stage_3">Please, bro...</string>
+    <string name="update_egg_stage_4">What more do you want? It\'s already the latest version!</string>
+    <string name="lib_preview_btn">미리보기</string>
+    <string name="lib_apply_now_btn">적용</string>
+    <string name="lib_template_active_badge">사용 중</string>
 </resources>

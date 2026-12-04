@@ -144,7 +144,6 @@ fun QuestsScreen(viewModel: QuestsViewModel = hiltViewModel()) {
 
     if (showAddQuest) {
         var title by remember { mutableStateOf("") }; var game by remember { mutableStateOf("") }; var type by remember { mutableStateOf(QuestType.PLAY) }
-        var reward by remember { mutableStateOf("") }
         var mins by remember { mutableStateOf("15") }; var orbsTxt by remember { mutableStateOf("500") }; var days by remember { mutableStateOf("3") }
         AlertDialog(
             onDismissRequest = { showAddQuest = false }, title = { Text(stringResource(R.string.quests_add_title)) },
@@ -152,7 +151,6 @@ fun QuestsScreen(viewModel: QuestsViewModel = hiltViewModel()) {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text(stringResource(R.string.auto_rule_name)) }, singleLine = true)
                     OutlinedTextField(value = game, onValueChange = { game = it }, label = { Text(stringResource(R.string.quests_game_label)) }, singleLine = true)
-                    OutlinedTextField(value = reward, onValueChange = { reward = it }, label = { Text("Reward") }, singleLine = true)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) { QuestType.entries.forEach { t -> FilterChip(selected = type == t, onClick = { type = t }, label = { Text(t.label) }) } }
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         OutlinedTextField(value = mins, onValueChange = { mins = it.filter { c -> c.isDigit() } }, label = { Text(stringResource(R.string.quests_min_label)) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.weight(1f))
@@ -161,7 +159,7 @@ fun QuestsScreen(viewModel: QuestsViewModel = hiltViewModel()) {
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { viewModel.addQuest(title, game, type, mins.toIntOrNull() ?: 15, reward, orbsTxt.toIntOrNull() ?: 0, days.toIntOrNull() ?: 3, ""); showAddQuest = false }) { Text(stringResource(R.string.action_save)) } },
+            confirmButton = { TextButton(onClick = { viewModel.addQuest(title, game, type, mins.toIntOrNull() ?: 15, orbsTxt.toIntOrNull() ?: 0, days.toIntOrNull() ?: 3); showAddQuest = false }) { Text(stringResource(R.string.action_save)) } },
             dismissButton = { TextButton(onClick = { showAddQuest = false }) { Text(stringResource(R.string.action_cancel)) } }
         )
     }
@@ -175,7 +173,7 @@ fun QuestsScreen(viewModel: QuestsViewModel = hiltViewModel()) {
                     OutlinedTextField(value = delta, onValueChange = { delta = it.filter { c -> c.isDigit() || c == '-' } }, label = { Text("Orbs (+/-)") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true)
                 }
             },
-            confirmButton = { TextButton(onClick = { viewModel.addOrbsEntry(note, delta.toIntOrNull() ?: 0); showAddOrbs = false }) { Text(stringResource(R.string.action_save)) } },
+            confirmButton = { TextButton(onClick = { viewModel.logOrbs(note, delta.toIntOrNull() ?: 0); showAddOrbs = false }) { Text(stringResource(R.string.action_save)) } },
             dismissButton = { TextButton(onClick = { showAddOrbs = false }) { Text(stringResource(R.string.action_cancel)) } }
         )
     }

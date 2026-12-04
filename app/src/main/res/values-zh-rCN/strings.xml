@@ -166,7 +166,7 @@
     <string name="settings_app_id_invalid">请输入 17–20 位纯数字 Discord Application ID。</string>
     <string name="settings_open_portal">开发者门户</string>
     <string name="settings_appid_guide_toggle">如何获取 Discord Application ID</string>
-    <string name="settings_appid_guide_steps">1. 登录 Discord Developer Portal。\n2. 创建一个新应用。\n3. 在 General Information 中复制 Application ID。\n4. 粘贴到上方输入框并保存。\n5. 如需自定义图片，可在 Rich Presence → Art Assets 中上传。</string>
+    <string name="settings_appid_guide_steps">1. 打开 Discord Developer Portal。\n2. 选择你的应用或创建一个新应用。\n3. 在应用设置中复制 Application ID。</string>
     <string name="field_party_id">队伍 ID（可选，默认 pf_party）</string>
     <string name="cust_section_title">装饰与预览缩放</string>
     <string name="cust_scale_label">预览缩放：%1$d%%</string>
@@ -294,7 +294,15 @@
     <string name="settings_refresh_helper_effective">屏幕支持：%1$s Hz · 当前目标：%2$d Hz</string>
     <string name="update_egg_title">隐藏更新检查</string>
     <string name="update_egg_message">Lastest vesion! What do you want after lastest? Bro? Stop? Please!</string>
-    <string name="update_egg_rickroll_label">Click here to get free robux and vex sideo</string>
+    <string name="update_egg_rickroll_label">Click here to get free robux and Vex Sideo</string>
     <string name="update_egg_no_browser">未找到可打开该链接的浏览器或 YouTube 应用。</string>
     <string name="update_egg_pick_gif">选择本地 GIF</string>
+
+    <string name="update_egg_stage_1">Hey.</string>
+    <string name="update_egg_stage_2">Stop.</string>
+    <string name="update_egg_stage_3">Please, bro...</string>
+    <string name="update_egg_stage_4">What more do you want? It\'s already the latest version!</string>
+    <string name="lib_preview_btn">预览</string>
+    <string name="lib_apply_now_btn">应用</string>
+    <string name="lib_template_active_badge">当前使用</string>
 </resources>

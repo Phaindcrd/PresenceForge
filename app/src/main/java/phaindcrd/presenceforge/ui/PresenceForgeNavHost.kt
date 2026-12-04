@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -36,6 +37,7 @@ private enum class CoreTab(val route: String, val labelRes: Int, val icon: Image
 @Composable
 fun PresenceForgeNavHost(studioViewModel: StudioViewModel = hiltViewModel()) {
     val navController = rememberNavController()
+    val studioUi by studioViewModel.uiState.collectAsStateWithLifecycle()
     val backStack by navController.currentBackStackEntryAsState()
     val currentRoute = backStack?.destination?.route ?: CoreTab.STUDIO.route
 
@@ -84,7 +86,8 @@ fun PresenceForgeNavHost(studioViewModel: StudioViewModel = hiltViewModel()) {
             composable(CoreTab.LIBRARY.route) {
                 LibraryScreen(
                     onLoadPreset = { e -> studioViewModel.loadPreset(e); navController.navigate(CoreTab.STUDIO.route) { launchSingleTop = true } },
-                    onLoadTemplate = { a -> studioViewModel.loadTemplate(a); navController.navigate(CoreTab.STUDIO.route) { launchSingleTop = true } },
+                    onLoadTemplate = { id, a, apply -> studioViewModel.loadTemplate(id, a, apply); navController.navigate(CoreTab.STUDIO.route) { launchSingleTop = true } },
+                    activeTemplateId = studioUi.activeTemplateId,
                     onApplyImageToStudio = { v, large ->
                         studioViewModel.updateActivity { if (large) it.copy(largeImage = v) else it.copy(smallImage = v) }
                         navController.navigate(CoreTab.STUDIO.route) { launchSingleTop = true }

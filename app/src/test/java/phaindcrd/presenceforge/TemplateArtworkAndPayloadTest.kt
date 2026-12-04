@@ -12,7 +12,7 @@ class TemplateArtworkAndPayloadTest {
 
     @Test
     fun allBuiltInTemplatesPopulateRealDiscordAssetKeysAndLocalDrawables() {
-        assertTrue(BuiltInTemplates.all.isNotEmpty())
+        assertEquals(42, BuiltInTemplates.all.size)
         BuiltInTemplates.all.forEach { tpl ->
             assertTrue("Template ${tpl.id} missing largeImage", tpl.activity.largeImage.isNotBlank())
             assertTrue("Template ${tpl.id} missing largeText", tpl.activity.largeText.isNotBlank())

@@ -118,10 +118,11 @@ fun EasterEggDialog(onDismiss: () -> Unit) {
     val secondary = semantic.success
     val warm = semantic.warning
 
-    var soundEnabled by remember { mutableStateOf(false) }
+    // Unmuted by default so SFX auto-plays immediately when the Easter egg opens.
+    var isMuted by remember { mutableStateOf(false) }
+    var playNonce by remember { mutableIntStateOf(1) }
     val fireworkProgress = remember { Animatable(0f) }
 
-    // Bounded 3.6s fireworks celebration (never infinite; skipped when Reduced Motion is active).
     LaunchedEffect(reduced) {
         if (!reduced) {
             fireworkProgress.snapTo(0f)
@@ -131,8 +132,9 @@ fun EasterEggDialog(onDismiss: () -> Unit) {
         }
     }
 
-    LaunchedEffect(soundEnabled) {
-        if (soundEnabled) {
+    // Automatically cancels and releases AudioTrack when muted or when dialog closes.
+    LaunchedEffect(isMuted, playNonce) {
+        if (!isMuted && playNonce > 0) {
             EasterEggChimePlayer.playGentleChime()
         }
     }
@@ -186,11 +188,11 @@ fun EasterEggDialog(onDismiss: () -> Unit) {
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-                        IconButton(onClick = { soundEnabled = !soundEnabled }) {
+                        IconButton(onClick = { isMuted = !isMuted; if (!isMuted) playNonce++ }) {
                             Icon(
-                                imageVector = if (soundEnabled) Icons.Rounded.VolumeUp else Icons.Rounded.VolumeOff,
+                                imageVector = if (!isMuted) Icons.Rounded.VolumeUp else Icons.Rounded.VolumeOff,
                                 contentDescription = stringResource(R.string.easter_egg_sound_cd),
-                                tint = if (soundEnabled) primary else semantic.mutedText
+                                tint = if (!isMuted) primary else semantic.mutedText
                             )
                         }
                         IconButton(onClick = onDismiss) {

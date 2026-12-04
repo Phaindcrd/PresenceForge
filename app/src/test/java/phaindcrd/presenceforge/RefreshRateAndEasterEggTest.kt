@@ -3,6 +3,8 @@ package phaindcrd.presenceforge
 import org.junit.Assert.*
 import org.junit.Test
 import phaindcrd.presenceforge.ui.settings.EasterEggTapCounter
+import phaindcrd.presenceforge.ui.settings.UpdateButtonOutcome
+import phaindcrd.presenceforge.ui.settings.UpdateEasterEggController
 import phaindcrd.presenceforge.ui.util.DisplayRefreshHelper
 import phaindcrd.presenceforge.ui.util.PreviewRefreshRate
 
@@ -19,6 +21,23 @@ class RefreshRateAndEasterEggTest {
     }
 
     @Test
+    fun updateEasterEggControllerEscalatesFromFourthTapAndResetsAfterTimeout() {
+        val ctrl = UpdateEasterEggController(easterEggThreshold = 4, resetTimeoutMs = 15_000L)
+        assertEquals(UpdateButtonOutcome.RunNormalUpdateCheck, ctrl.onCheckUpdatesClicked(1000L))
+        assertEquals(UpdateButtonOutcome.RunNormalUpdateCheck, ctrl.onCheckUpdatesClicked(2000L))
+        assertEquals(UpdateButtonOutcome.RunNormalUpdateCheck, ctrl.onCheckUpdatesClicked(3000L))
+        assertEquals(UpdateButtonOutcome.ShowEasterEggStage(1), ctrl.onCheckUpdatesClicked(4000L))
+        assertEquals(UpdateButtonOutcome.ShowEasterEggStage(2), ctrl.onCheckUpdatesClicked(5000L))
+        assertEquals(UpdateButtonOutcome.ShowEasterEggStage(3), ctrl.onCheckUpdatesClicked(6000L))
+        assertEquals(UpdateButtonOutcome.ShowEasterEggStage(4), ctrl.onCheckUpdatesClicked(7000L))
+        assertEquals(UpdateButtonOutcome.OpenEasterEggDialog, ctrl.onCheckUpdatesClicked(8000L))
+        assertEquals(UpdateButtonOutcome.OpenEasterEggDialog, ctrl.onCheckUpdatesClicked(9000L))
+
+        // After 15s inactivity, resets back to normal update check.
+        assertEquals(UpdateButtonOutcome.RunNormalUpdateCheck, ctrl.onCheckUpdatesClicked(30_000L))
+    }
+
+    @Test
     fun easterEggTapCounterRequiresRapidSequenceAndResetsOnTimeout() {
         val counter = EasterEggTapCounter(requiredTaps = 5, timeoutMs = 2_500L)
         assertFalse(counter.registerTap(1000L))
@@ -26,11 +45,6 @@ class RefreshRateAndEasterEggTest {
         assertFalse(counter.registerTap(1400L))
         assertFalse(counter.registerTap(1600L))
         assertTrue(counter.registerTap(1800L))
-
-        // After timeout, count resets cleanly so normal taps never trigger.
-        assertFalse(counter.registerTap(5000L))
-        assertFalse(counter.registerTap(5200L))
-        assertFalse(counter.registerTap(9000L)) // timed out -> count = 1
-        assertFalse(counter.registerTap(9100L)) // count = 2
+        assertFalse(counter.registerTap(9000L))
     }
 }

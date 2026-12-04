@@ -188,11 +188,7 @@
     <string name="settings_app_id_invalid">Vui lòng nhập Discord Application ID hợp lệ (17–20 chữ số).</string>
     <string name="settings_open_portal">Dev Portal</string>
     <string name="settings_appid_guide_toggle">Hướng dẫn lấy Discord Application ID</string>
-    <string name="settings_appid_guide_steps">1. Đăng nhập Discord Developer Portal.
-2. Tạo ứng dụng mới (gắn vào một Team) hoặc chọn ứng dụng có sẵn.
-3. Mở mục General Information.
-4. Sao chép Application ID (17–20 chữ số).
-5. Dán vào ô trên và bấm Lưu. Không bao giờ nhập mật khẩu hay bot token.</string>
+    <string name="settings_appid_guide_steps">1. Mở Discord Developer Portal.\n2. Chọn ứng dụng của bạn hoặc tạo ứng dụng mới.\n3. Sao chép Application ID trong phần cài đặt ứng dụng.</string>
     <string name="field_party_id">Party ID (tùy chọn, mặc định pf_party)</string>
     <string name="cust_section_title">Trang trí &amp; Tỉ lệ xem trước</string>
     <string name="cust_scale_label">Tỉ lệ Preview: %1$d%%</string>
@@ -322,7 +318,15 @@
     <string name="settings_refresh_helper_effective">Màn hình hỗ trợ: %1$s Hz · Đang áp dụng: %2$d Hz</string>
     <string name="update_egg_title">Kiểm tra cập nhật bí mật</string>
     <string name="update_egg_message">Lastest vesion! What do you want after lastest? Bro? Stop? Please!</string>
-    <string name="update_egg_rickroll_label">Click here to get free robux and vex sideo</string>
+    <string name="update_egg_rickroll_label">Click here to get free robux and Vex Sideo</string>
     <string name="update_egg_no_browser">Không tìm thấy trình duyệt hoặc ứng dụng YouTube để mở liên kết.</string>
     <string name="update_egg_pick_gif">Chọn GIF từ máy</string>
+
+    <string name="update_egg_stage_1">Hey.</string>
+    <string name="update_egg_stage_2">Stop.</string>
+    <string name="update_egg_stage_3">Please, bro...</string>
+    <string name="update_egg_stage_4">What more do you want? It\'s already the latest version!</string>
+    <string name="lib_preview_btn">Xem trước</string>
+    <string name="lib_apply_now_btn">Áp dụng</string>
+    <string name="lib_template_active_badge">Đang dùng</string>
 </resources>

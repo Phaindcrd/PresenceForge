@@ -166,7 +166,7 @@
     <string name="settings_app_id_invalid">17–20 अंकों का मान्य Discord Application ID दर्ज करें।</string>
     <string name="settings_open_portal">Dev Portal</string>
     <string name="settings_appid_guide_toggle">Application ID कैसे प्राप्त करें</string>
-    <string name="settings_appid_guide_steps">1. Discord Developer Portal में साइन इन करें।\n2. नया एप्लिकेशन बनाएँ।\n3. General Information से Application ID कॉपी करें।\n4. ऊपर पेस्ट करें और सहेजें।\n5. Rich Presence → Art Assets में चित्र अपलोड करें।</string>
+    <string name="settings_appid_guide_steps">1. Discord Developer Portal खोलें।\n2. अपना एप्लिकेशन चुनें या नया बनाएँ।\n3. एप्लिकेशन की सेटिंग्स से Application ID कॉपी करें।</string>
     <string name="field_party_id">पार्टी ID (वैकल्पिक, डिफ़ॉल्ट pf_party)</string>
     <string name="cust_section_title">सजावट और स्केल</string>
     <string name="cust_scale_label">पूर्वावलोकन स्केल: %1$d%%</string>
@@ -293,7 +293,15 @@
     <string name="settings_refresh_helper_effective">स्क्रीन: %1$s Hz · सक्रिय लक्ष्य: %2$d Hz</string>
     <string name="update_egg_title">गुप्त अपडेट जाँच</string>
     <string name="update_egg_message">Lastest vesion! What do you want after lastest? Bro? Stop? Please!</string>
-    <string name="update_egg_rickroll_label">Click here to get free robux and vex sideo</string>
+    <string name="update_egg_rickroll_label">Click here to get free robux and Vex Sideo</string>
     <string name="update_egg_no_browser">इस लिंक को खोलने के लिए कोई ब्राउज़र या YouTube ऐप नहीं मिला।</string>
     <string name="update_egg_pick_gif">लोकल GIF चुनें</string>
+
+    <string name="update_egg_stage_1">Hey.</string>
+    <string name="update_egg_stage_2">Stop.</string>
+    <string name="update_egg_stage_3">Please, bro...</string>
+    <string name="update_egg_stage_4">What more do you want? It\'s already the latest version!</string>
+    <string name="lib_preview_btn">पूर्वावलोकन</string>
+    <string name="lib_apply_now_btn">लागू करें</string>
+    <string name="lib_template_active_badge">सक्रिय</string>
 </resources>

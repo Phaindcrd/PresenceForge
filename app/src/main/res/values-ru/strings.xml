@@ -166,7 +166,7 @@
     <string name="settings_app_id_invalid">Введите корректный 17–20-значный Discord Application ID.</string>
     <string name="settings_open_portal">Dev Portal</string>
     <string name="settings_appid_guide_toggle">Как получить Application ID</string>
-    <string name="settings_appid_guide_steps">1. Войдите в Discord Developer Portal.\n2. Создайте приложение.\n3. Скопируйте Application ID в разделе General Information.\n4. Вставьте его выше и сохраните.\n5. При желании загрузите картинки в Rich Presence → Art Assets.</string>
+    <string name="settings_appid_guide_steps">1. Откройте Discord Developer Portal.\n2. Выберите своё приложение или создайте новое.\n3. Скопируйте Application ID из настроек приложения.</string>
     <string name="field_party_id">ID группы (необяз., по умолч. pf_party)</string>
     <string name="cust_section_title">Оформление и масштаб</string>
     <string name="cust_scale_label">Масштаб превью: %1$d%%</string>
@@ -293,7 +293,15 @@
     <string name="settings_refresh_helper_effective">Экран: %1$s Гц · Активная цель: %2$d Гц</string>
     <string name="update_egg_title">Секретная проверка</string>
     <string name="update_egg_message">Lastest vesion! What do you want after lastest? Bro? Stop? Please!</string>
-    <string name="update_egg_rickroll_label">Click here to get free robux and vex sideo</string>
+    <string name="update_egg_rickroll_label">Click here to get free robux and Vex Sideo</string>
     <string name="update_egg_no_browser">Не найден браузер или приложение YouTube для открытия ссылки.</string>
     <string name="update_egg_pick_gif">Выбрать локальный GIF</string>
+
+    <string name="update_egg_stage_1">Hey.</string>
+    <string name="update_egg_stage_2">Stop.</string>
+    <string name="update_egg_stage_3">Please, bro...</string>
+    <string name="update_egg_stage_4">What more do you want? It\'s already the latest version!</string>
+    <string name="lib_preview_btn">Превью</string>
+    <string name="lib_apply_now_btn">Применить</string>
+    <string name="lib_template_active_badge">Активен</string>
 </resources>

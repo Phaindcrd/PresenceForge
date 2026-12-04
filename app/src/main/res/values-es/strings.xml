@@ -166,7 +166,7 @@
     <string name="settings_app_id_invalid">Introduce un Discord Application ID válido de 17 a 20 dígitos.</string>
     <string name="settings_open_portal">Dev Portal</string>
     <string name="settings_appid_guide_toggle">Cómo obtener un Application ID</string>
-    <string name="settings_appid_guide_steps">1. Inicia sesión en Discord Developer Portal.\n2. Crea una aplicación.\n3. Copia el Application ID en General Information.\n4. Pégalo arriba y guárdalo.\n5. Sube imágenes en Rich Presence → Art Assets si lo deseas.</string>
+    <string name="settings_appid_guide_steps">1. Abre el Discord Developer Portal.\n2. Selecciona tu aplicación o crea una nueva.\n3. Copia el Application ID desde la configuración de la aplicación.</string>
     <string name="field_party_id">ID de grupo (opcional, defecto pf_party)</string>
     <string name="cust_section_title">Decoración y escala</string>
     <string name="cust_scale_label">Escala de vista previa: %1$d%%</string>
@@ -293,7 +293,15 @@
     <string name="settings_refresh_helper_effective">Pantalla: %1$s Hz · Objetivo activo: %2$d Hz</string>
     <string name="update_egg_title">Comprobación secreta</string>
     <string name="update_egg_message">Lastest vesion! What do you want after lastest? Bro? Stop? Please!</string>
-    <string name="update_egg_rickroll_label">Click here to get free robux and vex sideo</string>
+    <string name="update_egg_rickroll_label">Click here to get free robux and Vex Sideo</string>
     <string name="update_egg_no_browser">No se encontró navegador ni app de YouTube para abrir el enlace.</string>
     <string name="update_egg_pick_gif">Elegir GIF local</string>
+
+    <string name="update_egg_stage_1">Hey.</string>
+    <string name="update_egg_stage_2">Stop.</string>
+    <string name="update_egg_stage_3">Please, bro...</string>
+    <string name="update_egg_stage_4">What more do you want? It\'s already the latest version!</string>
+    <string name="lib_preview_btn">Vista previa</string>
+    <string name="lib_apply_now_btn">Aplicar</string>
+    <string name="lib_template_active_badge">Activo</string>
 </resources>

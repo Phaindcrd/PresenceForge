@@ -166,7 +166,7 @@
     <string name="settings_app_id_invalid">ກະລຸນາໃສ່ Discord Application ID 17–20 ຕົວເລກ.</string>
     <string name="settings_open_portal">Dev Portal</string>
     <string name="settings_appid_guide_toggle">ວິທີຮັບ Application ID</string>
-    <string name="settings_appid_guide_steps">1. ເຂົ້າສູ່ລະບົບ Discord Developer Portal.\n2. ສ້າງແອັບພລິເຄຊັນໃໝ່.\n3. ສຳເນົາ Application ID ຈາກ General Information.\n4. ວາງດ້ານເທິງແລ້ວບັນທຶກ.\n5. ອັບໂຫຼດຮູບໃນ Rich Presence → Art Assets.</string>
+    <string name="settings_appid_guide_steps">1. ເປີດ Discord Developer Portal.\n2. ເລືອກແອັບພລິເຄຊັນຂອງທ່ານ ຫຼື ສ້າງໃໝ່.\n3. ສຳເນົາ Application ID ຈາກການຕັ້ງຄ່າຂອງແອັບພລິເຄຊັນ.</string>
     <string name="field_party_id">ລະຫັດກຸ່ມ (ທາງເລືອກ, ຄ່າເລີ່ມຕົ້ນ pf_party)</string>
     <string name="cust_section_title">ຕົກແຕ່ງ ແລະ ຂະໜາດ</string>
     <string name="cust_scale_label">ຂະໜາດຕົວຢ່າງ: %1$d%%</string>
@@ -293,7 +293,15 @@
     <string name="settings_refresh_helper_effective">ໜ້າຈໍ: %1$s Hz · ເປົ້າໝາຍ: %2$d Hz</string>
     <string name="update_egg_title">ກວດສອບອັບເດດລັບ</string>
     <string name="update_egg_message">Lastest vesion! What do you want after lastest? Bro? Stop? Please!</string>
-    <string name="update_egg_rickroll_label">Click here to get free robux and vex sideo</string>
+    <string name="update_egg_rickroll_label">Click here to get free robux and Vex Sideo</string>
     <string name="update_egg_no_browser">ບໍ່ພົບເບຣົາເຊີ ຫຼື ແອັບ YouTube ເພື່ອເປີດລິ້ງນີ້.</string>
     <string name="update_egg_pick_gif">ເລືອກ GIF ໃນເຄື່ອງ</string>
+
+    <string name="update_egg_stage_1">Hey.</string>
+    <string name="update_egg_stage_2">Stop.</string>
+    <string name="update_egg_stage_3">Please, bro...</string>
+    <string name="update_egg_stage_4">What more do you want? It\'s already the latest version!</string>
+    <string name="lib_preview_btn">ເບິ່ງຕົວຢ່າງ</string>
+    <string name="lib_apply_now_btn">ນຳໃຊ້</string>
+    <string name="lib_template_active_badge">ກຳລັງໃຊ້</string>
 </resources>

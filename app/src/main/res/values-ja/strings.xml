@@ -166,7 +166,7 @@
     <string name="settings_app_id_invalid">17〜20桁の有効な Discord Application ID を入力してください。</string>
     <string name="settings_open_portal">Dev Portal</string>
     <string name="settings_appid_guide_toggle">Discord Application ID の取得方法</string>
-    <string name="settings_appid_guide_steps">1. Discord Developer Portal にサインインします。\n2. 新しいアプリケーションを作成します。\n3. General Information から Application ID をコピーします。\n4. 上の入力欄に貼り付けて保存します。\n5. 必要に応じて Rich Presence → Art Assets に画像をアップロードします。</string>
+    <string name="settings_appid_guide_steps">1. Discord Developer Portal を開きます。\n2. アプリを選択するか、新しく作成します。\n3. アプリの設定から Application ID をコピーします。</string>
     <string name="field_party_id">パーティー ID（任意・既定 pf_party）</string>
     <string name="cust_section_title">装飾とプレビュー倍率</string>
     <string name="cust_scale_label">プレビュー倍率: %1$d%%</string>
@@ -294,7 +294,15 @@
     <string name="settings_refresh_helper_effective">画面対応: %1$s Hz · 適用目標: %2$d Hz</string>
     <string name="update_egg_title">秘密のアップデート確認</string>
     <string name="update_egg_message">Lastest vesion! What do you want after lastest? Bro? Stop? Please!</string>
-    <string name="update_egg_rickroll_label">Click here to get free robux and vex sideo</string>
+    <string name="update_egg_rickroll_label">Click here to get free robux and Vex Sideo</string>
     <string name="update_egg_no_browser">リンクを開くブラウザまたは YouTube アプリが見つかりません。</string>
     <string name="update_egg_pick_gif">端末の GIF を選択</string>
+
+    <string name="update_egg_stage_1">Hey.</string>
+    <string name="update_egg_stage_2">Stop.</string>
+    <string name="update_egg_stage_3">Please, bro...</string>
+    <string name="update_egg_stage_4">What more do you want? It\'s already the latest version!</string>
+    <string name="lib_preview_btn">プレビュー</string>
+    <string name="lib_apply_now_btn">適用</string>
+    <string name="lib_template_active_badge">使用中</string>
 </resources>

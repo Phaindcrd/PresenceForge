@@ -144,6 +144,18 @@ class DiscordSocialSdkEngine : PresenceEngine {
         }
     }
 
+    /**
+     * Discord Developer Portal automatically lowercases uploaded asset keys; external HTTPS URLs stay case-sensitive.
+     */
+    private fun DiscordAssetSanitizer.sanitizeForDiscordPayload(raw: String): String {
+        val trimmed = raw.trim()
+        if (trimmed.isEmpty()) return ""
+        if (trimmed.startsWith("https://", ignoreCase = true) || trimmed.startsWith("http://", ignoreCase = true)) {
+            return trimmed
+        }
+        return trimmed.lowercase(Locale.ROOT)
+    }
+
     private fun parse(raw: String): EngineResult {
         if (raw.startsWith("OK|")) return EngineResult.Success(raw.removePrefix("OK|"))
         val p = raw.split("|", limit = 6)

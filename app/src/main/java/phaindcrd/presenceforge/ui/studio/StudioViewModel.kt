@@ -32,7 +32,8 @@ data class StudioUiState(
     val canUndo: Boolean = false,
     val canRedo: Boolean = false,
     val userPrefs: UserPrefs = UserPrefs(),
-    val portalAssetUrls: Map<String, String> = emptyMap()
+    val portalAssetUrls: Map<String, String> = emptyMap(),
+    val activeTemplateId: String? = null
 ) {
     val isBusy: Boolean
         get() = keeper.status == KeeperPublishStatus.CONNECTING ||
@@ -222,13 +223,26 @@ class StudioViewModel @Inject constructor(
      * fields (preventing stale cover images from lingering) while preserving unrelated user-configured
      * custom buttons/links when the template does not specify them.
      */
-    fun loadTemplate(templateActivity: ActivityModel) {
+    fun loadTemplate(templateId: String, templateActivity: ActivityModel, applyImmediately: Boolean = false) {
         updateActivity { current ->
             templateActivity.copy(
                 buttons = templateActivity.buttons.ifEmpty { current.buttons },
                 detailsUrl = templateActivity.detailsUrl.ifBlank { current.detailsUrl },
                 stateUrl = templateActivity.stateUrl.ifBlank { current.stateUrl }
             )
+        }
+        _uiState.update { it.copy(activeTemplateId = templateId) }
+        val snap = _uiState.value
+        val shouldPublish = applyImmediately || snap.keeper.status == KeeperPublishStatus.LIVE
+        if (shouldPublish) {
+            if (!AppIdValidator.isConfigured(snap.userPrefs.appId)) {
+                if (applyImmediately) _uiState.update { it.copy(showMissingAppIdDialog = true) }
+                return
+            }
+            val v = ActivityValidator.validate(snap.activity)
+            if (v.isValid) {
+                PresenceKeeperService.startPublish(context, json.encodeToString(snap.activity), coalesceMs = 150L)
+            }
         }
     }
 

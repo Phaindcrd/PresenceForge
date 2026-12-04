@@ -47,6 +47,15 @@ object TemplateArtworkResolver {
         "tpl_badge_party" to R.drawable.tpl_badge_party,
         "tpl_badge_timer" to R.drawable.tpl_badge_timer,
         "tpl_badge_audio" to R.drawable.tpl_badge_audio,
+        "tpl_creative_art" to R.drawable.tpl_creative_art,
+        "tpl_creative_video" to R.drawable.tpl_creative_video,
+        "tpl_creative_3d" to R.drawable.tpl_creative_3d,
+        "tpl_creative_beats" to R.drawable.tpl_creative_beats,
+        "tpl_comp_scrims" to R.drawable.tpl_comp_scrims,
+        "tpl_comp_speedrun" to R.drawable.tpl_comp_speedrun,
+        "tpl_minimal_dnd" to R.drawable.tpl_minimal_dnd,
+        "tpl_minimal_silent" to R.drawable.tpl_minimal_silent,
+        "tpl_chill_tea" to R.drawable.tpl_chill_tea,
         "tpl_badge_code" to R.drawable.tpl_badge_code
     )
 

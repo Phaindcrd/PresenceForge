@@ -188,11 +188,7 @@
     <string name="settings_app_id_invalid">Enter a valid 17–20 digit Discord Application ID.</string>
     <string name="settings_open_portal">Dev Portal</string>
     <string name="settings_appid_guide_toggle">How to get a Discord Application ID</string>
-    <string name="settings_appid_guide_steps">1. Sign in at Discord Developer Portal.
-2. Create an application (assign to a Team) or select an existing one.
-3. Open General Information.
-4. Copy the Application ID (17–20 digits).
-5. Paste it above and tap Save. Never enter passwords or bot tokens.</string>
+    <string name="settings_appid_guide_steps">1. Open the Discord Developer Portal.\n2. Select your application or create a new one.\n3. Copy the Application ID from the application\'s settings.</string>
     <string name="field_party_id">Party ID (optional, default pf_party)</string>
     <string name="cust_section_title">Decoration &amp; Preview Scale</string>
     <string name="cust_scale_label">Preview Scale: %1$d%%</string>
@@ -322,7 +318,15 @@
     <string name="settings_refresh_helper_effective">Screen supports: %1$s Hz · Active target: %2$d Hz</string>
     <string name="update_egg_title">Secret Update Check</string>
     <string name="update_egg_message">Lastest vesion! What do you want after lastest? Bro? Stop? Please!</string>
-    <string name="update_egg_rickroll_label">Click here to get free robux and vex sideo</string>
+    <string name="update_egg_rickroll_label">Click here to get free robux and Vex Sideo</string>
     <string name="update_egg_no_browser">No browser or YouTube app found to open this link.</string>
     <string name="update_egg_pick_gif">Pick Local GIF</string>
+
+    <string name="update_egg_stage_1">Hey.</string>
+    <string name="update_egg_stage_2">Stop.</string>
+    <string name="update_egg_stage_3">Please, bro...</string>
+    <string name="update_egg_stage_4">What more do you want? It\'s already the latest version!</string>
+    <string name="lib_preview_btn">Preview</string>
+    <string name="lib_apply_now_btn">Apply</string>
+    <string name="lib_template_active_badge">Active</string>
 </resources>

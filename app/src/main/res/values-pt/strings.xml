@@ -166,7 +166,7 @@
     <string name="settings_app_id_invalid">Insira um Discord Application ID válido de 17 a 20 dígitos.</string>
     <string name="settings_open_portal">Dev Portal</string>
     <string name="settings_appid_guide_toggle">Como obter um Application ID</string>
-    <string name="settings_appid_guide_steps">1. Entre no Discord Developer Portal.\n2. Crie uma nova aplicação.\n3. Copie o Application ID em General Information.\n4. Cole acima e salve.\n5. Envie imagens em Rich Presence → Art Assets se desejar.</string>
+    <string name="settings_appid_guide_steps">1. Abra o Discord Developer Portal.\n2. Selecione sua aplicação ou crie uma nova.\n3. Copie o Application ID nas configurações da aplicação.</string>
     <string name="field_party_id">ID do grupo (opcional, padrão pf_party)</string>
     <string name="cust_section_title">Decoração e escala</string>
     <string name="cust_scale_label">Escala da prévia: %1$d%%</string>
@@ -293,7 +293,15 @@
     <string name="settings_refresh_helper_effective">Tela: %1$s Hz · Alvo ativo: %2$d Hz</string>
     <string name="update_egg_title">Verificação secreta</string>
     <string name="update_egg_message">Lastest vesion! What do you want after lastest? Bro? Stop? Please!</string>
-    <string name="update_egg_rickroll_label">Click here to get free robux and vex sideo</string>
+    <string name="update_egg_rickroll_label">Click here to get free robux and Vex Sideo</string>
     <string name="update_egg_no_browser">Nenhum navegador ou app do YouTube encontrado para abrir este link.</string>
     <string name="update_egg_pick_gif">Escolher GIF local</string>
+
+    <string name="update_egg_stage_1">Hey.</string>
+    <string name="update_egg_stage_2">Stop.</string>
+    <string name="update_egg_stage_3">Please, bro...</string>
+    <string name="update_egg_stage_4">What more do you want? It\'s already the latest version!</string>
+    <string name="lib_preview_btn">Prévia</string>
+    <string name="lib_apply_now_btn">Aplicar</string>
+    <string name="lib_template_active_badge">Ativo</string>
 </resources>

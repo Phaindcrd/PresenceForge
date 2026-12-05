@@ -259,7 +259,11 @@
     <string name="easter_egg_hint">%1$d more taps…</string>
     <string name="easter_egg_thanks">Thank you for crafting your presence with PresenceForge.</string>
     <string name="easter_egg_story_label">A Symbolic Forge Tale</string>
-    <string name="easter_egg_story_body">Legend says PresenceForge began on a quiet midnight screen—when a lone status indicator refused to fade out. A tiny spark forged a bridge between what we build, what we listen to, and the friends who notice we are here.</string>
+    <string name="easter_egg_story_body">Every good tool has a quiet origin. In the myth of PresenceForge, it began past midnight on a dim screen—when a lone status dot refused to go dark while the rest of the room had already fallen asleep.
+
+Around that stubborn spark, a digital forge took shape. Lines of code became the anvil, late-night playlists kept the rhythm steady, and every custom status turned into a small signal fire: not just what app was open, but what you were actually building, listening to, or chasing.
+
+Because presence is never just metadata. It\'s the quiet nod across a server that tells a friend, \'Hey, I\'m still awake too—come say hi.\' Thanks for stepping inside the forge.</string>
     <string name="easter_egg_sound_cd">Toggle celebration chime</string>
     <string name="auto_engine_title">Automation Engine</string>
     <string name="auto_evaluate_now">Evaluate Now</string>
@@ -318,15 +322,18 @@
     <string name="settings_refresh_helper_effective">Screen supports: %1$s Hz · Active target: %2$d Hz</string>
     <string name="update_egg_title">Secret Update Check</string>
     <string name="update_egg_message">Lastest vesion! What do you want after lastest? Bro? Stop? Please!</string>
-    <string name="update_egg_rickroll_label">Click here to get free robux and Vex Sideo</string>
+    <string name="update_egg_rickroll_label">Click here to get free robux and vex sideos</string>
     <string name="update_egg_no_browser">No browser or YouTube app found to open this link.</string>
     <string name="update_egg_pick_gif">Pick Local GIF</string>
 
-    <string name="update_egg_stage_1">Hey.</string>
-    <string name="update_egg_stage_2">Stop.</string>
-    <string name="update_egg_stage_3">Please, bro...</string>
-    <string name="update_egg_stage_4">What more do you want? It\'s already the latest version!</string>
+    <string name="update_egg_stage_1">Still the latest version—I checked twice just for you.</string>
+    <string name="update_egg_stage_2">Clicking faster won\'t compile a new release, promise.</string>
+    <string name="update_egg_stage_3">Okay, now you\'re just testing my button\'s durability.</string>
+    <string name="update_egg_stage_4">Alright, you win. Still the latest version—nothing hiding back here!</string>
     <string name="lib_preview_btn">Preview</string>
     <string name="lib_apply_now_btn">Apply</string>
     <string name="lib_template_active_badge">Active</string>
+    <string name="health_battery_exempt">Exempt from battery optimization</string>
+    <string name="health_battery_enabled">Battery optimization enabled</string>
+    <string name="health_battery_unknown">Unknown</string>
 </resources>

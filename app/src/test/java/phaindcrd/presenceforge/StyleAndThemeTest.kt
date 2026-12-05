@@ -59,7 +59,8 @@ class StyleAndThemeTest {
 
     @Test
     fun displayNameSanitizerStripsNewlinesAndClampsLength() {
-        assertEquals("Phaindcrd", AppPreferences.sanitizeDisplayName("  Phaindcrd\n  "))
+        assertEquals("Phaindcrd", AppPreferences.sanitizeDisplayName("  Phaindcrd
+ "))
         val longName = "a".repeat(60)
         assertEquals(32, AppPreferences.sanitizeDisplayName(longName).length)
     }

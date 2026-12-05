@@ -40,8 +40,11 @@ object HealthSeverityMapper {
         KeeperPublishStatus.OFF -> HealthSeverity.NEUTRAL
     }
 
-    fun forBatteryOptimization(ignoringOptimizations: Boolean): HealthSeverity =
-        if (ignoringOptimizations) HealthSeverity.SUCCESS else HealthSeverity.WARNING
+    fun forBatteryOptimization(ignoringOptimizations: Boolean?): HealthSeverity = when (ignoringOptimizations) {
+        true -> HealthSeverity.SUCCESS
+        false -> HealthSeverity.WARNING
+        null -> HealthSeverity.NEUTRAL
+    }
 
     fun forOptionalSetup(configured: Boolean): HealthSeverity =
         if (configured) HealthSeverity.SUCCESS else HealthSeverity.WARNING
@@ -58,8 +61,10 @@ fun HealthCheckSection(appId: Long, restoreOnBoot: Boolean, onToggleRestoreOnBoo
     val lastError by DiagnosticsLogger.lastError.collectAsStateWithLifecycle()
     val discordInstalled = remember { DiscordSdkAndroidBridge.isDiscordInstalled(context) }
     val discordVer = remember { DiscordSdkAndroidBridge.getDiscordVersionName(context) ?: "?" }
-    val ignoringBattery = remember {
-        context.getSystemService(PowerManager::class.java)?.isIgnoringBatteryOptimizations(context.packageName) ?: false
+    val ignoringBattery: Boolean? = remember(context) {
+        runCatching {
+            context.getSystemService(PowerManager::class.java)?.isIgnoringBatteryOptimizations(context.packageName)
+        }.getOrNull()
     }
     val notifPerm = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
 
@@ -93,7 +98,11 @@ fun HealthCheckSection(appId: Long, restoreOnBoot: Boolean, onToggleRestoreOnBoo
         )
         HealthRowItem(
             label = stringResource(R.string.health_battery),
-            value = if (ignoringBattery) stringResource(R.string.health_unrestricted) else stringResource(R.string.health_optimized),
+            value = when (ignoringBattery) {
+                true -> stringResource(R.string.health_battery_exempt)
+                false -> stringResource(R.string.health_battery_enabled)
+                null -> stringResource(R.string.health_battery_unknown)
+            },
             severity = HealthSeverityMapper.forBatteryOptimization(ignoringBattery)
         )
 

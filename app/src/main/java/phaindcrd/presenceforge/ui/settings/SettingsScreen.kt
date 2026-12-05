@@ -30,7 +30,12 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -163,7 +168,45 @@ fun SettingsScreen(
                     Text(stringResource(R.string.settings_appid_guide_toggle))
                 }
                 AnimatedVisibility(visible = showGuide) {
-                    Text(stringResource(R.string.settings_appid_guide_steps), style = MaterialTheme.typography.bodySmall, color = semantic.mutedText, modifier = Modifier.padding(bottom = 6.dp))
+                    val guideRaw = stringResource(R.string.settings_appid_guide_steps)
+                    val portalAnchor = "Discord Developer Portal"
+                    val primaryColor = MaterialTheme.colorScheme.primary
+                    val guideAnnotated = remember(guideRaw, primaryColor) {
+                        buildAnnotatedString {
+                            val idx = guideRaw.indexOf(portalAnchor)
+                            if (idx >= 0) {
+                                append(guideRaw.substring(0, idx))
+                                pushLink(
+                                    LinkAnnotation.Clickable(
+                                        tag = "discord_portal",
+                                        styles = TextLinkStyles(
+                                            style = SpanStyle(
+                                                color = primaryColor,
+                                                fontWeight = FontWeight.SemiBold,
+                                                textDecoration = TextDecoration.Underline
+                                            )
+                                        ),
+                                        linkInteractionListener = {
+                                            runCatching {
+                                                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(DISCORD_DEV_PORTAL_URL)))
+                                            }
+                                        }
+                                    )
+                                )
+                                append(portalAnchor)
+                                pop()
+                                append(guideRaw.substring(idx + portalAnchor.length))
+                            } else {
+                                append(guideRaw)
+                            }
+                        }
+                    }
+                    Text(
+                        text = guideAnnotated,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = semantic.mutedText,
+                        modifier = Modifier.padding(bottom = 6.dp)
+                    )
                 }
                 Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
                     Text(stringResource(R.string.settings_use_real_sdk, if (DiscordSdkAndroidBridge.isSdkBundled) stringResource(R.string.health_yes) else stringResource(R.string.health_no)), style = MaterialTheme.typography.bodyMedium)
@@ -352,11 +395,7 @@ fun SettingsScreen(
 
                         Text(stringResource(R.string.cust_density_label), style = MaterialTheme.typography.labelMedium, color = semantic.mutedText)
                         val densities = PreviewDensity.entries
-                        PillSegmentRow(
-                            items = densities.map { it.localized(isVi) },
-                            selectedIndex = densities.indexOf(cust.density).coerceAtLeast(0),
-                            onSelect = { index -> viewModel.setPreviewDensity(densities[index]) }
-                        )
+                        PillSegmentRow(densities.map { it.localized(isVi) }, densities.indexOf(cust.density).coerceAtLeast(0)) { viewModel.setPreviewDensity(densities[it]) }
 
                         Spacer(Modifier.height(4.dp))
                         Text(stringResource(R.string.cust_local_cover_title), style = MaterialTheme.typography.labelMedium, color = semantic.mutedText)

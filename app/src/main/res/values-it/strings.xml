@@ -293,15 +293,18 @@
     <string name="settings_refresh_helper_effective">Schermo: %1$s Hz · Obiettivo attivo: %2$d Hz</string>
     <string name="update_egg_title">Controllo segreto</string>
     <string name="update_egg_message">Lastest vesion! What do you want after lastest? Bro? Stop? Please!</string>
-    <string name="update_egg_rickroll_label">Click here to get free robux and Vex Sideo</string>
+    <string name="update_egg_rickroll_label">Click here to get free robux and vex sideos</string>
     <string name="update_egg_no_browser">Nessun browser o app YouTube trovato per aprire il link.</string>
     <string name="update_egg_pick_gif">Scegli GIF locale</string>
 
-    <string name="update_egg_stage_1">Hey.</string>
-    <string name="update_egg_stage_2">Stop.</string>
-    <string name="update_egg_stage_3">Please, bro...</string>
-    <string name="update_egg_stage_4">What more do you want? It\'s already the latest version!</string>
+    <string name="update_egg_stage_1">Still the latest version—I checked twice just for you.</string>
+    <string name="update_egg_stage_2">Clicking faster won\'t compile a new release, promise.</string>
+    <string name="update_egg_stage_3">Okay, now you\'re just testing my button\'s durability.</string>
+    <string name="update_egg_stage_4">Alright, you win. Still the latest version—nothing hiding back here!</string>
     <string name="lib_preview_btn">Anteprima</string>
     <string name="lib_apply_now_btn">Applica</string>
     <string name="lib_template_active_badge">Attivo</string>
+    <string name="health_battery_exempt">Esente da ottimizzazione batteria</string>
+    <string name="health_battery_enabled">Ottimizzazione batteria attiva</string>
+    <string name="health_battery_unknown">Sconosciuto</string>
 </resources>

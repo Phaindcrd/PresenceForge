@@ -160,15 +160,15 @@ fun QuestsScreen(viewModel: QuestsViewModel = hiltViewModel()) {
                 }
             },
             confirmButton = { TextButton(onClick = { viewModel.addQuest(
-                    title = title,
-                    game = game,
-                    type = type,
-                    min = mins.toIntOrNull() ?: 15,
-                    reward = "",
-                    orbs = orbsTxt.toIntOrNull() ?: 0,
-                    days = days.toIntOrNull() ?: 3,
-                    notes = ""
-                ); showAddQuest = false }) { Text(stringResource(R.string.action_save)) } },
+                title = title,
+                game = game,
+                type = type,
+                min = mins.toIntOrNull() ?: 15,
+                reward = "",
+                orbs = orbsTxt.toIntOrNull() ?: 0,
+                days = days.toIntOrNull() ?: 3,
+                notes = ""
+            ); showAddQuest = false }) { Text(stringResource(R.string.action_save)) } },
             dismissButton = { TextButton(onClick = { showAddQuest = false }) { Text(stringResource(R.string.action_cancel)) } }
         )
     }

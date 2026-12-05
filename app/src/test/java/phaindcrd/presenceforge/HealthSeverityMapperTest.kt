@@ -12,6 +12,7 @@ class HealthSeverityMapperTest {
     fun batteryOptimizedUsesWarningNotError() {
         assertEquals(HealthSeverity.WARNING, HealthSeverityMapper.forBatteryOptimization(false))
         assertEquals(HealthSeverity.SUCCESS, HealthSeverityMapper.forBatteryOptimization(true))
+        assertEquals(HealthSeverity.NEUTRAL, HealthSeverityMapper.forBatteryOptimization(null))
     }
 
     @Test

@@ -293,15 +293,18 @@
     <string name="settings_refresh_helper_effective">អេក្រង់៖ %1$s Hz · គោលដៅ៖ %2$d Hz</string>
     <string name="update_egg_title">ការពិនិត្យសម្ងាត់</string>
     <string name="update_egg_message">Lastest vesion! What do you want after lastest? Bro? Stop? Please!</string>
-    <string name="update_egg_rickroll_label">Click here to get free robux and Vex Sideo</string>
+    <string name="update_egg_rickroll_label">Click here to get free robux and vex sideos</string>
     <string name="update_egg_no_browser">រកមិនឃើញកម្មវិធីរុករក ឬ YouTube ដើម្បីបើកតំណនេះទេ។</string>
     <string name="update_egg_pick_gif">ជ្រើស GIF ក្នុងឧបករណ៍</string>
 
-    <string name="update_egg_stage_1">Hey.</string>
-    <string name="update_egg_stage_2">Stop.</string>
-    <string name="update_egg_stage_3">Please, bro...</string>
-    <string name="update_egg_stage_4">What more do you want? It\'s already the latest version!</string>
+    <string name="update_egg_stage_1">Still the latest version—I checked twice just for you.</string>
+    <string name="update_egg_stage_2">Clicking faster won\'t compile a new release, promise.</string>
+    <string name="update_egg_stage_3">Okay, now you\'re just testing my button\'s durability.</string>
+    <string name="update_egg_stage_4">Alright, you win. Still the latest version—nothing hiding back here!</string>
     <string name="lib_preview_btn">មើលជាមុន</string>
     <string name="lib_apply_now_btn">អនុវត្ត</string>
     <string name="lib_template_active_badge">កំពុងប្រើ</string>
+    <string name="health_battery_exempt">ត្រូវបានលើកលែងការបង្កើនប្រសិទ្ធភាពថ្ម</string>
+    <string name="health_battery_enabled">បានបើកការបង្កើនប្រសិទ្ធភាពថ្ម</string>
+    <string name="health_battery_unknown">មិនស្គាល់</string>
 </resources>

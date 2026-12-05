@@ -22,8 +22,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineBreak
@@ -31,8 +33,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import coil.compose.SubcomposeAsyncImage
+import coil.request.ImageRequest
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.isActive
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import phaindcrd.presenceforge.R
 import phaindcrd.presenceforge.ui.theme.LocalPresenceColors
@@ -43,36 +48,62 @@ import kotlin.math.exp
 import kotlin.math.sin
 
 /**
- * Self-contained gentle chime synthesizer (pure PCM sine/bell harmonics, 100% original & royalty-free).
- * Respects system media volume, never auto-plays loudly, and releases AudioTrack cleanly on dispose.
+ * Custom synthesized "Digital Forge Ignition" SFX (100% original PCM via AudioTrack):
+ * 1. Core energy ignition sweep (110 Hz -> 220 Hz warm sub-hum, 0.00s - 0.24s)
+ * 2. Sparkling layered synth chord bloom (440 / 659.25 / 880 / 1318.5 Hz, 0.20s - 0.68s)
+ * 3. Clean digital lock-in startup ping (1046.5 -> 1318.5 Hz, 0.64s - 0.96s)
+ * Distinct from UpdateEasterEggSfxPlayer; gentle volume; cancels & releases cleanly.
  */
-private object EasterEggChimePlayer {
+private object ForgeIgnitionSfxPlayer {
     private const val SAMPLE_RATE = 22050
 
-    suspend fun playGentleChime() = withContext(Dispatchers.IO) {
-        val notesHz = doubleArrayOf(523.25, 659.25, 783.99, 1046.50) // C5 - E5 - G5 - C6 soft arpeggio
-        val noteDurSec = 0.24
-        val tailSec = 0.65
-        val totalSamples = ((notesHz.size * noteDurSec + tailSec) * SAMPLE_RATE).toInt()
+    suspend fun playDigitalForgeIgnition() = withContext(Dispatchers.IO) {
+        val totalSec = 1.05
+        val totalSamples = (totalSec * SAMPLE_RATE).toInt()
         val pcm = ShortArray(totalSamples)
+        var phaseLow = 0.0
 
-        for (nIdx in notesHz.indices) {
-            val startSample = (nIdx * noteDurSec * SAMPLE_RATE).toInt()
-            val freq = notesHz[nIdx]
-            for (i in startSample until totalSamples) {
-                val t = (i - startSample).toDouble() / SAMPLE_RATE
-                val env = exp(-t * 4.5) * (1.0 - exp(-t * 80.0))
-                val tone = sin(2.0 * PI * freq * t) + 0.3 * sin(4.0 * PI * freq * t)
-                val mixed = pcm[i] + (tone * env * 3400.0).toInt()
-                pcm[i] = mixed.coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt()).toShort()
+        for (i in 0 until totalSamples) {
+            val t = i.toDouble() / SAMPLE_RATE
+            var sample = 0.0
+
+            // Phase 1: Warm digital core ignition sweep (0.00s .. 0.26s)
+            if (t < 0.28) {
+                val frac = (t / 0.26).coerceIn(0.0, 1.0)
+                val freq = 110.0 + 130.0 * frac * frac
+                phaseLow += 2.0 * PI * freq / SAMPLE_RATE
+                val env = (1.0 - exp(-t * 45.0)) * exp(-((t - 0.14).coerceAtLeast(0.0)) * 10.0)
+                sample += (sin(phaseLow) * 0.65 + sin(phaseLow * 2.0) * 0.25) * env * 2600.0
             }
+
+            // Phase 2: Sparkling synth chord bloom (0.18s .. 0.72s)
+            if (t >= 0.18 && t < 0.78) {
+                val lt = t - 0.18
+                val env = (1.0 - exp(-lt * 22.0)) * exp(-lt * 4.2)
+                val shimmer = 0.85 + 0.15 * sin(2.0 * PI * 9.0 * lt)
+                val chord = sin(2.0 * PI * 440.0 * lt) * 0.32 +
+                    sin(2.0 * PI * 659.25 * lt) * 0.28 +
+                    sin(2.0 * PI * 880.0 * lt) * 0.22 +
+                    sin(2.0 * PI * 1318.51 * lt) * 0.18
+                sample += chord * env * shimmer * 2400.0
+            }
+
+            // Phase 3: Crisp startup lock-in ping (0.62s .. 1.05s)
+            if (t >= 0.62) {
+                val lt = t - 0.62
+                val env = (1.0 - exp(-lt * 90.0)) * exp(-lt * 7.5)
+                val ping = sin(2.0 * PI * 1046.50 * lt) * 0.55 + sin(2.0 * PI * 1567.98 * lt) * 0.30
+                sample += ping * env * 2200.0
+            }
+
+            pcm[i] = sample.toInt().coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt()).toShort()
         }
 
-        val minBuf = AudioTrack.getMinBufferSize(
-            SAMPLE_RATE,
-            AudioFormat.CHANNEL_OUT_MONO,
-            AudioFormat.ENCODING_PCM_16BIT
-        ).coerceAtLeast(pcm.size * 2)
+        val recommendedBufferBytes = AudioTrack.getMinBufferSize(
+            SAMPLE_RATE, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT
+        )
+        if (recommendedBufferBytes <= 0) return@withContext
+        val bufferBytes = maxOf(recommendedBufferBytes, pcm.size * 2)
 
         val track = runCatching {
             AudioTrack.Builder()
@@ -89,20 +120,19 @@ private object EasterEggChimePlayer {
                         .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
                         .build()
                 )
-                .setBufferSizeInBytes(minBuf)
+                .setBufferSizeInBytes(bufferBytes)
                 .setTransferMode(AudioTrack.MODE_STATIC)
                 .build()
         }.getOrNull() ?: return@withContext
 
         try {
-            track.write(pcm, 0, pcm.size)
+            val writtenSamples = track.write(pcm, 0, pcm.size)
+            if (writtenSamples != pcm.size) return@withContext
             track.play()
-            val waitMs = ((totalSamples.toDouble() / SAMPLE_RATE) * 1000.0).toLong()
-            val start = System.currentTimeMillis()
-            while (isActive && System.currentTimeMillis() - start < waitMs) {
-                Thread.sleep(40L)
-            }
-        } catch (_: Throwable) {
+            delay((totalSec * 1000.0).toLong())
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
         } finally {
             runCatching { track.stop() }
             runCatching { track.release() }
@@ -114,14 +144,19 @@ private object EasterEggChimePlayer {
 fun EasterEggDialog(onDismiss: () -> Unit) {
     val semantic = LocalPresenceColors.current
     val reduced = LocalReducedMotion.current
+    val context = LocalContext.current
     val primary = MaterialTheme.colorScheme.primary
     val secondary = semantic.success
     val warm = semantic.warning
 
-    // Unmuted by default so SFX auto-plays immediately when the Easter egg opens.
     var isMuted by remember { mutableStateOf(false) }
     var playNonce by remember { mutableIntStateOf(1) }
     val fireworkProgress = remember { Animatable(0f) }
+
+    // Look up optional bundled raw GIF `res/raw/easter_egg_update.gif` cleanly at runtime.
+    val forgeGifResId = remember(context) {
+        context.resources.getIdentifier("easter_egg_update", "raw", context.packageName)
+    }
 
     LaunchedEffect(reduced) {
         if (!reduced) {
@@ -132,10 +167,9 @@ fun EasterEggDialog(onDismiss: () -> Unit) {
         }
     }
 
-    // Automatically cancels and releases AudioTrack when muted or when dialog closes.
     LaunchedEffect(isMuted, playNonce) {
         if (!isMuted && playNonce > 0) {
-            EasterEggChimePlayer.playGentleChime()
+            ForgeIgnitionSfxPlayer.playDigitalForgeIgnition()
         }
     }
 
@@ -149,30 +183,30 @@ fun EasterEggDialog(onDismiss: () -> Unit) {
             border = BorderStroke(1.dp, primary.copy(alpha = 0.45f)),
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp)
+                .padding(horizontal = 20.dp, vertical = 24.dp)
                 .widthIn(max = 420.dp)
+                .heightIn(max = 640.dp)
         ) {
             Box(modifier = Modifier.fillMaxWidth()) {
-                // Bounded theme-synchronized fireworks layer
                 if (!reduced && fireworkProgress.value < 0.99f) {
                     Canvas(modifier = Modifier.matchParentSize()) {
                         val p = fireworkProgress.value
                         val bursts = listOf(
-                            Triple(Offset(size.width * 0.24f, size.height * 0.20f), 0.0f, primary),
-                            Triple(Offset(size.width * 0.78f, size.height * 0.24f), 0.22f, warm),
-                            Triple(Offset(size.width * 0.50f, size.height * 0.14f), 0.45f, secondary)
+                            Triple(Offset(size.width * 0.24f, size.height * 0.18f), 0.0f, primary),
+                            Triple(Offset(size.width * 0.78f, size.height * 0.22f), 0.22f, warm),
+                            Triple(Offset(size.width * 0.50f, size.height * 0.12f), 0.45f, secondary)
                         )
                         bursts.forEach { (center, delayT, color) ->
                             val localT = ((p - delayT) / 0.55f).coerceIn(0f, 1f)
                             if (localT in 0.01f..0.99f) {
-                                val alpha = (1f - localT).coerceIn(0f, 1f) * 0.75f
-                                val radius = 12f + localT * 96f
+                                val alpha = (1f - localT).coerceIn(0f, 1f) * 0.72f
+                                val radius = 12f + localT * 92f
                                 val rays = 14
                                 for (i in 0 until rays) {
                                     val angle = (2.0 * PI * i) / rays
                                     val px = center.x + (cos(angle) * radius).toFloat()
-                                    val py = center.y + (sin(angle) * radius).toFloat() + localT * localT * 26f
-                                    drawCircle(color = color.copy(alpha = alpha), radius = 3.6f * (1f - localT * 0.5f), center = Offset(px, py))
+                                    val py = center.y + (sin(angle) * radius).toFloat() + localT * localT * 24f
+                                    drawCircle(color = color.copy(alpha = alpha), radius = 3.5f * (1f - localT * 0.5f), center = Offset(px, py))
                                 }
                             }
                         }
@@ -180,13 +214,10 @@ fun EasterEggDialog(onDismiss: () -> Unit) {
                 }
 
                 Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .verticalScroll(rememberScrollState())
-                        .padding(20.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                    modifier = Modifier.fillMaxWidth().padding(18.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
                 ) {
+                    // Fixed top bar: audio toggle & close
                     Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
                         IconButton(onClick = { isMuted = !isMuted; if (!isMuted) playNonce++ }) {
                             Icon(
@@ -200,58 +231,87 @@ fun EasterEggDialog(onDismiss: () -> Unit) {
                         }
                     }
 
-                    Box(
+                    // Scrollable body so long story + GIF never clip or push the Close button off-screen
+                    Column(
                         modifier = Modifier
-                            .size(52.dp)
-                            .background(primary.copy(alpha = 0.16f), RoundedCornerShape(16.dp)),
-                        contentAlignment = Alignment.Center
+                            .weight(1f, fill = false)
+                            .verticalScroll(rememberScrollState()),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = primary, modifier = Modifier.size(28.dp))
-                    }
-
-                    Text(
-                        text = stringResource(R.string.easter_egg_title),
-                        style = MaterialTheme.typography.titleLarge.copy(lineBreak = LineBreak.Heading),
-                        fontWeight = FontWeight.Bold,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp)
-                    )
-
-                    Text(
-                        text = stringResource(R.string.easter_egg_thanks),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = primary,
-                        fontWeight = FontWeight.Medium,
-                        textAlign = TextAlign.Center
-                    )
-
-                    Surface(
-                        color = semantic.elevatedSurface.copy(alpha = 0.85f),
-                        shape = RoundedCornerShape(16.dp),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text(
-                                text = stringResource(R.string.easter_egg_story_label),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = semantic.mutedText,
-                                fontWeight = FontWeight.SemiBold
+                        if (forgeGifResId != 0) {
+                            SubcomposeAsyncImage(
+                                model = ImageRequest.Builder(context).data(forgeGifResId).crossfade(true).build(),
+                                contentDescription = stringResource(R.string.easter_egg_title),
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .aspectRatio(16f / 9f)
+                                    .clip(RoundedCornerShape(16.dp))
+                                    .background(semantic.elevatedSurface),
+                                error = {
+                                    Box(
+                                        modifier = Modifier.fillMaxSize().background(primary.copy(alpha = 0.14f)),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = primary, modifier = Modifier.size(32.dp))
+                                    }
+                                }
                             )
-                            Text(
-                                text = stringResource(R.string.easter_egg_story_body),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
+                        } else {
+                            Box(
+                                modifier = Modifier.size(52.dp).background(primary.copy(alpha = 0.16f), RoundedCornerShape(16.dp)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = primary, modifier = Modifier.size(28.dp))
+                            }
                         }
+
+                        Text(
+                            text = stringResource(R.string.easter_egg_title),
+                            style = MaterialTheme.typography.titleLarge.copy(lineBreak = LineBreak.Heading),
+                            fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 6.dp)
+                        )
+
+                        Text(
+                            text = stringResource(R.string.easter_egg_thanks),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = primary,
+                            fontWeight = FontWeight.Medium,
+                            textAlign = TextAlign.Center
+                        )
+
+                        Surface(
+                            color = semantic.elevatedSurface.copy(alpha = 0.88f),
+                            shape = RoundedCornerShape(16.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text(
+                                    text = stringResource(R.string.easter_egg_story_label),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = semantic.mutedText,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                                Text(
+                                    text = stringResource(R.string.easter_egg_story_body),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                            }
+                        }
+
+                        Text(
+                            text = stringResource(R.string.easter_egg_body),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = semantic.mutedText,
+                            textAlign = TextAlign.Center
+                        )
                     }
 
-                    Text(
-                        text = stringResource(R.string.easter_egg_body),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = semantic.mutedText,
-                        textAlign = TextAlign.Center
-                    )
-
+                    Spacer(Modifier.height(12.dp))
                     Button(
                         onClick = onDismiss,
                         shape = RoundedCornerShape(14.dp),

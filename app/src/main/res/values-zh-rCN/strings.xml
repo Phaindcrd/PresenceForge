@@ -294,15 +294,18 @@
     <string name="settings_refresh_helper_effective">屏幕支持：%1$s Hz · 当前目标：%2$d Hz</string>
     <string name="update_egg_title">隐藏更新检查</string>
     <string name="update_egg_message">Lastest vesion! What do you want after lastest? Bro? Stop? Please!</string>
-    <string name="update_egg_rickroll_label">Click here to get free robux and Vex Sideo</string>
+    <string name="update_egg_rickroll_label">Click here to get free robux and vex sideos</string>
     <string name="update_egg_no_browser">未找到可打开该链接的浏览器或 YouTube 应用。</string>
     <string name="update_egg_pick_gif">选择本地 GIF</string>
 
-    <string name="update_egg_stage_1">Hey.</string>
-    <string name="update_egg_stage_2">Stop.</string>
-    <string name="update_egg_stage_3">Please, bro...</string>
-    <string name="update_egg_stage_4">What more do you want? It\'s already the latest version!</string>
+    <string name="update_egg_stage_1">Still the latest version—I checked twice just for you.</string>
+    <string name="update_egg_stage_2">Clicking faster won\'t compile a new release, promise.</string>
+    <string name="update_egg_stage_3">Okay, now you\'re just testing my button\'s durability.</string>
+    <string name="update_egg_stage_4">Alright, you win. Still the latest version—nothing hiding back here!</string>
     <string name="lib_preview_btn">预览</string>
     <string name="lib_apply_now_btn">应用</string>
     <string name="lib_template_active_badge">当前使用</string>
+    <string name="health_battery_exempt">已豁免电池优化</string>
+    <string name="health_battery_enabled">已启用电池优化</string>
+    <string name="health_battery_unknown">未知</string>
 </resources>

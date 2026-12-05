@@ -294,15 +294,18 @@
     <string name="settings_refresh_helper_effective">화면 지원: %1$s Hz · 적용 목표: %2$d Hz</string>
     <string name="update_egg_title">비밀 업데이트 확인</string>
     <string name="update_egg_message">Lastest vesion! What do you want after lastest? Bro? Stop? Please!</string>
-    <string name="update_egg_rickroll_label">Click here to get free robux and Vex Sideo</string>
+    <string name="update_egg_rickroll_label">Click here to get free robux and vex sideos</string>
     <string name="update_egg_no_browser">링크를 열 브라우저나 YouTube 앱을 찾을 수 없습니다.</string>
     <string name="update_egg_pick_gif">로컬 GIF 선택</string>
 
-    <string name="update_egg_stage_1">Hey.</string>
-    <string name="update_egg_stage_2">Stop.</string>
-    <string name="update_egg_stage_3">Please, bro...</string>
-    <string name="update_egg_stage_4">What more do you want? It\'s already the latest version!</string>
+    <string name="update_egg_stage_1">Still the latest version—I checked twice just for you.</string>
+    <string name="update_egg_stage_2">Clicking faster won\'t compile a new release, promise.</string>
+    <string name="update_egg_stage_3">Okay, now you\'re just testing my button\'s durability.</string>
+    <string name="update_egg_stage_4">Alright, you win. Still the latest version—nothing hiding back here!</string>
     <string name="lib_preview_btn">미리보기</string>
     <string name="lib_apply_now_btn">적용</string>
     <string name="lib_template_active_badge">사용 중</string>
+    <string name="health_battery_exempt">배터리 최적화에서 제외됨</string>
+    <string name="health_battery_enabled">배터리 최적화 사용 중</string>
+    <string name="health_battery_unknown">알 수 없음</string>
 </resources>

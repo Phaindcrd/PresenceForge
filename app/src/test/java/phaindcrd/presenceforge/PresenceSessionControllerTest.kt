@@ -66,7 +66,7 @@ class PresenceSessionControllerTest {
     fun rapidToggleOnOffOnCancelsStaleAndEndsPublished() = runTest {
         val engine = ControlledFakeEngine(publishDelayMs = 200L)
         val controller = PresenceSessionController(
-            scope = this,
+            scope = backgroundScope,
             json = json,
             engineProvider = { engine to true },
             appIdProvider = { validAppId },
@@ -92,7 +92,7 @@ class PresenceSessionControllerTest {
     fun turningOffWhilePublishingCancelsAndClears() = runTest {
         val engine = ControlledFakeEngine(publishDelayMs = 500L)
         val controller = PresenceSessionController(
-            scope = this,
+            scope = backgroundScope,
             json = json,
             engineProvider = { engine to true },
             appIdProvider = { validAppId },
@@ -115,7 +115,7 @@ class PresenceSessionControllerTest {
     fun transientFailureRecoversWithinBoundedRetries() = runTest {
         val engine = ControlledFakeEngine(failRemaining = 2, retryableFailures = true)
         val controller = PresenceSessionController(
-            scope = this,
+            scope = backgroundScope,
             json = json,
             engineProvider = { engine to true },
             appIdProvider = { validAppId },
@@ -136,7 +136,7 @@ class PresenceSessionControllerTest {
     fun permanentFailureStopsAtMaxRetries() = runTest {
         val engine = ControlledFakeEngine(failRemaining = 10, retryableFailures = true)
         val controller = PresenceSessionController(
-            scope = this,
+            scope = backgroundScope,
             json = json,
             engineProvider = { engine to true },
             appIdProvider = { validAppId },
@@ -158,7 +158,7 @@ class PresenceSessionControllerTest {
     fun invalidAppIdFailsWithoutCallingEngine() = runTest {
         val engine = ControlledFakeEngine()
         val controller = PresenceSessionController(
-            scope = this,
+            scope = backgroundScope,
             json = json,
             engineProvider = { engine to true },
             appIdProvider = { 0L },
@@ -177,7 +177,7 @@ class PresenceSessionControllerTest {
     fun syncIfNeededSkipsDuplicateWhenAlreadyPublished() = runTest {
         val engine = ControlledFakeEngine()
         val controller = PresenceSessionController(
-            scope = this,
+            scope = backgroundScope,
             json = json,
             engineProvider = { engine to true },
             appIdProvider = { validAppId },

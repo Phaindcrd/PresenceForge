@@ -259,7 +259,11 @@
     <string name="easter_egg_hint">Còn %1$d lần chạm nữa…</string>
     <string name="easter_egg_thanks">Cảm ơn bạn đã đồng hành và tạo nên dấu ấn cùng PresenceForge.</string>
     <string name="easter_egg_story_label">Câu chuyện biểu tượng của Lò Rèn</string>
-    <string name="easter_egg_story_body">Tương truyền PresenceForge ra đời từ một màn hình nửa đêm tĩnh lặng—khi một chấm trạng thái nhỏ bé không chịu tắt. Một tia sáng nhỏ đã rèn nên nhịp cầu giữa điều ta đang làm, giai điệu ta đang nghe, và những người bạn nhận ra ta vẫn đang ở đây.</string>
+    <string name="easter_egg_story_body">Mỗi công cụ đáng nhớ đều có một khởi đầu lặng lẽ. Trong truyền thuyết của PresenceForge, mọi thứ bắt đầu sau nửa đêm trên một màn hình mờ sáng—khi một chấm trạng thái nhỏ bé nhất quyết không chịu tắt dù cả căn phòng đã chìm vào giấc ngủ.
+
+Quanh tia sáng bướng bỉnh ấy, một lò rèn kỹ thuật số dần thành hình. Những dòng code trở thành chiếc đe, playlist khuya giữ nhịp búa đều đặn, và mỗi dòng trạng thái tùy chỉnh hóa thành một đốm lửa tín hiệu nhỏ—không chỉ báo ứng dụng nào đang mở, mà kể cho bạn bè biết bạn đang thực sự xây dựng điều gì, nghe giai điệu nào, hay mải mê theo đuổi điều gì.
+
+Bởi sự hiện diện chưa bao giờ chỉ là vài dòng chữ vô tri. Đó là cái gật đầu khẽ qua màn hình để nói với một người bạn rằng: \'Này, mình cũng còn thức đây—ghé qua chào nhau một câu nhé.\' Cảm ơn bạn đã bước vào lò rèn.</string>
     <string name="easter_egg_sound_cd">Bật/tắt âm thanh chúc mừng</string>
     <string name="auto_engine_title">Bộ tự động hóa</string>
     <string name="auto_evaluate_now">Chạy ngay</string>
@@ -318,15 +322,18 @@
     <string name="settings_refresh_helper_effective">Màn hình hỗ trợ: %1$s Hz · Đang áp dụng: %2$d Hz</string>
     <string name="update_egg_title">Kiểm tra cập nhật bí mật</string>
     <string name="update_egg_message">Lastest vesion! What do you want after lastest? Bro? Stop? Please!</string>
-    <string name="update_egg_rickroll_label">Click here to get free robux and Vex Sideo</string>
+    <string name="update_egg_rickroll_label">Click here to get free robux and vex sideos</string>
     <string name="update_egg_no_browser">Không tìm thấy trình duyệt hoặc ứng dụng YouTube để mở liên kết.</string>
     <string name="update_egg_pick_gif">Chọn GIF từ máy</string>
 
-    <string name="update_egg_stage_1">Hey.</string>
-    <string name="update_egg_stage_2">Stop.</string>
-    <string name="update_egg_stage_3">Please, bro...</string>
-    <string name="update_egg_stage_4">What more do you want? It\'s already the latest version!</string>
+    <string name="update_egg_stage_1">Vẫn là bản mới nhất thôi—mình kiểm tra kỹ hai lần cho bạn rồi đấy.</string>
+    <string name="update_egg_stage_2">Bấm nhanh hơn cũng không tự biên dịch ra bản mới đâu, hứa luôn.</string>
+    <string name="update_egg_stage_3">Được rồi, giờ là bạn đang thử độ bền cái nút này chứ gì.</string>
+    <string name="update_egg_stage_4">Thôi chịu thua bạn luôn. Vẫn là bản mới nhất—không có gì giấu sau đây đâu!</string>
     <string name="lib_preview_btn">Xem trước</string>
     <string name="lib_apply_now_btn">Áp dụng</string>
     <string name="lib_template_active_badge">Đang dùng</string>
+    <string name="health_battery_exempt">Đã miễn tối ưu hóa pin</string>
+    <string name="health_battery_enabled">Đang bật tối ưu hóa pin</string>
+    <string name="health_battery_unknown">Không xác định</string>
 </resources>

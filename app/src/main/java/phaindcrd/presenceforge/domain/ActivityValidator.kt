@@ -2,6 +2,8 @@ package phaindcrd.presenceforge.domain
 
 import phaindcrd.presenceforge.engine.ActivityModel
 import phaindcrd.presenceforge.engine.ActivityType
+import phaindcrd.presenceforge.engine.BuiltInArtworkUrlResolver
+import phaindcrd.presenceforge.engine.DiscordAssetSanitizer
 import java.util.Locale
 
 object DiscordLimits {
@@ -132,11 +134,16 @@ object ActivityValidator {
         checkRange(label, v, DiscordLimits.ASSET_KEY_MIN, DiscordLimits.ASSET_KEY_MAX, errors)
         val trimmed = v.trim()
         val lower = trimmed.lowercase(Locale.ROOT)
-        if (lower.startsWith("file://") || lower.startsWith("content://") || lower.startsWith("android.resource://")) {
+        if (DiscordAssetSanitizer.isLocalAndroidPath(trimmed)) {
             warnings += "$label is a local device image (shown in Local Preview only; upload it to Discord Developer Portal or an https:// host for Discord to display it)."
             return
         }
         val isUrl = lower.startsWith("https://") || lower.startsWith("http://")
+        val isBuiltInPublicArtwork = !isUrl && BuiltInArtworkUrlResolver.isBuiltInArtworkKey(lower)
+        if (isBuiltInPublicArtwork) {
+            // Built-in template artwork keys are mapped to public GitHub Pages HTTPS URLs at SDK publish time.
+            return
+        }
         if (!isUrl && TemplateArtworkResolver.isBundledTemplateKey(lower) && lower !in normalizedPortalKeys) {
             warnings += "$label uses built-in template key \"$lower\" (local preview only unless uploaded to your Discord Developer Portal Art Assets or replaced with an https:// URL)."
         }

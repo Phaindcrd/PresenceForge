@@ -6,62 +6,83 @@ import phaindcrd.presenceforge.domain.ActivityValidator
 import phaindcrd.presenceforge.domain.BuiltInTemplates
 import phaindcrd.presenceforge.domain.TemplateArtworkResolver
 import phaindcrd.presenceforge.engine.ActivityModel
+import phaindcrd.presenceforge.engine.BuiltInArtworkUrlResolver
 import phaindcrd.presenceforge.engine.DiscordAssetSanitizer
 
 class TemplateArtworkAndPayloadTest {
 
     @Test
-    fun allBuiltInTemplatesPopulateRealDiscordAssetKeysAndLocalDrawables() {
+    fun appDrawableResolverAndEngineUrlResolverHaveExact46KeyParity() {
+        assertEquals(46, TemplateArtworkResolver.allKeys.size)
+        assertEquals(46, BuiltInArtworkUrlResolver.supportedKeys.size)
+        assertEquals(TemplateArtworkResolver.allKeys, BuiltInArtworkUrlResolver.supportedKeys)
+    }
+
+    @Test
+    fun allBuiltInTemplatesResolveLocalDrawablesAndPublicGitHubPagesUrlsWithoutMutatingModel() {
         assertEquals(42, BuiltInTemplates.all.size)
         BuiltInTemplates.all.forEach { tpl ->
-            assertTrue("Template ${tpl.id} missing largeImage", tpl.activity.largeImage.isNotBlank())
+            val originalLarge = tpl.activity.largeImage
+            val originalSmall = tpl.activity.smallImage
+
+            assertTrue("Template ${tpl.id} missing largeImage", originalLarge.isNotBlank())
             assertTrue("Template ${tpl.id} missing largeText", tpl.activity.largeText.isNotBlank())
-            assertNotNull("Template ${tpl.id} missing bundled drawable mapping", TemplateArtworkResolver.resolveDrawableRes(tpl.activity.largeImage))
-            assertTrue(TemplateArtworkResolver.isBundledTemplateKey(tpl.activity.largeImage))
+            assertNotNull("Template ${tpl.id} missing bundled drawable mapping", TemplateArtworkResolver.resolveDrawableRes(originalLarge))
+            assertTrue(TemplateArtworkResolver.isBundledTemplateKey(originalLarge))
             assertEquals(
-                tpl.activity.largeImage.lowercase(),
-                DiscordAssetSanitizer.sanitizeForDiscordPayload(tpl.activity.largeImage)
+                "${BuiltInArtworkUrlResolver.BASE_URL}${originalLarge.lowercase()}.png",
+                DiscordAssetSanitizer.sanitizeForDiscordPayload(originalLarge)
             )
+            // Original key in model stays unchanged
+            assertEquals(originalLarge, tpl.activity.largeImage)
+
             if (tpl.secondaryArtworkRes != null) {
-                assertTrue("Two-image template ${tpl.id} missing smallImage", tpl.activity.smallImage.isNotBlank())
-                assertNotNull(TemplateArtworkResolver.resolveDrawableRes(tpl.activity.smallImage))
-                assertTrue(TemplateArtworkResolver.isBundledTemplateKey(tpl.activity.smallImage))
+                assertTrue("Two-image template ${tpl.id} missing smallImage", originalSmall.isNotBlank())
+                assertNotNull(TemplateArtworkResolver.resolveDrawableRes(originalSmall))
+                assertTrue(TemplateArtworkResolver.isBundledTemplateKey(originalSmall))
+                assertEquals(
+                    "${BuiltInArtworkUrlResolver.BASE_URL}${originalSmall.lowercase()}.png",
+                    DiscordAssetSanitizer.sanitizeForDiscordPayload(originalSmall)
+                )
+                assertEquals(originalSmall, tpl.activity.smallImage)
             }
         }
     }
 
     @Test
-    fun discordAssetSanitizerBlocksLocalAndroidUrisAndNormalizesKeys() {
+    fun discordAssetSanitizerHandlesLocalUrisCustomUrlsPortalKeysAndBuiltInKeys() {
         assertEquals("", DiscordAssetSanitizer.sanitizeForDiscordPayload("file:///data/user/0/app/files/icon.png"))
         assertEquals("", DiscordAssetSanitizer.sanitizeForDiscordPayload("content://media/picker/123"))
         assertEquals("", DiscordAssetSanitizer.sanitizeForDiscordPayload("android.resource://phaindcrd.presenceforge/drawable/tpl_coding"))
         assertEquals("", DiscordAssetSanitizer.sanitizeForDiscordPayload("/storage/emulated/0/DCIM/photo.jpg"))
         assertEquals("https://cdn.example.com/MyImg.PNG", DiscordAssetSanitizer.sanitizeForDiscordPayload("  https://cdn.example.com/MyImg.PNG  "))
-        assertEquals("tpl_gaming_ranked", DiscordAssetSanitizer.sanitizeForDiscordPayload("  TPL_Gaming_Ranked "))
-    }
-
-    @Test
-    fun activityValidatorWarnsOnLocalAndroidImageUriWithoutCrashing() {
-        val result = ActivityValidator.validate(ActivityModel(name = "Test", largeImage = "file:///data/local/cover.png"))
-        assertTrue(result.isValid)
-        assertTrue(result.warnings.any { it.contains("local device image", ignoreCase = true) })
-    }
-
-    @Test
-    fun activityValidatorDistinguishesUnuploadedTemplateKeysFromRegisteredPortalAssets() {
-        val tpl = BuiltInTemplates.all.first { it.id == "gaming_ranked" }
-
-        // Without portal registration, user receives a clear warning that tpl_* is local preview only
-        val withoutPortal = ActivityValidator.validate(tpl.activity, registeredPortalKeys = emptySet())
-        assertTrue(withoutPortal.isValid)
-        assertTrue(withoutPortal.warnings.any { it.contains("tpl_gaming_ranked") && it.contains("Developer Portal") })
-
-        // Once uploaded to user's Discord Developer Portal Art Assets, no bundled-template warning is emitted
-        val withPortal = ActivityValidator.validate(
-            tpl.activity,
-            registeredPortalKeys = setOf("tpl_gaming_ranked", "tpl_badge_party")
+        assertEquals(
+            "https://phaindcrd.github.io/PresenceForge-assets/assets/tpl_gaming_ranked.png",
+            DiscordAssetSanitizer.sanitizeForDiscordPayload("  TPL_Gaming_Ranked ")
         )
-        assertTrue(withPortal.isValid)
-        assertFalse(withPortal.warnings.any { it.contains("built-in template key", ignoreCase = true) })
+        assertEquals("tpl_unknown_custom", DiscordAssetSanitizer.sanitizeForDiscordPayload("  TPL_Unknown_Custom "))
+        assertEquals("custom_portal_icon", DiscordAssetSanitizer.sanitizeForDiscordPayload("  Custom_Portal_Icon "))
+    }
+
+    @Test
+    fun activityValidatorWarnsOnLocalAndroidImageUriAndUppercaseCustomKeyWithoutFalseWarningForBuiltInArtwork() {
+        val localResult = ActivityValidator.validate(ActivityModel(name = "Test", largeImage = "file:///data/local/cover.png"))
+        assertTrue(localResult.isValid)
+        assertTrue(localResult.warnings.any { it.contains("local device image", ignoreCase = true) })
+
+        val customUpper = ActivityValidator.validate(ActivityModel(name = "Test", largeImage = "MyPortalAsset"))
+        assertTrue(customUpper.isValid)
+        assertTrue(customUpper.warnings.any { it.contains("uppercase", ignoreCase = true) })
+
+        val httpUrl = ActivityValidator.validate(ActivityModel(name = "Test", largeImage = "http://example.com/img.png"))
+        assertTrue(httpUrl.isValid)
+        assertTrue(httpUrl.warnings.any { it.contains("http://", ignoreCase = true) })
+
+        // Built-in artwork keys mapped to public HTTPS URLs should NOT emit the old local-preview-only warning
+        val tpl = BuiltInTemplates.all.first { it.id == "gaming_ranked" }
+        val builtInResult = ActivityValidator.validate(tpl.activity, registeredPortalKeys = emptySet())
+        assertTrue(builtInResult.isValid)
+        assertFalse(builtInResult.warnings.any { it.contains("local preview only", ignoreCase = true) })
+        assertFalse(builtInResult.warnings.any { it.contains("built-in template key", ignoreCase = true) })
     }
 }

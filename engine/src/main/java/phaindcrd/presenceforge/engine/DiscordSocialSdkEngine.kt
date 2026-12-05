@@ -15,7 +15,11 @@ object DiscordAssetSanitizer {
      * - Local Android URIs (`file://`, `content://`, `android.resource://`) or filesystem paths
      *   are NEVER sent to Discord as fake asset keys.
      * - Public `https://` / `http://` URLs are preserved case-sensitively.
-     * - Discord Developer Portal asset keys are lowercased per official Discord rules.
+     * - The 46 built-in PresenceForge `tpl_*` artwork keys are mapped to their public GitHub Pages
+     *   PNG URLs (supported by `discordpp::ActivityAssets::SetLargeImage`, `SetSmallImage`, and
+     *   `SetInviteCoverImage`).
+     * - Other Discord Developer Portal asset keys (including unknown `tpl_*` strings) are lowercased
+     *   per official Discord rules without fabricating URLs.
      */
     fun isLocalAndroidPath(raw: String): Boolean {
         val v = raw.trim().lowercase(Locale.ROOT)
@@ -32,6 +36,7 @@ object DiscordAssetSanitizer {
         if (trimmed.startsWith("https://", ignoreCase = true) || trimmed.startsWith("http://", ignoreCase = true)) {
             return trimmed
         }
+        BuiltInArtworkUrlResolver.resolvePublicUrl(trimmed)?.let { return it }
         return trimmed.lowercase(Locale.ROOT)
     }
 }

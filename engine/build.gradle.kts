@@ -58,4 +58,5 @@ dependencies {
     if (hasDiscordSdk) {
         api(project(":discord_sdk"))
     }
+    testImplementation(libs.junit)
 }

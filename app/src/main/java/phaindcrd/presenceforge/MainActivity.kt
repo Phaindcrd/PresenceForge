@@ -39,7 +39,9 @@ class MainActivity : AppCompatActivity() {
             PresenceForgeTheme(
                 themeMode = ThemeMode.fromKey(prefs.themeModeKey),
                 colorTheme = AppColorTheme.fromKey(prefs.colorThemeKey),
-                fontFamily = AppFontFamily.fromKey(prefs.fontFamilyKey)
+                fontFamily = AppFontFamily.fromKey(prefs.fontFamilyKey),
+                uiScalePct = prefs.customization.clampedUiScalePct,
+                cornerRadiusDp = prefs.customization.clampedCornerDp
             ) {
                 PresenceForgeNavHost()
             }

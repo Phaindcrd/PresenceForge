@@ -5,7 +5,6 @@ import android.provider.Settings
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material3.*
@@ -48,8 +47,8 @@ fun AutoScreen(viewModel: AutoViewModel = hiltViewModel()) {
                 }
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = viewModel::runNow, shape = RoundedCornerShape(12.dp)) { Text(stringResource(R.string.auto_evaluate_now)) }
-                    OutlinedButton(onClick = { vars = viewModel.previewVariables() }, shape = RoundedCornerShape(12.dp)) { Text(stringResource(R.string.auto_refresh_vars)) }
+                    OutlinedButton(onClick = viewModel::runNow, shape = MaterialTheme.shapes.small) { Text(stringResource(R.string.auto_evaluate_now)) }
+                    OutlinedButton(onClick = { vars = viewModel.previewVariables() }, shape = MaterialTheme.shapes.small) { Text(stringResource(R.string.auto_refresh_vars)) }
                 }
                 Spacer(Modifier.height(6.dp))
                 Text(stringResource(R.string.auto_live_vars, vars.toString()), style = MaterialTheme.typography.labelSmall, color = semantic.mutedText)
@@ -64,10 +63,10 @@ fun AutoScreen(viewModel: AutoViewModel = hiltViewModel()) {
                 OutlinedTextField(value = cfg.nowPlayingDefaultImage, onValueChange = viewModel::setNowPlayingDefaultImage, label = { Text(stringResource(R.string.auto_fallback_image)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }, shape = RoundedCornerShape(12.dp)) {
+                    OutlinedButton(onClick = { context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }, shape = MaterialTheme.shapes.small) {
                         Text(stringResource(if (viewModel.hasMediaAccess()) R.string.auto_media_on else R.string.auto_grant_media))
                     }
-                    OutlinedButton(onClick = { context.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) }, shape = RoundedCornerShape(12.dp)) {
+                    OutlinedButton(onClick = { context.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) }, shape = MaterialTheme.shapes.small) {
                         Text(stringResource(if (viewModel.hasUsageAccess()) R.string.auto_usage_on else R.string.auto_grant_usage))
                     }
                 }
@@ -85,7 +84,7 @@ fun AutoScreen(viewModel: AutoViewModel = hiltViewModel()) {
         item(key = "auto_rules_header") {
             Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
                 Text(stringResource(R.string.auto_rules_title, rules.size), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                FilledTonalButton(onClick = { showAdd = true }, enabled = presets.isNotEmpty(), shape = RoundedCornerShape(12.dp)) { Text(stringResource(R.string.auto_add_rule)) }
+                FilledTonalButton(onClick = { showAdd = true }, enabled = presets.isNotEmpty(), shape = MaterialTheme.shapes.small) { Text(stringResource(R.string.auto_add_rule)) }
             }
         }
         items(rules, key = { it.id }) { r ->

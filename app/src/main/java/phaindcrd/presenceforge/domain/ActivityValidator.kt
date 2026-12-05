@@ -2,6 +2,7 @@ package phaindcrd.presenceforge.domain
 
 import phaindcrd.presenceforge.engine.ActivityModel
 import phaindcrd.presenceforge.engine.ActivityType
+import java.util.Locale
 
 object DiscordLimits {
     // UNVERIFIED: discordpp::Activity::Name() does not publish an explicit max length in Doxygen
@@ -45,15 +46,16 @@ object ActivityValidator {
         "playstation", "xbox", "nintendo", "youtube", "netflix"
     )
 
-    fun validate(a: ActivityModel): ValidationResult {
+    fun validate(a: ActivityModel, registeredPortalKeys: Set<String> = emptySet()): ValidationResult {
         val errors = mutableListOf<String>()
         val warnings = mutableListOf<String>()
+        val normalizedPortalKeys = registeredPortalKeys.mapTo(HashSet()) { it.trim().lowercase(Locale.ROOT) }
 
         val combined = listOf(a.name, a.details, a.state).joinToString(" ")
         if (blockedImpersonationRegex.containsMatchIn(combined)) {
             errors += "Blocked by impersonation guard: cannot imitate Discord, Nitro, staff, or system messages."
         } else {
-            val lowerName = a.name.lowercase()
+            val lowerName = a.name.lowercase(Locale.ROOT)
             val brand = brandWarningTerms.firstOrNull { lowerName.contains(it) }
             if (brand != null) {
                 warnings += "Note: \"$brand\" is a well-known brand/game name. Avoid misleading friends."
@@ -75,15 +77,15 @@ object ActivityValidator {
         checkRange("State", a.state, DiscordLimits.STATE_MIN, DiscordLimits.STATE_MAX, errors)
         checkUrl("State URL", a.stateUrl, DiscordLimits.FIELD_URL_MIN, DiscordLimits.FIELD_URL_MAX, errors)
 
-        checkAsset("Large Image", a.largeImage, errors, warnings)
+        checkAsset("Large Image", a.largeImage, normalizedPortalKeys, errors, warnings)
         checkRange("Large Tooltip", a.largeText, DiscordLimits.ASSET_TEXT_MIN, DiscordLimits.ASSET_TEXT_MAX, errors)
         checkUrl("Large Image URL", a.largeUrl, DiscordLimits.ASSET_URL_MIN, DiscordLimits.ASSET_URL_MAX, errors)
 
-        checkAsset("Small Image", a.smallImage, errors, warnings)
+        checkAsset("Small Image", a.smallImage, normalizedPortalKeys, errors, warnings)
         checkRange("Small Tooltip", a.smallText, DiscordLimits.ASSET_TEXT_MIN, DiscordLimits.ASSET_TEXT_MAX, errors)
         checkUrl("Small Image URL", a.smallUrl, DiscordLimits.ASSET_URL_MIN, DiscordLimits.ASSET_URL_MAX, errors)
 
-        checkAsset("Invite Cover Image", a.inviteCoverImage, errors, warnings)
+        checkAsset("Invite Cover Image", a.inviteCoverImage, normalizedPortalKeys, errors, warnings)
 
         if (a.buttons.size > DiscordLimits.MAX_BUTTONS) {
             errors += "Maximum ${DiscordLimits.MAX_BUTTONS} buttons allowed."
@@ -119,19 +121,29 @@ object ActivityValidator {
         return ValidationResult(errors, warnings)
     }
 
-    private fun checkAsset(label: String, v: String, errors: MutableList<String>, warnings: MutableList<String>) {
+    private fun checkAsset(
+        label: String,
+        v: String,
+        normalizedPortalKeys: Set<String>,
+        errors: MutableList<String>,
+        warnings: MutableList<String>
+    ) {
         if (v.isEmpty()) return
         checkRange(label, v, DiscordLimits.ASSET_KEY_MIN, DiscordLimits.ASSET_KEY_MAX, errors)
-        val lower = v.lowercase()
+        val trimmed = v.trim()
+        val lower = trimmed.lowercase(Locale.ROOT)
         if (lower.startsWith("file://") || lower.startsWith("content://") || lower.startsWith("android.resource://")) {
             warnings += "$label is a local device image (shown in Local Preview only; upload it to Discord Developer Portal or an https:// host for Discord to display it)."
             return
         }
         val isUrl = lower.startsWith("https://") || lower.startsWith("http://")
-        if (!isUrl && v.any { it.isUpperCase() }) {
-            warnings += "$label asset key contains uppercase letters — Discord Developer Portal auto-lowercases uploaded asset keys."
+        if (!isUrl && TemplateArtworkResolver.isBundledTemplateKey(lower) && lower !in normalizedPortalKeys) {
+            warnings += "$label uses built-in template key \"$lower\" (local preview only unless uploaded to your Discord Developer Portal Art Assets or replaced with an https:// URL)."
         }
-        if (v.startsWith("http://")) {
+        if (!isUrl && trimmed.any { it.isUpperCase() }) {
+            warnings += "$label asset key contains uppercase letters – Discord Developer Portal auto-lowercases uploaded asset keys."
+        }
+        if (trimmed.startsWith("http://")) {
             warnings += "$label uses http://; prefer https:// for reliable Discord media proxy loading."
         }
     }

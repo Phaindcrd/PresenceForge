@@ -13,39 +13,52 @@ import phaindcrd.presenceforge.ui.theme.ThemeMode
 
 private val Context.dataStore by preferencesDataStore(name = "presenceforge_prefs")
 
-enum class PreviewDensity(val labelEn: String, val labelVi: String) {
-    COMPACT("Compact", "Gọn"),
-    STANDARD("Standard", "Tiêu chuẩn"),
-    COZY("Cozy", "Thoáng");
-
-    fun localized(isVi: Boolean): String = if (isVi) labelVi else labelEn
-
-    companion object {
-        fun fromKey(key: String): PreviewDensity = entries.firstOrNull { it.name == key } ?: STANDARD
-    }
-}
-
 data class CustomizationPrefs(
-    val previewScalePct: Int = 90,          // 80..120%
-    val cardCornerDp: Int = 20,              // 12..26dp
-    val glassEnabled: Boolean = true,
-    val density: PreviewDensity = PreviewDensity.STANDARD,
-    val localCoverUri: String = "",          // Local preview-only cover image
-    val localCoverOverlayPct: Int = 38,      // 15..75%
-    val previewDisplayName: String = "",     // Local preview-only display label (max 32 chars)
+    val globalUiScalePct: Int = DEFAULT_UI_SCALE_PCT,      // 0..200%, default 100%
+    val globalCornerRadiusDp: Int = DEFAULT_CORNER_DP,     // 0..28dp, default 14dp
     val previewTextStyleKey: String = PresenceTextStyle.REGULAR.name
 ) {
-    val clampedScale: Float get() = previewScalePct.coerceIn(MIN_SCALE_PCT, MAX_SCALE_PCT) / 100f
-    val clampedCornerDp: Int get() = cardCornerDp.coerceIn(MIN_CORNER_DP, MAX_CORNER_DP)
-    val clampedOverlayAlpha: Float get() = localCoverOverlayPct.coerceIn(15, 75) / 100f
+    val clampedUiScalePct: Int get() = globalUiScalePct.coerceIn(MIN_UI_SCALE_PCT, MAX_UI_SCALE_PCT)
+    val clampedCornerDp: Int get() = globalCornerRadiusDp.coerceIn(MIN_CORNER_DP, MAX_CORNER_DP)
     val previewTextStyle: PresenceTextStyle get() = PresenceTextStyle.fromKey(previewTextStyleKey)
 
+    /**
+     * Maps user-selected 0..200% Global UI Scale onto a safe, usable multiplier around the
+     * refined compact baseline (`BASELINE_DENSITY_FACTOR = 0.90f` at 100%).
+     * - 0%   -> safe minimum visual floor (0.72x baseline) so UI never disappears or locks out Settings.
+     * - 100% -> 1.00x refined compact baseline (0.90x raw device density).
+     * - 200% -> 1.36x refined compact baseline so layouts stay readable without clipping controls.
+     */
+    val userScaleMultiplier: Float
+        get() = computeUserScaleMultiplier(clampedUiScalePct)
+
+    val effectiveDensityMultiplier: Float
+        get() = BASELINE_DENSITY_FACTOR * userScaleMultiplier
+
     companion object {
-        const val MIN_SCALE_PCT = 80
-        const val MAX_SCALE_PCT = 120
-        const val MIN_CORNER_DP = 12
-        const val MAX_CORNER_DP = 26
-        const val MAX_DISPLAY_NAME_LEN = 32
+        const val MIN_UI_SCALE_PCT = 0
+        const val DEFAULT_UI_SCALE_PCT = 100
+        const val MAX_UI_SCALE_PCT = 200
+
+        const val MIN_CORNER_DP = 0
+        const val DEFAULT_CORNER_DP = 14
+        const val MAX_CORNER_DP = 28
+
+        /** Compact refined baseline applied at 100% Global UI Scale (distinct from user scale %). */
+        const val BASELINE_DENSITY_FACTOR = 0.90f
+        const val SAFE_MIN_USER_MULTIPLIER = 0.72f
+        const val SAFE_MAX_USER_MULTIPLIER = 1.36f
+
+        fun computeUserScaleMultiplier(scalePct: Int): Float {
+            val pct = scalePct.coerceIn(MIN_UI_SCALE_PCT, MAX_UI_SCALE_PCT)
+            return if (pct <= DEFAULT_UI_SCALE_PCT) {
+                val frac = pct / DEFAULT_UI_SCALE_PCT.toFloat()
+                SAFE_MIN_USER_MULTIPLIER + frac * (1.0f - SAFE_MIN_USER_MULTIPLIER)
+            } else {
+                val frac = (pct - DEFAULT_UI_SCALE_PCT) / (MAX_UI_SCALE_PCT - DEFAULT_UI_SCALE_PCT).toFloat()
+                1.0f + frac * (SAFE_MAX_USER_MULTIPLIER - 1.0f)
+            }
+        }
     }
 }
 
@@ -77,13 +90,8 @@ class AppPreferences(private val context: Context) {
     private val keyFontFamily = stringPreferencesKey("font_family")
     private val keyRefreshRate = intPreferencesKey("refresh_rate_hz")
 
-    private val keyPreviewScale = intPreferencesKey("cust_preview_scale_pct")
-    private val keyCardCorner = intPreferencesKey("cust_card_corner_dp")
-    private val keyGlassEnabled = booleanPreferencesKey("cust_glass_enabled")
-    private val keyDensity = stringPreferencesKey("cust_preview_density")
-    private val keyLocalCover = stringPreferencesKey("cust_local_cover_uri")
-    private val keyCoverOverlay = intPreferencesKey("cust_cover_overlay_pct")
-    private val keyPreviewName = stringPreferencesKey("cust_preview_display_name")
+    private val keyGlobalUiScale = intPreferencesKey("cust_global_ui_scale_pct")
+    private val keyGlobalCorner = intPreferencesKey("cust_global_corner_dp")
     private val keyPreviewTextStyle = stringPreferencesKey("cust_preview_text_style")
 
     val prefs: Flow<UserPrefs> = context.dataStore.data.map { d ->
@@ -99,13 +107,10 @@ class AppPreferences(private val context: Context) {
             fontFamilyKey = d[keyFontFamily] ?: AppFontFamily.INTER.name,
             refreshRateHz = d[keyRefreshRate] ?: 0,
             customization = CustomizationPrefs(
-                previewScalePct = (d[keyPreviewScale] ?: 90).coerceIn(CustomizationPrefs.MIN_SCALE_PCT, CustomizationPrefs.MAX_SCALE_PCT),
-                cardCornerDp = (d[keyCardCorner] ?: 20).coerceIn(CustomizationPrefs.MIN_CORNER_DP, CustomizationPrefs.MAX_CORNER_DP),
-                glassEnabled = d[keyGlassEnabled] ?: true,
-                density = PreviewDensity.fromKey(d[keyDensity] ?: PreviewDensity.STANDARD.name),
-                localCoverUri = d[keyLocalCover].orEmpty(),
-                localCoverOverlayPct = (d[keyCoverOverlay] ?: 38).coerceIn(15, 75),
-                previewDisplayName = d[keyPreviewName].orEmpty().take(CustomizationPrefs.MAX_DISPLAY_NAME_LEN),
+                globalUiScalePct = (d[keyGlobalUiScale] ?: CustomizationPrefs.DEFAULT_UI_SCALE_PCT)
+                    .coerceIn(CustomizationPrefs.MIN_UI_SCALE_PCT, CustomizationPrefs.MAX_UI_SCALE_PCT),
+                globalCornerRadiusDp = (d[keyGlobalCorner] ?: CustomizationPrefs.DEFAULT_CORNER_DP)
+                    .coerceIn(CustomizationPrefs.MIN_CORNER_DP, CustomizationPrefs.MAX_CORNER_DP),
                 previewTextStyleKey = PresenceTextStyle.fromKey(d[keyPreviewTextStyle] ?: PresenceTextStyle.REGULAR.name).name
             )
         )
@@ -125,31 +130,16 @@ class AppPreferences(private val context: Context) {
     suspend fun updateCustomization(transform: (CustomizationPrefs) -> CustomizationPrefs) {
         context.dataStore.edit { d ->
             val current = CustomizationPrefs(
-                previewScalePct = d[keyPreviewScale] ?: 90,
-                cardCornerDp = d[keyCardCorner] ?: 20,
-                glassEnabled = d[keyGlassEnabled] ?: true,
-                density = PreviewDensity.fromKey(d[keyDensity] ?: PreviewDensity.STANDARD.name),
-                localCoverUri = d[keyLocalCover].orEmpty(),
-                localCoverOverlayPct = d[keyCoverOverlay] ?: 38,
-                previewDisplayName = d[keyPreviewName].orEmpty(),
+                globalUiScalePct = d[keyGlobalUiScale] ?: CustomizationPrefs.DEFAULT_UI_SCALE_PCT,
+                globalCornerRadiusDp = d[keyGlobalCorner] ?: CustomizationPrefs.DEFAULT_CORNER_DP,
                 previewTextStyleKey = d[keyPreviewTextStyle] ?: PresenceTextStyle.REGULAR.name
             )
             val next = transform(current)
-            d[keyPreviewScale] = next.previewScalePct.coerceIn(CustomizationPrefs.MIN_SCALE_PCT, CustomizationPrefs.MAX_SCALE_PCT)
-            d[keyCardCorner] = next.cardCornerDp.coerceIn(CustomizationPrefs.MIN_CORNER_DP, CustomizationPrefs.MAX_CORNER_DP)
-            d[keyGlassEnabled] = next.glassEnabled
-            d[keyDensity] = next.density.name
-            d[keyLocalCover] = next.localCoverUri
-            d[keyCoverOverlay] = next.localCoverOverlayPct.coerceIn(15, 75)
-            d[keyPreviewName] = sanitizeDisplayName(next.previewDisplayName)
+            d[keyGlobalUiScale] = next.globalUiScalePct.coerceIn(CustomizationPrefs.MIN_UI_SCALE_PCT, CustomizationPrefs.MAX_UI_SCALE_PCT)
+            d[keyGlobalCorner] = next.globalCornerRadiusDp.coerceIn(CustomizationPrefs.MIN_CORNER_DP, CustomizationPrefs.MAX_CORNER_DP)
             d[keyPreviewTextStyle] = PresenceTextStyle.fromKey(next.previewTextStyleKey).name
         }
     }
 
     suspend fun resetCustomization() = updateCustomization { CustomizationPrefs() }
-
-    companion object {
-        fun sanitizeDisplayName(raw: String): String =
-            raw.replace(Regex("[\\r\\n\\t]+"), " ").trim().take(CustomizationPrefs.MAX_DISPLAY_NAME_LEN)
-    }
 }

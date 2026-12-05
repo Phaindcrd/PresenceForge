@@ -1,21 +1,16 @@
 package phaindcrd.presenceforge.ui.settings
 
-import android.content.Intent
 import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
-import android.net.Uri
-import android.os.Build
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.VolumeOff
 import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material3.*
@@ -26,29 +21,22 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import coil.ImageLoader
 import coil.compose.AsyncImage
-import coil.decode.GifDecoder
-import coil.decode.ImageDecoderDecoder
 import coil.request.ImageRequest
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.isActive
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import phaindcrd.presenceforge.R
 import phaindcrd.presenceforge.ui.theme.LocalPresenceColors
-import phaindcrd.presenceforge.ui.theme.clippedClickable
 import kotlin.math.PI
 import kotlin.math.exp
 import kotlin.math.sin
-
-private const val RICKROLL_URL = "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
 
 sealed interface UpdateButtonOutcome {
     data object RunNormalUpdateCheck : UpdateButtonOutcome
@@ -59,11 +47,8 @@ sealed interface UpdateButtonOutcome {
 /**
  * Session-scoped controller for the "Check for updates" button Easter egg.
  * - Taps 1..3: normal update check.
- * - Tap 4: "Hey."
- * - Tap 5: "Stop."
- * - Tap 6: "Please, bro..."
- * - Tap 7: "What more do you want? It's already the latest version!"
- * - Tap 8+: opens the full Easter Egg dialog with the attached GIF, auto-played SFX, and Rickroll link.
+ * - Taps 4..7: escalating playful banter stages (1..4).
+ * - Tap 8+: opens the full Secret Update Check Easter Egg dialog.
  * Resets cleanly after `resetTimeoutMs` of inactivity.
  */
 class UpdateEasterEggController(
@@ -172,10 +157,9 @@ private object UpdateEasterEggSfxPlayer {
             track.write(pcm, 0, pcm.size)
             track.play()
             val waitMs = ((totalSamples.toDouble() / SAMPLE_RATE) * 1000.0).toLong()
-            val t0 = System.currentTimeMillis()
-            while (isActive && System.currentTimeMillis() - t0 < waitMs) {
-                Thread.sleep(30L)
-            }
+            delay(waitMs)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
         } catch (_: Throwable) {
         } finally {
             runCatching { track.stop() }
@@ -192,23 +176,11 @@ fun UpdateEasterEggDialog(onDismiss: () -> Unit) {
 
     var isMuted by remember { mutableStateOf(false) }
     var playNonce by remember { mutableIntStateOf(1) }
-    var linkError by remember { mutableStateOf(false) }
-    var lastOpenMs by remember { mutableLongStateOf(0L) }
 
-    // Auto-play SFX when dialog opens; cancels and releases cleanly on mute or dismiss.
     LaunchedEffect(isMuted, playNonce) {
         if (!isMuted && playNonce > 0) {
             UpdateEasterEggSfxPlayer.playPlayfulChime()
         }
-    }
-
-    val gifImageLoader = remember(context) {
-        ImageLoader.Builder(context)
-            .components {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) add(ImageDecoderDecoder.Factory())
-                else add(GifDecoder.Factory())
-            }
-            .build()
     }
 
     Dialog(
@@ -217,7 +189,7 @@ fun UpdateEasterEggDialog(onDismiss: () -> Unit) {
     ) {
         Surface(
             color = semantic.cardSurface,
-            shape = RoundedCornerShape(24.dp),
+            shape = MaterialTheme.shapes.large,
             border = BorderStroke(1.dp, primary.copy(alpha = 0.45f)),
             modifier = Modifier
                 .fillMaxWidth()
@@ -228,9 +200,9 @@ fun UpdateEasterEggDialog(onDismiss: () -> Unit) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
-                    .padding(18.dp),
+                    .padding(16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -251,74 +223,52 @@ fun UpdateEasterEggDialog(onDismiss: () -> Unit) {
                     }
                 }
 
-                // User-attached Hyouka GIF displayed in clean 16:9 proportion without distortion
-                AsyncImage(
-                    model = ImageRequest.Builder(context)
+                // Uses application-wide Coil ImageLoader (PresenceForgeApp) with bounded decode size
+                val gifRequest = remember(context) {
+                    ImageRequest.Builder(context)
                         .data(R.raw.easter_egg_update)
+                        .size(640, 360)
                         .crossfade(true)
-                        .build(),
-                    imageLoader = gifImageLoader,
+                        .build()
+                }
+                AsyncImage(
+                    model = gifRequest,
                     contentDescription = stringResource(R.string.update_egg_title),
-                    contentScale = ContentScale.Crop,
+                    contentScale = ContentScale.Fit,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .aspectRatio(16f / 9f)
-                        .clip(RoundedCornerShape(16.dp))
+                        .heightIn(min = 120.dp, max = 210.dp)
+                        .clip(MaterialTheme.shapes.medium)
                         .background(semantic.elevatedSurface)
                 )
 
                 Text(
-                    text = stringResource(R.string.update_egg_stage_4),
+                    text = stringResource(R.string.update_egg_popup_headline),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center,
                     color = MaterialTheme.colorScheme.onSurface
                 )
 
-                // Clickable Rickroll link preserving "Vex Sideo", guarded against rapid double-launch
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 48.dp)
-                        .clippedClickable(shape = RoundedCornerShape(12.dp), role = Role.Button) {
-                            val now = System.currentTimeMillis()
-                            if (now - lastOpenMs > 1200L) {
-                                lastOpenMs = now
-                                val opened = runCatching {
-                                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(RICKROLL_URL)))
-                                }.isSuccess
-                                linkError = !opened
-                            }
-                        }
-                        .padding(horizontal = 8.dp, vertical = 6.dp)
+                Surface(
+                    color = semantic.elevatedSurface,
+                    shape = MaterialTheme.shapes.small,
+                    modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        text = stringResource(R.string.update_egg_rickroll_label),
+                        text = stringResource(R.string.update_egg_popup_secret_note),
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.Medium,
                         color = primary,
-                        textDecoration = TextDecoration.Underline,
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        textAlign = TextAlign.Center
-                    )
-                    Spacer(Modifier.width(4.dp))
-                    Icon(Icons.Rounded.OpenInNew, contentDescription = null, tint = primary, modifier = Modifier.size(16.dp))
-                }
-
-                if (linkError) {
-                    Text(
-                        text = stringResource(R.string.update_egg_no_browser),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = semantic.warning,
-                        textAlign = TextAlign.Center
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp)
                     )
                 }
 
                 Button(
                     onClick = onDismiss,
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier.fillMaxWidth().height(46.dp)
+                    shape = MaterialTheme.shapes.small,
+                    modifier = Modifier.fillMaxWidth().height(44.dp)
                 ) {
                     Text(stringResource(R.string.action_close), fontWeight = FontWeight.SemiBold)
                 }

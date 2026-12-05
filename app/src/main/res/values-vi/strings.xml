@@ -59,19 +59,19 @@
     <string name="hint_experimental_warning">Lưu ý: Discord Social SDK không có trường stream_url cho Streaming, còn Custom/Hang qua RPC không phải Custom Status tài khoản hay Voice Hang Status của Discord.</string>
     <string name="label_status_source">Nguồn hiển thị dòng trạng thái (danh sách thành viên)</string>
     <string name="field_name">Tên hoạt động (ghi đè dòng tiêu đề)</string>
-    <string name="field_details">Chi tiết — Details (dòng 2, 2–128 ký tự)</string>
-    <string name="field_state">Trạng thái — State (dòng 3, 2–128 ký tự)</string>
+    <string name="field_details">Chi tiết – Details (dòng 2, 2–128 ký tự)</string>
+    <string name="field_state">Trạng thái – State (dòng 3, 2–128 ký tự)</string>
     <string name="field_details_url">URL khi bấm vào Chi tiết (https://)</string>
     <string name="field_state_url">URL khi bấm vào Trạng thái (https://)</string>
     <string name="hint_artwork">Dùng Asset Key chữ thường từ Discord Developer Portal HOẶC URL ảnh/GIF công khai (https://). Icon/Cover mặc định của App được cấu hình trong Discord Developer Portal.</string>
-    <string name="field_large_image">Ảnh lớn — Large Image (ảnh vuông chính)</string>
+    <string name="field_large_image">Ảnh lớn – Large Image (ảnh vuông chính)</string>
     <string name="field_large_text">Chú thích ảnh lớn (hiển thị khi di chuột)</string>
     <string name="field_large_url">URL khi bấm vào ảnh lớn (https://)</string>
-    <string name="field_small_image">Ảnh nhỏ — Small Image (huy hiệu góc)</string>
+    <string name="field_small_image">Ảnh nhỏ – Small Image (huy hiệu góc)</string>
     <string name="field_small_text">Chú thích ảnh nhỏ (hiển thị khi di chuột)</string>
     <string name="field_small_url">URL khi bấm vào ảnh nhỏ (https://)</string>
     <string name="field_invite_cover">Ảnh bìa lời mời (chỉ dùng cho Game Invite)</string>
-    <string name="hint_buttons_other_users">Nút bấm chỉ hiển thị với người khác — hãy kiểm tra bằng tài khoản Discord thứ hai.</string>
+    <string name="hint_buttons_other_users">Nút bấm chỉ hiển thị với người khác – hãy kiểm tra bằng tài khoản Discord thứ hai.</string>
     <string name="field_btn1_label">Nhãn nút 1 (1–32 ký tự)</string>
     <string name="field_btn1_url">URL nút 1 (https://)</string>
     <string name="field_btn2_label">Nhãn nút 2 (1–32 ký tự)</string>
@@ -163,7 +163,7 @@
     <string name="health_not_set">Chưa thiết lập</string>
     <string name="health_unrestricted">Không hạn chế</string>
     <string name="health_optimized">Đang tối ưu hóa</string>
-    <string name="health_account_guide">Nếu một tài khoản Discord hoạt động còn tài khoản khác không hiện:\n1. Mở Discord → Cài đặt → Quyền riêng tư hoạt động → bật \"Chia sẻ hoạt động của tôi\".\n2. Đảm bảo trạng thái Discord là Online/Idle/DND (Ẩn/Invisible sẽ ẩn Rich Presence).\n3. Cập nhật ứng dụng Discord Android và đăng nhập đúng tài khoản.\n4. Nút bấm chỉ hiển thị với người khác — kiểm tra bằng tài khoản thứ hai.</string>
+    <string name="health_account_guide">Nếu một tài khoản Discord hoạt động còn tài khoản khác không hiện:\n1. Mở Discord → Cài đặt → Quyền riêng tư hoạt động → bật \"Chia sẻ hoạt động của tôi\".\n2. Đảm bảo trạng thái Discord là Online/Idle/DND (Ẩn/Invisible sẽ ẩn Rich Presence).\n3. Cập nhật ứng dụng Discord Android và đăng nhập đúng tài khoản.\n4. Nút bấm chỉ hiển thị với người khác – kiểm tra bằng tài khoản thứ hai.</string>
     <string name="health_restore_boot">Khôi phục trạng thái khi khởi động máy</string>
     <string name="health_btn_notifs">Thông báo</string>
     <string name="health_btn_battery">Pin</string>
@@ -190,25 +190,17 @@
     <string name="settings_appid_guide_toggle">Hướng dẫn lấy Discord Application ID</string>
     <string name="settings_appid_guide_steps">1. Mở Discord Developer Portal.\n2. Chọn ứng dụng của bạn hoặc tạo ứng dụng mới.\n3. Sao chép Application ID trong phần cài đặt ứng dụng.</string>
     <string name="field_party_id">Party ID (tùy chọn, mặc định pf_party)</string>
-    <string name="cust_section_title">Trang trí &amp; Tỉ lệ xem trước</string>
-    <string name="cust_scale_label">Tỉ lệ Preview: %1$d%%</string>
-    <string name="cust_corner_label">Độ bo góc Card: %1$ddp</string>
-    <string name="cust_glass_toggle">Hiệu ứng kính mờ (Glassmorphism)</string>
-    <string name="cust_density_label">Mật độ bố cục Preview</string>
-    <string name="cust_local_cover_title">Ảnh bìa Preview cục bộ (chỉ hiện trong ứng dụng)</string>
-    <string name="cust_pick_cover">Chọn ảnh bìa</string>
-    <string name="cust_overlay_label">Độ tối lớp phủ ảnh bìa: %1$d%%</string>
-    <string name="cust_preview_label_field">Tên hiển thị Preview (chỉ xem trước nội bộ)</string>
-    <string name="cust_preview_label_hint">Discord Rich Presence không thể đổi username thật của tài khoản Discord.</string>
-    <string name="cust_reset_title">Đặt lại tùy chỉnh trang trí?</string>
-    <string name="cust_reset_body">Khôi phục tỉ lệ preview (100%), bo góc, hiệu ứng kính, mật độ và ảnh bìa cục bộ về mặc định.</string>
+    <string name="cust_section_title">Tỉ lệ giao diện &amp; Bo góc</string>
+    <string name="cust_scale_label">Tỉ lệ giao diện toàn ứng dụng: %1$d%%</string>
+    <string name="cust_corner_label">Bo góc toàn ứng dụng: %1$ddp</string>
+    <string name="cust_reset_title">Đặt lại tỉ lệ &amp; bo góc?</string>
+    <string name="cust_reset_body">Khôi phục Tỉ lệ giao diện (100%) và Bo góc toàn ứng dụng (14dp) về mặc định.</string>
     <string name="lib_img_search_title">Tìm ảnh tham khảo (Mở trình duyệt)</string>
     <string name="lib_img_search_hint">Từ khóa (vd: cyberpunk neon)</string>
     <string name="easter_egg_title">⚡ Lõi Forge Đã Ép Xung</string>
     <string name="easter_egg_body">Chế tác bởi Phaindcrd. Cảm ơn bạn đã khám phá PresenceForge!</string>
 
     <string name="fallback_username">your username</string>
-    <string name="preview_local_tag">Cục bộ</string>
     <string name="status_publishing">Đang phát…</string>
     <string name="status_clearing">Đang tắt…</string>
     <string name="settings_font_label">Phông chữ ứng dụng</string>
@@ -259,11 +251,11 @@
     <string name="easter_egg_hint">Còn %1$d lần chạm nữa…</string>
     <string name="easter_egg_thanks">Cảm ơn bạn đã đồng hành và tạo nên dấu ấn cùng PresenceForge.</string>
     <string name="easter_egg_story_label">Câu chuyện biểu tượng của Lò Rèn</string>
-    <string name="easter_egg_story_body">Mỗi công cụ đáng nhớ đều có một khởi đầu lặng lẽ. Trong truyền thuyết của PresenceForge, mọi thứ bắt đầu sau nửa đêm trên một màn hình mờ sáng—khi một chấm trạng thái nhỏ bé nhất quyết không chịu tắt dù cả căn phòng đã chìm vào giấc ngủ.
+    <string name="easter_egg_story_body">Mỗi công cụ đáng nhớ đều có một khởi đầu lặng lẽ. Trong truyền thuyết của PresenceForge, mọi thứ bắt đầu sau nửa đêm trên một màn hình mờ sáng – khi một chấm trạng thái nhỏ bé nhất quyết không chịu tắt dù cả căn phòng đã chìm vào giấc ngủ.
 
-Quanh tia sáng bướng bỉnh ấy, một lò rèn kỹ thuật số dần thành hình. Những dòng code trở thành chiếc đe, playlist khuya giữ nhịp búa đều đặn, và mỗi dòng trạng thái tùy chỉnh hóa thành một đốm lửa tín hiệu nhỏ—không chỉ báo ứng dụng nào đang mở, mà kể cho bạn bè biết bạn đang thực sự xây dựng điều gì, nghe giai điệu nào, hay mải mê theo đuổi điều gì.
+Quanh tia sáng bướng bỉnh ấy, một lò rèn kỹ thuật số dần thành hình. Những dòng code trở thành chiếc đe, playlist khuya giữ nhịp búa đều đặn, và mỗi dòng trạng thái tùy chỉnh hóa thành một đốm lửa tín hiệu nhỏ – không chỉ báo ứng dụng nào đang mở, mà kể cho bạn bè biết bạn đang thực sự xây dựng điều gì, nghe giai điệu nào, hay mải mê theo đuổi điều gì.
 
-Bởi sự hiện diện chưa bao giờ chỉ là vài dòng chữ vô tri. Đó là cái gật đầu khẽ qua màn hình để nói với một người bạn rằng: \'Này, mình cũng còn thức đây—ghé qua chào nhau một câu nhé.\' Cảm ơn bạn đã bước vào lò rèn.</string>
+Bởi sự hiện diện chưa bao giờ chỉ là vài dòng chữ vô tri. Đó là cái gật đầu khẽ qua màn hình để nói với một người bạn rằng: \'Này, mình cũng còn thức đây – ghé qua chào nhau một câu nhé.\' Cảm ơn bạn đã bước vào lò rèn.</string>
     <string name="easter_egg_sound_cd">Bật/tắt âm thanh chúc mừng</string>
     <string name="auto_engine_title">Bộ tự động hóa</string>
     <string name="auto_evaluate_now">Chạy ngay</string>
@@ -321,19 +313,22 @@ Bởi sự hiện diện chưa bao giờ chỉ là vài dòng chữ vô tri. Đ�
     <string name="theme_rose_quartz">Hồng Thạch Anh</string>
     <string name="settings_refresh_helper_effective">Màn hình hỗ trợ: %1$s Hz · Đang áp dụng: %2$d Hz</string>
     <string name="update_egg_title">Kiểm tra cập nhật bí mật</string>
-    <string name="update_egg_message">Lastest vesion! What do you want after lastest? Bro? Stop? Please!</string>
-    <string name="update_egg_rickroll_label">Click here to get free robux and vex sideos</string>
-    <string name="update_egg_no_browser">Không tìm thấy trình duyệt hoặc ứng dụng YouTube để mở liên kết.</string>
-    <string name="update_egg_pick_gif">Chọn GIF từ máy</string>
-
-    <string name="update_egg_stage_1">Vẫn là bản mới nhất thôi—mình kiểm tra kỹ hai lần cho bạn rồi đấy.</string>
+    <string name="update_egg_stage_1">Vẫn là bản mới nhất thôi – mình kiểm tra kỹ hai lần cho bạn rồi đấy.</string>
     <string name="update_egg_stage_2">Bấm nhanh hơn cũng không tự biên dịch ra bản mới đâu, hứa luôn.</string>
     <string name="update_egg_stage_3">Được rồi, giờ là bạn đang thử độ bền cái nút này chứ gì.</string>
-    <string name="update_egg_stage_4">Thôi chịu thua bạn luôn. Vẫn là bản mới nhất—không có gì giấu sau đây đâu!</string>
+    <string name="update_egg_stage_4">Thôi chịu thua bạn luôn. Vẫn là bản mới nhất – không có gì giấu sau đây đâu!</string>
     <string name="lib_preview_btn">Xem trước</string>
     <string name="lib_apply_now_btn">Áp dụng</string>
     <string name="lib_template_active_badge">Đang dùng</string>
-    <string name="health_battery_exempt">Đã miễn tối ưu hóa pin</string>
-    <string name="health_battery_enabled">Đang bật tối ưu hóa pin</string>
-    <string name="health_battery_unknown">Không xác định</string>
+    <string name="health_battery_exempt">Đã tắt</string>
+    <string name="health_battery_enabled">Đang bật</string>
+    <string name="health_battery_unknown">Không rõ</string>
+    <string name="cust_scale_hint">Điều chỉnh chữ, khoảng cách và thành phần trên toàn ứng dụng (100% = mặc định gọn gàng).</string>
+    <string name="cust_scale_zero_hint">Mức 0% giữ kích thước hiển thị tối thiểu an toàn để bạn luôn đọc và khôi phục được cài đặt.</string>
+    <string name="cust_corner_hint">0dp cho giao diện vuông góc; kéo cao hơn để bo tròn thẻ, nút và hộp thoại.</string>
+    <string name="update_no_releases">Chưa có bản phát hành nào trên GitHub (hiện tại: v%1$s).</string>
+    <string name="update_egg_popup_headline">Bấm lì thật sự luôn đó hả?</string>
+    <string name="update_egg_popup_secret_note">Đây là phiên bản mới nhất – cập nhật bí mật dành riêng cho mày đây.</string>
+    <string name="lib_img_zoom_label">Thu phóng cắt: %1$s</string>
+    <string name="lib_template_discord_note">Ảnh mẫu chỉ hiển thị ở bản xem trước cục bộ. Để hiện ảnh trên Discord Rich Presence thật, hãy chọn ảnh đã tải lên Discord Developer Portal hoặc dùng đường dẫn ảnh https:// công khai.</string>
 </resources>

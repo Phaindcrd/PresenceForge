@@ -8,7 +8,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.ExpandLess
@@ -21,7 +20,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
@@ -35,7 +33,6 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 import phaindcrd.presenceforge.R
 import phaindcrd.presenceforge.data.prefs.CustomizationPrefs
-import phaindcrd.presenceforge.data.prefs.PreviewDensity
 import phaindcrd.presenceforge.domain.PresenceTextStyle
 import phaindcrd.presenceforge.domain.StyleHelper
 import phaindcrd.presenceforge.engine.*
@@ -72,25 +69,15 @@ fun LivePreviewCard(
         }
     }
 
-    val scale = customization.clampedScale
     val textStyle = customization.previewTextStyle
-    val padDp = when (customization.density) {
-        PreviewDensity.COMPACT -> 8.dp
-        PreviewDensity.STANDARD -> 12.dp
-        PreviewDensity.COZY -> 15.dp
-    }
-
     val discordOuterBg = if (previewDark) Color(0xFF1E1F22) else Color(0xFFF2F3F5)
     val discordInnerBg = if (previewDark) Color(0xFF2B2D31) else Color(0xFFFFFFFF)
     val discordTextPrimary = if (previewDark) Color(0xFFF2F3F5) else Color(0xFF060607)
     val discordTextSecondary = if (previewDark) Color(0xFFB5BAC1) else Color(0xFF4E5058)
 
     val fallbackUsername = stringResource(R.string.fallback_username)
-    val previewUserName = customization.previewDisplayName.trim().ifBlank {
-        connectedUser?.displayName?.ifBlank { connectedUser.username }?.ifBlank { fallbackUsername }
-            ?: fallbackUsername
-    }
-    val isCustomPreviewName = customization.previewDisplayName.isNotBlank()
+    val previewUserName = connectedUser?.displayName?.ifBlank { connectedUser.username }?.ifBlank { fallbackUsername }
+        ?: fallbackUsername
 
     val resolvedLargeImage = remember(activity.largeImage, portalAssetUrls) { portalAssetUrls[activity.largeImage.trim().lowercase()] ?: activity.largeImage }
     val resolvedSmallImage = remember(activity.smallImage, portalAssetUrls) { portalAssetUrls[activity.smallImage.trim().lowercase()] ?: activity.smallImage }
@@ -99,152 +86,128 @@ fun LivePreviewCard(
     val rawTitle = activity.name.ifBlank { "PresenceForge" }
     val displayTitle = remember(rawTitle, textStyle) { StyleHelper.transformText(rawTitle, textStyle) }
 
-    GlassSurface(
-        cornerDp = customization.clampedCornerDp,
-        glassEnabled = customization.glassEnabled,
+    ThemedCard(
         modifier = modifier.then(if (reduced) Modifier else Modifier.animateContentSize(spring(stiffness = Spring.StiffnessMediumLow)))
     ) {
-        Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 48.dp)
-                    .clippedClickable(shape = RoundedCornerShape(12.dp), role = Role.Button) { onToggleExpanded() }
-                    .padding(horizontal = 4.dp, vertical = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                ManagedAsyncImage(
-                    source = resolvedLargeImage,
-                    contentDescription = null,
-                    targetSizePx = 128,
-                    modifier = Modifier.size((36 * scale).dp).clip(RoundedCornerShape(10.dp))
-                )
-                Column(modifier = Modifier.weight(1f)) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text(
-                            text = "${verbFor(activity.type)} $displayTitle".trim(),
-                            color = MaterialTheme.colorScheme.onSurface,
-                            fontWeight = previewFontWeight(textStyle, FontWeight.SemiBold),
-                            fontStyle = previewFontStyle(textStyle),
-                            fontFamily = previewFontFamilyOverride(textStyle),
-                            letterSpacing = previewLetterSpacing(textStyle),
-                            fontSize = (13 * scale).sp,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f, fill = false)
-                        )
-                        StatusPill(isLive = isLive, hasUnpublishedEdits = hasUnpublishedEdits)
-                    }
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 44.dp)
+                .clippedClickable(shape = MaterialTheme.shapes.small, role = Role.Button) { onToggleExpanded() }
+                .padding(horizontal = 2.dp, vertical = 2.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            ManagedAsyncImage(
+                source = resolvedLargeImage,
+                contentDescription = null,
+                targetSizePx = 128,
+                modifier = Modifier.size(34.dp).clip(MaterialTheme.shapes.small)
+            )
+            Column(modifier = Modifier.weight(1f)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(
-                        text = if (hasAnyContent) {
-                            StyleHelper.transformText(
-                                activity.details.ifBlank { activity.state.ifBlank { stringResource(R.string.preview_approx_label) } },
-                                textStyle
-                            )
-                        } else {
-                            stringResource(R.string.preview_empty_hint)
-                        },
-                        color = semantic.mutedText,
-                        fontSize = (11 * scale).sp,
+                        text = "${verbFor(activity.type)} $displayTitle".trim(),
+                        color = MaterialTheme.colorScheme.onSurface,
+                        fontWeight = previewFontWeight(textStyle, FontWeight.SemiBold),
+                        fontStyle = previewFontStyle(textStyle),
+                        fontFamily = previewFontFamilyOverride(textStyle),
+                        letterSpacing = previewLetterSpacing(textStyle),
+                        fontSize = 13.sp,
                         maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false)
                     )
+                    StatusPill(isLive = isLive, hasUnpublishedEdits = hasUnpublishedEdits)
                 }
-                Icon(
-                    imageVector = if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
-                    contentDescription = stringResource(if (expanded) R.string.preview_collapse_cd else R.string.preview_expand_cd),
-                    tint = semantic.mutedText
+                Text(
+                    text = if (hasAnyContent) {
+                        StyleHelper.transformText(
+                            activity.details.ifBlank { activity.state.ifBlank { stringResource(R.string.preview_approx_label) } },
+                            textStyle
+                        )
+                    } else {
+                        stringResource(R.string.preview_empty_hint)
+                    },
+                    color = semantic.mutedText,
+                    fontSize = 11.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
+            Icon(
+                imageVector = if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                contentDescription = stringResource(if (expanded) R.string.preview_collapse_cd else R.string.preview_expand_cd),
+                tint = semantic.mutedText
+            )
+        }
 
-            AnimatedVisibility(visible = expanded) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp, bottom = 4.dp)) {
-                    Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-                        Text(
-                            text = "${stringResource(R.string.preview_approx_label)} · ${customization.previewScalePct}%",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = semantic.mutedText
-                        )
-                        IconButton(onClick = { previewDarkOverride = !previewDark }, modifier = Modifier.size(36.dp)) {
-                            Icon(
-                                if (previewDark) Icons.Rounded.LightMode else Icons.Rounded.DarkMode,
-                                contentDescription = stringResource(R.string.preview_toggle_mode_cd),
-                                tint = semantic.mutedText
-                            )
-                        }
-                    }
-
-                    PillSegmentRow(
-                        items = listOf(
-                            stringResource(R.string.preview_tab_popout),
-                            stringResource(R.string.preview_tab_member),
-                            stringResource(R.string.preview_tab_dm)
-                        ),
-                        selectedIndex = styleIdx,
-                        onSelect = { styleIdx = it }
+        AnimatedVisibility(visible = expanded) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp, bottom = 2.dp)) {
+                Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+                    Text(
+                        text = stringResource(R.string.preview_approx_label),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = semantic.mutedText
                     )
+                    IconButton(onClick = { previewDarkOverride = !previewDark }, modifier = Modifier.size(34.dp)) {
+                        Icon(
+                            if (previewDark) Icons.Rounded.LightMode else Icons.Rounded.DarkMode,
+                            contentDescription = stringResource(R.string.preview_toggle_mode_cd),
+                            tint = semantic.mutedText
+                        )
+                    }
+                }
 
-                    val timerText = computeTimer(activity, nowSec, sessionStartSec)
-                    val progress = computeProgress(activity, nowSec, sessionStartSec)
+                PillSegmentRow(
+                    items = listOf(
+                        stringResource(R.string.preview_tab_popout),
+                        stringResource(R.string.preview_tab_member),
+                        stringResource(R.string.preview_tab_dm)
+                    ),
+                    selectedIndex = styleIdx,
+                    onSelect = { styleIdx = it }
+                )
 
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(discordOuterBg)
-                    ) {
-                        if (customization.localCoverUri.isNotBlank()) {
-                            ManagedAsyncImage(
-                                source = customization.localCoverUri,
-                                contentDescription = null,
-                                contentScale = ContentScale.Crop,
-                                targetSizePx = 720,
-                                modifier = Modifier.matchParentSize()
-                            )
-                            Box(
-                                modifier = Modifier
-                                    .matchParentSize()
-                                    .background(Color.Black.copy(alpha = customization.clampedOverlayAlpha))
-                            )
-                        }
-                        Box(modifier = Modifier.padding(padDp)) {
-                            val cardBg = if (customization.localCoverUri.isNotBlank()) discordInnerBg.copy(alpha = 0.88f) else discordInnerBg
-                            when (styleIdx) {
-                                0 -> PopoutPreview(
-                                    a = previewActivity,
-                                    userLabel = previewUserName,
-                                    isLocalAlias = isCustomPreviewName,
-                                    textStyle = textStyle,
-                                    timer = timerText,
-                                    progress = progress,
-                                    scale = scale,
-                                    bg = cardBg,
-                                    tp = discordTextPrimary,
-                                    ts = discordTextSecondary
-                                )
-                                1 -> CompactRowPreview(
-                                    a = previewActivity,
-                                    userLabel = previewUserName,
-                                    textStyle = textStyle,
-                                    prefix = null,
-                                    scale = scale,
-                                    bg = cardBg,
-                                    tp = discordTextPrimary,
-                                    ts = discordTextSecondary
-                                )
-                                else -> CompactRowPreview(
-                                    a = previewActivity,
-                                    userLabel = previewUserName,
-                                    textStyle = textStyle,
-                                    prefix = "Online · ",
-                                    scale = scale,
-                                    bg = cardBg,
-                                    tp = discordTextPrimary,
-                                    ts = discordTextSecondary
-                                )
-                            }
-                        }
+                val timerText = computeTimer(activity, nowSec, sessionStartSec)
+                val progress = computeProgress(activity, nowSec, sessionStartSec)
+
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(MaterialTheme.shapes.medium)
+                        .background(discordOuterBg)
+                        .padding(10.dp)
+                ) {
+                    when (styleIdx) {
+                        0 -> PopoutPreview(
+                            a = previewActivity,
+                            userLabel = previewUserName,
+                            textStyle = textStyle,
+                            timer = timerText,
+                            progress = progress,
+                            bg = discordInnerBg,
+                            tp = discordTextPrimary,
+                            ts = discordTextSecondary
+                        )
+                        1 -> CompactRowPreview(
+                            a = previewActivity,
+                            userLabel = previewUserName,
+                            textStyle = textStyle,
+                            prefix = null,
+                            bg = discordInnerBg,
+                            tp = discordTextPrimary,
+                            ts = discordTextSecondary
+                        )
+                        else -> CompactRowPreview(
+                            a = previewActivity,
+                            userLabel = previewUserName,
+                            textStyle = textStyle,
+                            prefix = "Online · ",
+                            bg = discordInnerBg,
+                            tp = discordTextPrimary,
+                            ts = discordTextSecondary
+                        )
                     }
                 }
             }
@@ -268,7 +231,7 @@ private fun StatusPill(isLive: Boolean, hasUnpublishedEdits: Boolean) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
-            .background(color.copy(alpha = 0.16f), RoundedCornerShape(8.dp))
+            .background(color.copy(alpha = 0.16f), MaterialTheme.shapes.extraSmall)
             .padding(horizontal = 6.dp, vertical = 2.dp)
     ) {
         if (isLive && !hasUnpublishedEdits) {
@@ -283,11 +246,9 @@ private fun StatusPill(isLive: Boolean, hasUnpublishedEdits: Boolean) {
 private fun PopoutPreview(
     a: ActivityModel,
     userLabel: String,
-    isLocalAlias: Boolean,
     textStyle: PresenceTextStyle,
     timer: String?,
     progress: Float?,
-    scale: Float,
     bg: Color,
     tp: Color,
     ts: Color
@@ -298,41 +259,33 @@ private fun PopoutPreview(
     val stateText = StyleHelper.transformText("${a.state}$party".trim(), textStyle)
 
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(bg).padding(12.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        Modifier.fillMaxWidth().clip(MaterialTheme.shapes.small).background(bg).padding(10.dp),
+        verticalArrangement = Arrangement.spacedBy(7.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Box(Modifier.size((28 * scale).dp)) {
+            Box(Modifier.size(26.dp)) {
                 Box(Modifier.fillMaxSize().clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Rounded.Person, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size((16 * scale).dp))
+                    Icon(Icons.Rounded.Person, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(15.dp))
                 }
                 Box(Modifier.size(9.dp).align(Alignment.BottomEnd).clip(CircleShape).background(Color(0xFF23A55A)).border(1.5.dp, bg, CircleShape))
             }
-            Text(userLabel, color = tp, fontWeight = FontWeight.SemiBold, fontSize = (13 * scale).sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-            if (isLocalAlias) {
-                Text(
-                    text = stringResource(R.string.preview_local_tag),
-                    color = ts,
-                    fontSize = (9.5f * scale).sp,
-                    modifier = Modifier.background(ts.copy(alpha = 0.14f), RoundedCornerShape(6.dp)).padding(horizontal = 5.dp, vertical = 1.dp)
-                )
-            }
+            Text(userLabel, color = tp, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
         }
         Text(
             text = "${verbFor(a.type).uppercase()} $title".trim(),
-            fontSize = (10.5f * scale).sp,
+            fontSize = 10.sp,
             fontWeight = FontWeight.Bold,
             color = ts,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Box(Modifier.size((62 * scale).dp)) {
-                ManagedAsyncImage(a.largeImage, null, targetSizePx = 192, modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(12.dp)))
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Box(Modifier.size(58.dp)) {
+                ManagedAsyncImage(a.largeImage, null, targetSizePx = 192, modifier = Modifier.fillMaxSize().clip(MaterialTheme.shapes.small))
                 if (a.smallImage.isNotBlank()) {
                     ManagedAsyncImage(
                         a.smallImage, null, targetSizePx = 96,
-                        modifier = Modifier.size((22 * scale).dp).align(Alignment.BottomEnd).clip(CircleShape).background(bg).border(2.dp, bg, CircleShape)
+                        modifier = Modifier.size(21.dp).align(Alignment.BottomEnd).clip(CircleShape).background(bg).border(2.dp, bg, CircleShape)
                     )
                 }
             }
@@ -343,7 +296,7 @@ private fun PopoutPreview(
                     fontStyle = previewFontStyle(textStyle),
                     fontFamily = previewFontFamilyOverride(textStyle),
                     letterSpacing = previewLetterSpacing(textStyle),
-                    fontSize = (14 * scale).sp, maxLines = 1, overflow = TextOverflow.Ellipsis
+                    fontSize = 13.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
                 )
                 if (detailsText.isNotBlank()) {
                     Text(
@@ -352,7 +305,7 @@ private fun PopoutPreview(
                         fontStyle = previewFontStyle(textStyle),
                         fontFamily = previewFontFamilyOverride(textStyle),
                         letterSpacing = previewLetterSpacing(textStyle),
-                        fontSize = (12.5f * scale).sp,
+                        fontSize = 12.sp,
                         textDecoration = if (a.detailsUrl.isNotBlank()) TextDecoration.Underline else null,
                         maxLines = 1, overflow = TextOverflow.Ellipsis
                     )
@@ -364,23 +317,23 @@ private fun PopoutPreview(
                         fontStyle = previewFontStyle(textStyle),
                         fontFamily = previewFontFamilyOverride(textStyle),
                         letterSpacing = previewLetterSpacing(textStyle),
-                        fontSize = (12.5f * scale).sp,
+                        fontSize = 12.sp,
                         textDecoration = if (a.stateUrl.isNotBlank()) TextDecoration.Underline else null,
                         maxLines = 1, overflow = TextOverflow.Ellipsis
                     )
                 }
-                if (timer != null) Text(timer, color = ts, fontSize = (11.5f * scale).sp)
+                if (timer != null) Text(timer, color = ts, fontSize = 11.sp)
             }
         }
         if (progress != null) {
-            LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp)))
+            LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth().height(4.dp).clip(MaterialTheme.shapes.extraSmall))
         }
         a.buttons.filter { it.label.isNotBlank() }.take(2).forEach { btn ->
             Box(
-                modifier = Modifier.fillMaxWidth().height((34 * scale).dp).clip(RoundedCornerShape(8.dp)).background(Color(0xFF4E5058).copy(alpha = 0.35f)),
+                modifier = Modifier.fillMaxWidth().height(32.dp).clip(MaterialTheme.shapes.extraSmall).background(Color(0xFF4E5058).copy(alpha = 0.35f)),
                 contentAlignment = Alignment.Center
             ) {
-                Text(btn.label, color = tp, fontSize = (12 * scale).sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(btn.label, color = tp, fontSize = 12.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }
@@ -392,7 +345,6 @@ private fun CompactRowPreview(
     userLabel: String,
     textStyle: PresenceTextStyle,
     prefix: String?,
-    scale: Float,
     bg: Color,
     tp: Color,
     ts: Color
@@ -404,18 +356,18 @@ private fun CompactRowPreview(
     }
     val subject = StyleHelper.transformText(rawSubject, textStyle)
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(bg).padding(horizontal = 12.dp, vertical = 10.dp),
+        Modifier.fillMaxWidth().clip(MaterialTheme.shapes.small).background(bg).padding(horizontal = 10.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        Box(Modifier.size((38 * scale).dp)) {
+        Box(Modifier.size(36.dp)) {
             Box(Modifier.fillMaxSize().clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
                 Icon(Icons.Rounded.Person, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
             }
-            Box(Modifier.size(12.dp).align(Alignment.BottomEnd).clip(CircleShape).background(Color(0xFF23A55A)).border(2.dp, bg, CircleShape))
+            Box(Modifier.size(11.dp).align(Alignment.BottomEnd).clip(CircleShape).background(Color(0xFF23A55A)).border(2.dp, bg, CircleShape))
         }
         Column(Modifier.weight(1f)) {
-            Text(userLabel, color = tp, fontWeight = FontWeight.SemiBold, fontSize = (14 * scale).sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(userLabel, color = tp, fontWeight = FontWeight.SemiBold, fontSize = 13.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
                 text = "${prefix.orEmpty()}${verbFor(a.type)} $subject".trim(),
                 color = ts,
@@ -423,7 +375,7 @@ private fun CompactRowPreview(
                 fontStyle = previewFontStyle(textStyle),
                 fontFamily = previewFontFamilyOverride(textStyle),
                 letterSpacing = previewLetterSpacing(textStyle),
-                fontSize = (12 * scale).sp, maxLines = 1, overflow = TextOverflow.Ellipsis
+                fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
             )
         }
     }

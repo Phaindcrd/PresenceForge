@@ -3,7 +3,6 @@ package phaindcrd.presenceforge.ui.settings
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.OpenInNew
 import androidx.compose.material3.*
@@ -36,8 +35,8 @@ fun AboutSection() {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = 48.dp)
-                .clippedClickable(shape = RoundedCornerShape(12.dp), role = Role.Button) {
+                .heightIn(min = 44.dp)
+                .clippedClickable(shape = MaterialTheme.shapes.small, role = Role.Button) {
                     tapCount++
                     if (tapCount >= EASTER_EGG_TAPS) {
                         showEasterEgg = true
@@ -72,8 +71,8 @@ fun AboutSection() {
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = 48.dp)
-                .clippedClickable(shape = RoundedCornerShape(12.dp), role = Role.Button) {
+                .heightIn(min = 44.dp)
+                .clippedClickable(shape = MaterialTheme.shapes.small, role = Role.Button) {
                     runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(REPO_URL))) }
                 }
                 .padding(horizontal = 4.dp)

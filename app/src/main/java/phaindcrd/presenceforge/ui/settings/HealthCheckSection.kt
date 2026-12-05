@@ -1,6 +1,7 @@
 package phaindcrd.presenceforge.ui.settings
 
 import android.Manifest
+import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.PowerManager
@@ -9,7 +10,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -18,6 +18,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import phaindcrd.presenceforge.R
 import phaindcrd.presenceforge.domain.PresetTransfer
@@ -40,6 +43,11 @@ object HealthSeverityMapper {
         KeeperPublishStatus.OFF -> HealthSeverity.NEUTRAL
     }
 
+    /**
+     * `ignoringOptimizations == true` means Android battery optimization is DISABLED (exempt) -> SUCCESS.
+     * `ignoringOptimizations == false` means Android battery optimization is ENABLED -> WARNING.
+     * `null` means status could not be queried -> NEUTRAL.
+     */
     fun forBatteryOptimization(ignoringOptimizations: Boolean?): HealthSeverity = when (ignoringOptimizations) {
         true -> HealthSeverity.SUCCESS
         false -> HealthSeverity.WARNING
@@ -53,24 +61,38 @@ object HealthSeverityMapper {
         if (installed) HealthSeverity.SUCCESS else HealthSeverity.ERROR
 }
 
+private fun queryIgnoringBatteryOptimizations(context: Context): Boolean? = runCatching {
+    context.getSystemService(PowerManager::class.java)
+        ?.isIgnoringBatteryOptimizations(context.packageName)
+}.getOrNull()
+
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun HealthCheckSection(appId: Long, restoreOnBoot: Boolean, onToggleRestoreOnBoot: (Boolean) -> Unit) {
     val semantic = LocalPresenceColors.current
     val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
     val keeper by PresenceKeeperService.snapshot.collectAsStateWithLifecycle()
     val lastError by DiagnosticsLogger.lastError.collectAsStateWithLifecycle()
     val discordInstalled = remember { DiscordSdkAndroidBridge.isDiscordInstalled(context) }
     val discordVer = remember { DiscordSdkAndroidBridge.getDiscordVersionName(context) ?: "?" }
-    val ignoringBattery: Boolean? = remember(context) {
-        runCatching {
-            context.getSystemService(PowerManager::class.java)?.isIgnoringBatteryOptimizations(context.packageName)
-        }.getOrNull()
+
+    var ignoringBattery by remember(context) { mutableStateOf(queryIgnoringBatteryOptimizations(context)) }
+    DisposableEffect(lifecycleOwner, context) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                ignoringBattery = queryIgnoringBatteryOptimizations(context)
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
+
     val notifPerm = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
 
     ThemedCard {
         Text(stringResource(R.string.health_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(6.dp))
         HealthRowItem(
             label = stringResource(R.string.health_discord_app),
             value = if (discordInstalled) stringResource(R.string.health_installed, discordVer) else stringResource(R.string.health_missing),
@@ -114,20 +136,30 @@ fun HealthCheckSection(appId: Long, restoreOnBoot: Boolean, onToggleRestoreOnBoo
         Text(stringResource(R.string.health_account_guide), style = MaterialTheme.typography.bodySmall, color = semantic.mutedText)
         Spacer(Modifier.height(6.dp))
         Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-            Text(stringResource(R.string.health_restore_boot), style = MaterialTheme.typography.bodyMedium)
+            Text(stringResource(R.string.health_restore_boot), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
             Switch(checked = restoreOnBoot, onCheckedChange = onToggleRestoreOnBoot)
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Spacer(Modifier.height(4.dp))
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                OutlinedButton(onClick = { notifPerm.launch(Manifest.permission.POST_NOTIFICATIONS) }, shape = RoundedCornerShape(12.dp)) {
-                    Text(stringResource(R.string.health_btn_notifs))
+                OutlinedButton(onClick = { notifPerm.launch(Manifest.permission.POST_NOTIFICATIONS) }, shape = MaterialTheme.shapes.small) {
+                    Text(stringResource(R.string.health_btn_notifs), maxLines = 1)
                 }
             }
-            OutlinedButton(onClick = { context.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }, shape = RoundedCornerShape(12.dp)) {
-                Text(stringResource(R.string.health_btn_battery))
+            OutlinedButton(
+                onClick = { runCatching { context.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) } },
+                shape = MaterialTheme.shapes.small
+            ) {
+                Text(stringResource(R.string.health_btn_battery), maxLines = 1)
             }
-            OutlinedButton(onClick = { PresetTransfer.shareText(context, "Diagnostics", DiagnosticsLogger.exportText().ifBlank { "No logs." }) }, shape = RoundedCornerShape(12.dp)) {
-                Text(stringResource(R.string.health_btn_logs))
+            OutlinedButton(
+                onClick = { PresetTransfer.shareText(context, "Diagnostics", DiagnosticsLogger.exportText().ifBlank { "No logs." }) },
+                shape = MaterialTheme.shapes.small
+            ) {
+                Text(stringResource(R.string.health_btn_logs), maxLines = 1)
             }
         }
     }
@@ -154,7 +186,7 @@ private fun HealthRowItem(label: String, value: String, severity: HealthSeverity
             fontWeight = FontWeight.SemiBold,
             color = tone,
             modifier = Modifier
-                .background(tone.copy(alpha = 0.14f), RoundedCornerShape(8.dp))
+                .background(tone.copy(alpha = 0.14f), MaterialTheme.shapes.extraSmall)
                 .padding(horizontal = 8.dp, vertical = 2.dp)
         )
     }

@@ -9,12 +9,16 @@ import phaindcrd.presenceforge.domain.UpdateChecker
 class UpdateCheckerTest {
 
     @Test
-    fun semVerComparisonHandlesCommonCases() {
+    fun semVerComparisonHandlesCommonAndPreReleaseCases() {
         assertTrue((SemVerComparator.compare("v1.1.0", "1.0") ?: 0) > 0)
         assertTrue((SemVerComparator.compare("1.0.1", "1.0") ?: 0) > 0)
+        assertTrue((SemVerComparator.compare("1.10.0", "1.2.0") ?: 0) > 0)
         assertEquals(0, SemVerComparator.compare("v1.0.0", "1.0"))
         assertTrue((SemVerComparator.compare("0.9.9", "1.0") ?: 0) < 0)
+        assertTrue((SemVerComparator.compare("1.0.0-beta.1", "1.0.0") ?: 0) < 0)
+        assertTrue((SemVerComparator.compare("1.0.0", "1.0.0-beta.1") ?: 0) > 0)
         assertNull(SemVerComparator.compare("not-a-version", "1.0"))
+        assertNull(SemVerComparator.compare("", "1.0"))
     }
 
     @Test
@@ -26,12 +30,21 @@ class UpdateCheckerTest {
         assertEquals("1.2.0", avail.release.version)
         assertEquals("2026-12-10", avail.release.publishedDate)
         assertEquals("Bug fixes", avail.release.releaseNotes)
+        assertEquals("https://github.com/Phaindcrd/PresenceForge/releases/tag/v1.2.0", avail.release.releaseUrl)
     }
 
     @Test
-    fun evaluateReleaseJsonReportsUpToDateAndRejectsMalformedJson() {
+    fun evaluateReleaseJsonReportsUpToDateNoReleasesAndErrorsAccurately() {
         val same = """{"tag_name":"v1.0","html_url":"https://github.com/Phaindcrd/PresenceForge/releases/tag/v1.0"}"""
         assertTrue(UpdateChecker.evaluateReleaseJson("1.0", same) is UpdateCheckState.UpToDate)
+
+        val draft = """{"tag_name":"v2.0","draft":true}"""
+        assertTrue(UpdateChecker.evaluateReleaseJson("1.0", draft) is UpdateCheckState.NoReleases)
+
+        val missingTag = """{"name":"No tag"}"""
+        assertTrue(UpdateChecker.evaluateReleaseJson("1.0", missingTag) is UpdateCheckState.Failed)
+
+        assertTrue(UpdateChecker.evaluateReleaseJson("1.0", "") is UpdateCheckState.Failed)
         assertTrue(UpdateChecker.evaluateReleaseJson("1.0", "{bad json") is UpdateCheckState.Failed)
     }
 }

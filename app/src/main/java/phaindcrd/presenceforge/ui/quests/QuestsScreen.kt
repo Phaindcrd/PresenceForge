@@ -3,7 +3,6 @@ package phaindcrd.presenceforge.ui.quests
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Delete
@@ -58,7 +57,7 @@ fun QuestsScreen(viewModel: QuestsViewModel = hiltViewModel()) {
                             Text(stringResource(R.string.quests_tracker_title), fontWeight = FontWeight.Bold)
                             Text(stringResource(R.string.quests_tracker_hint), style = MaterialTheme.typography.bodySmall, color = semantic.mutedText)
                         }
-                        FilledTonalButton(onClick = { viewModel.openDiscordApp() }, shape = RoundedCornerShape(12.dp)) { Text(stringResource(R.string.quests_open_discord)) }
+                        FilledTonalButton(onClick = { viewModel.openDiscordApp() }, shape = MaterialTheme.shapes.small) { Text(stringResource(R.string.quests_open_discord)) }
                     }
                 }
             }
@@ -82,13 +81,13 @@ fun QuestsScreen(viewModel: QuestsViewModel = hiltViewModel()) {
                             LinearProgressIndicator(progress = { (timer.elapsedSec.toFloat() / timer.targetSec.coerceAtLeast(1L)).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth())
                             Spacer(Modifier.height(6.dp))
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                OutlinedButton(onClick = viewModel::toggleTimerPause, shape = RoundedCornerShape(12.dp)) { Text(stringResource(if (timer.paused) R.string.notif_action_resume else R.string.notif_action_pause)) }
-                                OutlinedButton(onClick = viewModel::stopTimer, shape = RoundedCornerShape(12.dp)) { Text(stringResource(R.string.quests_stop_timer)) }
+                                OutlinedButton(onClick = viewModel::toggleTimerPause, shape = MaterialTheme.shapes.small) { Text(stringResource(if (timer.paused) R.string.notif_action_resume else R.string.notif_action_pause)) }
+                                OutlinedButton(onClick = viewModel::stopTimer, shape = MaterialTheme.shapes.small) { Text(stringResource(R.string.quests_stop_timer)) }
                             }
                         }
                     }
                 }
-                item(key = "quests_add_btn") { Button(onClick = { showAddQuest = true }, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth().height(46.dp)) { Text(stringResource(R.string.quests_add_manual)) } }
+                item(key = "quests_add_btn") { Button(onClick = { showAddQuest = true }, shape = MaterialTheme.shapes.small, modifier = Modifier.fillMaxWidth().height(46.dp)) { Text(stringResource(R.string.quests_add_manual)) } }
                 items(quests, key = { it.id }) { q ->
                     val status = runCatching { QuestStatus.valueOf(q.status) }.getOrDefault(QuestStatus.TODO)
                     val hrs = ((q.expireAt - now) / 3_600_000L).coerceAtLeast(0L)
@@ -101,7 +100,7 @@ fun QuestsScreen(viewModel: QuestsViewModel = hiltViewModel()) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text("${q.loggedSec / 60}/${q.requiredMin} min", style = MaterialTheme.typography.labelSmall, color = semantic.mutedText)
                             Spacer(Modifier.weight(1f))
-                            OutlinedButton(onClick = { viewModel.startTimer(q.id) }, shape = RoundedCornerShape(12.dp)) { Text(stringResource(R.string.quests_start_timer)) }
+                            OutlinedButton(onClick = { viewModel.startTimer(q.id) }, shape = MaterialTheme.shapes.small) { Text(stringResource(R.string.quests_start_timer)) }
                             IconButton(onClick = { viewModel.deleteQuest(q.id) }) { Icon(Icons.Rounded.Delete, stringResource(R.string.action_delete)) }
                         }
                     }
@@ -109,8 +108,8 @@ fun QuestsScreen(viewModel: QuestsViewModel = hiltViewModel()) {
             } else {
                 item(key = "orbs_actions") {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(onClick = { showAddOrbs = true }, shape = RoundedCornerShape(14.dp), modifier = Modifier.weight(1f)) { Text(stringResource(R.string.quests_log_orbs)) }
-                        FilledTonalButton(onClick = { showAddWish = true }, shape = RoundedCornerShape(14.dp), modifier = Modifier.weight(1f)) { Text(stringResource(R.string.quests_add_wishlist)) }
+                        Button(onClick = { showAddOrbs = true }, shape = MaterialTheme.shapes.small, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.quests_log_orbs)) }
+                        FilledTonalButton(onClick = { showAddWish = true }, shape = MaterialTheme.shapes.small, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.quests_add_wishlist)) }
                     }
                 }
                 items(wishlist, key = { it.id }) { item ->

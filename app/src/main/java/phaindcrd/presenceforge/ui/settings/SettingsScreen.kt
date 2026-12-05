@@ -3,9 +3,6 @@ package phaindcrd.presenceforge.ui.settings
 import android.app.Activity
 import android.content.Intent
 import android.net.Uri
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.PickVisualMediaRequest
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
@@ -14,7 +11,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
@@ -35,23 +31,21 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import kotlinx.coroutines.delay
 import phaindcrd.presenceforge.BuildConfig
 import phaindcrd.presenceforge.R
 import phaindcrd.presenceforge.data.prefs.CustomizationPrefs
-import phaindcrd.presenceforge.data.prefs.PreviewDensity
 import phaindcrd.presenceforge.domain.AppIdValidator
 import phaindcrd.presenceforge.domain.UpdateCheckState
 import phaindcrd.presenceforge.engine.DiscordSdkAndroidBridge
-import phaindcrd.presenceforge.ui.components.ManagedAsyncImage
 import phaindcrd.presenceforge.ui.theme.*
 import phaindcrd.presenceforge.ui.util.DisplayRefreshHelper
+import kotlin.math.roundToInt
 
 private const val DISCORD_DEV_PORTAL_URL = "https://discord.com/developers/applications"
 
@@ -89,28 +83,8 @@ fun SettingsScreen(
     var updateEggStage by remember { mutableIntStateOf(0) }
     var showUpdateEasterEgg by remember { mutableStateOf(false) }
 
-    var draftScale by remember(cust.previewScalePct) { mutableFloatStateOf(cust.previewScalePct.toFloat()) }
+    var draftUiScale by remember(cust.clampedUiScalePct) { mutableFloatStateOf(cust.clampedUiScalePct.toFloat()) }
     var draftCorner by remember(cust.clampedCornerDp) { mutableFloatStateOf(cust.clampedCornerDp.toFloat()) }
-    var draftOverlay by remember(cust.localCoverOverlayPct) { mutableFloatStateOf(cust.localCoverOverlayPct.toFloat()) }
-    var draftDisplayName by remember(cust.previewDisplayName) { mutableStateOf(cust.previewDisplayName) }
-
-    LaunchedEffect(draftDisplayName) {
-        if (draftDisplayName != cust.previewDisplayName) {
-            delay(280L)
-            viewModel.setPreviewDisplayName(draftDisplayName)
-        }
-    }
-    DisposableEffect(Unit) {
-        onDispose {
-            if (draftDisplayName != cust.previewDisplayName) {
-                viewModel.setPreviewDisplayName(draftDisplayName)
-            }
-        }
-    }
-
-    val coverPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        if (uri != null) viewModel.setLocalCoverUri(uri)
-    }
 
     val selectedThemeMode = ThemeMode.fromKey(prefs.themeModeKey)
     val selectedColorTheme = AppColorTheme.fromKey(prefs.colorThemeKey)
@@ -119,16 +93,16 @@ fun SettingsScreen(
     LazyColumn(
         Modifier.fillMaxSize().imePadding().padding(horizontal = 14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
-        contentPadding = PaddingValues(vertical = 12.dp)
+        contentPadding = PaddingValues(vertical = 10.dp)
     ) {
         item(key = "settings_header") {
             Text(stringResource(R.string.settings_title), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = Modifier.semantics { heading() })
             message?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = semantic.mutedText) }
         }
 
-        // 1. Discord Application ID (with prefsLoaded guard so saved IDs never appear unsaved)
+        // 1. Discord Application ID
         item(key = "settings_appid") {
-            ThemedCard(cornerDp = cust.clampedCornerDp) {
+            ThemedCard {
                 Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
                     Text(stringResource(R.string.settings_sdk_section), fontWeight = FontWeight.SemiBold)
                     SaveStateBadge(saveState = saveState)
@@ -153,13 +127,13 @@ fun SettingsScreen(
                 )
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = { viewModel.saveAppId(appIdInput) }, shape = RoundedCornerShape(14.dp), modifier = Modifier.weight(1f).height(46.dp)) {
-                        Text(stringResource(R.string.settings_save_app_id))
+                    Button(onClick = { viewModel.saveAppId(appIdInput) }, shape = MaterialTheme.shapes.small, modifier = Modifier.weight(1f).height(44.dp)) {
+                        Text(stringResource(R.string.settings_save_app_id), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                     OutlinedButton(
                         onClick = { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(DISCORD_DEV_PORTAL_URL))) } },
-                        shape = RoundedCornerShape(14.dp), modifier = Modifier.height(46.dp)
-                    ) { Text(stringResource(R.string.settings_open_portal)) }
+                        shape = MaterialTheme.shapes.small, modifier = Modifier.height(44.dp)
+                    ) { Text(stringResource(R.string.settings_open_portal), maxLines = 1) }
                 }
                 Spacer(Modifier.height(4.dp))
                 TextButton(onClick = { showGuide = !showGuide }, contentPadding = PaddingValues(0.dp)) {
@@ -209,15 +183,19 @@ fun SettingsScreen(
                     )
                 }
                 Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-                    Text(stringResource(R.string.settings_use_real_sdk, if (DiscordSdkAndroidBridge.isSdkBundled) stringResource(R.string.health_yes) else stringResource(R.string.health_no)), style = MaterialTheme.typography.bodyMedium)
+                    Text(
+                        stringResource(R.string.settings_use_real_sdk, if (DiscordSdkAndroidBridge.isSdkBundled) stringResource(R.string.health_yes) else stringResource(R.string.health_no)),
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.weight(1f)
+                    )
                     Switch(checked = prefs.useRealSdk, onCheckedChange = viewModel::setUseRealSdk)
                 }
             }
         }
 
-        // 2. Appearance: Theme Mode, Compact Expandable Color Theme & Font Selectors, 5 Languages, Refresh Rate
+        // 2. Appearance: Theme Mode, Color Theme, Font, Languages, Refresh Rate
         item(key = "settings_appearance") {
-            ThemedCard(cornerDp = cust.clampedCornerDp) {
+            ThemedCard {
                 Text(stringResource(R.string.settings_appearance_section), fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.height(8.dp))
 
@@ -230,16 +208,15 @@ fun SettingsScreen(
                     onSelect = { viewModel.setThemeMode(themeModes[it]) }
                 )
 
-                // Custom-styled Expandable Color Theme Selector (Section 6.1 & 6.3)
                 Spacer(Modifier.height(10.dp))
                 val curPal = selectedColorTheme.palette(semantic.isDark)
                 Surface(
                     color = semantic.elevatedSurface,
-                    shape = RoundedCornerShape(14.dp),
+                    shape = MaterialTheme.shapes.small,
                     border = BorderStroke(1.dp, if (colorExpanded) MaterialTheme.colorScheme.primary else semantic.border),
-                    modifier = Modifier.fillMaxWidth().clippedClickable(shape = RoundedCornerShape(14.dp), role = Role.Button) { colorExpanded = !colorExpanded }
+                    modifier = Modifier.fillMaxWidth().clippedClickable(shape = MaterialTheme.shapes.small, role = Role.Button) { colorExpanded = !colorExpanded }
                 ) {
-                    Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 9.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
                             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Box(Modifier.size(14.dp).clip(CircleShape).background(curPal.background).border(1.dp, curPal.border, CircleShape))
@@ -264,7 +241,7 @@ fun SettingsScreen(
                         AppColorTheme.entries.forEach { theme ->
                             val pal = theme.palette(semantic.isDark)
                             val isSelected = theme == selectedColorTheme
-                            val tileShape = RoundedCornerShape(12.dp)
+                            val tileShape = MaterialTheme.shapes.small
                             Surface(
                                 color = pal.cardSurface,
                                 shape = tileShape,
@@ -274,7 +251,7 @@ fun SettingsScreen(
                                     colorExpanded = false
                                 }
                             ) {
-                                Row(modifier = Modifier.padding(horizontal = 10.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Row(modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                                         Box(Modifier.size(12.dp).clip(CircleShape).background(pal.background).border(1.dp, pal.border, CircleShape))
                                         Box(Modifier.size(12.dp).clip(CircleShape).background(pal.primary))
@@ -286,16 +263,15 @@ fun SettingsScreen(
                     }
                 }
 
-                // Custom-styled Expandable Font Selector (Section 6.2 & 6.3)
                 Spacer(Modifier.height(10.dp))
                 val currentFontFamily = remember(selectedFont) { selectedFont.toComposeFontFamily() }
                 Surface(
                     color = semantic.elevatedSurface,
-                    shape = RoundedCornerShape(14.dp),
+                    shape = MaterialTheme.shapes.small,
                     border = BorderStroke(1.dp, if (fontExpanded) MaterialTheme.colorScheme.primary else semantic.border),
-                    modifier = Modifier.fillMaxWidth().clippedClickable(shape = RoundedCornerShape(14.dp), role = Role.Button) { fontExpanded = !fontExpanded }
+                    modifier = Modifier.fillMaxWidth().clippedClickable(shape = MaterialTheme.shapes.small, role = Role.Button) { fontExpanded = !fontExpanded }
                 ) {
-                    Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 9.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text(stringResource(R.string.settings_font_label), style = MaterialTheme.typography.labelSmall, color = semantic.mutedText)
                             Text(selectedFont.localizedName(isVi), fontFamily = currentFontFamily, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
@@ -307,7 +283,7 @@ fun SettingsScreen(
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 8.dp)) {
                         AppFontFamily.entries.forEach { font ->
                             val isSelected = font == selectedFont
-                            val rowShape = RoundedCornerShape(12.dp)
+                            val rowShape = MaterialTheme.shapes.small
                             val composeFamily = remember(font) { font.toComposeFontFamily() }
                             Surface(
                                 color = if (isSelected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f) else semantic.cardSurface,
@@ -363,11 +339,11 @@ fun SettingsScreen(
             }
         }
 
-        // 3. Local Preview Customization (Expandable, IME-safe, Lag-free)
+        // 3. Global UI Scale (0..200%, default 100%) & Global Corner Radius (0..28dp, default 14dp)
         item(key = "settings_customization") {
-            ThemedCard(cornerDp = cust.clampedCornerDp) {
+            ThemedCard {
                 Row(
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp).clippedClickable(shape = RoundedCornerShape(10.dp), role = Role.Button) { customizationExpanded = !customizationExpanded }.padding(horizontal = 4.dp),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 42.dp).clippedClickable(shape = MaterialTheme.shapes.small, role = Role.Button) { customizationExpanded = !customizationExpanded }.padding(horizontal = 4.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -379,75 +355,65 @@ fun SettingsScreen(
                 }
                 AnimatedVisibility(visible = customizationExpanded) {
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 4.dp)) {
+                        val scalePct = draftUiScale.roundToInt()
                         Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-                            Text(stringResource(R.string.cust_scale_label, draftScale.toInt()), style = MaterialTheme.typography.bodyMedium)
-                            if (draftScale.toInt() != 90) TextButton(onClick = { draftScale = 90f; viewModel.setPreviewScalePct(90) }) { Text("90%") }
+                            Text(stringResource(R.string.cust_scale_label, scalePct), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                            if (scalePct != CustomizationPrefs.DEFAULT_UI_SCALE_PCT) {
+                                TextButton(onClick = {
+                                    draftUiScale = CustomizationPrefs.DEFAULT_UI_SCALE_PCT.toFloat()
+                                    viewModel.setGlobalUiScalePct(CustomizationPrefs.DEFAULT_UI_SCALE_PCT)
+                                }) { Text("${CustomizationPrefs.DEFAULT_UI_SCALE_PCT}%") }
+                            }
                         }
-                        Slider(value = draftScale, onValueChange = { draftScale = it }, onValueChangeFinished = { viewModel.setPreviewScalePct(draftScale.toInt()) }, valueRange = CustomizationPrefs.MIN_SCALE_PCT.toFloat()..CustomizationPrefs.MAX_SCALE_PCT.toFloat(), steps = 7)
-
-                        Text(stringResource(R.string.cust_corner_label, draftCorner.toInt()), style = MaterialTheme.typography.bodySmall, color = semantic.mutedText)
-                        Slider(value = draftCorner, onValueChange = { draftCorner = it }, onValueChangeFinished = { viewModel.setCardCornerDp(draftCorner.toInt()) }, valueRange = CustomizationPrefs.MIN_CORNER_DP.toFloat()..CustomizationPrefs.MAX_CORNER_DP.toFloat())
-
-                        Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-                            Text(stringResource(R.string.cust_glass_toggle), style = MaterialTheme.typography.bodyMedium)
-                            Switch(checked = cust.glassEnabled, onCheckedChange = viewModel::setGlassEnabled)
-                        }
-
-                        Text(stringResource(R.string.cust_density_label), style = MaterialTheme.typography.labelMedium, color = semantic.mutedText)
-                        val densities = PreviewDensity.entries
-                        PillSegmentRow(
-                            items = densities.map { it.localized(isVi) },
-                            selectedIndex = densities.indexOf(cust.density).coerceAtLeast(0),
-                            onSelect = { index -> viewModel.setPreviewDensity(densities[index]) }
+                        Slider(
+                            value = draftUiScale,
+                            onValueChange = { draftUiScale = (it / 5f).roundToInt() * 5f },
+                            onValueChangeFinished = { viewModel.setGlobalUiScalePct(draftUiScale.roundToInt()) },
+                            valueRange = CustomizationPrefs.MIN_UI_SCALE_PCT.toFloat()..CustomizationPrefs.MAX_UI_SCALE_PCT.toFloat(),
+                            steps = 39
+                        )
+                        Text(
+                            text = if (scalePct == 0) stringResource(R.string.cust_scale_zero_hint) else stringResource(R.string.cust_scale_hint),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = if (scalePct == 0) semantic.warning else semantic.mutedText
                         )
 
-                        Spacer(Modifier.height(4.dp))
-                        Text(stringResource(R.string.cust_local_cover_title), style = MaterialTheme.typography.labelMedium, color = semantic.mutedText)
-                        if (cust.localCoverUri.isNotBlank()) {
-                            ManagedAsyncImage(cust.localCoverUri, stringResource(R.string.cust_local_cover_title), targetSizePx = 480, showRetryOnError = true, modifier = Modifier.fillMaxWidth().height(88.dp).clip(RoundedCornerShape(12.dp)))
-                        }
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            OutlinedButton(onClick = { coverPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, shape = RoundedCornerShape(12.dp), modifier = Modifier.weight(1f)) {
-                                Text(stringResource(R.string.cust_pick_cover))
-                            }
-                            if (cust.localCoverUri.isNotBlank()) {
-                                OutlinedButton(onClick = { viewModel.setLocalCoverUri(null) }, shape = RoundedCornerShape(12.dp)) { Text(stringResource(R.string.action_delete)) }
+                        Spacer(Modifier.height(6.dp))
+                        val cornerDp = draftCorner.roundToInt()
+                        Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+                            Text(stringResource(R.string.cust_corner_label, cornerDp), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                            if (cornerDp != CustomizationPrefs.DEFAULT_CORNER_DP) {
+                                TextButton(onClick = {
+                                    draftCorner = CustomizationPrefs.DEFAULT_CORNER_DP.toFloat()
+                                    viewModel.setGlobalCornerRadiusDp(CustomizationPrefs.DEFAULT_CORNER_DP)
+                                }) { Text("${CustomizationPrefs.DEFAULT_CORNER_DP}dp") }
                             }
                         }
-                        if (cust.localCoverUri.isNotBlank()) {
-                            Text(stringResource(R.string.cust_overlay_label, draftOverlay.toInt()), style = MaterialTheme.typography.labelSmall, color = semantic.mutedText)
-                            Slider(value = draftOverlay, onValueChange = { draftOverlay = it }, onValueChangeFinished = { viewModel.setLocalCoverOverlayPct(draftOverlay.toInt()) }, valueRange = 15f..75f)
-                        }
-
-                        OutlinedTextField(
-                            value = draftDisplayName,
-                            onValueChange = { v -> if (v.length <= CustomizationPrefs.MAX_DISPLAY_NAME_LEN) draftDisplayName = v },
-                            label = { Text(stringResource(R.string.cust_preview_label_field)) },
-                            placeholder = { Text(stringResource(R.string.fallback_username)) },
-                            trailingIcon = {
-                                if (draftDisplayName.isNotEmpty()) {
-                                    IconButton(onClick = { draftDisplayName = ""; viewModel.setPreviewDisplayName("") }) {
-                                        Icon(Icons.Rounded.Clear, contentDescription = stringResource(R.string.action_delete))
-                                    }
-                                }
-                            },
-                            supportingText = { Text("${stringResource(R.string.cust_preview_label_hint)} (${draftDisplayName.length}/${CustomizationPrefs.MAX_DISPLAY_NAME_LEN})") },
-                            singleLine = true,
-                            modifier = Modifier.fillMaxWidth()
+                        Slider(
+                            value = draftCorner,
+                            onValueChange = { draftCorner = it.roundToInt().toFloat() },
+                            onValueChangeFinished = { viewModel.setGlobalCornerRadiusDp(draftCorner.roundToInt()) },
+                            valueRange = CustomizationPrefs.MIN_CORNER_DP.toFloat()..CustomizationPrefs.MAX_CORNER_DP.toFloat(),
+                            steps = CustomizationPrefs.MAX_CORNER_DP - CustomizationPrefs.MIN_CORNER_DP - 1
+                        )
+                        Text(
+                            text = stringResource(R.string.cust_corner_hint),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = semantic.mutedText
                         )
                     }
                 }
             }
         }
 
-        // 4. Check for Updates (GitHub Releases — no auto-install)
+        // 4. Check for Updates (GitHub Releases – no auto-install)
         item(key = "settings_updates") {
-            ThemedCard(cornerDp = cust.clampedCornerDp) {
+            ThemedCard {
                 Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
                     Column(
                         Modifier
                             .weight(1f)
-                            .clippedClickable(shape = RoundedCornerShape(10.dp), role = Role.Button) {
+                            .clippedClickable(shape = MaterialTheme.shapes.small, role = Role.Button) {
                                 if (updateEggController.onCheckUpdatesClicked() == UpdateButtonOutcome.OpenEasterEggDialog) showUpdateEasterEgg = true
                             }
                             .padding(vertical = 2.dp, horizontal = 4.dp)
@@ -472,9 +438,9 @@ fun SettingsScreen(
                             }
                         },
                         enabled = updateState !is UpdateCheckState.Checking,
-                        shape = RoundedCornerShape(12.dp)
+                        shape = MaterialTheme.shapes.small
                     ) {
-                        Text(stringResource(if (updateState is UpdateCheckState.Checking) R.string.update_checking else R.string.update_check_btn))
+                        Text(stringResource(if (updateState is UpdateCheckState.Checking) R.string.update_checking else R.string.update_check_btn), maxLines = 1)
                     }
                 }
                 if (updateEggStage in 1..4) {
@@ -504,6 +470,12 @@ fun SettingsScreen(
                         color = semantic.success,
                         modifier = Modifier.padding(top = 8.dp)
                     )
+                    is UpdateCheckState.NoReleases -> Text(
+                        text = stringResource(R.string.update_no_releases, us.currentVersion),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = semantic.mutedText,
+                        modifier = Modifier.padding(top = 8.dp)
+                    )
                     is UpdateCheckState.Failed -> Text(
                         text = stringResource(R.string.update_failed, us.reason),
                         style = MaterialTheme.typography.bodySmall,
@@ -512,7 +484,7 @@ fun SettingsScreen(
                     )
                     is UpdateCheckState.UpdateAvailable -> {
                         Spacer(Modifier.height(8.dp))
-                        Surface(color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f), shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+                        Surface(color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f), shape = MaterialTheme.shapes.small, modifier = Modifier.fillMaxWidth()) {
                             Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Text(stringResource(R.string.update_available_title, us.release.version), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                                 if (us.release.publishedDate.isNotBlank()) {
@@ -524,7 +496,7 @@ fun SettingsScreen(
                                 Spacer(Modifier.height(4.dp))
                                 Button(
                                     onClick = { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(us.release.releaseUrl))) } },
-                                    shape = RoundedCornerShape(12.dp)
+                                    shape = MaterialTheme.shapes.small
                                 ) { Text(stringResource(R.string.update_view_release)) }
                             }
                         }
@@ -535,24 +507,24 @@ fun SettingsScreen(
 
         // 5. Optional Extras
         item(key = "settings_extras") {
-            ThemedCard(cornerDp = cust.clampedCornerDp) {
+            ThemedCard {
                 Text(stringResource(R.string.settings_extras_section), fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = onOpenAutomations, shape = RoundedCornerShape(12.dp), modifier = Modifier.weight(1f)) { Text(stringResource(R.string.settings_open_auto)) }
-                    OutlinedButton(onClick = onOpenQuests, shape = RoundedCornerShape(12.dp), modifier = Modifier.weight(1f)) { Text(stringResource(R.string.settings_open_quests)) }
+                    OutlinedButton(onClick = onOpenAutomations, shape = MaterialTheme.shapes.small, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.settings_open_auto), maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                    OutlinedButton(onClick = onOpenQuests, shape = MaterialTheme.shapes.small, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.settings_open_quests), maxLines = 1, overflow = TextOverflow.Ellipsis) }
                 }
             }
         }
 
         // 6. Data & Privacy
         item(key = "settings_data") {
-            ThemedCard(cornerDp = cust.clampedCornerDp) {
+            ThemedCard {
                 Text(stringResource(R.string.settings_data_section), fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = viewModel::exportFullBackup, shape = RoundedCornerShape(12.dp), modifier = Modifier.weight(1f)) { Text(stringResource(R.string.settings_backup_json)) }
-                    OutlinedButton(onClick = { showRestore = true }, shape = RoundedCornerShape(12.dp), modifier = Modifier.weight(1f)) { Text(stringResource(R.string.settings_restore_json)) }
+                    OutlinedButton(onClick = viewModel::exportFullBackup, shape = MaterialTheme.shapes.small, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.settings_backup_json), maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                    OutlinedButton(onClick = { showRestore = true }, shape = MaterialTheme.shapes.small, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.settings_restore_json), maxLines = 1, overflow = TextOverflow.Ellipsis) }
                 }
                 TextButton(onClick = { showPrivacy = true }) { Text(stringResource(R.string.settings_privacy_btn)) }
             }
@@ -601,7 +573,7 @@ private fun SaveStateBadge(saveState: AppIdSaveState) {
         when (st) {
             AppIdSaveState.SAVED -> Row(
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp),
-                modifier = Modifier.background(semantic.success.copy(alpha = 0.16f), RoundedCornerShape(10.dp)).padding(horizontal = 8.dp, vertical = 3.dp)
+                modifier = Modifier.background(semantic.success.copy(alpha = 0.16f), MaterialTheme.shapes.extraSmall).padding(horizontal = 8.dp, vertical = 3.dp)
             ) {
                 Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = semantic.success, modifier = Modifier.size(14.dp))
                 Text(stringResource(R.string.state_saved), color = semantic.success, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)

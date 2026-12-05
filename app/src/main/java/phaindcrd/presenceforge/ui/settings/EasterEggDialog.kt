@@ -11,7 +11,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
@@ -67,7 +66,6 @@ private object ForgeIgnitionSfxPlayer {
             val t = i.toDouble() / SAMPLE_RATE
             var sample = 0.0
 
-            // Phase 1: Warm digital core ignition sweep (0.00s .. 0.26s)
             if (t < 0.28) {
                 val frac = (t / 0.26).coerceIn(0.0, 1.0)
                 val freq = 110.0 + 130.0 * frac * frac
@@ -76,7 +74,6 @@ private object ForgeIgnitionSfxPlayer {
                 sample += (sin(phaseLow) * 0.65 + sin(phaseLow * 2.0) * 0.25) * env * 2600.0
             }
 
-            // Phase 2: Sparkling synth chord bloom (0.18s .. 0.72s)
             if (t >= 0.18 && t < 0.78) {
                 val lt = t - 0.18
                 val env = (1.0 - exp(-lt * 22.0)) * exp(-lt * 4.2)
@@ -88,7 +85,6 @@ private object ForgeIgnitionSfxPlayer {
                 sample += chord * env * shimmer * 2400.0
             }
 
-            // Phase 3: Crisp startup lock-in ping (0.62s .. 1.05s)
             if (t >= 0.62) {
                 val lt = t - 0.62
                 val env = (1.0 - exp(-lt * 90.0)) * exp(-lt * 7.5)
@@ -153,9 +149,11 @@ fun EasterEggDialog(onDismiss: () -> Unit) {
     var playNonce by remember { mutableIntStateOf(1) }
     val fireworkProgress = remember { Animatable(0f) }
 
-    // Look up optional bundled raw GIF `res/raw/easter_egg_update.gif` cleanly at runtime.
+    // Look up dedicated About Easter Egg GIF `res/raw/easter_egg_forge.gif` cleanly at runtime.
+    // Coil's application-wide ImageLoader (PresenceForgeApp) decodes animated GIFs via
+    // ImageDecoderDecoder (API 28+) / GifDecoder (API 24..27) and releases frames with Compose lifecycle.
     val forgeGifResId = remember(context) {
-        context.resources.getIdentifier("easter_egg_update", "raw", context.packageName)
+        context.resources.getIdentifier("easter_egg_forge", "raw", context.packageName)
     }
 
     LaunchedEffect(reduced) {
@@ -179,7 +177,7 @@ fun EasterEggDialog(onDismiss: () -> Unit) {
     ) {
         Surface(
             color = semantic.cardSurface,
-            shape = RoundedCornerShape(24.dp),
+            shape = MaterialTheme.shapes.large,
             border = BorderStroke(1.dp, primary.copy(alpha = 0.45f)),
             modifier = Modifier
                 .fillMaxWidth()
@@ -214,10 +212,9 @@ fun EasterEggDialog(onDismiss: () -> Unit) {
                 }
 
                 Column(
-                    modifier = Modifier.fillMaxWidth().padding(18.dp),
+                    modifier = Modifier.fillMaxWidth().padding(16.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    // Fixed top bar: audio toggle & close
                     Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
                         IconButton(onClick = { isMuted = !isMuted; if (!isMuted) playNonce++ }) {
                             Icon(
@@ -231,23 +228,29 @@ fun EasterEggDialog(onDismiss: () -> Unit) {
                         }
                     }
 
-                    // Scrollable body so long story + GIF never clip or push the Close button off-screen
                     Column(
                         modifier = Modifier
                             .weight(1f, fill = false)
                             .verticalScroll(rememberScrollState()),
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         if (forgeGifResId != 0) {
+                            val gifRequest = remember(context, forgeGifResId) {
+                                ImageRequest.Builder(context)
+                                    .data(forgeGifResId)
+                                    .size(640, 360)
+                                    .crossfade(true)
+                                    .build()
+                            }
                             SubcomposeAsyncImage(
-                                model = ImageRequest.Builder(context).data(forgeGifResId).crossfade(true).build(),
+                                model = gifRequest,
                                 contentDescription = stringResource(R.string.easter_egg_title),
-                                contentScale = ContentScale.Crop,
+                                contentScale = ContentScale.Fit,
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .aspectRatio(16f / 9f)
-                                    .clip(RoundedCornerShape(16.dp))
+                                    .heightIn(min = 120.dp, max = 220.dp)
+                                    .clip(MaterialTheme.shapes.medium)
                                     .background(semantic.elevatedSurface),
                                 error = {
                                     Box(
@@ -260,7 +263,7 @@ fun EasterEggDialog(onDismiss: () -> Unit) {
                             )
                         } else {
                             Box(
-                                modifier = Modifier.size(52.dp).background(primary.copy(alpha = 0.16f), RoundedCornerShape(16.dp)),
+                                modifier = Modifier.size(52.dp).background(primary.copy(alpha = 0.16f), MaterialTheme.shapes.medium),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = primary, modifier = Modifier.size(28.dp))
@@ -285,10 +288,10 @@ fun EasterEggDialog(onDismiss: () -> Unit) {
 
                         Surface(
                             color = semantic.elevatedSurface.copy(alpha = 0.88f),
-                            shape = RoundedCornerShape(16.dp),
+                            shape = MaterialTheme.shapes.medium,
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Text(
                                     text = stringResource(R.string.easter_egg_story_label),
                                     style = MaterialTheme.typography.labelSmall,
@@ -311,11 +314,11 @@ fun EasterEggDialog(onDismiss: () -> Unit) {
                         )
                     }
 
-                    Spacer(Modifier.height(12.dp))
+                    Spacer(Modifier.height(10.dp))
                     Button(
                         onClick = onDismiss,
-                        shape = RoundedCornerShape(14.dp),
-                        modifier = Modifier.fillMaxWidth().height(46.dp)
+                        shape = MaterialTheme.shapes.small,
+                        modifier = Modifier.fillMaxWidth().height(44.dp)
                     ) {
                         Text(stringResource(R.string.action_close), fontWeight = FontWeight.SemiBold)
                     }

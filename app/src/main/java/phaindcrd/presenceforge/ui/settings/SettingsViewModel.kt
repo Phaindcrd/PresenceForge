@@ -1,7 +1,6 @@
 package phaindcrd.presenceforge.ui.settings
 
 import android.content.Context
-import android.net.Uri
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.ViewModel
@@ -104,32 +103,15 @@ class SettingsViewModel @Inject constructor(
         AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag))
     }
 
-    fun setPreviewScalePct(pct: Int) = viewModelScope.launch { appPreferences.updateCustomization { it.copy(previewScalePct = pct) } }
-    fun setCardCornerDp(dp: Int) = viewModelScope.launch { appPreferences.updateCustomization { it.copy(cardCornerDp = dp) } }
-    fun setGlassEnabled(enabled: Boolean) = viewModelScope.launch { appPreferences.updateCustomization { it.copy(glassEnabled = enabled) } }
-    fun setPreviewDensity(d: PreviewDensity) = viewModelScope.launch { appPreferences.updateCustomization { it.copy(density = d) } }
-    fun setLocalCoverOverlayPct(pct: Int) = viewModelScope.launch { appPreferences.updateCustomization { it.copy(localCoverOverlayPct = pct) } }
-    fun setPreviewDisplayName(name: String) = viewModelScope.launch {
-        appPreferences.updateCustomization { it.copy(previewDisplayName = AppPreferences.sanitizeDisplayName(name)) }
+    fun setGlobalUiScalePct(pct: Int) = viewModelScope.launch {
+        appPreferences.updateCustomization { it.copy(globalUiScalePct = pct) }
     }
 
-    fun setLocalCoverUri(uri: Uri?) = viewModelScope.launch {
-        val prev = prefs.value.customization.localCoverUri
-        if (uri == null) {
-            LocalImageStorage.deleteIfOwnedLocalFile(context, prev)
-            appPreferences.updateCustomization { it.copy(localCoverUri = "") }
-            return@launch
-        }
-        LocalImageStorage.persistLocalCover(context, uri)
-            .onSuccess { persistedUri ->
-                appPreferences.updateCustomization { it.copy(localCoverUri = persistedUri.toString()) }
-                _message.value = null
-            }
-            .onFailure { err -> _message.value = "Cover image failed: ${err.message}" }
+    fun setGlobalCornerRadiusDp(dp: Int) = viewModelScope.launch {
+        appPreferences.updateCustomization { it.copy(globalCornerRadiusDp = dp) }
     }
 
     fun resetCustomization() = viewModelScope.launch {
-        LocalImageStorage.deleteIfOwnedLocalFile(context, prefs.value.customization.localCoverUri)
         appPreferences.resetCustomization()
     }
 

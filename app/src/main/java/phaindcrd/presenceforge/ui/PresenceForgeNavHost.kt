@@ -1,8 +1,13 @@
 package phaindcrd.presenceforge.ui
 
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Bookmarks
@@ -27,12 +32,25 @@ import phaindcrd.presenceforge.ui.quests.QuestsScreen
 import phaindcrd.presenceforge.ui.settings.SettingsScreen
 import phaindcrd.presenceforge.ui.studio.StudioScreen
 import phaindcrd.presenceforge.ui.studio.StudioViewModel
+import phaindcrd.presenceforge.ui.theme.LocalReducedMotion
 
-private enum class CoreTab(val route: String, val labelRes: Int, val icon: ImageVector) {
-    STUDIO("studio", R.string.nav_studio, Icons.Rounded.Tune),
-    LIBRARY("library", R.string.nav_library, Icons.Rounded.Bookmarks),
-    SETTINGS("settings", R.string.nav_settings, Icons.Rounded.Settings)
+private enum class CoreTab(val route: String, val index: Int, val labelRes: Int, val icon: ImageVector) {
+    STUDIO("studio", 0, R.string.nav_studio, Icons.Rounded.Tune),
+    LIBRARY("library", 1, R.string.nav_library, Icons.Rounded.Bookmarks),
+    SETTINGS("settings", 2, R.string.nav_settings, Icons.Rounded.Settings);
+
+    companion object {
+        fun indexOfRoute(route: String?): Int = when (route) {
+            STUDIO.route -> STUDIO.index
+            LIBRARY.route -> LIBRARY.index
+            SETTINGS.route -> SETTINGS.index
+            "auto", "quests" -> 3
+            else -> 0
+        }
+    }
 }
+
+private const val NAV_ANIM_MS = 210
 
 @Composable
 fun PresenceForgeNavHost(studioViewModel: StudioViewModel = hiltViewModel()) {
@@ -40,6 +58,7 @@ fun PresenceForgeNavHost(studioViewModel: StudioViewModel = hiltViewModel()) {
     val studioUi by studioViewModel.uiState.collectAsStateWithLifecycle()
     val backStack by navController.currentBackStackEntryAsState()
     val currentRoute = backStack?.destination?.route ?: CoreTab.STUDIO.route
+    val reducedMotion = LocalReducedMotion.current
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -51,10 +70,12 @@ fun PresenceForgeNavHost(studioViewModel: StudioViewModel = hiltViewModel()) {
                     NavigationBarItem(
                         selected = selected,
                         onClick = {
-                            navController.navigate(tab.route) {
-                                popUpTo(CoreTab.STUDIO.route) { saveState = true }
-                                launchSingleTop = true
-                                restoreState = true
+                            if (currentRoute != tab.route) {
+                                navController.navigate(tab.route) {
+                                    popUpTo(CoreTab.STUDIO.route) { saveState = true }
+                                    launchSingleTop = true
+                                    restoreState = true
+                                }
                             }
                         },
                         icon = { Icon(tab.icon, contentDescription = stringResource(tab.labelRes)) },
@@ -67,8 +88,52 @@ fun PresenceForgeNavHost(studioViewModel: StudioViewModel = hiltViewModel()) {
         NavHost(
             navController = navController,
             startDestination = CoreTab.STUDIO.route,
-            enterTransition = { fadeIn(tween(150)) },
-            exitTransition = { fadeOut(tween(150)) },
+            enterTransition = {
+                if (reducedMotion) {
+                    EnterTransition.None
+                } else {
+                    val fromIdx = CoreTab.indexOfRoute(initialState.destination.route)
+                    val toIdx = CoreTab.indexOfRoute(targetState.destination.route)
+                    val dir = if (toIdx >= fromIdx) 1 else -1
+                    fadeIn(tween(NAV_ANIM_MS, easing = FastOutSlowInEasing)) +
+                        slideInHorizontally(tween(NAV_ANIM_MS, easing = FastOutSlowInEasing)) { fullWidth ->
+                            (fullWidth * 0.08f * dir).toInt()
+                        }
+                }
+            },
+            exitTransition = {
+                if (reducedMotion) {
+                    ExitTransition.None
+                } else {
+                    val fromIdx = CoreTab.indexOfRoute(initialState.destination.route)
+                    val toIdx = CoreTab.indexOfRoute(targetState.destination.route)
+                    val dir = if (toIdx >= fromIdx) -1 else 1
+                    fadeOut(tween(NAV_ANIM_MS - 40, easing = FastOutSlowInEasing)) +
+                        slideOutHorizontally(tween(NAV_ANIM_MS, easing = FastOutSlowInEasing)) { fullWidth ->
+                            (fullWidth * 0.06f * dir).toInt()
+                        }
+                }
+            },
+            popEnterTransition = {
+                if (reducedMotion) {
+                    EnterTransition.None
+                } else {
+                    fadeIn(tween(NAV_ANIM_MS, easing = FastOutSlowInEasing)) +
+                        slideInHorizontally(tween(NAV_ANIM_MS, easing = FastOutSlowInEasing)) { fullWidth ->
+                            -(fullWidth * 0.08f).toInt()
+                        }
+                }
+            },
+            popExitTransition = {
+                if (reducedMotion) {
+                    ExitTransition.None
+                } else {
+                    fadeOut(tween(NAV_ANIM_MS - 40, easing = FastOutSlowInEasing)) +
+                        slideOutHorizontally(tween(NAV_ANIM_MS, easing = FastOutSlowInEasing)) { fullWidth ->
+                            (fullWidth * 0.08f).toInt()
+                        }
+                }
+            },
             modifier = Modifier.padding(innerPadding)
         ) {
             composable(CoreTab.STUDIO.route) {
@@ -85,16 +150,38 @@ fun PresenceForgeNavHost(studioViewModel: StudioViewModel = hiltViewModel()) {
             }
             composable(CoreTab.LIBRARY.route) {
                 LibraryScreen(
-                    onLoadPreset = { e -> studioViewModel.loadPreset(e); navController.navigate(CoreTab.STUDIO.route) { launchSingleTop = true } },
-                    onLoadTemplate = { id, a, apply -> studioViewModel.loadTemplate(id, a, apply); navController.navigate(CoreTab.STUDIO.route) { launchSingleTop = true } },
+                    onLoadPreset = { e ->
+                        studioViewModel.loadPreset(e)
+                        navController.navigate(CoreTab.STUDIO.route) {
+                            popUpTo(CoreTab.STUDIO.route) { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    },
+                    onLoadTemplate = { id, a, apply ->
+                        studioViewModel.loadTemplate(id, a, apply)
+                        navController.navigate(CoreTab.STUDIO.route) {
+                            popUpTo(CoreTab.STUDIO.route) { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    },
                     activeTemplateId = studioUi.activeTemplateId,
                     onApplyImageToStudio = { v, large ->
                         studioViewModel.updateActivity { if (large) it.copy(largeImage = v) else it.copy(smallImage = v) }
-                        navController.navigate(CoreTab.STUDIO.route) { launchSingleTop = true }
+                        navController.navigate(CoreTab.STUDIO.route) {
+                            popUpTo(CoreTab.STUDIO.route) { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
                     },
                     onApplyStyledTextToStudio = { styledText ->
                         studioViewModel.updateActivity { it.copy(name = styledText) }
-                        navController.navigate(CoreTab.STUDIO.route) { launchSingleTop = true }
+                        navController.navigate(CoreTab.STUDIO.route) {
+                            popUpTo(CoreTab.STUDIO.route) { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
                     }
                 )
             }

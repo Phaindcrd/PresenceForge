@@ -9,7 +9,6 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.util.Locale
 
-
 object DiscordAssetSanitizer {
     /**
      * Validates and normalizes an image reference before sending it to the Discord Social SDK.
@@ -94,7 +93,8 @@ class DiscordSocialSdkEngine : PresenceEngine {
                 a.state, a.stateUrl, a.statusDisplay.sdkOrdinal,
                 startSec, endSec,
                 DiscordAssetSanitizer.sanitizeForDiscordPayload(a.largeImage), a.largeText, a.largeUrl,
-                DiscordAssetSanitizer.sanitizeForDiscordPayload(a.smallImage), a.smallText, a.smallUrl, DiscordAssetSanitizer.sanitizeForDiscordPayload(a.inviteCoverImage),
+                DiscordAssetSanitizer.sanitizeForDiscordPayload(a.smallImage), a.smallText, a.smallUrl,
+                DiscordAssetSanitizer.sanitizeForDiscordPayload(a.inviteCoverImage),
                 b1?.label.orEmpty(), b1?.url.orEmpty(), b2?.label.orEmpty(), b2?.url.orEmpty(),
                 a.partyId.trim().ifEmpty { "pf_party" }, a.partyCur ?: 0, a.partyMax ?: 0, a.partyPrivacy.sdkOrdinal
             )
@@ -142,18 +142,6 @@ class DiscordSocialSdkEngine : PresenceEngine {
             }
             parsed
         }
-    }
-
-    /**
-     * Discord Developer Portal automatically lowercases uploaded asset keys; external HTTPS URLs stay case-sensitive.
-     */
-    private fun DiscordAssetSanitizer.sanitizeForDiscordPayload(raw: String): String {
-        val trimmed = raw.trim()
-        if (trimmed.isEmpty()) return ""
-        if (trimmed.startsWith("https://", ignoreCase = true) || trimmed.startsWith("http://", ignoreCase = true)) {
-            return trimmed
-        }
-        return trimmed.lowercase(Locale.ROOT)
     }
 
     private fun parse(raw: String): EngineResult {

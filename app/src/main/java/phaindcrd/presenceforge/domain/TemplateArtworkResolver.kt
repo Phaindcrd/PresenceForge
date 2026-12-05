@@ -7,7 +7,13 @@ import java.util.Locale
 /**
  * Resolves built-in preset template asset keys (e.g. `tpl_gaming_ranked`, `tpl_badge_party`)
  * to their bundled local drawable previews while keeping the exact lowercase asset key inside
- * `ActivityModel.largeImage` / `smallImage` for Discord Rich Presence payloads.
+ * `ActivityModel.largeImage` / `smallImage`.
+ *
+ * IMPORTANT Discord Rich Presence SDK limitation:
+ * Bundled Android drawables only render inside PresenceForge's local preview. For Discord to
+ * display an image on a real user profile, the key must either be uploaded under the user's
+ * own Discord Developer Portal Application (Rich Presence -> Art Assets) or replaced with a
+ * direct public `https://` image URL.
  */
 object TemplateArtworkResolver {
     private val keyToDrawable: Map<String, Int> = mapOf(
@@ -65,4 +71,6 @@ object TemplateArtworkResolver {
         if (clean.isEmpty()) return null
         return keyToDrawable[clean]
     }
+
+    fun isBundledTemplateKey(rawKey: String): Boolean = resolveDrawableRes(rawKey) != null
 }

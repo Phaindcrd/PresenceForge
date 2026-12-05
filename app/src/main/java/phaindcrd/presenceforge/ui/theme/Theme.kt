@@ -7,16 +7,22 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
+import phaindcrd.presenceforge.data.prefs.CustomizationPrefs
 
 @Immutable
 data class PresenceSemanticColors(
@@ -47,6 +53,18 @@ private val DefaultDarkSemantic = PresenceSemanticColors(
 
 val LocalPresenceColors = staticCompositionLocalOf { DefaultDarkSemantic }
 val LocalReducedMotion = staticCompositionLocalOf { false }
+val LocalCornerRadiusDp = staticCompositionLocalOf { CustomizationPrefs.DEFAULT_CORNER_DP }
+
+fun buildPresenceShapes(cornerDp: Int): Shapes {
+    val c = cornerDp.coerceIn(CustomizationPrefs.MIN_CORNER_DP, CustomizationPrefs.MAX_CORNER_DP)
+    return Shapes(
+        extraSmall = RoundedCornerShape((c * 0.35f).dp),
+        small = RoundedCornerShape((c * 0.65f).dp),
+        medium = RoundedCornerShape(c.dp),
+        large = RoundedCornerShape((c * 1.15f).coerceAtMost(32f).dp),
+        extraLarge = RoundedCornerShape((c * 1.35f).coerceAtMost(36f).dp)
+    )
+}
 
 @Composable
 fun rememberReducedMotion(): Boolean {
@@ -63,6 +81,8 @@ fun PresenceForgeTheme(
     themeMode: ThemeMode = ThemeMode.SYSTEM,
     colorTheme: AppColorTheme = AppColorTheme.MIDNIGHT_GRAPHITE,
     fontFamily: AppFontFamily = AppFontFamily.INTER,
+    uiScalePct: Int = CustomizationPrefs.DEFAULT_UI_SCALE_PCT,
+    cornerRadiusDp: Int = CustomizationPrefs.DEFAULT_CORNER_DP,
     content: @Composable () -> Unit
 ) {
     val systemDark = isSystemInDarkTheme()
@@ -149,6 +169,19 @@ fun PresenceForgeTheme(
         buildPresenceTypography(resolved)
     }
 
+    val clampedCorner = cornerRadiusDp.coerceIn(CustomizationPrefs.MIN_CORNER_DP, CustomizationPrefs.MAX_CORNER_DP)
+    val shapes = remember(clampedCorner) { buildPresenceShapes(clampedCorner) }
+
+    val baseDensity = LocalDensity.current
+    val effectiveDensity = remember(baseDensity, uiScalePct) {
+        val multiplier = CustomizationPrefs.BASELINE_DENSITY_FACTOR *
+            CustomizationPrefs.computeUserScaleMultiplier(uiScalePct)
+        Density(
+            density = (baseDensity.density * multiplier).coerceAtLeast(1f),
+            fontScale = baseDensity.fontScale
+        )
+    }
+
     val view = LocalView.current
     if (!view.isInEditMode) {
         SideEffect {
@@ -161,12 +194,15 @@ fun PresenceForgeTheme(
     }
 
     CompositionLocalProvider(
+        LocalDensity provides effectiveDensity,
         LocalPresenceColors provides semantic,
-        LocalReducedMotion provides reducedMotion
+        LocalReducedMotion provides reducedMotion,
+        LocalCornerRadiusDp provides clampedCorner
     ) {
         MaterialTheme(
             colorScheme = scheme,
             typography = typography,
+            shapes = shapes,
             content = content
         )
     }

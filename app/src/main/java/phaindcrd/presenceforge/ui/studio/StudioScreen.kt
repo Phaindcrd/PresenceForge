@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
@@ -62,7 +61,6 @@ fun StudioScreen(
     var showSaveDialog by remember { mutableStateOf(false) }
     var showResetDialog by remember { mutableStateOf(false) }
 
-    // Date & Time Picker dialog state for Advanced Timer (Start / End)
     var pickingForStart by remember { mutableStateOf<Boolean?>(null) }
     var pendingDateMillis by remember { mutableStateOf<Long?>(null) }
 
@@ -83,12 +81,10 @@ fun StudioScreen(
 
     Column(modifier = Modifier.fillMaxSize().imePadding().padding(horizontal = 14.dp)) {
         // 1. Compact Connection + Discord Username + Always-Responsive Toggle
-        GlassSurface(
-            cornerDp = cust.clampedCornerDp,
-            glassEnabled = cust.glassEnabled,
+        ThemedCard(
             modifier = Modifier.padding(top = 6.dp, bottom = 6.dp).graphicsLayer { scaleX = livePulse.value; scaleY = livePulse.value }
         ) {
-            Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(stringResource(R.string.toggle_show_presence), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
@@ -138,7 +134,7 @@ fun StudioScreen(
             }
         }
 
-        // 2. Scroll-Collapsing Local Preview (with resolved Discord Portal Asset previews)
+        // 2. Scroll-Collapsing Local Preview
         LivePreviewCard(
             activity = a,
             isLive = keeper.status == KeeperPublishStatus.LIVE,
@@ -162,11 +158,11 @@ fun StudioScreen(
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                FilledTonalButton(onClick = { showSaveDialog = true }, shape = RoundedCornerShape(12.dp), contentPadding = PaddingValues(horizontal = 10.dp)) {
-                    Text(stringResource(R.string.action_save_preset))
+                FilledTonalButton(onClick = { showSaveDialog = true }, shape = MaterialTheme.shapes.small, contentPadding = PaddingValues(horizontal = 10.dp)) {
+                    Text(stringResource(R.string.action_save_preset), maxLines = 1)
                 }
-                OutlinedButton(onClick = { showResetDialog = true }, shape = RoundedCornerShape(12.dp), contentPadding = PaddingValues(horizontal = 10.dp)) {
-                    Text(stringResource(R.string.action_reset))
+                OutlinedButton(onClick = { showResetDialog = true }, shape = MaterialTheme.shapes.small, contentPadding = PaddingValues(horizontal = 10.dp)) {
+                    Text(stringResource(R.string.action_reset), maxLines = 1)
                 }
             }
         }
@@ -181,7 +177,7 @@ fun StudioScreen(
         // 4. Scrollable Editor Form
         LazyColumn(state = listState, modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(bottom = 10.dp)) {
             item(key = "core_text") {
-                CollapsibleSection(stringResource(R.string.section_core), cust.clampedCornerDp, initiallyExpanded = true) {
+                CollapsibleSection(stringResource(R.string.section_core), initiallyExpanded = true) {
                     Text(stringResource(R.string.label_supported_types), style = MaterialTheme.typography.labelMedium, color = semantic.mutedText)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         ActivityType.entries.filter { !it.experimental }.forEach { t ->
@@ -189,13 +185,12 @@ fun StudioScreen(
                         }
                     }
 
-                    // Compact Experimental SDK Types disclosure (Section 7.4)
                     Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(4.dp),
                             modifier = Modifier
-                                .clippedClickable(shape = RoundedCornerShape(8.dp), role = Role.Button) { showExperimentalInfo = !showExperimentalInfo }
+                                .clippedClickable(shape = MaterialTheme.shapes.extraSmall, role = Role.Button) { showExperimentalInfo = !showExperimentalInfo }
                                 .padding(horizontal = 4.dp, vertical = 4.dp)
                         ) {
                             Text(stringResource(R.string.label_experimental_types), style = MaterialTheme.typography.labelMedium, color = semantic.mutedText)
@@ -206,7 +201,7 @@ fun StudioScreen(
                     AnimatedVisibility(visible = showExperimentalInfo) {
                         Surface(
                             color = semantic.warning.copy(alpha = 0.12f),
-                            shape = RoundedCornerShape(10.dp),
+                            shape = MaterialTheme.shapes.small,
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text(
@@ -229,7 +224,7 @@ fun StudioScreen(
                     CountedField(stringResource(R.string.field_details), a.details, DiscordLimits.DETAILS_MAX) { v -> viewModel.updateActivity { it.copy(details = v) } }
                     CountedField(stringResource(R.string.field_state), a.state, DiscordLimits.STATE_MAX) { v -> viewModel.updateActivity { it.copy(state = v) } }
                     Text(stringResource(R.string.label_status_source), style = MaterialTheme.typography.labelMedium, color = semantic.mutedText)
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         StatusDisplay.entries.forEach { sd ->
                             FilterChip(selected = a.statusDisplay == sd, onClick = { viewModel.updateActivity { it.copy(statusDisplay = sd) } }, label = { Text(sd.label) })
                         }
@@ -237,7 +232,7 @@ fun StudioScreen(
                 }
             }
             item(key = "artwork") {
-                CollapsibleSection(stringResource(R.string.section_artwork), cust.clampedCornerDp) {
+                CollapsibleSection(stringResource(R.string.section_artwork)) {
                     Text(stringResource(R.string.hint_artwork), style = MaterialTheme.typography.labelSmall, color = semantic.mutedText)
                     ClearableCountedField(stringResource(R.string.field_large_image), a.largeImage, DiscordLimits.ASSET_KEY_MAX) { v -> viewModel.updateActivity { it.copy(largeImage = v) } }
                     CountedField(stringResource(R.string.field_large_text), a.largeText, DiscordLimits.ASSET_TEXT_MAX) { v -> viewModel.updateActivity { it.copy(largeText = v) } }
@@ -249,7 +244,7 @@ fun StudioScreen(
                 }
             }
             item(key = "urls_buttons") {
-                CollapsibleSection(stringResource(R.string.section_links_buttons), cust.clampedCornerDp) {
+                CollapsibleSection(stringResource(R.string.section_links_buttons)) {
                     CountedField(stringResource(R.string.field_details_url), a.detailsUrl, DiscordLimits.FIELD_URL_MAX) { v -> viewModel.updateActivity { it.copy(detailsUrl = v) } }
                     CountedField(stringResource(R.string.field_state_url), a.stateUrl, DiscordLimits.FIELD_URL_MAX) { v -> viewModel.updateActivity { it.copy(stateUrl = v) } }
                     Text(stringResource(R.string.hint_buttons_other_users), style = MaterialTheme.typography.labelSmall, color = semantic.warning)
@@ -265,7 +260,7 @@ fun StudioScreen(
                 }
             }
             item(key = "timer") {
-                CollapsibleSection(stringResource(R.string.section_timer), cust.clampedCornerDp) {
+                CollapsibleSection(stringResource(R.string.section_timer)) {
                     val tzLabel = remember { TimerScheduleHelper.currentTimeZoneLabel() }
                     Text(stringResource(R.string.timer_timezone_label, tzLabel), style = MaterialTheme.typography.labelSmall, color = semantic.mutedText)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -287,11 +282,11 @@ fun StudioScreen(
                                 Text(stringResource(R.string.timer_start_datetime), style = MaterialTheme.typography.labelSmall, color = semantic.mutedText)
                                 Text(startFormatted, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
                             }
-                            FilledTonalButton(onClick = { pickingForStart = true }, shape = RoundedCornerShape(12.dp)) {
+                            FilledTonalButton(onClick = { pickingForStart = true }, shape = MaterialTheme.shapes.small) {
                                 Text(stringResource(R.string.timer_pick_btn))
                             }
                         }
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             AssistChip(onClick = { viewModel.updateActivity { it.copy(startEpoch = System.currentTimeMillis() / 1000L - 1800L) } }, label = { Text("-30m") })
                             AssistChip(onClick = { viewModel.updateActivity { it.copy(startEpoch = System.currentTimeMillis() / 1000L - 3600L) } }, label = { Text("-1h") })
                         }
@@ -303,11 +298,11 @@ fun StudioScreen(
                                 Text(stringResource(R.string.timer_end_datetime), style = MaterialTheme.typography.labelSmall, color = semantic.mutedText)
                                 Text(endFormatted, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
                             }
-                            FilledTonalButton(onClick = { pickingForStart = false }, shape = RoundedCornerShape(12.dp)) {
+                            FilledTonalButton(onClick = { pickingForStart = false }, shape = MaterialTheme.shapes.small) {
                                 Text(stringResource(R.string.timer_pick_btn))
                             }
                         }
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             AssistChip(onClick = { viewModel.updateActivity { it.copy(endEpoch = System.currentTimeMillis() / 1000L + 900L) } }, label = { Text("+15m") })
                             AssistChip(onClick = { viewModel.updateActivity { it.copy(endEpoch = System.currentTimeMillis() / 1000L + 3600L) } }, label = { Text("+1h") })
                             AssistChip(onClick = { viewModel.updateActivity { it.copy(endEpoch = System.currentTimeMillis() / 1000L + 14400L) } }, label = { Text("+4h") })
@@ -319,13 +314,13 @@ fun StudioScreen(
                 }
             }
             item(key = "party") {
-                CollapsibleSection(stringResource(R.string.section_party), cust.clampedCornerDp) {
+                CollapsibleSection(stringResource(R.string.section_party)) {
                     CountedField(stringResource(R.string.field_party_id), a.partyId, 128) { v -> viewModel.updateActivity { it.copy(partyId = v) } }
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         OutlinedTextField(value = a.partyCur?.toString().orEmpty(), onValueChange = { r -> viewModel.updateActivity { it.copy(partyCur = r.filter { c -> c.isDigit() }.toIntOrNull()) } }, label = { Text(stringResource(R.string.field_party_cur)) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true, modifier = Modifier.weight(1f))
                         OutlinedTextField(value = a.partyMax?.toString().orEmpty(), onValueChange = { r -> viewModel.updateActivity { it.copy(partyMax = r.filter { c -> c.isDigit() }.toIntOrNull()) } }, label = { Text(stringResource(R.string.field_party_max)) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true, modifier = Modifier.weight(1f))
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         PartyPrivacy.entries.forEach { p ->
                             FilterChip(selected = a.partyPrivacy == p, onClick = { viewModel.updateActivity { it.copy(partyPrivacy = p) } }, label = { Text(p.label) })
                         }
@@ -334,7 +329,7 @@ fun StudioScreen(
             }
         }
 
-        // 5. Sticky Primary CTA (accessible above IME)
+        // 5. Sticky Primary CTA
         val ctaInteraction = remember { MutableInteractionSource() }
         val btnText = when {
             state.isBusy -> stringResource(R.string.action_applying)
@@ -347,13 +342,12 @@ fun StudioScreen(
             onClick = viewModel::applyPresence,
             enabled = !state.isBusy && state.validation.isValid && timerValidation.isValid,
             interactionSource = ctaInteraction,
-            shape = RoundedCornerShape(16.dp),
+            shape = MaterialTheme.shapes.medium,
             colors = ButtonDefaults.buttonColors(containerColor = if (keeper.status == KeeperPublishStatus.ERROR) semantic.error else MaterialTheme.colorScheme.primary),
-            modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp).height(48.dp).smoothPressScale(ctaInteraction)
+            modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp).height(46.dp).smoothPressScale(ctaInteraction)
         ) { Text(btnText, fontWeight = FontWeight.Bold) }
     }
 
-    // Step 1 of Advanced Timer Picker: DatePickerDialog
     val isPickingStart = pickingForStart
     if (isPickingStart != null && pendingDateMillis == null) {
         val initialSec = if (isPickingStart) (a.startEpoch ?: (System.currentTimeMillis() / 1000L)) else (a.endEpoch ?: (System.currentTimeMillis() / 1000L + 3600L))
@@ -371,7 +365,6 @@ fun StudioScreen(
         }
     }
 
-    // Step 2 of Advanced Timer Picker: TimePicker Dialog
     val pickedDate = pendingDateMillis
     if (isPickingStart != null && pickedDate != null) {
         val initialSec = if (isPickingStart) (a.startEpoch ?: (System.currentTimeMillis() / 1000L)) else (a.endEpoch ?: (System.currentTimeMillis() / 1000L + 3600L))
@@ -427,15 +420,15 @@ fun StudioScreen(
 }
 
 @Composable
-private fun CollapsibleSection(title: String, cornerDp: Int, initiallyExpanded: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
+private fun CollapsibleSection(title: String, initiallyExpanded: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
     val reduced = LocalReducedMotion.current
     var expanded by remember { mutableStateOf(initiallyExpanded) }
-    ThemedCard(cornerDp = cornerDp, modifier = if (reduced) Modifier else Modifier.animateContentSize(spring(stiffness = Spring.StiffnessMediumLow))) {
+    ThemedCard(modifier = if (reduced) Modifier else Modifier.animateContentSize(spring(stiffness = Spring.StiffnessMediumLow))) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = 48.dp)
-                .clippedClickable(shape = RoundedCornerShape(12.dp), role = Role.Button) { expanded = !expanded }
+                .heightIn(min = 44.dp)
+                .clippedClickable(shape = MaterialTheme.shapes.small, role = Role.Button) { expanded = !expanded }
                 .padding(horizontal = 4.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically

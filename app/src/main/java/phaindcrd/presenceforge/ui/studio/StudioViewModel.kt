@@ -15,7 +15,6 @@ import phaindcrd.presenceforge.data.prefs.AppPreferences
 import phaindcrd.presenceforge.data.prefs.UserPrefs
 import phaindcrd.presenceforge.domain.*
 import phaindcrd.presenceforge.engine.ActivityModel
-import phaindcrd.presenceforge.engine.ActivityType
 import phaindcrd.presenceforge.service.KeeperPublishStatus
 import phaindcrd.presenceforge.service.KeeperSnapshot
 import phaindcrd.presenceforge.service.PresenceKeeperService
@@ -83,7 +82,7 @@ class StudioViewModel @Inject constructor(
                         prefsLoaded = true,
                         userPrefs = p,
                         activity = act,
-                        validation = ActivityValidator.validate(act)
+                        validation = ActivityValidator.validate(act, state.portalAssetUrls.keys)
                     )
                 }
                 if (AppIdValidator.isConfigured(p.appId) && loadedPortalAppId != p.appId) {
@@ -106,8 +105,12 @@ class StudioViewModel @Inject constructor(
 
     private fun refreshPortalAssetPreviews(appId: Long) = viewModelScope.launch {
         DiscordPortalAssetsClient.fetchAssets(appId).onSuccess { list ->
+            val map = list.associate { it.key to it.previewUrl }
             _uiState.update { state ->
-                state.copy(portalAssetUrls = list.associate { it.key to it.previewUrl })
+                state.copy(
+                    portalAssetUrls = map,
+                    validation = ActivityValidator.validate(state.activity, map.keys)
+                )
             }
         }
     }
@@ -121,10 +124,8 @@ class StudioViewModel @Inject constructor(
         redoStack.clear()
         applyEdited(upd)
 
-        // When LIVE and user switches ActivityType (Playing/Listening/Competing/Watching),
-        // coalesce rapid switches (180ms) and sync the latest state automatically to Discord.
         if (cur.type != upd.type && _uiState.value.keeper.status == KeeperPublishStatus.LIVE) {
-            val v = ActivityValidator.validate(upd)
+            val v = ActivityValidator.validate(upd, _uiState.value.portalAssetUrls.keys)
             if (v.isValid && AppIdValidator.isConfigured(_uiState.value.userPrefs.appId)) {
                 PresenceKeeperService.startPublish(context, json.encodeToString(upd), coalesceMs = 180L)
             }
@@ -133,7 +134,7 @@ class StudioViewModel @Inject constructor(
 
     fun resetActivity() {
         updateActivity { ActivityModel() }
-        _uiState.update { it.copy(statusBanner = null) }
+        _uiState.update { it.copy(statusBanner = null, activeTemplateId = null) }
     }
 
     fun dismissMissingAppIdDialog() {
@@ -156,7 +157,7 @@ class StudioViewModel @Inject constructor(
         _uiState.update {
             it.copy(
                 activity = upd,
-                validation = ActivityValidator.validate(upd),
+                validation = ActivityValidator.validate(upd, it.portalAssetUrls.keys),
                 canUndo = undoStack.isNotEmpty(),
                 canRedo = redoStack.isNotEmpty()
             )
@@ -170,7 +171,6 @@ class StudioViewModel @Inject constructor(
     fun applyPresence() {
         val cur = _uiState.value
         if (!cur.prefsLoaded) {
-            // Wait for DataStore to finish initial read instead of falsely claiming App ID is missing.
             viewModelScope.launch {
                 val loaded = appPreferences.prefs.first()
                 _uiState.update { it.copy(prefsLoaded = true, userPrefs = loaded) }
@@ -186,7 +186,7 @@ class StudioViewModel @Inject constructor(
             _uiState.update { it.copy(showMissingAppIdDialog = true, requestedEnabled = false) }
             return
         }
-        val v = ActivityValidator.validate(cur.activity)
+        val v = ActivityValidator.validate(cur.activity, cur.portalAssetUrls.keys)
         _uiState.update { it.copy(validation = v) }
         if (!v.isValid) {
             _uiState.update { it.copy(statusBanner = v.errors.first(), requestedEnabled = false) }
@@ -217,7 +217,6 @@ class StudioViewModel @Inject constructor(
         }
     }
 
-
     /**
      * Applies a built-in template cleanly: always replaces activity core, timer, party, and artwork
      * fields (preventing stale cover images from lingering) while preserving unrelated user-configured
@@ -239,7 +238,7 @@ class StudioViewModel @Inject constructor(
                 if (applyImmediately) _uiState.update { it.copy(showMissingAppIdDialog = true) }
                 return
             }
-            val v = ActivityValidator.validate(snap.activity)
+            val v = ActivityValidator.validate(snap.activity, snap.portalAssetUrls.keys)
             if (v.isValid) {
                 PresenceKeeperService.startPublish(context, json.encodeToString(snap.activity), coalesceMs = 150L)
             }

@@ -5,14 +5,19 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import java.io.IOException
 import java.net.HttpURLConnection
+import java.net.SocketTimeoutException
 import java.net.URL
+import java.net.UnknownHostException
 
 @Serializable
 data class GitHubReleaseDto(
     @SerialName("tag_name") val tagName: String = "",
     val name: String = "",
     val body: String = "",
+    val draft: Boolean = false,
+    val prerelease: Boolean = false,
     @SerialName("published_at") val publishedAt: String = "",
     @SerialName("html_url") val htmlUrl: String = ""
 )
@@ -29,6 +34,7 @@ sealed interface UpdateCheckState {
     data object Idle : UpdateCheckState
     data object Checking : UpdateCheckState
     data class UpToDate(val currentVersion: String) : UpdateCheckState
+    data class NoReleases(val currentVersion: String) : UpdateCheckState
     data class UpdateAvailable(val release: UpdateReleaseInfo) : UpdateCheckState
     data class Failed(val reason: String) : UpdateCheckState
 }
@@ -40,11 +46,24 @@ object SemVerComparator {
         val clean = normalize(raw).substringBefore('-').substringBefore('+')
         if (clean.isEmpty()) return null
         val segments = clean.split('.')
-        val nums = segments.map { it.toIntOrNull() ?: return null }
+        val nums = segments.map { part ->
+            val v = part.toIntOrNull() ?: return null
+            if (v < 0) return null
+            v
+        }
         return if (nums.isEmpty()) null else nums
     }
 
-    /** Returns > 0 if candidate > current, 0 if equal, < 0 if older, null if invalid. */
+    private fun extractPreRelease(raw: String): String? {
+        val normalized = normalize(raw).substringBefore('+')
+        val idx = normalized.indexOf('-')
+        return if (idx >= 0 && idx + 1 < normalized.length) normalized.substring(idx + 1) else null
+    }
+
+    /**
+     * Compares two semantic version strings (numeric dot segments + optional pre-release suffix).
+     * Returns > 0 if candidate > current, 0 if equal, < 0 if older, or null if either is invalid.
+     */
     fun compare(candidate: String, current: String): Int? {
         val a = parseParts(candidate) ?: return null
         val b = parseParts(current) ?: return null
@@ -54,7 +73,14 @@ object SemVerComparator {
             val bv = b.getOrElse(i) { 0 }
             if (av != bv) return av.compareTo(bv)
         }
-        return 0
+        val aPre = extractPreRelease(candidate)
+        val bPre = extractPreRelease(current)
+        return when {
+            aPre == null && bPre == null -> 0
+            aPre == null && bPre != null -> 1   // stable > pre-release
+            aPre != null && bPre == null -> -1  // pre-release < stable
+            else -> aPre!!.compareTo(bPre!!, ignoreCase = true)
+        }
     }
 }
 
@@ -64,13 +90,24 @@ object UpdateChecker {
     private val json = Json { ignoreUnknownKeys = true }
 
     fun evaluateReleaseJson(currentVersion: String, rawJson: String): UpdateCheckState {
+        if (rawJson.isBlank()) {
+            return UpdateCheckState.Failed("Empty response from GitHub API.")
+        }
         val dto = runCatching { json.decodeFromString<GitHubReleaseDto>(rawJson) }.getOrNull()
             ?: return UpdateCheckState.Failed("Invalid release metadata received.")
+        if (dto.draft) {
+            return UpdateCheckState.NoReleases(SemVerComparator.normalize(currentVersion))
+        }
         val tag = dto.tagName.trim()
+        if (tag.isEmpty()) {
+            return UpdateCheckState.Failed("Release metadata is missing a version tag.")
+        }
         val cmp = SemVerComparator.compare(tag, currentVersion)
-            ?: return UpdateCheckState.Failed("Invalid version format in release metadata.")
+            ?: return UpdateCheckState.Failed("Invalid version format in release tag ($tag).")
         return if (cmp > 0) {
-            val url = dto.htmlUrl.trim().takeIf { it.startsWith("https://github.com/") } ?: REPO_RELEASES_WEB
+            val url = dto.htmlUrl.trim()
+                .takeIf { it.startsWith("https://github.com/Phaindcrd/PresenceForge/") }
+                ?: REPO_RELEASES_WEB
             val dateOnly = dto.publishedAt.take(10)
             UpdateCheckState.UpdateAvailable(
                 UpdateReleaseInfo(
@@ -87,12 +124,13 @@ object UpdateChecker {
     }
 
     suspend fun checkLatestRelease(currentVersion: String): UpdateCheckState = withContext(Dispatchers.IO) {
-        runCatching {
+        try {
             val conn = (URL(REPO_RELEASES_API).openConnection() as HttpURLConnection).apply {
                 requestMethod = "GET"
-                connectTimeout = 7000
-                readTimeout = 7000
+                connectTimeout = 8000
+                readTimeout = 8000
                 setRequestProperty("Accept", "application/vnd.github+json")
+                setRequestProperty("X-GitHub-Api-Version", "2022-11-28")
                 setRequestProperty("User-Agent", "PresenceForge-Android/$currentVersion")
             }
             val code = conn.responseCode
@@ -104,12 +142,18 @@ object UpdateChecker {
             }
             when {
                 code in 200..299 -> evaluateReleaseJson(currentVersion, body)
-                code == 404 -> UpdateCheckState.UpToDate(SemVerComparator.normalize(currentVersion))
+                code == 404 -> UpdateCheckState.NoReleases(SemVerComparator.normalize(currentVersion))
                 code == 403 || code == 429 -> UpdateCheckState.Failed("GitHub API rate limit reached. Try again later.")
-                else -> UpdateCheckState.Failed("Update server returned HTTP $code.")
+                else -> UpdateCheckState.Failed("GitHub returned HTTP $code.")
             }
-        }.getOrElse { err ->
-            UpdateCheckState.Failed(err.message ?: "Unable to reach update server.")
+        } catch (_: SocketTimeoutException) {
+            UpdateCheckState.Failed("Connection timed out while checking GitHub.")
+        } catch (_: UnknownHostException) {
+            UpdateCheckState.Failed("No internet connection or unable to reach GitHub.")
+        } catch (io: IOException) {
+            UpdateCheckState.Failed(io.message ?: "Network error while checking updates.")
+        } catch (err: Exception) {
+            UpdateCheckState.Failed(err.message ?: "Unexpected error while checking updates.")
         }
     }
 }

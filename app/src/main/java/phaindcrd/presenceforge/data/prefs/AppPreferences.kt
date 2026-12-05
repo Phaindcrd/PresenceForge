@@ -142,4 +142,16 @@ class AppPreferences(private val context: Context) {
     }
 
     suspend fun resetCustomization() = updateCustomization { CustomizationPrefs() }
+
+    companion object {
+        /**
+         * Sanitizes a user-provided display name for safe, single-line presentation.
+         */
+        fun sanitizeDisplayName(raw: String): String =
+            raw.replace(Regex("[\\r\\n\\t]+"), " ")
+                .trim()
+                .take(MAX_DISPLAY_NAME_LEN)
+
+        const val MAX_DISPLAY_NAME_LEN = 32
+    }
 }

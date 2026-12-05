@@ -324,7 +324,7 @@ Bởi sự hiện diện chưa bao giờ chỉ là vài dòng chữ vô tri. Đ�
     <string name="health_battery_enabled">Đang bật</string>
     <string name="health_battery_unknown">Không rõ</string>
     <string name="cust_scale_hint">Điều chỉnh chữ, khoảng cách và thành phần trên toàn ứng dụng (100% = mặc định gọn gàng).</string>
-    <string name="cust_scale_zero_hint">Mức 0% giữ kích thước hiển thị tối thiểu an toàn để bạn luôn đọc và khôi phục được cài đặt.</string>
+    <string name="cust_scale_zero_hint" formatted="false">Mức 0% giữ kích thước hiển thị tối thiểu an toàn để bạn luôn đọc và khôi phục được cài đặt.</string>
     <string name="cust_corner_hint">0dp cho giao diện vuông góc; kéo cao hơn để bo tròn thẻ, nút và hộp thoại.</string>
     <string name="update_no_releases">Chưa có bản phát hành nào trên GitHub (hiện tại: v%1$s).</string>
     <string name="update_egg_popup_headline">Bấm lì thật sự luôn đó hả?</string>

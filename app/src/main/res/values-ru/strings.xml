@@ -295,7 +295,7 @@
     <string name="health_battery_enabled">Включена</string>
     <string name="health_battery_unknown">Неизвестно</string>
     <string name="cust_scale_hint">Scales layout, text, padding, and controls across the entire app (100% = compact default).</string>
-    <string name="cust_scale_zero_hint">0% uses a safe minimum display size so Settings stays readable and easy to restore.</string>
+    <string name="cust_scale_zero_hint" formatted="false">0% uses a safe minimum display size so Settings stays readable and easy to restore.</string>
     <string name="cust_corner_hint">0dp gives sharp square corners; higher values round cards, buttons, and dialogs.</string>
     <string name="update_no_releases">На GitHub ещё нет релизов (текущая: v%1$s).</string>
     <string name="update_egg_popup_headline">Серьёзно продолжаешь нажимать?</string>

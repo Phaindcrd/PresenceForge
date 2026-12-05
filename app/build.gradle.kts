@@ -5,6 +5,7 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.hilt)
     alias(libs.plugins.ksp)
+    id("app.cash.licensee") version "1.14.0"
 }
 
 android {
@@ -79,4 +80,9 @@ dependencies {
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
+}
+
+licensee {
+    allow("Apache-2.0")
+    allow("BSD-3-Clause")
 }

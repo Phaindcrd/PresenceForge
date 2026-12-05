@@ -15,6 +15,14 @@ on:
       - '.gitignore'
       - 'README.md'
       - '.github/workflows/build-apk.yml'
+      - 'CHANGELOG.md'
+      - 'CODE_OF_CONDUCT.md'
+      - 'CONTRIBUTING.md'
+      - 'LICENSE'
+      - 'PRIVACY.md'
+      - 'SECURITY.md'
+      - 'SUPPORT.md'
+      - 'THIRD_PARTY_LICENSES.md'
 
 permissions:
   contents: read
@@ -102,6 +110,9 @@ jobs:
 
       - name: Run unit tests and lint
         run: gradle testDebugUnitTest lintDebug --no-daemon
+
+      - name: Verify release configuration
+        run: gradle testReleaseUnitTest lintRelease licenseeAndroidRelease --no-daemon
 
       - name: Build debug APK
         run: gradle assembleDebug --no-daemon

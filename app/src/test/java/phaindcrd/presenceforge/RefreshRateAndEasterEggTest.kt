@@ -38,6 +38,27 @@ class RefreshRateAndEasterEggTest {
     }
 
     @Test
+    fun updateEasterEggControllerResetRestartsSecretSequence() {
+        val ctrl = UpdateEasterEggController(easterEggThreshold = 4, resetTimeoutMs = 15_000L)
+
+        assertEquals(UpdateButtonOutcome.RunNormalUpdateCheck, ctrl.onCheckUpdatesClicked(1000L))
+        assertEquals(UpdateButtonOutcome.RunNormalUpdateCheck, ctrl.onCheckUpdatesClicked(2000L))
+        assertEquals(UpdateButtonOutcome.RunNormalUpdateCheck, ctrl.onCheckUpdatesClicked(3000L))
+        assertEquals(UpdateButtonOutcome.ShowEasterEggStage(1), ctrl.onCheckUpdatesClicked(4000L))
+        assertEquals(UpdateButtonOutcome.ShowEasterEggStage(2), ctrl.onCheckUpdatesClicked(5000L))
+        assertEquals(UpdateButtonOutcome.ShowEasterEggStage(3), ctrl.onCheckUpdatesClicked(6000L))
+        assertEquals(UpdateButtonOutcome.ShowEasterEggStage(4), ctrl.onCheckUpdatesClicked(7000L))
+        assertEquals(UpdateButtonOutcome.OpenEasterEggDialog, ctrl.onCheckUpdatesClicked(8000L))
+
+        ctrl.reset()
+
+        assertEquals(UpdateButtonOutcome.RunNormalUpdateCheck, ctrl.onCheckUpdatesClicked(9000L))
+        assertEquals(UpdateButtonOutcome.RunNormalUpdateCheck, ctrl.onCheckUpdatesClicked(10_000L))
+        assertEquals(UpdateButtonOutcome.RunNormalUpdateCheck, ctrl.onCheckUpdatesClicked(11_000L))
+        assertEquals(UpdateButtonOutcome.ShowEasterEggStage(1), ctrl.onCheckUpdatesClicked(12_000L))
+    }
+
+    @Test
     fun easterEggTapCounterRequiresRapidSequenceAndResetsOnTimeout() {
         val counter = EasterEggTapCounter(requiredTaps = 5, timeoutMs = 2_500L)
         assertFalse(counter.registerTap(1000L))

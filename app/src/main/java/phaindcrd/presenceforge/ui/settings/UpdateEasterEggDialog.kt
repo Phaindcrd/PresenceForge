@@ -1,8 +1,10 @@
 package phaindcrd.presenceforge.ui.settings
 
+import android.content.Intent
 import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
+import android.net.Uri
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -11,6 +13,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.VolumeOff
 import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material3.*
@@ -21,8 +24,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -34,9 +39,12 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import phaindcrd.presenceforge.R
 import phaindcrd.presenceforge.ui.theme.LocalPresenceColors
+import phaindcrd.presenceforge.ui.theme.clippedClickable
 import kotlin.math.PI
 import kotlin.math.exp
 import kotlin.math.sin
+
+private const val UPDATE_EGG_BAIT_URL = "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
 
 sealed interface UpdateButtonOutcome {
     data object RunNormalUpdateCheck : UpdateButtonOutcome
@@ -129,9 +137,11 @@ private object UpdateEasterEggSfxPlayer {
             }
         }
 
-        val minBuf = AudioTrack.getMinBufferSize(
+        val recommendedBufferBytes = AudioTrack.getMinBufferSize(
             SAMPLE_RATE, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT
-        ).coerceAtLeast(pcm.size * 2)
+        )
+        if (recommendedBufferBytes <= 0) return@withContext
+        val bufferBytes = maxOf(recommendedBufferBytes, pcm.size * 2)
 
         val track = runCatching {
             AudioTrack.Builder()
@@ -148,21 +158,27 @@ private object UpdateEasterEggSfxPlayer {
                         .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
                         .build()
                 )
-                .setBufferSizeInBytes(minBuf)
+                .setBufferSizeInBytes(bufferBytes)
                 .setTransferMode(AudioTrack.MODE_STATIC)
                 .build()
         }.getOrNull() ?: return@withContext
 
+        var started = false
         try {
-            track.write(pcm, 0, pcm.size)
+            if (track.state != AudioTrack.STATE_INITIALIZED) return@withContext
+            val writtenSamples = track.write(pcm, 0, pcm.size)
+            if (writtenSamples < 0 || writtenSamples != pcm.size) return@withContext
             track.play()
+            started = true
             val waitMs = ((totalSamples.toDouble() / SAMPLE_RATE) * 1000.0).toLong()
             delay(waitMs)
         } catch (cancelled: CancellationException) {
             throw cancelled
-        } catch (_: Throwable) {
+        } catch (_: Exception) {
         } finally {
-            runCatching { track.stop() }
+            if (started && track.state == AudioTrack.STATE_INITIALIZED && track.playState != AudioTrack.PLAYSTATE_STOPPED) {
+                runCatching { track.stop() }
+            }
             runCatching { track.release() }
         }
     }
@@ -176,6 +192,8 @@ fun UpdateEasterEggDialog(onDismiss: () -> Unit) {
 
     var isMuted by remember { mutableStateOf(false) }
     var playNonce by remember { mutableIntStateOf(1) }
+    var linkError by remember { mutableStateOf(false) }
+    var lastOpenMs by remember { mutableLongStateOf(0L) }
 
     LaunchedEffect(isMuted, playNonce) {
         if (!isMuted && playNonce > 0) {
@@ -250,18 +268,56 @@ fun UpdateEasterEggDialog(onDismiss: () -> Unit) {
                     color = MaterialTheme.colorScheme.onSurface
                 )
 
+                // Clickable bait link opening the original Easter Egg URL safely without dismissing dialog
                 Surface(
                     color = semantic.elevatedSurface,
                     shape = MaterialTheme.shapes.small,
+                    border = BorderStroke(1.dp, primary.copy(alpha = 0.28f)),
                     modifier = Modifier.fillMaxWidth()
                 ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .clippedClickable(shape = MaterialTheme.shapes.small, role = Role.Button) {
+                                val now = System.currentTimeMillis()
+                                if (now - lastOpenMs > 1200L) {
+                                    lastOpenMs = now
+                                    val opened = runCatching {
+                                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(UPDATE_EGG_BAIT_URL)))
+                                    }.isSuccess
+                                    linkError = !opened
+                                }
+                            }
+                            .padding(horizontal = 12.dp, vertical = 10.dp)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.update_egg_popup_secret_note),
+                            style = MaterialTheme.typography.bodySmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = primary,
+                            textDecoration = TextDecoration.Underline,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.weight(1f, fill = false)
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Icon(
+                            imageVector = Icons.Rounded.OpenInNew,
+                            contentDescription = null,
+                            tint = primary,
+                            modifier = Modifier.size(15.dp)
+                        )
+                    }
+                }
+
+                if (linkError) {
                     Text(
-                        text = stringResource(R.string.update_egg_popup_secret_note),
-                        style = MaterialTheme.typography.bodySmall,
-                        fontWeight = FontWeight.Medium,
-                        color = primary,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp)
+                        text = stringResource(R.string.update_egg_no_browser),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = semantic.warning,
+                        textAlign = TextAlign.Center
                     )
                 }
 

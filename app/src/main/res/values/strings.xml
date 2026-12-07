@@ -331,4 +331,5 @@ Because presence is never just metadata. It\'s the quiet nod across a server tha
     <string name="update_egg_popup_secret_note">This is the latest version – a secret update made just for you.</string>
     <string name="lib_img_zoom_label">Crop zoom: %1$s</string>
     <string name="lib_template_discord_note">Template icons preview locally. To show artwork on real Discord Rich Presence, pick an asset uploaded to your Discord Developer Portal or use a public https:// image URL.</string>
+    <string name="update_egg_no_browser">No browser or YouTube app found to open this link.</string>
 </resources>

@@ -284,10 +284,10 @@
     <string name="theme_rose_quartz">Quartz Rose</string>
     <string name="settings_refresh_helper_effective">Écran : %1$s Hz · Cible active : %2$d Hz</string>
     <string name="update_egg_title">Vérification secrète</string>
-    <string name="update_egg_stage_1">Still the latest version – I checked twice just for you.</string>
-    <string name="update_egg_stage_2">Clicking faster won\'t compile a new release, promise.</string>
-    <string name="update_egg_stage_3">Okay, now you\'re just testing my button\'s durability.</string>
-    <string name="update_egg_stage_4">Alright, you win. Still the latest version – nothing hiding back here!</string>
+    <string name="update_egg_stage_1">C’est toujours la dernière version ; j’ai vérifié deux fois pour vous.</string>
+    <string name="update_egg_stage_2">Cliquer plus vite ne compilera pas une nouvelle version, promis.</string>
+    <string name="update_egg_stage_3">Bon, vous êtes en train de tester la résistance du bouton.</string>
+    <string name="update_egg_stage_4">D’accord, vous avez gagné. C’est toujours la dernière version ; rien n’est caché ici.</string>
     <string name="lib_preview_btn">Aperçu</string>
     <string name="lib_apply_now_btn">Appliquer</string>
     <string name="lib_template_active_badge">Actif</string>
@@ -302,4 +302,5 @@
     <string name="update_egg_popup_secret_note">C\'est déjà la dernière version – une mise à jour secrète rien que pour toi.</string>
     <string name="lib_img_zoom_label">Crop zoom: %1$s</string>
     <string name="lib_template_discord_note">Template icons preview locally. To show artwork on real Discord Rich Presence, pick an asset uploaded to your Discord Developer Portal or use a public https:// image URL.</string>
+    <string name="update_egg_no_browser">Aucun navigateur ou application YouTube trouvé pour ouvrir ce lien.</string>
 </resources>

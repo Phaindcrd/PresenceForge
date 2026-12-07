@@ -19,6 +19,7 @@ import androidx.compose.material.icons.rounded.VolumeOff
 import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -51,10 +52,14 @@ import kotlin.math.sin
  * 1. Core energy ignition sweep (110 Hz -> 220 Hz warm sub-hum, 0.00s - 0.24s)
  * 2. Sparkling layered synth chord bloom (440 / 659.25 / 880 / 1318.5 Hz, 0.20s - 0.68s)
  * 3. Clean digital lock-in startup ping (1046.5 -> 1318.5 Hz, 0.64s - 0.96s)
- * Distinct from UpdateEasterEggSfxPlayer; gentle volume; cancels & releases cleanly.
+ * Gain boosted +25% over initial build (~5000 peak / 32767 max, zero clipping).
+ * Distinct from UpdateEasterEggSfxPlayer; cancels & releases cleanly.
  */
 private object ForgeIgnitionSfxPlayer {
     private const val SAMPLE_RATE = 22050
+    private const val PHASE_1_GAIN = 3250.0 // +25% from 2600.0
+    private const val PHASE_2_GAIN = 3000.0 // +25% from 2400.0
+    private const val PHASE_3_GAIN = 2750.0 // +25% from 2200.0
 
     suspend fun playDigitalForgeIgnition() = withContext(Dispatchers.IO) {
         val totalSec = 1.05
@@ -71,7 +76,7 @@ private object ForgeIgnitionSfxPlayer {
                 val freq = 110.0 + 130.0 * frac * frac
                 phaseLow += 2.0 * PI * freq / SAMPLE_RATE
                 val env = (1.0 - exp(-t * 45.0)) * exp(-((t - 0.14).coerceAtLeast(0.0)) * 10.0)
-                sample += (sin(phaseLow) * 0.65 + sin(phaseLow * 2.0) * 0.25) * env * 2600.0
+                sample += (sin(phaseLow) * 0.65 + sin(phaseLow * 2.0) * 0.25) * env * PHASE_1_GAIN
             }
 
             if (t >= 0.18 && t < 0.78) {
@@ -82,14 +87,14 @@ private object ForgeIgnitionSfxPlayer {
                     sin(2.0 * PI * 659.25 * lt) * 0.28 +
                     sin(2.0 * PI * 880.0 * lt) * 0.22 +
                     sin(2.0 * PI * 1318.51 * lt) * 0.18
-                sample += chord * env * shimmer * 2400.0
+                sample += chord * env * shimmer * PHASE_2_GAIN
             }
 
             if (t >= 0.62) {
                 val lt = t - 0.62
                 val env = (1.0 - exp(-lt * 90.0)) * exp(-lt * 7.5)
                 val ping = sin(2.0 * PI * 1046.50 * lt) * 0.55 + sin(2.0 * PI * 1567.98 * lt) * 0.30
-                sample += ping * env * 2200.0
+                sample += ping * env * PHASE_3_GAIN
             }
 
             pcm[i] = sample.toInt().coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt()).toShort()
@@ -121,16 +126,21 @@ private object ForgeIgnitionSfxPlayer {
                 .build()
         }.getOrNull() ?: return@withContext
 
+        var started = false
         try {
+            if (track.state != AudioTrack.STATE_INITIALIZED) return@withContext
             val writtenSamples = track.write(pcm, 0, pcm.size)
-            if (writtenSamples != pcm.size) return@withContext
+            if (writtenSamples < 0 || writtenSamples != pcm.size) return@withContext
             track.play()
+            started = true
             delay((totalSec * 1000.0).toLong())
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {
         } finally {
-            runCatching { track.stop() }
+            if (started && track.state == AudioTrack.STATE_INITIALIZED && track.playState != AudioTrack.PLAYSTATE_STOPPED) {
+                runCatching { track.stop() }
+            }
             runCatching { track.release() }
         }
     }
@@ -145,8 +155,9 @@ fun EasterEggDialog(onDismiss: () -> Unit) {
     val secondary = semantic.success
     val warm = semantic.warning
 
-    var isMuted by remember { mutableStateOf(false) }
-    var playNonce by remember { mutableIntStateOf(1) }
+    var isMuted by rememberSaveable { mutableStateOf(false) }
+    var playNonce by rememberSaveable { mutableIntStateOf(1) }
+    var lastPlayedNonce by rememberSaveable { mutableIntStateOf(0) }
     val fireworkProgress = remember { Animatable(0f) }
 
     // Look up dedicated About Easter Egg GIF `res/raw/easter_egg_forge.gif` cleanly at runtime.
@@ -166,7 +177,8 @@ fun EasterEggDialog(onDismiss: () -> Unit) {
     }
 
     LaunchedEffect(isMuted, playNonce) {
-        if (!isMuted && playNonce > 0) {
+        if (!isMuted && playNonce > lastPlayedNonce) {
+            lastPlayedNonce = playNonce
             ForgeIgnitionSfxPlayer.playDigitalForgeIgnition()
         }
     }
@@ -243,24 +255,30 @@ fun EasterEggDialog(onDismiss: () -> Unit) {
                                     .crossfade(true)
                                     .build()
                             }
-                            SubcomposeAsyncImage(
-                                model = gifRequest,
-                                contentDescription = stringResource(R.string.easter_egg_title),
-                                contentScale = ContentScale.Fit,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .heightIn(min = 120.dp, max = 220.dp)
-                                    .clip(MaterialTheme.shapes.medium)
-                                    .background(semantic.elevatedSurface),
-                                error = {
-                                    Box(
-                                        modifier = Modifier.fillMaxSize().background(primary.copy(alpha = 0.14f)),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = primary, modifier = Modifier.size(32.dp))
+                            Surface(
+                                color = semantic.elevatedSurface,
+                                shape = MaterialTheme.shapes.medium,
+                                border = BorderStroke(1.dp, primary.copy(alpha = 0.25f)),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                SubcomposeAsyncImage(
+                                    model = gifRequest,
+                                    contentDescription = stringResource(R.string.easter_egg_title),
+                                    contentScale = ContentScale.Fit,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .heightIn(min = 140.dp, max = 220.dp)
+                                        .clip(MaterialTheme.shapes.medium),
+                                    error = {
+                                        Box(
+                                            modifier = Modifier.fillMaxSize().background(primary.copy(alpha = 0.14f)),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = primary, modifier = Modifier.size(32.dp))
+                                        }
                                     }
-                                }
-                            )
+                                )
+                            }
                         } else {
                             Box(
                                 modifier = Modifier.size(52.dp).background(primary.copy(alpha = 0.16f), MaterialTheme.shapes.medium),

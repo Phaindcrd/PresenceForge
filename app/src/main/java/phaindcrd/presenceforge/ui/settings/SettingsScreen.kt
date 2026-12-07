@@ -413,9 +413,6 @@ fun SettingsScreen(
                     Column(
                         Modifier
                             .weight(1f)
-                            .clippedClickable(shape = MaterialTheme.shapes.small, role = Role.Button) {
-                                if (updateEggController.onCheckUpdatesClicked() == UpdateButtonOutcome.OpenEasterEggDialog) showUpdateEasterEgg = true
-                            }
                             .padding(vertical = 2.dp, horizontal = 4.dp)
                     ) {
                         Text(stringResource(R.string.update_section_title), fontWeight = FontWeight.SemiBold)
@@ -562,7 +559,11 @@ fun SettingsScreen(
         )
     }
     if (showUpdateEasterEgg) {
-        UpdateEasterEggDialog(onDismiss = { showUpdateEasterEgg = false })
+        UpdateEasterEggDialog(onDismiss = {
+            updateEggController.reset()
+            updateEggStage = 0
+            showUpdateEasterEgg = false
+        })
     }
 }
 

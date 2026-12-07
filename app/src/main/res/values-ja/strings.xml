@@ -285,10 +285,10 @@
     <string name="theme_rose_quartz">ローズクォーツ</string>
     <string name="settings_refresh_helper_effective">画面対応: %1$s Hz · 適用目標: %2$d Hz</string>
     <string name="update_egg_title">秘密のアップデート確認</string>
-    <string name="update_egg_stage_1">Still the latest version – I checked twice just for you.</string>
-    <string name="update_egg_stage_2">Clicking faster won\'t compile a new release, promise.</string>
-    <string name="update_egg_stage_3">Okay, now you\'re just testing my button\'s durability.</string>
-    <string name="update_egg_stage_4">Alright, you win. Still the latest version – nothing hiding back here!</string>
+    <string name="update_egg_stage_1">まだ最新バージョンです。あなたのために二回確認しました。</string>
+    <string name="update_egg_stage_2">速くクリックしても新しいバージョンはビルドされません。約束です。</string>
+    <string name="update_egg_stage_3">なるほど、今度はボタンの耐久性を試しているんですね。</string>
+    <string name="update_egg_stage_4">わかりました、あなたの勝ちです。最新バージョンのままで、ここに隠し機能はありません！</string>
     <string name="lib_preview_btn">プレビュー</string>
     <string name="lib_apply_now_btn">適用</string>
     <string name="lib_template_active_badge">使用中</string>
@@ -303,4 +303,5 @@
     <string name="update_egg_popup_secret_note">This is the latest version – a secret update made just for you.</string>
     <string name="lib_img_zoom_label">Crop zoom: %1$s</string>
     <string name="lib_template_discord_note">Template icons preview locally. To show artwork on real Discord Rich Presence, pick an asset uploaded to your Discord Developer Portal or use a public https:// image URL.</string>
+    <string name="update_egg_no_browser">リンクを開くブラウザまたは YouTube アプリが見つかりません。</string>
 </resources>

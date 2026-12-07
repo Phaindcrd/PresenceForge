@@ -285,10 +285,10 @@
     <string name="theme_rose_quartz">로즈 쿼츠</string>
     <string name="settings_refresh_helper_effective">화면 지원: %1$s Hz · 적용 목표: %2$d Hz</string>
     <string name="update_egg_title">비밀 업데이트 확인</string>
-    <string name="update_egg_stage_1">Still the latest version – I checked twice just for you.</string>
-    <string name="update_egg_stage_2">Clicking faster won\'t compile a new release, promise.</string>
-    <string name="update_egg_stage_3">Okay, now you\'re just testing my button\'s durability.</string>
-    <string name="update_egg_stage_4">Alright, you win. Still the latest version – nothing hiding back here!</string>
+    <string name="update_egg_stage_1">여전히 최신 버전이에요. 당신을 위해 두 번 확인했어요.</string>
+    <string name="update_egg_stage_2">더 빨리 눌러도 새 버전이 빌드되지는 않아요. 약속할게요.</string>
+    <string name="update_egg_stage_3">좋아요, 이제 버튼의 내구성을 시험하고 있군요.</string>
+    <string name="update_egg_stage_4">알겠어요, 당신이 이겼어요. 여전히 최신 버전이고 여기에는 숨겨진 것이 없어요!</string>
     <string name="lib_preview_btn">미리보기</string>
     <string name="lib_apply_now_btn">적용</string>
     <string name="lib_template_active_badge">사용 중</string>
@@ -303,4 +303,5 @@
     <string name="update_egg_popup_secret_note">This is the latest version – a secret update made just for you.</string>
     <string name="lib_img_zoom_label">Crop zoom: %1$s</string>
     <string name="lib_template_discord_note">Template icons preview locally. To show artwork on real Discord Rich Presence, pick an asset uploaded to your Discord Developer Portal or use a public https:// image URL.</string>
+    <string name="update_egg_no_browser">링크를 열 브라우저나 YouTube 앱을 찾을 수 없습니다.</string>
 </resources>

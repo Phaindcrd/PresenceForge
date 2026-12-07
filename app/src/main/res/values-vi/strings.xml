@@ -331,4 +331,5 @@ Bởi sự hiện diện chưa bao giờ chỉ là vài dòng chữ vô tri. Đ�
     <string name="update_egg_popup_secret_note">Đây là phiên bản mới nhất – cập nhật bí mật dành riêng cho mày đây.</string>
     <string name="lib_img_zoom_label">Thu phóng cắt: %1$s</string>
     <string name="lib_template_discord_note">Ảnh mẫu chỉ hiển thị ở bản xem trước cục bộ. Để hiện ảnh trên Discord Rich Presence thật, hãy chọn ảnh đã tải lên Discord Developer Portal hoặc dùng đường dẫn ảnh https:// công khai.</string>
+    <string name="update_egg_no_browser">Không tìm thấy trình duyệt hoặc ứng dụng YouTube để mở liên kết.</string>
 </resources>

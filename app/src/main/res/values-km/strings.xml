@@ -284,10 +284,10 @@
     <string name="theme_rose_quartz">ផ្កាឈូកក្វាត</string>
     <string name="settings_refresh_helper_effective">អេក្រង់៖ %1$s Hz · គោលដៅ៖ %2$d Hz</string>
     <string name="update_egg_title">ការពិនិត្យសម្ងាត់</string>
-    <string name="update_egg_stage_1">Still the latest version – I checked twice just for you.</string>
-    <string name="update_egg_stage_2">Clicking faster won\'t compile a new release, promise.</string>
-    <string name="update_egg_stage_3">Okay, now you\'re just testing my button\'s durability.</string>
-    <string name="update_egg_stage_4">Alright, you win. Still the latest version – nothing hiding back here!</string>
+    <string name="update_egg_stage_1">នេះនៅតែជាកំណែចុងក្រោយបំផុត — ខ្ញុំបានពិនិត្យពីរដងសម្រាប់អ្នក។</string>
+    <string name="update_egg_stage_2">ចុចលឿនជាងមុនក៏មិនអាចបង្កើតកំណែថ្មីបានដែរ សន្យា។</string>
+    <string name="update_egg_stage_3">អូខេ ឥឡូវអ្នកកំពុងសាកល្បងភាពធន់របស់ប៊ូតុងហើយ។</string>
+    <string name="update_egg_stage_4">បានហើយ អ្នកឈ្នះហើយ។ នេះនៅតែជាកំណែចុងក្រោយបំផុត — គ្មានអ្វីលាក់នៅទីនេះទេ!</string>
     <string name="lib_preview_btn">មើលជាមុន</string>
     <string name="lib_apply_now_btn">អនុវត្ត</string>
     <string name="lib_template_active_badge">កំពុងប្រើ</string>
@@ -302,4 +302,5 @@
     <string name="update_egg_popup_secret_note">This is the latest version – a secret update made just for you.</string>
     <string name="lib_img_zoom_label">Crop zoom: %1$s</string>
     <string name="lib_template_discord_note">Template icons preview locally. To show artwork on real Discord Rich Presence, pick an asset uploaded to your Discord Developer Portal or use a public https:// image URL.</string>
+    <string name="update_egg_no_browser">រកមិនឃើញកម្មវិធីរុករក ឬ YouTube ដើម្បីបើកតំណនេះទេ។</string>
 </resources>

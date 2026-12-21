@@ -138,10 +138,54 @@ class PresetManagerAndPreviewTest {
         assertFalse(ImageUrlValidator.isPublicHostAddress(InetAddress.getByName("127.0.0.1")))
         assertFalse(ImageUrlValidator.isPublicHostAddress(InetAddress.getByName("192.168.1.1")))
         assertFalse(ImageUrlValidator.isPublicHostAddress(InetAddress.getByName("10.0.0.5")))
+        assertFalse(ImageUrlValidator.isPublicHostAddress(InetAddress.getByName("0.0.0.1")))
+        assertFalse(ImageUrlValidator.isPublicHostAddress(InetAddress.getByName("100.64.0.1")))
+        assertFalse(ImageUrlValidator.isPublicHostAddress(InetAddress.getByName("198.18.0.1")))
+        assertFalse(ImageUrlValidator.isPublicHostAddress(InetAddress.getByName("fd00::1")))
+        assertFalse(ImageUrlValidator.isPublicHostAddress(InetAddress.getByName("fc00::1")))
+        assertFalse(ImageUrlValidator.isPublicHostAddress(InetAddress.getByName("2001:db8::1")))
+        assertFalse(ImageUrlValidator.isPublicHostAddress(InetAddress.getByName("::ffff:127.0.0.1")))
+        assertFalse(ImageUrlValidator.isPublicHostAddress(InetAddress.getByName("::ffff:10.0.0.1")))
         assertTrue(ImageUrlValidator.isPublicHostAddress(InetAddress.getByName("93.184.216.34")))
+        assertTrue(ImageUrlValidator.isPublicHostAddress(InetAddress.getByName("2606:2800:220:1:248:1893:25c8:1946")))
 
         val gh = GitHubRawHostAdapter.convertToRawUrl("https://github.com/user/repo/blob/main/dir/blob/icon.png")
         assertTrue(gh.isSuccess)
         assertEquals("https://raw.githubusercontent.com/user/repo/main/dir/blob/icon.png", gh.getOrThrow())
+    }
+
+    @Test
+    fun presetTransferStripsLocalFilePathsOnExportAndImport() {
+        val raw = ExportedPreset(
+            title = "Local Path Preset",
+            activity = ActivityModel(
+                name = "Test",
+                largeImage = "file:///data/user/0/phaindcrd.presenceforge/shared_prefs/secret.xml",
+                smallImage = "/storage/emulated/0/DCIM/photo.jpg",
+                inviteCoverImage = "https://cdn.example.com/cover.png"
+            )
+        )
+        val encoded = PresetTransfer.encodeBundle(json, listOf(raw))
+        assertFalse(encoded.contains("file://"))
+        assertFalse(encoded.contains("/storage/"))
+
+        val untrustedJson = """
+            {
+              "schemaVersion": 1,
+              "presets": [{
+                "title": "Imported",
+                "activity": {
+                  "name": "Test",
+                  "largeImage": "file:///etc/hosts",
+                  "smallImage": "content://com.android.providers/1",
+                  "inviteCoverImage": "https://cdn.example.com/safe.png"
+                }
+              }]
+            }
+        """.trimIndent()
+        val decoded = PresetTransfer.decodeBundle(json, untrustedJson).getOrThrow().single()
+        assertEquals("", decoded.activity.largeImage)
+        assertEquals("", decoded.activity.smallImage)
+        assertEquals("https://cdn.example.com/safe.png", decoded.activity.inviteCoverImage)
     }
 }

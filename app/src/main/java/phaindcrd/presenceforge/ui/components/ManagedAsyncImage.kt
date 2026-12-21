@@ -109,6 +109,26 @@ fun ManagedAsyncImage(
     }
 
     val trimmedSource = source.trim()
+    val blockedLocalFile = remember(trimmedSource, kind, context) {
+        kind == ImageSourceKind.LOCAL_URI &&
+            trimmedSource.startsWith("file://", ignoreCase = true) &&
+            !phaindcrd.presenceforge.domain.LocalImageStorage.isOwnedLocalImageUri(context, trimmedSource)
+    }
+    if (blockedLocalFile) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = modifier.background(semantic.elevatedSurface)
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.BrokenImage,
+                contentDescription = stringResource(R.string.lib_img_load_error),
+                tint = semantic.warning,
+                modifier = Modifier.size(20.dp)
+            )
+        }
+        return
+    }
+
     var debouncedSource by remember { mutableStateOf(trimmedSource) }
     LaunchedEffect(trimmedSource, kind, remoteDebounceMs) {
         if (kind == ImageSourceKind.REMOTE_HTTPS && remoteDebounceMs > 0L && debouncedSource != trimmedSource) {

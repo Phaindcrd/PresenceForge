@@ -78,7 +78,13 @@ class QuestTimerService : Service() {
     private fun startForQuest(questId: Long) {
         tickJob?.cancel()
         tickJob = scope.launch {
-            val q = questDao.getById(questId)
+            val q = try {
+                questDao.getById(questId)
+            } catch (ce: CancellationException) {
+                throw ce
+            } catch (_: Throwable) {
+                null
+            }
             if (q == null) {
                 _timer.value = ActiveQuestTimer()
                 stopForegroundAndSelf()
@@ -87,7 +93,14 @@ class QuestTimerService : Service() {
             val target = q.requiredMin.coerceAtLeast(1) * 60L
             var elapsed = q.loggedSec
             _timer.value = ActiveQuestTimer(q.id, q.title, elapsed, target, false)
-            if (q.status == QuestStatus.TODO.name) questDao.updateStatus(q.id, QuestStatus.DOING.name)
+            if (q.status == QuestStatus.TODO.name) {
+                try {
+                    questDao.updateStatus(q.id, QuestStatus.DOING.name)
+                } catch (ce: CancellationException) {
+                    throw ce
+                } catch (_: Throwable) {
+                }
+            }
             notifyState()
             while (isActive) {
                 delay(1000L)
@@ -98,7 +111,12 @@ class QuestTimerService : Service() {
                     val done = elapsed >= target
                     _timer.value = st.copy(elapsedSec = elapsed)
                     if (elapsed % 5L == 0L || done) {
-                        questDao.updateProgress(questId, elapsed, if (done) QuestStatus.DONE.name else QuestStatus.DOING.name)
+                        try {
+                            questDao.updateProgress(questId, elapsed, if (done) QuestStatus.DONE.name else QuestStatus.DOING.name)
+                        } catch (ce: CancellationException) {
+                            throw ce
+                        } catch (_: Throwable) {
+                        }
                     }
                     notifyState()
                     if (done) {

@@ -63,5 +63,14 @@ class UpdateCheckerTest {
         val state = UpdateChecker.evaluateReleaseJson("1.0", badHostUrl)
         assertTrue(state is UpdateCheckState.UpdateAvailable)
         assertEquals(UpdateChecker.REPO_RELEASES_WEB, (state as UpdateCheckState.UpdateAvailable).release.releaseUrl)
+
+        val spaceUrl = """{"tag_name":"v2.0.0","html_url":"https://github.com/Phaindcrd/PresenceForge/releases/tag/v2.0.0 evil"}"""
+        val spaceState = UpdateChecker.evaluateReleaseJson("1.0", spaceUrl) as UpdateCheckState.UpdateAvailable
+        assertEquals(UpdateChecker.REPO_RELEASES_WEB, spaceState.release.releaseUrl)
+
+        assertTrue(UpdateChecker.isAllowedGitHubApiRedirect("https://api.github.com/repositories/123/releases/latest"))
+        assertFalse(UpdateChecker.isAllowedGitHubApiRedirect("https://evil.example.com/releases/latest"))
+        assertFalse(UpdateChecker.isAllowedGitHubApiRedirect("http://api.github.com/releases/latest"))
+        assertFalse(UpdateChecker.isAllowedGitHubApiRedirect(null))
     }
 }

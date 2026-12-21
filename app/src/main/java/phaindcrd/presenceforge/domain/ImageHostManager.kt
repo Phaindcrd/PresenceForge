@@ -47,12 +47,52 @@ class GitHubRawHostAdapter : ImageHostAdapter {
 object ImageUrlValidator {
     private val allowed = setOf("image/png", "image/jpeg", "image/webp", "image/gif", "image/avif")
 
-    internal fun isPublicHostAddress(address: InetAddress): Boolean =
-        !address.isAnyLocalAddress &&
-            !address.isLoopbackAddress &&
-            !address.isLinkLocalAddress &&
-            !address.isSiteLocalAddress &&
-            !address.isMulticastAddress
+    private fun isPublicIpv4Bytes(b0: Int, b1: Int, b2: Int): Boolean {
+        if (b0 == 0) return false                                // 0.0.0.0/8 ("this" network)
+        if (b0 == 10) return false                               // 10.0.0.0/8 (RFC 1918)
+        if (b0 == 100 && b1 in 64..127) return false             // 100.64.0.0/10 (RFC 6598 CGNAT)
+        if (b0 == 127) return false                              // 127.0.0.0/8 (loopback)
+        if (b0 == 169 && b1 == 254) return false                 // 169.254.0.0/16 (link-local)
+        if (b0 == 172 && b1 in 16..31) return false              // 172.16.0.0/12 (RFC 1918)
+        if (b0 == 192 && b1 == 0 && (b2 == 0 || b2 == 2)) return false // 192.0.0.0/24, 192.0.2.0/24
+        if (b0 == 192 && b1 == 168) return false                 // 192.168.0.0/16 (RFC 1918)
+        if (b0 == 198 && (b1 == 18 || b1 == 19)) return false    // 198.18.0.0/15 (benchmark)
+        if (b0 == 198 && b1 == 51 && b2 == 100) return false     // 198.51.100.0/24 (TEST-NET-2)
+        if (b0 == 203 && b1 == 0 && b2 == 113) return false      // 203.0.113.0/24 (TEST-NET-3)
+        if (b0 >= 224) return false                              // 224.0.0.0/4 multicast + 240.0.0.0/4 reserved
+        return true
+    }
+
+    internal fun isPublicHostAddress(address: InetAddress): Boolean {
+        if (address.isAnyLocalAddress ||
+            address.isLoopbackAddress ||
+            address.isLinkLocalAddress ||
+            address.isSiteLocalAddress ||
+            address.isMulticastAddress
+        ) return false
+        val bytes = address.address
+        if (bytes.size == 4) {
+            return isPublicIpv4Bytes(bytes[0].toInt() and 0xFF, bytes[1].toInt() and 0xFF, bytes[2].toInt() and 0xFF)
+        }
+        if (bytes.size == 16) {
+            val b0 = bytes[0].toInt() and 0xFF
+            val b1 = bytes[1].toInt() and 0xFF
+            val b2 = bytes[2].toInt() and 0xFF
+            val b3 = bytes[3].toInt() and 0xFF
+            // IPv6 Unique Local Address fc00::/7 (RFC 4193)
+            if ((b0 and 0xFE) == 0xFC) return false
+            // IPv6 Documentation prefix 2001:db8::/32 (RFC 3849)
+            if (b0 == 0x20 && b1 == 0x01 && b2 == 0x0D && b3 == 0xB8) return false
+            // IPv4-mapped IPv6 ::ffff:0:0/96
+            val isV4Mapped = (0..9).all { bytes[it].toInt() == 0 } &&
+                (bytes[10].toInt() and 0xFF) == 0xFF &&
+                (bytes[11].toInt() and 0xFF) == 0xFF
+            if (isV4Mapped) {
+                return isPublicIpv4Bytes(bytes[12].toInt() and 0xFF, bytes[13].toInt() and 0xFF, bytes[14].toInt() and 0xFF)
+            }
+        }
+        return true
+    }
 
     suspend fun validate(rawUrl: String): UrlValidationOutcome = withContext(Dispatchers.IO) {
         val url = rawUrl.trim()

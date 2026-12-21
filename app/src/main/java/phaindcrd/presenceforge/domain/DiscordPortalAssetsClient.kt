@@ -84,6 +84,7 @@ object DiscordPortalAssetsClient {
                     requestMethod = "GET"
                     connectTimeout = 6000
                     readTimeout = 6000
+                    instanceFollowRedirects = false
                     setRequestProperty("Accept", "application/json")
                     setRequestProperty("User-Agent", "PresenceForge-Android/${BuildConfig.VERSION_NAME}")
                 }

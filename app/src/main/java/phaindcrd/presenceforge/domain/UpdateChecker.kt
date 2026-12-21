@@ -152,7 +152,10 @@ object UpdateChecker {
             ?: return UpdateCheckState.Failed("Invalid version format in release tag ($tag).")
         return if (cmp > 0) {
             val url = dto.htmlUrl.trim()
-                .takeIf { it.startsWith("https://github.com/Phaindcrd/PresenceForge/releases/") }
+                .takeIf {
+                    it.startsWith("https://github.com/Phaindcrd/PresenceForge/releases/") &&
+                        it.none { ch -> ch.isWhitespace() || ch.isISOControl() }
+                }
                 ?: REPO_RELEASES_WEB
             val dateOnly = dto.publishedAt.take(10)
             UpdateCheckState.UpdateAvailable(
@@ -169,24 +172,49 @@ object UpdateChecker {
         }
     }
 
+    internal fun isAllowedGitHubApiRedirect(location: String?): Boolean {
+        val trimmed = location?.trim().orEmpty()
+        return trimmed.startsWith("https://api.github.com/") &&
+            trimmed.none { ch -> ch.isWhitespace() || ch.isISOControl() }
+    }
+
     suspend fun checkLatestRelease(currentVersion: String): UpdateCheckState = withContext(Dispatchers.IO) {
-        var conn: HttpURLConnection? = null
+        var currentUrl = REPO_RELEASES_API
+        var hops = 0
         try {
-            conn = (URL(REPO_RELEASES_API).openConnection() as HttpURLConnection).apply {
-                requestMethod = "GET"
-                connectTimeout = 8000
-                readTimeout = 8000
-                setRequestProperty("Accept", "application/vnd.github+json")
-                setRequestProperty("X-GitHub-Api-Version", "2022-11-28")
-                setRequestProperty("User-Agent", "PresenceForge-Android/$currentVersion")
+            while (hops <= 2) {
+                var conn: HttpURLConnection? = null
+                try {
+                    conn = (URL(currentUrl).openConnection() as HttpURLConnection).apply {
+                        requestMethod = "GET"
+                        connectTimeout = 8000
+                        readTimeout = 8000
+                        instanceFollowRedirects = false
+                        setRequestProperty("Accept", "application/vnd.github+json")
+                        setRequestProperty("X-GitHub-Api-Version", "2022-11-28")
+                        setRequestProperty("User-Agent", "PresenceForge-Android/$currentVersion")
+                    }
+                    val code = conn.responseCode
+                    if (code in 301..308) {
+                        val next = conn.getHeaderField("Location")
+                        if (!isAllowedGitHubApiRedirect(next)) {
+                            return@withContext UpdateCheckState.Failed("Blocked unexpected redirect from GitHub API (HTTP $code).")
+                        }
+                        currentUrl = next!!.trim()
+                        hops++
+                        continue
+                    }
+                    return@withContext when {
+                        code in 200..299 -> evaluateReleaseJson(currentVersion, readBoundedUtf8(conn.inputStream))
+                        code == 404 -> UpdateCheckState.NoReleases(SemVerComparator.normalize(currentVersion))
+                        code == 403 || code == 429 -> UpdateCheckState.Failed("GitHub API rate limit reached. Try again later.")
+                        else -> UpdateCheckState.Failed("GitHub returned HTTP $code.")
+                    }
+                } finally {
+                    conn?.disconnect()
+                }
             }
-            val code = conn.responseCode
-            when {
-                code in 200..299 -> evaluateReleaseJson(currentVersion, readBoundedUtf8(conn.inputStream))
-                code == 404 -> UpdateCheckState.NoReleases(SemVerComparator.normalize(currentVersion))
-                code == 403 || code == 429 -> UpdateCheckState.Failed("GitHub API rate limit reached. Try again later.")
-                else -> UpdateCheckState.Failed("GitHub returned HTTP $code.")
-            }
+            UpdateCheckState.Failed("Too many redirects while checking GitHub.")
         } catch (ce: CancellationException) {
             throw ce
         } catch (_: SocketTimeoutException) {
@@ -197,8 +225,6 @@ object UpdateChecker {
             UpdateCheckState.Failed(io.message ?: "Network error while checking updates.")
         } catch (err: Exception) {
             UpdateCheckState.Failed(err.message ?: "Unexpected error while checking updates.")
-        } finally {
-            conn?.disconnect()
         }
     }
 }

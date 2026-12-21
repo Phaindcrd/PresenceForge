@@ -55,18 +55,26 @@ object LocalImageStorage {
         return candidateCanonicalPath.startsWith(prefix)
     }
 
-    fun deleteIfOwnedLocalFile(context: Context, uriString: String) {
-        if (!uriString.startsWith("file://", ignoreCase = true)) return
-        runCatching {
-            val file = File(Uri.parse(uriString).path ?: return)
+    fun isOwnedLocalImageUri(context: Context, uriString: String): Boolean {
+        val trimmed = uriString.trim()
+        if (!trimmed.startsWith("file://", ignoreCase = true)) return false
+        return runCatching {
+            val rawPath = Uri.parse(trimmed).path ?: return false
+            val file = File(rawPath)
             val targetPath = file.canonicalPath
             val allowedRoots = listOf(
                 File(context.filesDir, DIR_LIBRARY_IMAGES).canonicalPath,
                 File(context.filesDir, DIR_LOCAL_COVERS).canonicalPath
             )
-            if (allowedRoots.any { isPathInsideDirectory(targetPath, it) } && file.isFile) {
-                file.delete()
-            }
+            allowedRoots.any { isPathInsideDirectory(targetPath, it) } && file.isFile
+        }.getOrDefault(false)
+    }
+
+    fun deleteIfOwnedLocalFile(context: Context, uriString: String) {
+        if (!isOwnedLocalImageUri(context, uriString)) return
+        runCatching {
+            val file = File(Uri.parse(uriString.trim()).path ?: return)
+            file.delete()
         }
     }
 

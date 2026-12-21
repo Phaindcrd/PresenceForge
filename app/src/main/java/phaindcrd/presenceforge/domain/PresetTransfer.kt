@@ -75,11 +75,18 @@ object PresetTransfer {
         return deduplicateTitle(copyBase, existingTitles)
     }
 
+    private fun sanitizeExportedPreset(preset: ExportedPreset): ExportedPreset = preset.copy(
+        title = normalizeTitle(preset.title, fallback = "Imported Preset"),
+        folder = normalizeFolder(preset.folder),
+        tags = preset.tags.map { it.trim().take(24) }.filter { it.isNotEmpty() }.distinct().take(10),
+        activity = FullBackupManager.sanitizeActivityForTransfer(preset.activity)
+    )
+
     fun encodeBundle(json: Json, presets: List<ExportedPreset>): String =
-        json.encodeToString(PresetBundle(presets = presets))
+        json.encodeToString(PresetBundle(presets = presets.map(::sanitizeExportedPreset)))
 
     fun encodeSingleCompact(preset: ExportedPreset): String =
-        compactJson.encodeToString(preset)
+        compactJson.encodeToString(sanitizeExportedPreset(preset))
 
     fun decodeBundle(json: Json, raw: String): Result<List<ExportedPreset>> = runCatching {
         val trimmed = raw.trim()
@@ -97,13 +104,7 @@ object PresetTransfer {
             listOf(json.decodeFromString<ExportedPreset>(trimmed))
         }
         require(decoded.isNotEmpty()) { "No presets found in JSON." }
-        decoded.take(MAX_IMPORT_PRESETS).map { item ->
-            item.copy(
-                title = normalizeTitle(item.title, fallback = "Imported Preset"),
-                folder = normalizeFolder(item.folder),
-                tags = item.tags.map { it.trim().take(24) }.filter { it.isNotEmpty() }.distinct().take(10)
-            )
-        }
+        decoded.take(MAX_IMPORT_PRESETS).map(::sanitizeExportedPreset)
     }
 
     fun shareText(context: Context, title: String, payload: String): Boolean {

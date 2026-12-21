@@ -28,6 +28,9 @@ interface QuestDao {
 
     @Query("DELETE FROM quests WHERE id = :id")
     suspend fun deleteById(id: Long)
+
+    @Query("DELETE FROM quests")
+    suspend fun deleteAll()
 }
 
 @Dao
@@ -40,6 +43,9 @@ interface OrbsDao {
 
     @Query("DELETE FROM orbs_ledger WHERE id = :id")
     suspend fun deleteById(id: Long)
+
+    @Query("DELETE FROM orbs_ledger")
+    suspend fun deleteAll()
 }
 
 @Dao
@@ -52,4 +58,7 @@ interface WishlistDao {
 
     @Query("DELETE FROM shop_wishlist WHERE id = :id")
     suspend fun deleteById(id: Long)
+
+    @Query("DELETE FROM shop_wishlist")
+    suspend fun deleteAll()
 }

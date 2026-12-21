@@ -17,7 +17,9 @@ class AutoPresenceRuleEngineTest {
     private fun preset(id: Long, title: String, name: String = title): PresetEntity = PresetEntity(
         id = id,
         title = title,
-        activityJson = json.encodeToString(ActivityModel(name = name, details = "Details $title", state = "Active"))
+        activityJson = json.encodeToString(ActivityModel(name = name, details = "Details $title", state = "Active")),
+        createdAt = 1_700_000_000_000L,
+        updatedAt = 1_700_000_000_000L
     )
 
     @Test
@@ -27,8 +29,8 @@ class AutoPresenceRuleEngineTest {
         val p3 = preset(3L, "High Prio Audio")
 
         val rulesEqualPrio = listOf(
-            AutomationRuleEntity(id = 10L, title = "Audio", triggerType = TriggerType.AUDIO_OUTPUT.name, presetId = 2L, priority = 10, enabled = true),
-            AutomationRuleEntity(id = 4L, title = "Charging", triggerType = TriggerType.CHARGING.name, presetId = 1L, priority = 10, enabled = true)
+            AutomationRuleEntity(id = 10L, title = "Audio", triggerType = TriggerType.AUDIO_OUTPUT.name, triggerParam = "", presetId = 2L, priority = 10, enabled = true),
+            AutomationRuleEntity(id = 4L, title = "Charging", triggerType = TriggerType.CHARGING.name, triggerParam = "", presetId = 1L, priority = 10, enabled = true)
         )
         val snap = TriggerSnapshot(isCharging = true, externalAudioConnected = true)
         val tieResult = AutoPresenceRuleEngine.evaluate(
@@ -42,7 +44,7 @@ class AutoPresenceRuleEngineTest {
         assertTrue(tieResult.shouldApply)
 
         val withHigher = rulesEqualPrio + AutomationRuleEntity(
-            id = 99L, title = "Top Audio", triggerType = TriggerType.AUDIO_OUTPUT.name, presetId = 3L, priority = 50, enabled = true
+            id = 99L, title = "Top Audio", triggerType = TriggerType.AUDIO_OUTPUT.name, triggerParam = "", presetId = 3L, priority = 50, enabled = true
         )
         val prioResult = AutoPresenceRuleEngine.evaluate(
             settings = AutoEngineSettings(enabled = true),
@@ -57,7 +59,7 @@ class AutoPresenceRuleEngineTest {
     @Test
     fun respectsDisabledAutomationManualOverrideAndPayloadDeduplication() {
         val p1 = preset(1L, "Work")
-        val rule = AutomationRuleEntity(id = 1L, title = "Charge", triggerType = TriggerType.CHARGING.name, presetId = 1L, priority = 10, enabled = true)
+        val rule = AutomationRuleEntity(id = 1L, title = "Charge", triggerType = TriggerType.CHARGING.name, triggerParam = "", presetId = 1L, priority = 10, enabled = true)
         val snap = TriggerSnapshot(isCharging = true)
 
         val off = AutoPresenceRuleEngine.evaluate(
@@ -177,7 +179,7 @@ class AutoPresenceRuleEngineTest {
     @Test
     fun detectsInvalidDeletedPresetsUninstalledPackagesAndHandlesOvernightScheduleAndMedia() {
         val p1 = preset(1L, "Night")
-        val missingPresetRule = AutomationRuleEntity(id = 1L, title = "Orphan", triggerType = TriggerType.CHARGING.name, presetId = 999L, enabled = true)
+        val missingPresetRule = AutomationRuleEntity(id = 1L, title = "Orphan", triggerType = TriggerType.CHARGING.name, triggerParam = "", presetId = 999L, enabled = true)
         val invalidOnly = AutoPresenceRuleEngine.evaluate(
             settings = AutoEngineSettings(enabled = true),
             rules = listOf(missingPresetRule),
@@ -201,7 +203,15 @@ class AutoPresenceRuleEngineTest {
         assertNull(AutoPresenceRuleEngine.parseTimeRangeMinutes("25:00-06:00"))
 
         // Now Playing active vs paused and field clamping
-        val longTrack = NowPlayingInfo(title = "X".repeat(200), artist = "A", album = "B", isPlaying = true, packageName = "com.spotify.music")
+        val longTrack = NowPlayingInfo(
+            title = "X".repeat(200),
+            artist = "A",
+            album = "B",
+            artUri = "",
+            durationMs = 180_000L,
+            positionMs = 10_000L,
+            isPlaying = true
+        )
         val act = longTrack.toListeningActivity("")
         assertEquals(DiscordLimits.DETAILS_MAX, act.details.length)
         assertTrue(act.state.length >= DiscordLimits.STATE_MIN)

@@ -140,6 +140,8 @@ jobs:
           path: |
             app/build/reports/tests/testDebugUnitTest/
             app/build/test-results/testDebugUnitTest/
+            app/build/reports/lint-results-debug.html
+            app/build/reports/lint-results-debug.xml
             engine/build/reports/tests/testDebugUnitTest/
             engine/build/test-results/testDebugUnitTest/
           if-no-files-found: warn

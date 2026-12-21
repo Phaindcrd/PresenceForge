@@ -121,19 +121,80 @@ internal class PublicAddressEnforcingSslSocketFactory(
 object ImageUrlValidator {
     private val allowed = setOf("image/png", "image/jpeg", "image/webp", "image/gif", "image/avif")
 
-    private fun isPublicIpv4Bytes(b0: Int, b1: Int, b2: Int): Boolean {
-        if (b0 == 0) return false                                // 0.0.0.0/8 ("this" network)
-        if (b0 == 10) return false                               // 10.0.0.0/8 (RFC 1918)
-        if (b0 == 100 && b1 in 64..127) return false             // 100.64.0.0/10 (RFC 6598 CGNAT)
-        if (b0 == 127) return false                              // 127.0.0.0/8 (loopback)
-        if (b0 == 169 && b1 == 254) return false                 // 169.254.0.0/16 (link-local)
-        if (b0 == 172 && b1 in 16..31) return false              // 172.16.0.0/12 (RFC 1918)
-        if (b0 == 192 && b1 == 0 && (b2 == 0 || b2 == 2)) return false // 192.0.0.0/24, 192.0.2.0/24
-        if (b0 == 192 && b1 == 168) return false                 // 192.168.0.0/16 (RFC 1918)
-        if (b0 == 198 && (b1 == 18 || b1 == 19)) return false    // 198.18.0.0/15 (benchmark)
-        if (b0 == 198 && b1 == 51 && b2 == 100) return false     // 198.51.100.0/24 (TEST-NET-2)
-        if (b0 == 203 && b1 == 0 && b2 == 113) return false      // 203.0.113.0/24 (TEST-NET-3)
-        if (b0 >= 224) return false                              // 224.0.0.0/4 multicast + 240.0.0.0/4 reserved
+    /**
+     * Checks IPv4 address octets against the IANA IPv4 Special-Purpose Address Registry (RFC 6890 / RFC 8190).
+     * Rejects blocks where Globally Reachable is False (or multicast/broadcast/reserved), while
+     * preserving explicitly globally reachable allocations (e.g. 192.0.0.9/32, 192.0.0.10/32,
+     * 192.31.196.0/24, 192.52.193.0/24, 192.175.48.0/24).
+     */
+    private fun isPublicIpv4Bytes(b0: Int, b1: Int, b2: Int, b3: Int): Boolean {
+        if (b0 == 0) return false                                // 0.0.0.0/8 ("This network", RFC 791)
+        if (b0 == 10) return false                               // 10.0.0.0/8 (Private-Use, RFC 1918)
+        if (b0 == 100 && b1 in 64..127) return false             // 100.64.0.0/10 (Shared Address Space / CGNAT, RFC 6598)
+        if (b0 == 127) return false                              // 127.0.0.0/8 (Loopback, RFC 1122)
+        if (b0 == 169 && b1 == 254) return false                 // 169.254.0.0/16 (Link-Local, RFC 3927)
+        if (b0 == 172 && b1 in 16..31) return false              // 172.16.0.0/12 (Private-Use, RFC 1918)
+        if (b0 == 192 && b1 == 0 && b2 == 0) {                   // 192.0.0.0/24 (IETF Protocol Assignments, RFC 6890)
+            return b3 == 9 || b3 == 10                           // Only PCP (192.0.0.9) & TURN (192.0.0.10) anycast are Globally Reachable
+        }
+        if (b0 == 192 && b1 == 0 && b2 == 2) return false        // 192.0.2.0/24 (TEST-NET-1, RFC 5737)
+        if (b0 == 192 && b1 == 88 && b2 == 99 && b3 == 2) return false // 192.88.99.2/32 (6a44-relay anycast, RFC 6751)
+        if (b0 == 192 && b1 == 168) return false                 // 192.168.0.0/16 (Private-Use, RFC 1918)
+        if (b0 == 198 && (b1 == 18 || b1 == 19)) return false    // 198.18.0.0/15 (Benchmarking, RFC 2544)
+        if (b0 == 198 && b1 == 51 && b2 == 100) return false     // 198.51.100.0/24 (TEST-NET-2, RFC 5737)
+        if (b0 == 203 && b1 == 0 && b2 == 113) return false      // 203.0.113.0/24 (TEST-NET-3, RFC 5737)
+        if (b0 >= 224) return false                              // 224.0.0.0/4 multicast + 240.0.0.0/4 reserved + 255.255.255.255/32 broadcast
+        return true
+    }
+
+    /**
+     * Checks IPv6 address bytes against IANA IPv6 Global Unicast (2000::/3) and the IANA IPv6
+     * Special-Purpose Address Registry (RFC 6890 / RFC 8190 / RFC 9602 / RFC 9637 / RFC 9780).
+     */
+    internal fun isPublicIpv6Bytes(bytes: ByteArray): Boolean {
+        fun u8(idx: Int): Int = bytes[idx].toInt() and 0xFF
+        val b0 = u8(0)
+        val b1 = u8(1)
+        val b2 = u8(2)
+        val b3 = u8(3)
+
+        // IPv4-mapped IPv6 ::ffff:0:0/96 (dual-stack representation: judge by embedded IPv4)
+        val isV4Mapped = (0..9).all { bytes[it].toInt() == 0 } && u8(10) == 0xFF && u8(11) == 0xFF
+        if (isV4Mapped) {
+            return isPublicIpv4Bytes(u8(12), u8(13), u8(14), u8(15))
+        }
+
+        // Well-Known NAT64 prefix 64:ff9b::/96 (RFC 6052 — Globally Reachable when embedded IPv4 is public)
+        val isWellKnownNat64 = b0 == 0x00 && b1 == 0x64 && b2 == 0xFF && b3 == 0x9B && (4..11).all { bytes[it].toInt() == 0 }
+        if (isWellKnownNat64) {
+            return isPublicIpv4Bytes(u8(12), u8(13), u8(14), u8(15))
+        }
+
+        // Everything outside IANA Global Unicast 2000::/3 is non-global:
+        // covers ::/128, ::1/128, ::w.x.y.z/96, 64:ff9b:1::/48, 100::/64 (Discard-Only),
+        // 100:0:0:1::/64 (Dummy RFC 9780), 5f00::/16 (SRv6 RFC 9602), fc00::/7 (ULA),
+        // fe80::/10 (Link-Local), fec0::/10 (Site-Local), ff00::/8 (Multicast), and unallocated IETF space.
+        if ((b0 and 0xE0) != 0x20) return false
+
+        // 2001::/23 (IETF Protocol Assignments, RFC 2928 — Globally Reachable: False unless specifically allocated)
+        if (b0 == 0x20 && b1 == 0x01 && (b2 and 0xFE) == 0x00) {
+            val isAnycast1 = b2 == 0x00 && b3 == 0x01 && (4..14).all { bytes[it].toInt() == 0 } && u8(15) in 1..3
+            val isAmt = b2 == 0x00 && b3 == 0x03
+            val isAs112V6 = b2 == 0x00 && b3 == 0x04 && u8(4) == 0x01 && u8(5) == 0x12
+            val isOrchidV2 = b2 == 0x00 && (b3 and 0xF0) == 0x20
+            val isDroneDet = b2 == 0x00 && (b3 and 0xF0) == 0x30
+            return isAnycast1 || isAmt || isAs112V6 || isOrchidV2 || isDroneDet
+        }
+
+        // 2001:db8::/32 (Documentation, RFC 3849)
+        if (b0 == 0x20 && b1 == 0x01 && b2 == 0x0D && b3 == 0xB8) return false
+
+        // 2002::/16 (6to4 transition prefix, RFC 3056 — Globally Reachable: N/A, embeds IPv4)
+        if (b0 == 0x20 && b1 == 0x02) return false
+
+        // 3fff::/20 (Documentation, RFC 9637)
+        if (b0 == 0x3F && b1 == 0xFF && (b2 and 0xF0) == 0x00) return false
+
         return true
     }
 
@@ -145,41 +206,16 @@ object ImageUrlValidator {
             address.isMulticastAddress
         ) return false
         val bytes = address.address
-        if (bytes.size == 4) {
-            return isPublicIpv4Bytes(bytes[0].toInt() and 0xFF, bytes[1].toInt() and 0xFF, bytes[2].toInt() and 0xFF)
+        return when (bytes.size) {
+            4 -> isPublicIpv4Bytes(
+                bytes[0].toInt() and 0xFF,
+                bytes[1].toInt() and 0xFF,
+                bytes[2].toInt() and 0xFF,
+                bytes[3].toInt() and 0xFF
+            )
+            16 -> isPublicIpv6Bytes(bytes)
+            else -> false
         }
-        if (bytes.size == 16) {
-            val b0 = bytes[0].toInt() and 0xFF
-            val b1 = bytes[1].toInt() and 0xFF
-            val b2 = bytes[2].toInt() and 0xFF
-            val b3 = bytes[3].toInt() and 0xFF
-            // IPv6 Unique Local Address fc00::/7 (RFC 4193)
-            if ((b0 and 0xFE) == 0xFC) return false
-            // IPv6 Documentation prefix 2001:db8::/32 (RFC 3849)
-            if (b0 == 0x20 && b1 == 0x01 && b2 == 0x0D && b3 == 0xB8) return false
-            // NAT64 well-known 64:ff9b::/96 (RFC 6052) and local-use 64:ff9b:1::/48 (RFC 8215)
-            if (b0 == 0x00 && b1 == 0x64 && b2 == 0xFF && b3 == 0x9B) {
-                val b4 = bytes[4].toInt() and 0xFF
-                val b5 = bytes[5].toInt() and 0xFF
-                if (b4 == 0x00 && b5 == 0x01) return false // 64:ff9b:1::/48 local-use NAT64
-                if ((4..11).all { bytes[it].toInt() == 0 }) {
-                    return isPublicIpv4Bytes(bytes[12].toInt() and 0xFF, bytes[13].toInt() and 0xFF, bytes[14].toInt() and 0xFF)
-                }
-            }
-            // IPv4-mapped IPv6 ::ffff:0:0/96
-            val isV4Mapped = (0..9).all { bytes[it].toInt() == 0 } &&
-                (bytes[10].toInt() and 0xFF) == 0xFF &&
-                (bytes[11].toInt() and 0xFF) == 0xFF
-            if (isV4Mapped) {
-                return isPublicIpv4Bytes(bytes[12].toInt() and 0xFF, bytes[13].toInt() and 0xFF, bytes[14].toInt() and 0xFF)
-            }
-            // Deprecated IPv4-compatible IPv6 ::w.x.y.z/96
-            val isV4Compat = (0..11).all { bytes[it].toInt() == 0 }
-            if (isV4Compat) {
-                return isPublicIpv4Bytes(bytes[12].toInt() and 0xFF, bytes[13].toInt() and 0xFF, bytes[14].toInt() and 0xFF)
-            }
-        }
-        return true
     }
 
     internal fun validateHttpsUrlSyntax(rawUrl: String): Result<URL> {

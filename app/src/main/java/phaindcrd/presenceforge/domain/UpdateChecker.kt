@@ -152,10 +152,7 @@ object UpdateChecker {
             ?: return UpdateCheckState.Failed("Invalid version format in release tag ($tag).")
         return if (cmp > 0) {
             val url = dto.htmlUrl.trim()
-                .takeIf {
-                    it.startsWith("https://github.com/Phaindcrd/PresenceForge/releases/") &&
-                        it.none { ch -> ch.isWhitespace() || ch.isISOControl() }
-                }
+                .takeIf { isAllowedReleasePageUrl(it) }
                 ?: REPO_RELEASES_WEB
             val dateOnly = dto.publishedAt.take(10)
             UpdateCheckState.UpdateAvailable(
@@ -172,10 +169,26 @@ object UpdateChecker {
         }
     }
 
+    internal fun isAllowedReleasePageUrl(raw: String?): Boolean {
+        val trimmed = raw?.trim().orEmpty()
+        if (trimmed.isEmpty() || trimmed.any { ch -> ch.isWhitespace() || ch.isISOControl() }) return false
+        val parsed = runCatching { URL(trimmed) }.getOrNull() ?: return false
+        return parsed.protocol.equals("https", ignoreCase = true) &&
+            parsed.host.equals("github.com", ignoreCase = true) &&
+            parsed.port == -1 &&
+            parsed.userInfo.isNullOrEmpty() &&
+            parsed.path.startsWith("/Phaindcrd/PresenceForge/releases/")
+    }
+
     internal fun isAllowedGitHubApiRedirect(location: String?): Boolean {
         val trimmed = location?.trim().orEmpty()
-        return trimmed.startsWith("https://api.github.com/") &&
-            trimmed.none { ch -> ch.isWhitespace() || ch.isISOControl() }
+        if (trimmed.isEmpty() || trimmed.any { ch -> ch.isWhitespace() || ch.isISOControl() }) return false
+        val parsed = runCatching { URL(trimmed) }.getOrNull() ?: return false
+        return parsed.protocol.equals("https", ignoreCase = true) &&
+            parsed.host.equals("api.github.com", ignoreCase = true) &&
+            parsed.port == -1 &&
+            parsed.userInfo.isNullOrEmpty() &&
+            parsed.path.startsWith("/")
     }
 
     suspend fun checkLatestRelease(currentVersion: String): UpdateCheckState = withContext(Dispatchers.IO) {

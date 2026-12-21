@@ -226,7 +226,7 @@ class PresetManagerAndPreviewTest {
         val factory = PublicAddressEnforcingSslSocketFactory(fakeDelegate, publicAddr)
 
         // Simulate DNS rebinding: underlying Socket connected to loopback or RFC1918 IP
-        for (reboundIp in listOf("127.0.0.1", "10.0.0.5", "169.254.169.254", "fd00::1")) {
+        for (reboundIp in listOf("127.0.0.1", "10.0.0.5", "169.254.169.254", "fd00::1", "2002:7f00:0001::1")) {
             delegateInvoked = false
             var socketClosed = false
             val fakeReboundSocket = object : Socket() {
@@ -237,6 +237,10 @@ class PresetManagerAndPreviewTest {
             assertTrue("Expected IOException for $reboundIp", thrown is IOException)
             assertTrue("Socket must be closed for $reboundIp", socketClosed)
             assertFalse("TLS delegate must NOT be called for $reboundIp", delegateInvoked)
+
+            val directThrown = runCatching { factory.createSocket(InetAddress.getByName(reboundIp), 443) }.exceptionOrNull()
+            assertTrue("Expected IOException on direct InetAddress for $reboundIp", directThrown is IOException)
+            assertFalse("TLS delegate must NOT be called on direct InetAddress for $reboundIp", delegateInvoked)
         }
 
         // Public IP socket passes through to delegate
@@ -246,5 +250,121 @@ class PresetManagerAndPreviewTest {
         }
         factory.createSocket(publicSocket, "cdn.example.com", 443, true)
         assertTrue(delegateInvoked)
+    }
+
+    @Test
+    fun ianaSpecialPurposeIpv4AndIpv6TableDrivenValidation() {
+        val ipv4Cases: List<Pair<String, Boolean>> = listOf(
+            // Legitimate globally reachable IPv4 addresses (including IANA globally-reachable special blocks)
+            "1.1.1.1" to true,
+            "8.8.8.8" to true,
+            "93.184.216.34" to true,
+            "100.63.255.255" to true,
+            "100.128.0.1" to true,
+            "172.15.255.255" to true,
+            "172.32.0.1" to true,
+            "192.0.0.9" to true,     // PCP Anycast (RFC 7723, Globally Reachable: True)
+            "192.0.0.10" to true,    // TURN Anycast (RFC 8155, Globally Reachable: True)
+            "192.31.196.1" to true,  // AS112-v4 (RFC 7535, Globally Reachable: True)
+            "192.52.193.1" to true,  // AMT (RFC 7450, Globally Reachable: True)
+            "192.88.99.1" to true,   // Returned unicast after RFC 7526 deprecation (except .2)
+            "192.175.48.1" to true,  // Direct Delegation AS112 (RFC 7534, Globally Reachable: True)
+            "198.17.255.255" to true,
+            "198.20.0.1" to true,
+            "223.255.255.254" to true,
+            // Non-globally-reachable / private / reserved IPv4 addresses
+            "0.0.0.0" to false,
+            "0.0.0.1" to false,
+            "10.0.0.1" to false,
+            "100.64.0.1" to false,
+            "100.127.255.254" to false,
+            "127.0.0.1" to false,
+            "169.254.169.254" to false,
+            "172.16.0.1" to false,
+            "172.31.255.254" to false,
+            "192.0.0.1" to false,    // RFC 7335 Service Continuity
+            "192.0.0.8" to false,    // RFC 7600 IPv4 dummy
+            "192.0.0.170" to false,  // RFC 8880 NAT64/DNS64 discovery
+            "192.0.0.171" to false,
+            "192.0.2.1" to false,    // TEST-NET-1
+            "192.88.99.2" to false,  // RFC 6751 6a44-relay anycast (Globally Reachable: False)
+            "192.168.1.1" to false,
+            "198.18.0.1" to false,   // Benchmarking
+            "198.19.255.254" to false,
+            "198.51.100.1" to false, // TEST-NET-2
+            "203.0.113.1" to false,  // TEST-NET-3
+            "224.0.0.1" to false,    // Multicast
+            "240.0.0.1" to false,    // Reserved
+            "255.255.255.255" to false
+        )
+        for ((ip, expected) in ipv4Cases) {
+            assertEquals("IPv4 $ip", expected, ImageUrlValidator.isPublicHostAddress(InetAddress.getByName(ip)))
+        }
+
+        val ipv6Cases: List<Pair<String, Boolean>> = listOf(
+            // Legitimate globally reachable IPv6 addresses
+            "2606:2800:220:1:248:1893:25c8:1946" to true,
+            "2001:4860:4860::8888" to true,
+            "2606:4700:4700::1111" to true,
+            "2001:1::1" to true,     // PCP Anycast (RFC 7723)
+            "2001:1::2" to true,     // TURN Anycast (RFC 8155)
+            "2001:1::3" to true,     // DNS-SD Anycast (RFC 9665)
+            "2001:3::1" to true,     // AMT (RFC 7450)
+            "2001:4:112::1" to true, // AS112-v6 (RFC 7535)
+            "2001:20::1" to true,    // ORCHIDv2 (RFC 7343)
+            "2001:30::1" to true,    // Drone Remote ID DETs (RFC 9374)
+            "3fff:1000::1" to true,  // Global unicast outside 3fff::/20
+            "64:ff9b::93.184.216.34" to true, // Well-Known NAT64 with public IPv4 (RFC 6052)
+            // Non-globally-reachable / special-purpose / transition / unallocated IPv6 addresses
+            "::" to false,
+            "::1" to false,
+            "::127.0.0.1" to false,
+            "::93.184.216.34" to false,        // Deprecated IPv4-compatible outside 2000::/3
+            "::ffff:127.0.0.1" to false,
+            "::ffff:10.0.0.1" to false,
+            "::ffff:100.64.0.1" to false,
+            "64:ff9b::127.0.0.1" to false,
+            "64:ff9b::10.0.0.1" to false,
+            "64:ff9b::192.0.2.1" to false,
+            "64:ff9b:1::1" to false,           // Local-Use NAT64 (RFC 8215)
+            "100::1" to false,                 // Discard-Only (RFC 6666)
+            "100:0:0:1::1" to false,           // Dummy IPv6 Prefix (RFC 9780)
+            "5f00::1" to false,                // Segment Routing SRv6 SIDs (RFC 9602)
+            "2001::1" to false,                // Teredo (RFC 4380)
+            "2001:1::4" to false,              // Unassigned in 2001::/23
+            "2001:2::1" to false,              // Benchmarking (RFC 5180)
+            "2001:10::1" to false,             // Deprecated ORCHID (RFC 4843)
+            "2001:100::1" to false,            // Unassigned in 2001::/23
+            "2001:db8::1" to false,            // Documentation (RFC 3849)
+            "2002:7f00:0001::1" to false,      // 6to4 embedding loopback (RFC 3056)
+            "2002:5db8:d822::1" to false,      // 6to4 transition (Globally Reachable: N/A)
+            "3fff::1" to false,                // Documentation (RFC 9637)
+            "3fff:0fff::1" to false,           // End of 3fff::/20
+            "fc00::1" to false,                // Unique-Local (RFC 4193)
+            "fd00::1" to false,                // Unique-Local (RFC 4193)
+            "fe80::1" to false,                // Link-Local (RFC 4291)
+            "fec0::1" to false,                // Deprecated Site-Local
+            "ff02::1" to false,                // Multicast
+            "4000::1" to false                 // Unallocated outside 2000::/3
+        )
+        for ((ip, expected) in ipv6Cases) {
+            assertEquals("IPv6 $ip", expected, ImageUrlValidator.isPublicHostAddress(InetAddress.getByName(ip)))
+        }
+
+        // Exercise raw 16-byte IPv4-mapped IPv6 arrays directly (OpenJDK's InetAddress unwraps ::ffff:0:0/96 to 4-byte Inet4Address)
+        fun rawV4MappedBytes(a: Int, b: Int, c: Int, d: Int): ByteArray =
+            byteArrayOf(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xFF.toByte(), 0xFF.toByte(), a.toByte(), b.toByte(), c.toByte(), d.toByte())
+        for ((octets, expected) in listOf(
+            intArrayOf(127, 0, 0, 1) to false,
+            intArrayOf(10, 0, 0, 1) to false,
+            intArrayOf(192, 0, 0, 1) to false,
+            intArrayOf(192, 88, 99, 2) to false,
+            intArrayOf(192, 0, 0, 9) to true,
+            intArrayOf(93, 184, 216, 34) to true
+        )) {
+            val raw = rawV4MappedBytes(octets[0], octets[1], octets[2], octets[3])
+            assertEquals("16-byte ::ffff:${octets.joinToString(".")}", expected, ImageUrlValidator.isPublicIpv6Bytes(raw))
+            assertEquals("InetAddress ::ffff:${octets.joinToString(".")}", expected, ImageUrlValidator.isPublicHostAddress(InetAddress.getByAddress(raw)))
+        }
     }
 }

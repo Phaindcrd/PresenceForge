@@ -146,7 +146,7 @@ jobs:
           retention-days: 7
 
       - name: Verify release configuration
-        run: gradle testReleaseUnitTest lintRelease licenseeAndroidRelease --no-daemon
+        run: gradle testReleaseUnitTest lintRelease licenseeAndroidRelease assembleRelease --no-daemon
 
       - name: Build debug APK
         run: gradle assembleDebug --no-daemon

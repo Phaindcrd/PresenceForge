@@ -2,6 +2,27 @@ name: PresenceForge CI
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'app/**'
+      - 'engine/**'
+      - 'discord_sdk/**'
+      - 'gradle/**'
+      - '*.gradle.kts'
+      - 'gradle.properties'
+      - '.gitignore'
+      - 'README.md'
+      - '.github/workflows/build-apk.yml'
+      - 'CHANGELOG.md'
+      - 'CODE_OF_CONDUCT.md'
+      - 'CONTRIBUTING.md'
+      - 'LICENSE'
+      - 'PRIVACY.md'
+      - 'SECURITY.md'
+      - 'SUPPORT.md'
+      - 'THIRD_PARTY_LICENSES.md'
   push:
     branches:
       - main

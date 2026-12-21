@@ -139,6 +139,8 @@ data class RestoreOutcome(
     val presetsRestored: Int,
     val presetsSkippedDuplicates: Int,
     val rulesRestored: Int,
+    val rulesSkippedInvalidPreset: Int = 0,
+    val automationRefsDropped: Int = 0,
     val questsRestored: Int,
     val orbsRestored: Int,
     val wishlistRestored: Int,
@@ -146,9 +148,29 @@ data class RestoreOutcome(
 ) {
     fun formatSummary(): String {
         val dupNote = if (presetsSkippedDuplicates > 0) " ($presetsSkippedDuplicates duplicate preset(s) skipped)" else ""
+        val skippedRuleNote = if (rulesSkippedInvalidPreset > 0) " ($rulesSkippedInvalidPreset rule(s) skipped: unmapped preset)" else ""
+        val droppedAutoNote = if (automationRefsDropped > 0) ", $automationRefsDropped unmapped automation preset ref(s) cleared" else ""
         val settingsNote = if (settingsRestored) ", UI settings applied" else ""
-        return "Restored (${strategy.name}): $presetsRestored preset(s)$dupNote, $rulesRestored rule(s), $questsRestored quest(s), $orbsRestored orbs, $wishlistRestored wishlist$settingsNote."
+        return "Restored (${strategy.name}): $presetsRestored preset(s)$dupNote, $rulesRestored rule(s)$skippedRuleNote, $questsRestored quest(s), $orbsRestored orbs, $wishlistRestored wishlist$settingsNote$droppedAutoNote."
     }
+}
+
+internal interface BackupRestoreStorage {
+    suspend fun <T> runInTransaction(block: suspend () -> T): T
+    suspend fun clearAllTables()
+    suspend fun getAllPresets(): List<PresetEntity>
+    suspend fun upsertPreset(entity: PresetEntity): Long
+    suspend fun getAllRules(): List<AutomationRuleEntity>
+    suspend fun upsertRule(entity: AutomationRuleEntity): Long
+    suspend fun getAllQuests(): List<QuestEntity>
+    suspend fun upsertQuest(entity: QuestEntity): Long
+    suspend fun getAllOrbs(): List<OrbsEntryEntity>
+    suspend fun insertOrbs(entity: OrbsEntryEntity): Long
+    suspend fun getAllWishlist(): List<WishlistItemEntity>
+    suspend fun upsertWishlist(entity: WishlistItemEntity): Long
+    suspend fun getCurrentAutomationPrefs(): PersistedAutomationPrefs
+    suspend fun applySafeSettings(settings: BackupAppSettings)
+    suspend fun setAutomationPrefs(auto: PersistedAutomationPrefs)
 }
 
 @Singleton
@@ -162,6 +184,43 @@ class FullBackupManager @Inject constructor(
     private val appPreferences: AppPreferences,
     private val json: Json
 ) {
+    private val roomStorage = object : BackupRestoreStorage {
+        override suspend fun <T> runInTransaction(block: suspend () -> T): T = database.withTransaction(block)
+        override suspend fun clearAllTables() {
+            ruleDao.deleteAll()
+            presetDao.deleteAll()
+            questDao.deleteAll()
+            orbsDao.deleteAll()
+            wishlistDao.deleteAll()
+        }
+        override suspend fun getAllPresets(): List<PresetEntity> = presetDao.observeAll().first()
+        override suspend fun upsertPreset(entity: PresetEntity): Long = presetDao.upsert(entity)
+        override suspend fun getAllRules(): List<AutomationRuleEntity> = ruleDao.observeAll().first()
+        override suspend fun upsertRule(entity: AutomationRuleEntity): Long = ruleDao.upsert(entity)
+        override suspend fun getAllQuests(): List<QuestEntity> = questDao.observeAll().first()
+        override suspend fun upsertQuest(entity: QuestEntity): Long = questDao.upsert(entity)
+        override suspend fun getAllOrbs(): List<OrbsEntryEntity> = orbsDao.observeAll().first()
+        override suspend fun insertOrbs(entity: OrbsEntryEntity): Long = orbsDao.insert(entity)
+        override suspend fun getAllWishlist(): List<WishlistItemEntity> = wishlistDao.observeAll().first()
+        override suspend fun upsertWishlist(entity: WishlistItemEntity): Long = wishlistDao.upsert(entity)
+        override suspend fun getCurrentAutomationPrefs(): PersistedAutomationPrefs = appPreferences.prefs.first().automation
+        override suspend fun applySafeSettings(settings: BackupAppSettings) {
+            appPreferences.applySafeRestoredSettings(
+                themeModeKey = settings.themeModeKey,
+                colorThemeKey = settings.colorThemeKey,
+                fontFamilyKey = settings.fontFamilyKey,
+                languageTag = settings.languageTag,
+                refreshRateHz = settings.refreshRateHz,
+                customization = CustomizationPrefs(
+                    globalUiScalePct = settings.globalUiScalePct,
+                    globalCornerRadiusDp = settings.globalCornerRadiusDp,
+                    previewTextStyleKey = settings.previewTextStyleKey
+                )
+            )
+        }
+        override suspend fun setAutomationPrefs(auto: PersistedAutomationPrefs) = appPreferences.setAutomationPrefs(auto)
+    }
+
     suspend fun exportAll(): String {
         val prefs = appPreferences.prefs.first()
         val presets = presetDao.observeAll().first().map { entity ->
@@ -224,188 +283,7 @@ class FullBackupManager @Inject constructor(
     suspend fun restoreValidated(
         validated: ValidatedBackup,
         strategy: RestoreConflictStrategy
-    ): Result<RestoreOutcome> = runCatching {
-        val p = validated.payload
-        val now = System.currentTimeMillis()
-        var presetsRestored = 0
-        var presetsSkipped = 0
-        var rulesRestored = 0
-        var questsRestored = 0
-        var orbsRestored = 0
-        var wishlistRestored = 0
-        val presetIdMap = mutableMapOf<Long, Long>()
-
-        database.withTransaction {
-            if (strategy == RestoreConflictStrategy.REPLACE) {
-                ruleDao.deleteAll()
-                presetDao.deleteAll()
-                questDao.deleteAll()
-                orbsDao.deleteAll()
-                wishlistDao.deleteAll()
-            }
-
-            val existingPresets = if (strategy == RestoreConflictStrategy.MERGE) {
-                presetDao.observeAll().first()
-            } else {
-                emptyList()
-            }
-            val usedTitles = existingPresets.map { it.title }.toMutableList()
-
-            p.presets.forEach { bp ->
-                if (strategy == RestoreConflictStrategy.MERGE) {
-                    val exactDup = existingPresets.firstOrNull {
-                        it.title.equals(bp.title, ignoreCase = true) && it.activityJson == bp.activityJson
-                    }
-                    if (exactDup != null) {
-                        if (bp.exportId > 0L) presetIdMap[bp.exportId] = exactDup.id
-                        presetsSkipped++
-                        return@forEach
-                    }
-                }
-                val uniqueTitle = if (strategy == RestoreConflictStrategy.MERGE) {
-                    PresetTransfer.deduplicateTitle(bp.title, usedTitles).also { usedTitles += it }
-                } else {
-                    bp.title
-                }
-                val newId = presetDao.upsert(
-                    PresetEntity(
-                        title = uniqueTitle,
-                        folder = bp.folder,
-                        tagsJson = bp.tagsJson,
-                        activityJson = bp.activityJson,
-                        favorite = bp.favorite,
-                        createdAt = now,
-                        updatedAt = now
-                    )
-                )
-                if (bp.exportId > 0L) presetIdMap[bp.exportId] = newId
-                presetsRestored++
-            }
-
-            val existingRuleKeys = if (strategy == RestoreConflictStrategy.MERGE) {
-                ruleDao.observeAll().first().map {
-                    "${it.title.lowercase(Locale.ROOT)}|${it.triggerType}|${it.triggerParam}|${it.presetId}"
-                }.toMutableSet()
-            } else {
-                mutableSetOf()
-            }
-
-            p.rules.forEach { br ->
-                val mappedPresetId = presetIdMap[br.presetId] ?: br.presetId
-                val sig = "${br.title.lowercase(Locale.ROOT)}|${br.triggerType}|${br.triggerParam}|$mappedPresetId"
-                if (strategy == RestoreConflictStrategy.MERGE && !existingRuleKeys.add(sig)) {
-                    return@forEach
-                }
-                ruleDao.upsert(
-                    AutomationRuleEntity(
-                        title = br.title,
-                        triggerType = br.triggerType,
-                        triggerParam = br.triggerParam,
-                        presetId = mappedPresetId,
-                        priority = br.priority,
-                        enabled = br.enabled
-                    )
-                )
-                rulesRestored++
-            }
-
-            val existingQuestKeys = if (strategy == RestoreConflictStrategy.MERGE) {
-                questDao.observeAll().first().map { "${it.title.lowercase(Locale.ROOT)}|${it.startAt}" }.toMutableSet()
-            } else {
-                mutableSetOf()
-            }
-            p.quests.forEach { bq ->
-                val sig = "${bq.title.lowercase(Locale.ROOT)}|${bq.startAt}"
-                if (strategy == RestoreConflictStrategy.MERGE && !existingQuestKeys.add(sig)) return@forEach
-                questDao.upsert(
-                    QuestEntity(
-                        title = bq.title,
-                        game = bq.game,
-                        type = bq.type,
-                        requiredMin = bq.requiredMin,
-                        loggedSec = bq.loggedSec,
-                        reward = bq.reward,
-                        rewardOrbs = bq.rewardOrbs,
-                        startAt = bq.startAt,
-                        expireAt = bq.expireAt,
-                        status = bq.status,
-                        notes = bq.notes
-                    )
-                )
-                questsRestored++
-            }
-
-            val existingOrbsKeys = if (strategy == RestoreConflictStrategy.MERGE) {
-                orbsDao.observeAll().first().map { "${it.note}|${it.deltaOrbs}|${it.createdAt}" }.toMutableSet()
-            } else {
-                mutableSetOf()
-            }
-            p.orbs.forEach { bo ->
-                val sig = "${bo.note}|${bo.deltaOrbs}|${bo.createdAt}"
-                if (strategy == RestoreConflictStrategy.MERGE && !existingOrbsKeys.add(sig)) return@forEach
-                orbsDao.insert(OrbsEntryEntity(note = bo.note, deltaOrbs = bo.deltaOrbs, createdAt = bo.createdAt))
-                orbsRestored++
-            }
-
-            val existingWishKeys = if (strategy == RestoreConflictStrategy.MERGE) {
-                wishlistDao.observeAll().first().map { "${it.name.lowercase(Locale.ROOT)}|${it.costOrbs}" }.toMutableSet()
-            } else {
-                mutableSetOf()
-            }
-            p.wishlist.forEach { bw ->
-                val sig = "${bw.name.lowercase(Locale.ROOT)}|${bw.costOrbs}"
-                if (strategy == RestoreConflictStrategy.MERGE && !existingWishKeys.add(sig)) return@forEach
-                wishlistDao.upsert(WishlistItemEntity(name = bw.name, costOrbs = bw.costOrbs))
-                wishlistRestored++
-            }
-        }
-
-        // Apply safe non-sensitive UI & automation config only after Room transaction commits
-        var settingsRestored = false
-        p.settings?.let { st ->
-            appPreferences.applySafeRestoredSettings(
-                themeModeKey = st.themeModeKey,
-                colorThemeKey = st.colorThemeKey,
-                fontFamilyKey = st.fontFamilyKey,
-                languageTag = st.languageTag,
-                refreshRateHz = st.refreshRateHz,
-                customization = CustomizationPrefs(
-                    globalUiScalePct = st.globalUiScalePct,
-                    globalCornerRadiusDp = st.globalCornerRadiusDp,
-                    previewTextStyleKey = st.previewTextStyleKey
-                )
-            )
-            st.automation?.let { auto ->
-                val currentEnabled = appPreferences.prefs.first().automation.enabled
-                val mappedRotation = auto.rotationPresetIds.mapNotNull { id -> presetIdMap[id] ?: id.takeIf { it > 0L } }.distinct()
-                val mappedFallback = if (auto.fallbackPresetId > 0L) presetIdMap[auto.fallbackPresetId] ?: auto.fallbackPresetId else 0L
-                appPreferences.setAutomationPrefs(
-                    PersistedAutomationPrefs(
-                        // Never silently turn automation ON during restore; preserve current master switch state
-                        enabled = currentEnabled,
-                        nowPlayingEnabled = auto.nowPlayingEnabled,
-                        nowPlayingDefaultImage = stripLocalPath(auto.nowPlayingDefaultImage),
-                        rotationPresetIds = mappedRotation,
-                        rotationIntervalSec = auto.rotationIntervalSec.coerceIn(20L, 600L),
-                        fallbackPolicyKey = auto.fallbackPolicyKey,
-                        fallbackPresetId = mappedFallback
-                    )
-                )
-            }
-            settingsRestored = true
-        }
-
-        RestoreOutcome(
-            strategy = strategy,
-            presetsRestored = presetsRestored,
-            presetsSkippedDuplicates = presetsSkipped,
-            rulesRestored = rulesRestored,
-            questsRestored = questsRestored,
-            orbsRestored = orbsRestored,
-            wishlistRestored = wishlistRestored,
-            settingsRestored = settingsRestored
-        )
-    }
+    ): Result<RestoreOutcome> = restoreValidatedWithStorage(validated, strategy, roomStorage)
 
     suspend fun restoreAll(rawJson: String): Result<String> {
         val validated = parseAndValidate(rawJson).getOrElse { return Result.failure(it) }
@@ -470,13 +348,20 @@ class FullBackupManager @Inject constructor(
             val notes = mutableListOf<String>()
             var strippedLocalPaths = 0
 
+            val seenExportIds = HashSet<Long>()
             val cleanPresets = decoded.presets.mapIndexed { idx, bp ->
                 val act = runCatching { json.decodeFromString<ActivityModel>(bp.activityJson) }
                     .getOrElse { throw IllegalArgumentException("Preset #${idx + 1} (${bp.title}) has invalid activity data.") }
                 val cleanAct = sanitizeActivityForTransfer(act)
                 if (cleanAct != act) strippedLocalPaths++
+                val safeExportId = bp.exportId.coerceAtLeast(0L)
+                if (safeExportId > 0L) {
+                    require(seenExportIds.add(safeExportId)) {
+                        "Backup contains duplicate preset exportId: $safeExportId."
+                    }
+                }
                 bp.copy(
-                    exportId = bp.exportId.coerceAtLeast(0L),
+                    exportId = safeExportId,
                     title = PresetTransfer.normalizeTitle(bp.title, fallback = "Restored Preset ${idx + 1}"),
                     folder = PresetTransfer.normalizeFolder(bp.folder),
                     tagsJson = sanitizeTagsJson(json, bp.tagsJson),
@@ -487,23 +372,33 @@ class FullBackupManager @Inject constructor(
                 notes += "$strippedLocalPaths preset(s) had local device image paths removed for portability."
             }
 
+            val exportedPresetIds = cleanPresets.mapNotNull { it.exportId.takeIf { id -> id > 0L } }.toSet()
+
             var skippedInvalidRules = 0
+            var unmappableRuleRefs = 0
             val cleanRules = decoded.rules.mapNotNull { br ->
                 val validType = runCatching { TriggerType.valueOf(br.triggerType) }.getOrNull()
                 if (validType == null) {
                     skippedInvalidRules++
                     return@mapNotNull null
                 }
+                val safePresetId = br.presetId.coerceAtLeast(0L)
+                if (safePresetId == 0L || safePresetId !in exportedPresetIds) {
+                    unmappableRuleRefs++
+                }
                 br.copy(
                     title = PresetTransfer.normalizeTitle(br.title, fallback = "Restored Rule"),
                     triggerType = validType.name,
                     triggerParam = br.triggerParam.trim().take(128),
-                    presetId = br.presetId.coerceAtLeast(0L),
+                    presetId = safePresetId,
                     priority = br.priority.coerceIn(-100, 1000)
                 )
             }
             if (skippedInvalidRules > 0) {
                 notes += "$skippedInvalidRules rule(s) with unsupported trigger types were skipped."
+            }
+            if (unmappableRuleRefs > 0) {
+                notes += "$unmappableRuleRefs rule(s) reference missing or unmappable preset IDs and will be skipped on restore."
             }
 
             val cleanQuests = decoded.quests.map { bq ->
@@ -541,14 +436,25 @@ class FullBackupManager @Inject constructor(
                 }
 
             val cleanSettings = decoded.settings?.let { st ->
-                st.copy(
-                    automation = st.automation?.copy(
-                        nowPlayingDefaultImage = stripLocalPath(st.automation.nowPlayingDefaultImage),
-                        rotationIntervalSec = st.automation.rotationIntervalSec.coerceIn(20L, 600L),
-                        rotationPresetIds = st.automation.rotationPresetIds.filter { it > 0L }.distinct().take(50),
-                        fallbackPresetId = st.automation.fallbackPresetId.coerceAtLeast(0L)
+                val cleanedAuto = st.automation?.let { auto ->
+                    val cleanedRot = auto.rotationPresetIds.filter { it > 0L }.distinct().take(50)
+                    val unmappableRot = cleanedRot.count { it !in exportedPresetIds }
+                    if (unmappableRot > 0) {
+                        notes += "$unmappableRot rotation preset reference(s) cannot be mapped and will be dropped."
+                    }
+                    val safeFallbackId = auto.fallbackPresetId.coerceAtLeast(0L)
+                    if (safeFallbackId > 0L && safeFallbackId !in exportedPresetIds) {
+                        notes += "Fallback preset reference cannot be mapped and will be reset to Keep Current."
+                    }
+                    auto.copy(
+                        nowPlayingDefaultImage = stripLocalPath(auto.nowPlayingDefaultImage),
+                        rotationIntervalSec = auto.rotationIntervalSec.coerceIn(20L, 600L),
+                        rotationPresetIds = cleanedRot,
+                        fallbackPolicyKey = FallbackPolicy.fromKey(auto.fallbackPolicyKey).name,
+                        fallbackPresetId = safeFallbackId
                     )
-                )
+                }
+                st.copy(automation = cleanedAuto)
             }
 
             val totalDataItems = cleanPresets.size + cleanRules.size + cleanQuests.size + cleanOrbs.size + cleanWishlist.size
@@ -577,6 +483,229 @@ class FullBackupManager @Inject constructor(
                 notes = notes
             )
             ValidatedBackup(sanitizedPayload, summary)
+        }
+
+        internal suspend fun restoreValidatedWithStorage(
+            validated: ValidatedBackup,
+            strategy: RestoreConflictStrategy,
+            storage: BackupRestoreStorage,
+            nowMs: Long = System.currentTimeMillis()
+        ): Result<RestoreOutcome> = runCatching {
+            val p = validated.payload
+            var presetsRestored = 0
+            var presetsSkipped = 0
+            var rulesRestored = 0
+            var rulesSkippedInvalidPreset = 0
+            var automationRefsDropped = 0
+            var questsRestored = 0
+            var orbsRestored = 0
+            var wishlistRestored = 0
+            val presetIdMap = mutableMapOf<Long, Long>()
+            val validTargetPresetIds = mutableSetOf<Long>()
+
+            storage.runInTransaction {
+                if (strategy == RestoreConflictStrategy.REPLACE) {
+                    storage.clearAllTables()
+                }
+
+                val existingPresets = if (strategy == RestoreConflictStrategy.MERGE) {
+                    storage.getAllPresets()
+                } else {
+                    emptyList()
+                }
+                existingPresets.forEach { validTargetPresetIds += it.id }
+                val usedTitles = existingPresets.map { it.title }.toMutableList()
+
+                p.presets.forEach { bp ->
+                    if (strategy == RestoreConflictStrategy.MERGE) {
+                        val exactDup = existingPresets.firstOrNull {
+                            it.title.equals(bp.title, ignoreCase = true) && it.activityJson == bp.activityJson
+                        }
+                        if (exactDup != null) {
+                            if (bp.exportId > 0L) presetIdMap[bp.exportId] = exactDup.id
+                            presetsSkipped++
+                            return@forEach
+                        }
+                    }
+                    val uniqueTitle = PresetTransfer.deduplicateTitle(bp.title, usedTitles).also { usedTitles += it }
+                    val newId = storage.upsertPreset(
+                        PresetEntity(
+                            title = uniqueTitle,
+                            folder = bp.folder,
+                            tagsJson = bp.tagsJson,
+                            activityJson = bp.activityJson,
+                            favorite = bp.favorite,
+                            createdAt = nowMs,
+                            updatedAt = nowMs
+                        )
+                    )
+                    validTargetPresetIds += newId
+                    if (bp.exportId > 0L) presetIdMap[bp.exportId] = newId
+                    presetsRestored++
+                }
+
+                val existingRuleKeys = if (strategy == RestoreConflictStrategy.MERGE) {
+                    storage.getAllRules().map {
+                        "${it.title.lowercase(Locale.ROOT)}|${it.triggerType}|${it.triggerParam}|${it.presetId}"
+                    }.toMutableSet()
+                } else {
+                    mutableSetOf()
+                }
+
+                p.rules.forEach { br ->
+                    // Never fall back to raw source device preset IDs; every restored rule MUST target a verified mapped preset ID.
+                    val mappedPresetId = presetIdMap[br.presetId]?.takeIf { it in validTargetPresetIds }
+                    if (mappedPresetId == null) {
+                        rulesSkippedInvalidPreset++
+                        return@forEach
+                    }
+                    val sig = "${br.title.lowercase(Locale.ROOT)}|${br.triggerType}|${br.triggerParam}|$mappedPresetId"
+                    if (strategy == RestoreConflictStrategy.MERGE && !existingRuleKeys.add(sig)) {
+                        return@forEach
+                    }
+                    storage.upsertRule(
+                        AutomationRuleEntity(
+                            title = br.title,
+                            triggerType = br.triggerType,
+                            triggerParam = br.triggerParam,
+                            presetId = mappedPresetId,
+                            priority = br.priority,
+                            enabled = br.enabled
+                        )
+                    )
+                    rulesRestored++
+                }
+
+                val existingQuestKeys = if (strategy == RestoreConflictStrategy.MERGE) {
+                    storage.getAllQuests().map { "${it.title.lowercase(Locale.ROOT)}|${it.startAt}" }.toMutableSet()
+                } else {
+                    mutableSetOf()
+                }
+                p.quests.forEach { bq ->
+                    val sig = "${bq.title.lowercase(Locale.ROOT)}|${bq.startAt}"
+                    if (strategy == RestoreConflictStrategy.MERGE && !existingQuestKeys.add(sig)) return@forEach
+                    storage.upsertQuest(
+                        QuestEntity(
+                            title = bq.title,
+                            game = bq.game,
+                            type = bq.type,
+                            requiredMin = bq.requiredMin,
+                            loggedSec = bq.loggedSec,
+                            reward = bq.reward,
+                            rewardOrbs = bq.rewardOrbs,
+                            startAt = bq.startAt,
+                            expireAt = bq.expireAt,
+                            status = bq.status,
+                            notes = bq.notes
+                        )
+                    )
+                    questsRestored++
+                }
+
+                val existingOrbsKeys = if (strategy == RestoreConflictStrategy.MERGE) {
+                    storage.getAllOrbs().map { "${it.note}|${it.deltaOrbs}|${it.createdAt}" }.toMutableSet()
+                } else {
+                    mutableSetOf()
+                }
+                p.orbs.forEach { bo ->
+                    val sig = "${bo.note}|${bo.deltaOrbs}|${bo.createdAt}"
+                    if (strategy == RestoreConflictStrategy.MERGE && !existingOrbsKeys.add(sig)) return@forEach
+                    storage.insertOrbs(OrbsEntryEntity(note = bo.note, deltaOrbs = bo.deltaOrbs, createdAt = bo.createdAt))
+                    orbsRestored++
+                }
+
+                val existingWishKeys = if (strategy == RestoreConflictStrategy.MERGE) {
+                    storage.getAllWishlist().map { "${it.name.lowercase(Locale.ROOT)}|${it.costOrbs}" }.toMutableSet()
+                } else {
+                    mutableSetOf()
+                }
+                p.wishlist.forEach { bw ->
+                    val sig = "${bw.name.lowercase(Locale.ROOT)}|${bw.costOrbs}"
+                    if (strategy == RestoreConflictStrategy.MERGE && !existingWishKeys.add(sig)) return@forEach
+                    storage.upsertWishlist(WishlistItemEntity(name = bw.name, costOrbs = bw.costOrbs))
+                    wishlistRestored++
+                }
+            }
+
+            // Apply safe non-sensitive UI & automation config only after Room transaction commits
+            var settingsRestored = false
+            val currentAuto = storage.getCurrentAutomationPrefs()
+            p.settings?.let { st ->
+                storage.applySafeSettings(st)
+                st.automation?.let { auto ->
+                    val distinctSrcRot = auto.rotationPresetIds.filter { it > 0L }.distinct()
+                    val mappedRotation = distinctSrcRot.mapNotNull { id ->
+                        presetIdMap[id]?.takeIf { it in validTargetPresetIds }
+                    }.distinct()
+                    automationRefsDropped += (distinctSrcRot.size - mappedRotation.size).coerceAtLeast(0)
+
+                    val mappedFallback = if (auto.fallbackPresetId > 0L) {
+                        presetIdMap[auto.fallbackPresetId]?.takeIf { it in validTargetPresetIds } ?: 0L
+                    } else {
+                        0L
+                    }
+                    val fallbackDropped = auto.fallbackPresetId > 0L && mappedFallback == 0L
+                    if (fallbackDropped) automationRefsDropped++
+
+                    val parsedPolicy = FallbackPolicy.fromKey(auto.fallbackPolicyKey)
+                    val effectivePolicy = if (fallbackDropped && parsedPolicy == FallbackPolicy.APPLY_DEFAULT_PRESET) {
+                        FallbackPolicy.KEEP_CURRENT
+                    } else {
+                        parsedPolicy
+                    }
+
+                    storage.setAutomationPrefs(
+                        PersistedAutomationPrefs(
+                            // Never silently turn automation ON during restore; preserve current master switch state
+                            enabled = currentAuto.enabled,
+                            nowPlayingEnabled = auto.nowPlayingEnabled,
+                            nowPlayingDefaultImage = stripLocalPath(auto.nowPlayingDefaultImage),
+                            rotationPresetIds = mappedRotation,
+                            rotationIntervalSec = auto.rotationIntervalSec.coerceIn(20L, 600L),
+                            fallbackPolicyKey = effectivePolicy.name,
+                            fallbackPresetId = mappedFallback
+                        )
+                    )
+                }
+                settingsRestored = true
+            }
+
+            // On REPLACE without bundled automation settings (e.g. V1 backup), purge stale preset ID refs from DataStore
+            if (strategy == RestoreConflictStrategy.REPLACE && p.settings?.automation == null) {
+                val filteredRot = currentAuto.rotationPresetIds.filter { it in validTargetPresetIds }
+                val validFallback = currentAuto.fallbackPresetId.takeIf { it in validTargetPresetIds } ?: 0L
+                val dropped = (currentAuto.rotationPresetIds.size - filteredRot.size) +
+                    (if (currentAuto.fallbackPresetId > 0L && validFallback == 0L) 1 else 0)
+                if (dropped > 0) {
+                    automationRefsDropped += dropped
+                    val currentPolicy = FallbackPolicy.fromKey(currentAuto.fallbackPolicyKey)
+                    val nextPolicy = if (validFallback == 0L && currentPolicy == FallbackPolicy.APPLY_DEFAULT_PRESET) {
+                        FallbackPolicy.KEEP_CURRENT
+                    } else {
+                        currentPolicy
+                    }
+                    storage.setAutomationPrefs(
+                        currentAuto.copy(
+                            rotationPresetIds = filteredRot,
+                            fallbackPresetId = validFallback,
+                            fallbackPolicyKey = nextPolicy.name
+                        )
+                    )
+                }
+            }
+
+            RestoreOutcome(
+                strategy = strategy,
+                presetsRestored = presetsRestored,
+                presetsSkippedDuplicates = presetsSkipped,
+                rulesRestored = rulesRestored,
+                rulesSkippedInvalidPreset = rulesSkippedInvalidPreset,
+                automationRefsDropped = automationRefsDropped,
+                questsRestored = questsRestored,
+                orbsRestored = orbsRestored,
+                wishlistRestored = wishlistRestored,
+                settingsRestored = settingsRestored
+            )
         }
     }
 }

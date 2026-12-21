@@ -149,6 +149,12 @@ class PresetManagerAndPreviewTest {
         assertTrue(ImageUrlValidator.isPublicHostAddress(InetAddress.getByName("93.184.216.34")))
         assertTrue(ImageUrlValidator.isPublicHostAddress(InetAddress.getByName("2606:2800:220:1:248:1893:25c8:1946")))
 
+        assertTrue(ImageUrlValidator.validateHttpsUrlSyntax("https://cdn.example.com/icon.png").isSuccess)
+        assertTrue(ImageUrlValidator.validateHttpsUrlSyntax("http://cdn.example.com/icon.png").isFailure)
+        assertTrue(ImageUrlValidator.validateHttpsUrlSyntax("https://user:pass@cdn.example.com/icon.png").isFailure)
+        assertTrue(ImageUrlValidator.validateHttpsUrlSyntax("https://cdn.example.com/a b.png").isFailure)
+        assertTrue(ImageUrlValidator.validateHttpsUrlSyntax("https:///icon.png").isFailure)
+
         val gh = GitHubRawHostAdapter.convertToRawUrl("https://github.com/user/repo/blob/main/dir/blob/icon.png")
         assertTrue(gh.isSuccess)
         assertEquals("https://raw.githubusercontent.com/user/repo/main/dir/blob/icon.png", gh.getOrThrow())

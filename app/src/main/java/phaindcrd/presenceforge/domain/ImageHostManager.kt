@@ -94,19 +94,36 @@ object ImageUrlValidator {
         return true
     }
 
-    suspend fun validate(rawUrl: String): UrlValidationOutcome = withContext(Dispatchers.IO) {
+    internal fun validateHttpsUrlSyntax(rawUrl: String): Result<URL> {
         val url = rawUrl.trim()
         if (!url.startsWith("https://", ignoreCase = true)) {
-            return@withContext UrlValidationOutcome(false, "URL must use https://")
+            return Result.failure(IllegalArgumentException("URL must use https://"))
+        }
+        if (url.any { it.isWhitespace() || it.isISOControl() }) {
+            return Result.failure(IllegalArgumentException("URL contains invalid characters"))
+        }
+        val parsed = runCatching { URL(url) }.getOrElse {
+            return Result.failure(IllegalArgumentException("Malformed URL"))
+        }
+        if (!parsed.protocol.equals("https", ignoreCase = true)) {
+            return Result.failure(IllegalArgumentException("URL must use https://"))
+        }
+        if (!parsed.userInfo.isNullOrEmpty()) {
+            return Result.failure(IllegalArgumentException("Credentials in image URL are not allowed"))
+        }
+        if (parsed.host.isNullOrBlank()) {
+            return Result.failure(IllegalArgumentException("Invalid URL host"))
+        }
+        return Result.success(parsed)
+    }
+
+    suspend fun validate(rawUrl: String): UrlValidationOutcome = withContext(Dispatchers.IO) {
+        val parsed = validateHttpsUrlSyntax(rawUrl).getOrElse { err ->
+            return@withContext UrlValidationOutcome(false, err.message ?: "Invalid URL")
         }
         var conn: HttpURLConnection? = null
         try {
-            val parsed = URL(url)
-            val host = parsed.host
-            if (host.isNullOrBlank()) {
-                return@withContext UrlValidationOutcome(false, "Invalid URL host")
-            }
-            val addrs = InetAddress.getAllByName(host)
+            val addrs = InetAddress.getAllByName(parsed.host)
             if (addrs.isEmpty() || addrs.any { !isPublicHostAddress(it) }) {
                 return@withContext UrlValidationOutcome(false, "Private or local network URLs are not allowed")
             }

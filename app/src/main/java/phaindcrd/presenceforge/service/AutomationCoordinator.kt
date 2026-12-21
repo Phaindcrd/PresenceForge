@@ -89,13 +89,24 @@ class AutomationCoordinator @Inject constructor(
 
     init {
         scope.launch {
-            runCatching { appPreferences.prefs.first().automation }.onSuccess { persisted ->
-                val restored = AutomationConfig.fromPersisted(persisted)
-                _config.value = restored
-                if (restored.enabled) {
-                    ensureLoopRunning()
+            appPreferences.prefs
+                .collect { userPrefs ->
+                    val restored = AutomationConfig.fromPersisted(userPrefs.automation)
+                    val prev = _config.value
+                    if (restored != prev) {
+                        _config.value = restored
+                        if (restored.enabled && loopJob?.isActive != true) {
+                            ensureLoopRunning()
+                        } else if (!restored.enabled && prev.enabled) {
+                            loopJob?.cancel()
+                            loopJob = null
+                            lastAppliedPayloadSig = null
+                            _manualOverride.value = ManualOverrideState()
+                            _decision.value = AutoEvaluationDecision(status = AutoEngineStatus.DISABLED, summary = "Automation disabled")
+                            _activeSummary.value = "Automation disabled"
+                        }
+                    }
                 }
-            }
         }
     }
 

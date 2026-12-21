@@ -1,10 +1,13 @@
 package phaindcrd.presenceforge
 
+import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import org.junit.Assert.*
 import org.junit.Before
 import org.junit.Test
+import phaindcrd.presenceforge.data.db.*
+import phaindcrd.presenceforge.data.prefs.PersistedAutomationPrefs
 import phaindcrd.presenceforge.domain.*
 import phaindcrd.presenceforge.engine.ActivityModel
 import phaindcrd.presenceforge.service.DiagnosticsLogger
@@ -160,5 +163,273 @@ class DiagnosticsAndBackupTest {
 
         val huge = "{\"schemaVersion\":2,\"presets\":[{\"title\":\"${"x".repeat(FullBackupManager.MAX_BACKUP_BYTES + 100)}\",\"activityJson\":\"{}\"}]}"
         assertTrue(FullBackupManager.parseAndValidate(json, huge).isFailure)
+
+        // Duplicate positive exportId must be rejected as inconsistent
+        val dupExportId = json.encodeToString(
+            FullBackupPayload(
+                schemaVersion = 2,
+                presets = listOf(
+                    BackupPreset(exportId = 7L, title = "A", activityJson = json.encodeToString(ActivityModel(name = "A"))),
+                    BackupPreset(exportId = 7L, title = "B", activityJson = json.encodeToString(ActivityModel(name = "B")))
+                )
+            )
+        )
+        assertTrue(FullBackupManager.parseAndValidate(json, dupExportId).isFailure)
+    }
+
+    private class FakeBackupRestoreStorage(
+        initialPresets: List<PresetEntity> = emptyList(),
+        initialRules: List<AutomationRuleEntity> = emptyList(),
+        initialAuto: PersistedAutomationPrefs = PersistedAutomationPrefs(),
+        private val failOnRuleUpsert: Boolean = false
+    ) : BackupRestoreStorage {
+        val presets = initialPresets.toMutableList()
+        val rules = initialRules.toMutableList()
+        val quests = mutableListOf<QuestEntity>()
+        val orbs = mutableListOf<OrbsEntryEntity>()
+        val wishlist = mutableListOf<WishlistItemEntity>()
+        var appliedSettings: BackupAppSettings? = null
+        var automationPrefs: PersistedAutomationPrefs = initialAuto
+        private var nextPresetId = (initialPresets.maxOfOrNull { it.id } ?: 0L) + 1L
+        private var nextRuleId = (initialRules.maxOfOrNull { it.id } ?: 0L) + 1L
+        private var nextOtherId = 1L
+
+        override suspend fun <T> runInTransaction(block: suspend () -> T): T {
+            val snapP = presets.toList()
+            val snapR = rules.toList()
+            val snapQ = quests.toList()
+            val snapO = orbs.toList()
+            val snapW = wishlist.toList()
+            val snapNextP = nextPresetId
+            val snapNextR = nextRuleId
+            return try {
+                block()
+            } catch (t: Throwable) {
+                presets.clear(); presets.addAll(snapP)
+                rules.clear(); rules.addAll(snapR)
+                quests.clear(); quests.addAll(snapQ)
+                orbs.clear(); orbs.addAll(snapO)
+                wishlist.clear(); wishlist.addAll(snapW)
+                nextPresetId = snapNextP
+                nextRuleId = snapNextR
+                throw t
+            }
+        }
+
+        override suspend fun clearAllTables() {
+            rules.clear(); presets.clear(); quests.clear(); orbs.clear(); wishlist.clear()
+        }
+
+        override suspend fun getAllPresets(): List<PresetEntity> = presets.toList()
+        override suspend fun upsertPreset(entity: PresetEntity): Long {
+            val id = if (entity.id > 0L) entity.id else nextPresetId++
+            presets += entity.copy(id = id)
+            return id
+        }
+
+        override suspend fun getAllRules(): List<AutomationRuleEntity> = rules.toList()
+        override suspend fun upsertRule(entity: AutomationRuleEntity): Long {
+            if (failOnRuleUpsert) error("Simulated DB write failure")
+            val id = if (entity.id > 0L) entity.id else nextRuleId++
+            rules += entity.copy(id = id)
+            return id
+        }
+
+        override suspend fun getAllQuests(): List<QuestEntity> = quests.toList()
+        override suspend fun upsertQuest(entity: QuestEntity): Long {
+            val id = nextOtherId++; quests += entity.copy(id = id); return id
+        }
+
+        override suspend fun getAllOrbs(): List<OrbsEntryEntity> = orbs.toList()
+        override suspend fun insertOrbs(entity: OrbsEntryEntity): Long {
+            val id = nextOtherId++; orbs += entity.copy(id = id); return id
+        }
+
+        override suspend fun getAllWishlist(): List<WishlistItemEntity> = wishlist.toList()
+        override suspend fun upsertWishlist(entity: WishlistItemEntity): Long {
+            val id = nextOtherId++; wishlist += entity.copy(id = id); return id
+        }
+
+        override suspend fun getCurrentAutomationPrefs(): PersistedAutomationPrefs = automationPrefs
+        override suspend fun applySafeSettings(settings: BackupAppSettings) { appliedSettings = settings }
+        override suspend fun setAutomationPrefs(auto: PersistedAutomationPrefs) { automationPrefs = auto }
+    }
+
+    @Test
+    fun mergeRestoreRemapsCollidingIdsAndDuplicatePresetsAndDropsUnmappedReferences() = runTest {
+        val dupActivityJson = json.encodeToString(ActivityModel(name = "Existing Chill", details = "Lo-fi"))
+        val existingPresets = listOf(
+            // Target device already has ID 10 occupied by an unrelated preset!
+            PresetEntity(
+                id = 10L,
+                title = "Target Local Only",
+                activityJson = json.encodeToString(ActivityModel(name = "Local")),
+                createdAt = 1L,
+                updatedAt = 1L
+            ),
+            // Target device already has an exact duplicate of backup preset exportId=20 under local ID 42
+            PresetEntity(
+                id = 42L,
+                title = "Chill",
+                activityJson = dupActivityJson,
+                createdAt = 1L,
+                updatedAt = 1L
+            )
+        )
+        val storage = FakeBackupRestoreStorage(
+            initialPresets = existingPresets,
+            initialAuto = PersistedAutomationPrefs(enabled = false)
+        )
+
+        val payload = FullBackupPayload(
+            schemaVersion = 2,
+            settings = BackupAppSettings(
+                automation = BackupAutomationConfig(
+                    nowPlayingEnabled = true,
+                    rotationPresetIds = listOf(10L, 20L, 999L),
+                    fallbackPolicyKey = FallbackPolicy.APPLY_DEFAULT_PRESET.name,
+                    fallbackPresetId = 999L // missing preset!
+                )
+            ),
+            presets = listOf(
+                BackupPreset(
+                    exportId = 10L, // collides with target's unrelated ID 10!
+                    title = "Coding",
+                    activityJson = json.encodeToString(ActivityModel(name = "Coding"))
+                ),
+                BackupPreset(
+                    exportId = 20L, // exact duplicate of target ID 42
+                    title = "Chill",
+                    activityJson = dupActivityJson
+                )
+            ),
+            rules = listOf(
+                BackupRule(title = "Code on Charge", triggerType = TriggerType.CHARGING.name, presetId = 10L, priority = 20),
+                BackupRule(title = "Chill Audio", triggerType = TriggerType.AUDIO_OUTPUT.name, presetId = 20L, priority = 10),
+                BackupRule(title = "Orphan Rule", triggerType = TriggerType.CHARGING.name, presetId = 999L, priority = 5)
+            )
+        )
+
+        val validated = FullBackupManager.parseAndValidate(json, json.encodeToString(payload)).getOrThrow()
+        assertTrue(validated.summary.notes.any { it.contains("missing or unmappable", ignoreCase = true) })
+        assertTrue(validated.summary.notes.any { it.contains("rotation preset", ignoreCase = true) })
+        assertTrue(validated.summary.notes.any { it.contains("Fallback preset", ignoreCase = true) })
+
+        val outcome = FullBackupManager.restoreValidatedWithStorage(validated, RestoreConflictStrategy.MERGE, storage).getOrThrow()
+        assertEquals(1, outcome.presetsRestored)
+        assertEquals(1, outcome.presetsSkippedDuplicates)
+        assertEquals(2, outcome.rulesRestored)
+        assertEquals(1, outcome.rulesSkippedInvalidPreset)
+        assertEquals(2, outcome.automationRefsDropped) // 999 in rotation + 999 in fallback
+
+        val restoredCodingId = storage.presets.first { it.title == "Coding" }.id
+        assertNotEquals(10L, restoredCodingId) // must NOT overwrite or collide with target ID 10
+
+        val codeRule = storage.rules.first { it.title == "Code on Charge" }
+        assertEquals(restoredCodingId, codeRule.presetId)
+
+        val chillRule = storage.rules.first { it.title == "Chill Audio" }
+        assertEquals(42L, chillRule.presetId) // remapped to existing duplicate target preset ID 42
+
+        assertFalse(storage.rules.any { it.title == "Orphan Rule" })
+        assertEquals(listOf(restoredCodingId, 42L), storage.automationPrefs.rotationPresetIds)
+        assertEquals(0L, storage.automationPrefs.fallbackPresetId)
+        assertEquals(FallbackPolicy.KEEP_CURRENT.name, storage.automationPrefs.fallbackPolicyKey)
+        assertFalse(storage.automationPrefs.enabled) // master automation switch preserved
+    }
+
+    @Test
+    fun replaceRestoreReplacesAllTablesRemapsRefsAndPurgesStaleV1Refs() = runTest {
+        val storage = FakeBackupRestoreStorage(
+            initialPresets = listOf(
+                PresetEntity(id = 5L, title = "Old", activityJson = json.encodeToString(ActivityModel(name = "Old")), createdAt = 1L, updatedAt = 1L)
+            ),
+            initialRules = listOf(
+                AutomationRuleEntity(id = 1L, title = "Old Rule", triggerType = TriggerType.CHARGING.name, triggerParam = "", presetId = 5L)
+            ),
+            initialAuto = PersistedAutomationPrefs(
+                enabled = true,
+                rotationPresetIds = listOf(5L),
+                fallbackPolicyKey = FallbackPolicy.APPLY_DEFAULT_PRESET.name,
+                fallbackPresetId = 5L
+            )
+        )
+
+        // V2 REPLACE with valid mapped refs
+        val v2Payload = FullBackupPayload(
+            schemaVersion = 2,
+            settings = BackupAppSettings(
+                automation = BackupAutomationConfig(
+                    rotationPresetIds = listOf(100L),
+                    fallbackPolicyKey = FallbackPolicy.APPLY_DEFAULT_PRESET.name,
+                    fallbackPresetId = 100L
+                )
+            ),
+            presets = listOf(
+                BackupPreset(exportId = 100L, title = "Fresh", activityJson = json.encodeToString(ActivityModel(name = "Fresh")))
+            ),
+            rules = listOf(
+                BackupRule(title = "Fresh Rule", triggerType = TriggerType.CHARGING.name, presetId = 100L)
+            )
+        )
+        val v2Valid = FullBackupManager.parseAndValidate(json, json.encodeToString(v2Payload)).getOrThrow()
+        val v2Outcome = FullBackupManager.restoreValidatedWithStorage(v2Valid, RestoreConflictStrategy.REPLACE, storage).getOrThrow()
+        assertEquals(1, storage.presets.size)
+        val freshId = storage.presets.single().id
+        assertEquals(1, v2Outcome.rulesRestored)
+        assertEquals(freshId, storage.rules.single().presetId)
+        assertEquals(listOf(freshId), storage.automationPrefs.rotationPresetIds)
+        assertEquals(freshId, storage.automationPrefs.fallbackPresetId)
+        assertEquals(FallbackPolicy.APPLY_DEFAULT_PRESET.name, storage.automationPrefs.fallbackPolicyKey)
+        assertTrue(storage.automationPrefs.enabled)
+
+        // V1 REPLACE (no exportId and no settings) must skip unmappable V1 rules AND clear stale automation refs in DataStore
+        val v1Json = """
+            {
+              "schemaVersion": 1,
+              "presets": [
+                {"title": "Legacy Only", "activityJson": "{\"name\":\"Legacy\"}"}
+              ],
+              "rules": [
+                {"title": "Unmappable V1 Rule", "triggerType": "CHARGING", "triggerParam": "", "presetId": $freshId}
+              ]
+            }
+        """.trimIndent()
+        val v1Valid = FullBackupManager.parseAndValidate(json, v1Json).getOrThrow()
+        assertTrue(v1Valid.summary.notes.any { it.contains("missing or unmappable", ignoreCase = true) })
+        val v1Outcome = FullBackupManager.restoreValidatedWithStorage(v1Valid, RestoreConflictStrategy.REPLACE, storage).getOrThrow()
+        assertEquals(1, v1Outcome.presetsRestored)
+        assertEquals(0, v1Outcome.rulesRestored)
+        assertEquals(1, v1Outcome.rulesSkippedInvalidPreset)
+        assertTrue(storage.rules.isEmpty())
+        assertTrue(storage.automationPrefs.rotationPresetIds.isEmpty())
+        assertEquals(0L, storage.automationPrefs.fallbackPresetId)
+        assertEquals(FallbackPolicy.KEEP_CURRENT.name, storage.automationPrefs.fallbackPolicyKey)
+    }
+
+    @Test
+    fun failedRestoreTransactionRollsBackWithoutLosingExistingDataOrMutatingSettings() = runTest {
+        val originalPreset = PresetEntity(
+            id = 3L,
+            title = "Keep Me",
+            activityJson = json.encodeToString(ActivityModel(name = "Keep")),
+            createdAt = 1L,
+            updatedAt = 1L
+        )
+        val storage = FakeBackupRestoreStorage(
+            initialPresets = listOf(originalPreset),
+            failOnRuleUpsert = true
+        )
+        val payload = FullBackupPayload(
+            schemaVersion = 2,
+            settings = BackupAppSettings(themeModeKey = "LIGHT"),
+            presets = listOf(BackupPreset(exportId = 1L, title = "New", activityJson = json.encodeToString(ActivityModel(name = "New")))),
+            rules = listOf(BackupRule(title = "Boom", triggerType = TriggerType.CHARGING.name, presetId = 1L))
+        )
+        val validated = FullBackupManager.parseAndValidate(json, json.encodeToString(payload)).getOrThrow()
+        val res = FullBackupManager.restoreValidatedWithStorage(validated, RestoreConflictStrategy.REPLACE, storage)
+        assertTrue(res.isFailure)
+        assertEquals(listOf(originalPreset), storage.presets)
+        assertNull(storage.appliedSettings)
     }
 }

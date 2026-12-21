@@ -192,4 +192,43 @@ class PresenceSessionControllerTest {
         advanceUntilIdle()
         assertEquals(1, engine.publishCount)
     }
+
+    @Test
+    fun syncIfNeededRepublishesWhenAppIdChanges() = runTest {
+        val engine = ControlledFakeEngine()
+        var currentAppId = validAppId
+        val controller = PresenceSessionController(
+            scope = this,
+            json = json,
+            engineProvider = { engine to true },
+            appIdProvider = { currentAppId },
+            isDiscordInstalled = { true }
+        )
+
+        controller.requestPublish(ActivityModel(name = "SwitchApp"))
+        advanceUntilIdle()
+        assertEquals(1, engine.publishCount)
+
+        currentAppId = 987654321098765432L
+        controller.syncIfNeeded()
+        advanceUntilIdle()
+        assertEquals(2, engine.publishCount)
+    }
+
+    @Test
+    fun requestClearFromDisabledStillEmitsDisabledStateCleanly() = runTest {
+        val engine = ControlledFakeEngine()
+        val controller = PresenceSessionController(
+            scope = this,
+            json = json,
+            engineProvider = { engine to true },
+            appIdProvider = { validAppId },
+            isDiscordInstalled = { true }
+        )
+
+        controller.requestClear()
+        advanceUntilIdle()
+        assertEquals(PresencePhase.DISABLED, controller.state.value.phase)
+        assertFalse(controller.state.value.requestedEnabled)
+    }
 }

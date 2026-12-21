@@ -40,4 +40,21 @@ class ActivityValidatorTest {
         assertFalse(res.isValid)
         assertEquals(2, res.errors.size)
     }
+
+    @Test fun rejectsWhitespaceOnlyMalformedUrlsPartyIdOverflowAndNegativeTimestamps() {
+        val ws = ActivityValidator.validate(ActivityModel(name = "Test", details = "   ", state = "Valid"))
+        assertFalse(ws.isValid)
+
+        val upperHttps = ActivityValidator.validate(ActivityModel(name = "Test", detailsUrl = "HTTPS://example.com/ok"))
+        assertTrue(upperHttps.isValid)
+
+        val malformedUrl = ActivityValidator.validate(ActivityModel(name = "Test", detailsUrl = "https://bad url.com"))
+        assertFalse(malformedUrl.isValid)
+
+        val negTs = ActivityValidator.validate(ActivityModel(name = "Test", startEpoch = -5L))
+        assertFalse(negTs.isValid)
+
+        val longParty = ActivityValidator.validate(ActivityModel(name = "Test", partyId = "p".repeat(129)))
+        assertFalse(longParty.isValid)
+    }
 }

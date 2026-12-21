@@ -85,4 +85,15 @@ class TemplateArtworkAndPayloadTest {
         assertFalse(builtInResult.warnings.any { it.contains("local preview only", ignoreCase = true) })
         assertFalse(builtInResult.warnings.any { it.contains("built-in template key", ignoreCase = true) })
     }
+
+    @Test
+    fun all42BuiltInTemplatesPassActivityValidatorWithoutErrors() {
+        BuiltInTemplates.all.forEach { tpl ->
+            val result = ActivityValidator.validate(tpl.activity)
+            assertTrue(
+                "Template '${tpl.id}' failed validation: ${result.errors.joinToString()}",
+                result.isValid
+            )
+        }
+    }
 }

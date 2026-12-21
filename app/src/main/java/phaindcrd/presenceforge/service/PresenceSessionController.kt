@@ -102,7 +102,16 @@ class PresenceSessionController(
         activeOpJob = scope.launch {
             val prev = _state.value
             if (prev.phase == PresencePhase.DISABLED && !prev.requestedEnabled) {
+                if (seq != opSeq.get()) return@launch
                 onPersistShowRp(false)
+                emitIfCurrent(
+                    seq,
+                    PresenceSessionState(
+                        requestedEnabled = false,
+                        phase = PresencePhase.DISABLED,
+                        isSimulatedMode = prev.isSimulatedMode
+                    )
+                )
                 return@launch
             }
             emitIfCurrent(
@@ -115,12 +124,23 @@ class PresenceSessionController(
                     retryAttempt = 0
                 )
             )
-            val (engine, useRealSdk) = runCatching { engineProvider() }.getOrElse {
-                emitIfCurrent(seq, PresenceSessionState(requestedEnabled = false, phase = PresencePhase.DISABLED))
+            val enginePair = try {
+                engineProvider()
+            } catch (ce: CancellationException) {
+                throw ce
+            } catch (_: Throwable) {
+                if (seq != opSeq.get()) return@launch
                 onPersistShowRp(false)
+                emitIfCurrent(seq, PresenceSessionState(requestedEnabled = false, phase = PresencePhase.DISABLED))
                 return@launch
             }
-            runCatching { engine.clear() }
+            val (engine, useRealSdk) = enginePair
+            try {
+                engine.clear()
+            } catch (ce: CancellationException) {
+                throw ce
+            } catch (_: Throwable) {
+            }
             if (seq != opSeq.get()) return@launch
             onPersistShowRp(false)
             emitIfCurrent(
@@ -142,8 +162,21 @@ class PresenceSessionController(
         val seq = opSeq.incrementAndGet()
 
         activeOpJob = scope.launch {
-            val (engine, useRealSdk) = engineProvider()
-            runCatching { engine.clear() }
+            val enginePair = try {
+                engineProvider()
+            } catch (ce: CancellationException) {
+                throw ce
+            } catch (_: Throwable) {
+                null
+            }
+            if (enginePair != null) {
+                try {
+                    enginePair.first.clear()
+                } catch (ce: CancellationException) {
+                    throw ce
+                } catch (_: Throwable) {
+                }
+            }
             if (seq != opSeq.get()) return@launch
             lastPublishedSignature = null
             emitIfCurrent(
@@ -156,20 +189,44 @@ class PresenceSessionController(
                     userLookupState = UserLookupState.IDLE,
                     statusMessage = "",
                     errorKind = EngineErrorKind.NONE,
-                    isSimulatedMode = !useRealSdk,
+                    isSimulatedMode = !(enginePair?.second ?: !_state.value.isSimulatedMode),
                     retryAttempt = 0
                 )
             )
         }
     }
 
-    fun syncIfNeeded() {
+    fun syncIfNeeded(forceResyncOnConfigChange: Boolean = true) {
         val current = _state.value
         val act = lastRequestedActivity ?: return
         if (!current.requestedEnabled || current.phase == PresencePhase.PAUSED) return
-        val sig = json.encodeToString(act)
-        if (current.phase == PresencePhase.PUBLISHED && sig == lastPublishedSignature) return
-        requestPublish(act, force = true)
+        if (current.phase == PresencePhase.CONNECTING || current.phase == PresencePhase.PUBLISHING || current.phase == PresencePhase.CLEARING) {
+            return
+        }
+        val seq = opSeq.get()
+        scope.launch {
+            val appId = try {
+                appIdProvider()
+            } catch (ce: CancellationException) {
+                throw ce
+            } catch (_: Throwable) {
+                return@launch
+            }
+            val (_, useRealSdk) = try {
+                engineProvider()
+            } catch (ce: CancellationException) {
+                throw ce
+            } catch (_: Throwable) {
+                return@launch
+            }
+            if (seq != opSeq.get()) return@launch
+            val sig = buildSignature(act, appId, useRealSdk)
+            val latest = _state.value
+            if (latest.phase == PresencePhase.PUBLISHED && sig == lastPublishedSignature && (!forceResyncOnConfigChange || initializedAppId == appId)) {
+                return@launch
+            }
+            requestPublish(act, force = true)
+        }
     }
 
     fun cancelAll() {
@@ -179,21 +236,53 @@ class PresenceSessionController(
         activeOpJob?.cancel()
     }
 
+    private fun buildSignature(activity: ActivityModel, appId: Long, useRealSdk: Boolean): String =
+        "$appId|$useRealSdk|${json.encodeToString(activity)}"
+
     private suspend fun runPublishSequence(
         seq: Long,
         activity: ActivityModel,
         force: Boolean,
         retryAttempt: Int
     ) {
-        val sig = json.encodeToString(activity)
+        val appId = try {
+            appIdProvider()
+        } catch (ce: CancellationException) {
+            throw ce
+        } catch (t: Throwable) {
+            emitIfCurrent(
+                seq,
+                PresenceSessionState(
+                    requestedEnabled = false,
+                    phase = PresencePhase.ERROR,
+                    statusMessage = t.message ?: "Failed to read Application ID",
+                    errorKind = EngineErrorKind.SDK_ERROR
+                )
+            )
+            return
+        }
+        val (engine, useRealSdk) = try {
+            engineProvider()
+        } catch (ce: CancellationException) {
+            throw ce
+        } catch (t: Throwable) {
+            emitIfCurrent(
+                seq,
+                PresenceSessionState(
+                    requestedEnabled = false,
+                    phase = PresencePhase.ERROR,
+                    statusMessage = t.message ?: "Failed to resolve Presence engine",
+                    errorKind = EngineErrorKind.SDK_ERROR
+                )
+            )
+            return
+        }
+        val simulated = !useRealSdk
+        val sig = buildSignature(activity, appId, useRealSdk)
         val current = _state.value
         if (!force && sig == lastPublishedSignature && current.phase == PresencePhase.PUBLISHED && current.requestedEnabled) {
             return
         }
-
-        val appId = appIdProvider()
-        val (engine, useRealSdk) = engineProvider()
-        val simulated = !useRealSdk
 
         if (appId <= 0L) {
             onPersistShowRp(false)
@@ -225,6 +314,16 @@ class PresenceSessionController(
             return
         }
 
+        val previousEngine = lastEngine
+        if (previousEngine != null && previousEngine !== engine) {
+            try {
+                previousEngine.clear()
+            } catch (ce: CancellationException) {
+                throw ce
+            } catch (_: Throwable) {
+            }
+        }
+
         val needsInit = lastEngine !== engine ||
             engine.state.value is EngineState.Uninitialized ||
             engine.state.value is EngineState.Error ||
@@ -242,10 +341,28 @@ class PresenceSessionController(
                     retryAttempt = retryAttempt
                 )
             )
-            engine.init(appId)
+            try {
+                engine.init(appId)
+            } catch (ce: CancellationException) {
+                throw ce
+            } catch (t: Throwable) {
+                onPersistShowRp(false)
+                emitIfCurrent(
+                    seq,
+                    PresenceSessionState(
+                        requestedEnabled = false,
+                        phase = PresencePhase.ERROR,
+                        statusMessage = t.message ?: "Engine initialization failed",
+                        errorKind = EngineErrorKind.SDK_ERROR,
+                        isSimulatedMode = simulated
+                    )
+                )
+                return
+            }
             if (seq != opSeq.get()) return
             val afterInit = engine.state.value
             if (afterInit is EngineState.Error) {
+                onPersistShowRp(false)
                 emitIfCurrent(
                     seq,
                     PresenceSessionState(
@@ -321,7 +438,13 @@ class PresenceSessionController(
                 if (useRealSdk && !hasFreshUser) {
                     userLookupJob?.cancel()
                     userLookupJob = scope.launch {
-                        val fetched = runCatching { engine.fetchConnectedUser() }.getOrNull()
+                        val fetched = try {
+                            engine.fetchConnectedUser()
+                        } catch (ce: CancellationException) {
+                            throw ce
+                        } catch (_: Throwable) {
+                            null
+                        }
                         if (seq != opSeq.get()) return@launch
                         if (fetched != null) {
                             cachedUser = fetched

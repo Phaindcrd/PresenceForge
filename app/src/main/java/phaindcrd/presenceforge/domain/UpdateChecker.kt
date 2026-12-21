@@ -1,11 +1,14 @@
 package phaindcrd.presenceforge.domain
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import java.io.ByteArrayOutputStream
 import java.io.IOException
+import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.SocketTimeoutException
 import java.net.URL
@@ -40,16 +43,20 @@ sealed interface UpdateCheckState {
 }
 
 object SemVerComparator {
-    fun normalize(raw: String): String = raw.trim().removePrefix("v").removePrefix("V")
+    fun normalize(raw: String): String {
+        val trimmed = raw.trim()
+        return if (trimmed.startsWith('v', ignoreCase = true)) trimmed.substring(1) else trimmed
+    }
 
     fun parseParts(raw: String): List<Int>? {
-        val clean = normalize(raw).substringBefore('-').substringBefore('+')
+        val normalized = normalize(raw).substringBefore('+')
+        if (normalized.endsWith('-')) return null
+        val clean = normalized.substringBefore('-')
         if (clean.isEmpty()) return null
         val segments = clean.split('.')
         val nums = segments.map { part ->
-            val v = part.toIntOrNull() ?: return null
-            if (v < 0) return null
-            v
+            if (part.isEmpty() || part.any { it !in '0'..'9' }) return null
+            part.toIntOrNull() ?: return null
         }
         return if (nums.isEmpty()) null else nums
     }
@@ -57,7 +64,29 @@ object SemVerComparator {
     private fun extractPreRelease(raw: String): String? {
         val normalized = normalize(raw).substringBefore('+')
         val idx = normalized.indexOf('-')
-        return if (idx >= 0 && idx + 1 < normalized.length) normalized.substring(idx + 1) else null
+        if (idx < 0) return null
+        val suffix = normalized.substring(idx + 1)
+        return suffix.ifEmpty { null }
+    }
+
+    private fun comparePreRelease(aPre: String, bPre: String): Int {
+        val aIds = aPre.split('.')
+        val bIds = bPre.split('.')
+        val minLen = minOf(aIds.size, bIds.size)
+        for (i in 0 until minLen) {
+            val ai = aIds[i]
+            val bi = bIds[i]
+            if (ai == bi) continue
+            val aNum = ai.takeIf { it.isNotEmpty() && it.all { c -> c in '0'..'9' } }?.toLongOrNull()
+            val bNum = bi.takeIf { it.isNotEmpty() && it.all { c -> c in '0'..'9' } }?.toLongOrNull()
+            return when {
+                aNum != null && bNum != null -> aNum.compareTo(bNum)
+                aNum != null -> -1 // numeric identifiers have lower precedence than non-numeric per SemVer 2.0.0
+                bNum != null -> 1
+                else -> ai.compareTo(bi)
+            }
+        }
+        return aIds.size.compareTo(bIds.size)
     }
 
     /**
@@ -79,7 +108,7 @@ object SemVerComparator {
             aPre == null && bPre == null -> 0
             aPre == null && bPre != null -> 1   // stable > pre-release
             aPre != null && bPre == null -> -1  // pre-release < stable
-            else -> aPre!!.compareTo(bPre!!, ignoreCase = true)
+            else -> comparePreRelease(aPre!!, bPre!!)
         }
     }
 }
@@ -87,7 +116,24 @@ object SemVerComparator {
 object UpdateChecker {
     const val REPO_RELEASES_API = "https://api.github.com/repos/Phaindcrd/PresenceForge/releases/latest"
     const val REPO_RELEASES_WEB = "https://github.com/Phaindcrd/PresenceForge/releases"
+    private const val MAX_RESPONSE_BYTES = 512 * 1024
     private val json = Json { ignoreUnknownKeys = true }
+
+    internal fun readBoundedUtf8(stream: InputStream?, maxBytes: Int = MAX_RESPONSE_BYTES): String {
+        if (stream == null) return ""
+        return stream.use { input ->
+            val out = ByteArrayOutputStream()
+            val buf = ByteArray(8192)
+            var total = 0
+            while (total < maxBytes) {
+                val read = input.read(buf, 0, minOf(buf.size, maxBytes - total))
+                if (read <= 0) break
+                out.write(buf, 0, read)
+                total += read
+            }
+            out.toString(Charsets.UTF_8.name())
+        }
+    }
 
     fun evaluateReleaseJson(currentVersion: String, rawJson: String): UpdateCheckState {
         if (rawJson.isBlank()) {
@@ -95,7 +141,7 @@ object UpdateChecker {
         }
         val dto = runCatching { json.decodeFromString<GitHubReleaseDto>(rawJson) }.getOrNull()
             ?: return UpdateCheckState.Failed("Invalid release metadata received.")
-        if (dto.draft) {
+        if (dto.draft || dto.prerelease) {
             return UpdateCheckState.NoReleases(SemVerComparator.normalize(currentVersion))
         }
         val tag = dto.tagName.trim()
@@ -106,7 +152,7 @@ object UpdateChecker {
             ?: return UpdateCheckState.Failed("Invalid version format in release tag ($tag).")
         return if (cmp > 0) {
             val url = dto.htmlUrl.trim()
-                .takeIf { it.startsWith("https://github.com/Phaindcrd/PresenceForge/") }
+                .takeIf { it.startsWith("https://github.com/Phaindcrd/PresenceForge/releases/") }
                 ?: REPO_RELEASES_WEB
             val dateOnly = dto.publishedAt.take(10)
             UpdateCheckState.UpdateAvailable(
@@ -124,8 +170,9 @@ object UpdateChecker {
     }
 
     suspend fun checkLatestRelease(currentVersion: String): UpdateCheckState = withContext(Dispatchers.IO) {
+        var conn: HttpURLConnection? = null
         try {
-            val conn = (URL(REPO_RELEASES_API).openConnection() as HttpURLConnection).apply {
+            conn = (URL(REPO_RELEASES_API).openConnection() as HttpURLConnection).apply {
                 requestMethod = "GET"
                 connectTimeout = 8000
                 readTimeout = 8000
@@ -134,18 +181,14 @@ object UpdateChecker {
                 setRequestProperty("User-Agent", "PresenceForge-Android/$currentVersion")
             }
             val code = conn.responseCode
-            val body = try {
-                val stream = if (code in 200..299) conn.inputStream else conn.errorStream
-                stream?.bufferedReader()?.use { it.readText() }.orEmpty()
-            } finally {
-                conn.disconnect()
-            }
             when {
-                code in 200..299 -> evaluateReleaseJson(currentVersion, body)
+                code in 200..299 -> evaluateReleaseJson(currentVersion, readBoundedUtf8(conn.inputStream))
                 code == 404 -> UpdateCheckState.NoReleases(SemVerComparator.normalize(currentVersion))
                 code == 403 || code == 429 -> UpdateCheckState.Failed("GitHub API rate limit reached. Try again later.")
                 else -> UpdateCheckState.Failed("GitHub returned HTTP $code.")
             }
+        } catch (ce: CancellationException) {
+            throw ce
         } catch (_: SocketTimeoutException) {
             UpdateCheckState.Failed("Connection timed out while checking GitHub.")
         } catch (_: UnknownHostException) {
@@ -154,6 +197,8 @@ object UpdateChecker {
             UpdateCheckState.Failed(io.message ?: "Network error while checking updates.")
         } catch (err: Exception) {
             UpdateCheckState.Failed(err.message ?: "Unexpected error while checking updates.")
+        } finally {
+            conn?.disconnect()
         }
     }
 }

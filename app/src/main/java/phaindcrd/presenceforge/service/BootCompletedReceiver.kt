@@ -17,9 +17,18 @@ class BootCompletedReceiver : BroadcastReceiver() {
             try {
                 val prefs = AppPreferences(context.applicationContext).prefs.first()
                 if (prefs.restoreOnBoot && prefs.showRichPresence && prefs.lastActivityJson.isNotBlank()) {
-                    PresenceKeeperService.startPublish(context.applicationContext, prefs.lastActivityJson)
+                    val started = PresenceKeeperService.startPublish(context.applicationContext, prefs.lastActivityJson)
+                    if (!started) {
+                        DiagnosticsLogger.warn("BOOT", "OS blocked auto-restore foreground service on boot", code = "BOOT_FGS_BLOCKED")
+                    }
                 }
-            } finally { pending.finish() }
+            } catch (ce: kotlinx.coroutines.CancellationException) {
+                throw ce
+            } catch (t: Throwable) {
+                DiagnosticsLogger.error("BOOT", "Boot restore failed: ${t.message ?: t.javaClass.simpleName}", code = "BOOT_RESTORE_ERR")
+            } finally {
+                pending.finish()
+            }
         }
     }
 }

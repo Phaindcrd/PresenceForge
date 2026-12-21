@@ -51,7 +51,7 @@ private val DefaultDarkSemantic = PresenceSemanticColors(
     pillActiveFg = Color(0xFF101318)
 )
 
-val LocalPresenceColors = staticCompositionLocalOf { DefaultDarkSemantic }
+val LocalPresenceColors = compositionLocalOf { DefaultDarkSemantic }
 val LocalReducedMotion = staticCompositionLocalOf { false }
 val LocalCornerRadiusDp = staticCompositionLocalOf { CustomizationPrefs.DEFAULT_CORNER_DP }
 

@@ -1,6 +1,7 @@
 package phaindcrd.presenceforge.ui.quests
 
 import android.content.Context
+import android.content.Intent
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -43,7 +44,13 @@ class QuestsViewModel @Inject constructor(
         }
     }
 
-    fun deleteQuest(id: Long) = viewModelScope.launch { questDao.deleteById(id) }
+    fun deleteQuest(id: Long) = viewModelScope.launch {
+        if (QuestTimerService.timer.value.questId == id) {
+            QuestTimerService.stop(context)
+        }
+        questDao.deleteById(id)
+    }
+
     fun startTimer(id: Long) = QuestTimerService.start(context, id)
     fun toggleTimerPause() = QuestTimerService.togglePause(context)
     fun stopTimer() = QuestTimerService.stop(context)
@@ -51,5 +58,10 @@ class QuestsViewModel @Inject constructor(
     fun deleteOrbsEntry(id: Long) = viewModelScope.launch { orbsDao.deleteById(id) }
     fun addWishlistItem(name: String, cost: Int) { if (name.isNotBlank() && cost > 0) viewModelScope.launch { wishlistDao.upsert(WishlistItemEntity(name = name.trim(), costOrbs = cost)) } }
     fun deleteWishlistItem(id: Long) = viewModelScope.launch { wishlistDao.deleteById(id) }
-    fun openDiscordApp() = context.packageManager.getLaunchIntentForPackage("com.discord")?.let { context.startActivity(it) }
+    fun openDiscordApp(): Boolean = runCatching {
+        val intent = context.packageManager.getLaunchIntentForPackage("com.discord") ?: return false
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        context.startActivity(intent)
+        true
+    }.getOrDefault(false)
 }

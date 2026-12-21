@@ -65,6 +65,26 @@ object TimerScheduleHelper {
         return localCal.timeInMillis / 1000L
     }
 
+    /**
+     * Converts a local epoch-second instant to UTC midnight milliseconds for Material3 DatePicker,
+     * preserving the local calendar day across positive and negative UTC offsets.
+     */
+    fun toUtcDatePickerMillis(epochSec: Long, timeZone: TimeZone = TimeZone.getDefault()): Long {
+        val localCal = Calendar.getInstance(timeZone).apply { timeInMillis = epochSec * 1000L }
+        val utcCal = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
+            clear()
+            set(
+                localCal.get(Calendar.YEAR),
+                localCal.get(Calendar.MONTH),
+                localCal.get(Calendar.DAY_OF_MONTH),
+                0,
+                0,
+                0
+            )
+        }
+        return utcCal.timeInMillis
+    }
+
     fun extractHourMinute(epochSec: Long, timeZone: TimeZone = TimeZone.getDefault()): Pair<Int, Int> {
         val cal = Calendar.getInstance(timeZone).apply { timeInMillis = epochSec * 1000L }
         return cal.get(Calendar.HOUR_OF_DAY) to cal.get(Calendar.MINUTE)
@@ -81,7 +101,7 @@ object TimerScheduleHelper {
         val absMin = kotlin.math.abs(offsetMin)
         val h = absMin / 60
         val m = absMin % 60
-        val offsetStr = if (m == 0) "UTC$sign$h" else "UTC$sign$h:%02d".format(m)
+        val offsetStr = if (m == 0) "UTC$sign$h" else String.format(Locale.ROOT, "UTC%s%d:%02d", sign, h, m)
         return "${timeZone.id} ($offsetStr)"
     }
 }

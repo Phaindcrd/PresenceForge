@@ -119,6 +119,8 @@ jobs:
           path: |
             app/build/reports/tests/testDebugUnitTest/
             app/build/test-results/testDebugUnitTest/
+            engine/build/reports/tests/testDebugUnitTest/
+            engine/build/test-results/testDebugUnitTest/
           if-no-files-found: warn
           retention-days: 7
 

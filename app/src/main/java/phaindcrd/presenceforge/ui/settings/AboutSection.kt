@@ -7,6 +7,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.OpenInNew
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -28,8 +29,8 @@ private const val EASTER_EGG_TAPS = 7
 fun AboutSection() {
     val semantic = LocalPresenceColors.current
     val context = LocalContext.current
-    var tapCount by remember { mutableIntStateOf(0) }
-    var showEasterEgg by remember { mutableStateOf(false) }
+    var tapCount by rememberSaveable { mutableIntStateOf(0) }
+    var showEasterEgg by rememberSaveable { mutableStateOf(false) }
 
     ThemedCard {
         Row(

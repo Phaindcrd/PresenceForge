@@ -17,6 +17,9 @@ class AppIdValidatorTest {
         assertEquals(AppIdValidation.Empty, AppIdValidator.validate("   "))
         assertEquals(AppIdValidation.InvalidFormat, AppIdValidator.validate("12345"))
         assertEquals(AppIdValidation.InvalidFormat, AppIdValidator.validate("12345678901234567a"))
+        assertEquals(AppIdValidation.InvalidFormat, AppIdValidator.validate("00000000000000001"))
+        assertEquals(AppIdValidation.InvalidFormat, AppIdValidator.validate("١٢٣٤٥٦٧٨٩٠١٢٣٤٥٦٧"))
+        assertEquals("123", AppIdValidator.sanitize("a1b2c3١٢"))
         assertFalse(AppIdValidator.isConfigured(0L))
     }
 }

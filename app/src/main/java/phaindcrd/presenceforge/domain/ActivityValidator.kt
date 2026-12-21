@@ -114,8 +114,15 @@ object ActivityValidator {
             }
         }
 
+        if (a.partyId.length > DiscordLimits.NAME_MAX) {
+            errors += "Party ID exceeds ${DiscordLimits.NAME_MAX} chars."
+        }
+
         val startEpoch = a.startEpoch
         val endEpoch = a.endEpoch
+        if ((startEpoch != null && startEpoch < 0L) || (endEpoch != null && endEpoch < 0L)) {
+            errors += "Timestamps cannot be negative."
+        }
         if (startEpoch != null && endEpoch != null && endEpoch < startEpoch) {
             errors += "End timestamp must be greater than or equal to Start timestamp."
         }
@@ -150,22 +157,34 @@ object ActivityValidator {
         if (!isUrl && trimmed.any { it.isUpperCase() }) {
             warnings += "$label asset key contains uppercase letters – Discord Developer Portal auto-lowercases uploaded asset keys."
         }
-        if (trimmed.startsWith("http://")) {
+        if (lower.startsWith("http://")) {
             warnings += "$label uses http://; prefer https:// for reliable Discord media proxy loading."
+        }
+        if (isUrl && (trimmed.any { it.isWhitespace() } || trimmed.substringAfter("://").isBlank())) {
+            errors += "$label URL is malformed."
         }
     }
 
     private fun checkRange(label: String, v: String, min: Int, max: Int, out: MutableList<String>) {
-        if (v.isNotEmpty() && v.length !in min..max) {
+        if (v.isEmpty()) return
+        if (v.isBlank()) {
+            out += "$label cannot be blank spaces."
+            return
+        }
+        if (v.length !in min..max) {
             out += "$label must be $min-$max chars (now ${v.length})."
         }
     }
 
     private fun checkUrl(label: String, v: String, min: Int, max: Int, out: MutableList<String>) {
         if (v.isEmpty()) return
-        if (v.length !in min..max) out += "$label must be $min-$max chars."
-        if (!v.startsWith("https://") && !v.startsWith("http://")) {
+        val trimmed = v.trim()
+        val lower = trimmed.lowercase(Locale.ROOT)
+        if (trimmed.length !in min..max) out += "$label must be $min-$max chars."
+        if (!lower.startsWith("https://") && !lower.startsWith("http://")) {
             out += "$label must start with https:// or http://."
+        } else if (trimmed.any { it.isWhitespace() } || trimmed.substringAfter("://").isBlank()) {
+            out += "$label is not a valid URL."
         }
     }
 }

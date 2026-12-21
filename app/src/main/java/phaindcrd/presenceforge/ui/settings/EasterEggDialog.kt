@@ -191,25 +191,36 @@ fun EasterEggDialog(onDismiss: () -> Unit) {
                 .heightIn(max = 640.dp)
         ) {
             Box(modifier = Modifier.fillMaxWidth()) {
-                if (!reduced && fireworkProgress.value < 0.99f) {
+                if (!reduced) {
+                    val rayDirections = remember {
+                        Array(14) { i ->
+                            val angle = (2.0 * PI * i) / 14
+                            cos(angle).toFloat() to sin(angle).toFloat()
+                        }
+                    }
                     Canvas(modifier = Modifier.matchParentSize()) {
                         val p = fireworkProgress.value
-                        val bursts = listOf(
+                        if (p >= 0.99f) return@Canvas
+                        val bursts = arrayOf(
                             Triple(Offset(size.width * 0.24f, size.height * 0.18f), 0.0f, primary),
                             Triple(Offset(size.width * 0.78f, size.height * 0.22f), 0.22f, warm),
                             Triple(Offset(size.width * 0.50f, size.height * 0.12f), 0.45f, secondary)
                         )
-                        bursts.forEach { (center, delayT, color) ->
+                        for (b in bursts) {
+                            val center = b.first
+                            val delayT = b.second
+                            val color = b.third
                             val localT = ((p - delayT) / 0.55f).coerceIn(0f, 1f)
                             if (localT in 0.01f..0.99f) {
                                 val alpha = (1f - localT).coerceIn(0f, 1f) * 0.72f
                                 val radius = 12f + localT * 92f
-                                val rays = 14
-                                for (i in 0 until rays) {
-                                    val angle = (2.0 * PI * i) / rays
-                                    val px = center.x + (cos(angle) * radius).toFloat()
-                                    val py = center.y + (sin(angle) * radius).toFloat() + localT * localT * 24f
-                                    drawCircle(color = color.copy(alpha = alpha), radius = 3.5f * (1f - localT * 0.5f), center = Offset(px, py))
+                                val gravityY = localT * localT * 24f
+                                val particleRadius = 3.5f * (1f - localT * 0.5f)
+                                val tint = color.copy(alpha = alpha)
+                                for (dir in rayDirections) {
+                                    val px = center.x + dir.first * radius
+                                    val py = center.y + dir.second * radius + gravityY
+                                    drawCircle(color = tint, radius = particleRadius, center = Offset(px, py))
                                 }
                             }
                         }

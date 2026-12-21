@@ -29,16 +29,48 @@ class QuestTimerService : Service() {
     override fun onCreate() { super.onCreate(); ensureChannel() }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        promote()
         when (intent?.action) {
             ACTION_START -> {
                 val id = intent.getLongExtra(EXTRA_QUEST_ID, -1L)
-                if (id > 0L) { promote(); startForQuest(id) }
+                if (id > 0L) {
+                    startForQuest(id)
+                } else {
+                    stopForegroundAndSelf()
+                }
             }
             ACTION_TOGGLE_PAUSE -> {
                 val c = _timer.value
-                if (c.questId > 0L) { _timer.value = c.copy(paused = !c.paused); notifyState() }
+                if (c.questId > 0L) {
+                    _timer.value = c.copy(paused = !c.paused)
+                    notifyState()
+                } else {
+                    stopForegroundAndSelf()
+                }
             }
-            ACTION_STOP -> { tickJob?.cancel(); _timer.value = ActiveQuestTimer(); stopForeground(STOP_FOREGROUND_REMOVE); stopSelf() }
+            ACTION_STOP -> {
+                val current = _timer.value
+                tickJob?.cancel()
+                _timer.value = ActiveQuestTimer()
+                if (current.questId > 0L) {
+                    scope.launch {
+                        val done = current.elapsedSec >= current.targetSec
+                        runCatching {
+                            questDao.updateProgress(
+                                current.questId,
+                                current.elapsedSec,
+                                if (done) QuestStatus.DONE.name else QuestStatus.DOING.name
+                            )
+                        }
+                        stopForegroundAndSelf()
+                    }
+                } else {
+                    stopForegroundAndSelf()
+                }
+            }
+            else -> {
+                if (_timer.value.questId <= 0L) stopForegroundAndSelf()
+            }
         }
         return START_NOT_STICKY
     }
@@ -46,7 +78,12 @@ class QuestTimerService : Service() {
     private fun startForQuest(questId: Long) {
         tickJob?.cancel()
         tickJob = scope.launch {
-            val q = questDao.getById(questId) ?: return@launch
+            val q = questDao.getById(questId)
+            if (q == null) {
+                _timer.value = ActiveQuestTimer()
+                stopForegroundAndSelf()
+                return@launch
+            }
             val target = q.requiredMin.coerceAtLeast(1) * 60L
             var elapsed = q.loggedSec
             _timer.value = ActiveQuestTimer(q.id, q.title, elapsed, target, false)
@@ -60,12 +97,23 @@ class QuestTimerService : Service() {
                     elapsed++
                     val done = elapsed >= target
                     _timer.value = st.copy(elapsedSec = elapsed)
-                    if (elapsed % 5L == 0L || done) questDao.updateProgress(questId, elapsed, if (done) QuestStatus.DONE.name else QuestStatus.DOING.name)
+                    if (elapsed % 5L == 0L || done) {
+                        questDao.updateProgress(questId, elapsed, if (done) QuestStatus.DONE.name else QuestStatus.DOING.name)
+                    }
                     notifyState()
-                    if (done) break
+                    if (done) {
+                        _timer.value = ActiveQuestTimer()
+                        stopForegroundAndSelf()
+                        break
+                    }
                 }
             }
         }
+    }
+
+    private fun stopForegroundAndSelf() {
+        runCatching { stopForeground(STOP_FOREGROUND_REMOVE) }
+        stopSelf()
     }
 
     private fun promote() {
@@ -85,7 +133,9 @@ class QuestTimerService : Service() {
             .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
             .setContentTitle("Quest Timer · ${t.title.ifBlank { "Session" }}")
             .setContentText(if (rem == 0L) "Goal reached!" else "${rem / 60}m ${rem % 60}s left" + if (t.paused) " (Paused)" else "")
-            .setOngoing(true).setContentIntent(open)
+            .setOngoing(true)
+            .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
+            .setContentIntent(open)
             .addAction(0, if (t.paused) "Resume" else "Pause", pausePi)
             .addAction(0, "Stop", stopPi)
             .build()
@@ -116,8 +166,16 @@ class QuestTimerService : Service() {
             runCatching { ContextCompat.startForegroundService(context, Intent(context, QuestTimerService::class.java).setAction(ACTION_START).putExtra(EXTRA_QUEST_ID, questId)) }
         }
         fun togglePause(context: Context) {
+            if (_timer.value.questId <= 0L) return
             runCatching { ContextCompat.startForegroundService(context, Intent(context, QuestTimerService::class.java).setAction(ACTION_TOGGLE_PAUSE)) }
         }
-        fun stop(context: Context) { context.startService(Intent(context, QuestTimerService::class.java).setAction(ACTION_STOP)) }
+        fun stop(context: Context) {
+            val stopIntent = Intent(context, QuestTimerService::class.java).setAction(ACTION_STOP)
+            val sent = runCatching { context.startService(stopIntent); true }.getOrDefault(false)
+            if (!sent) {
+                runCatching { context.stopService(Intent(context, QuestTimerService::class.java)) }
+                _timer.value = ActiveQuestTimer()
+            }
+        }
     }
 }

@@ -8,11 +8,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -31,10 +33,11 @@ fun QuestsScreen(viewModel: QuestsViewModel = hiltViewModel()) {
     val wishlist by viewModel.wishlist.collectAsStateWithLifecycle()
     val timer by viewModel.activeTimer.collectAsStateWithLifecycle()
 
-    var tab by remember { mutableIntStateOf(0) }
-    var showAddQuest by remember { mutableStateOf(false) }
-    var showAddOrbs by remember { mutableStateOf(false) }
-    var showAddWish by remember { mutableStateOf(false) }
+    var tab by rememberSaveable { mutableIntStateOf(0) }
+    var showAddQuest by rememberSaveable { mutableStateOf(false) }
+    var showAddOrbs by rememberSaveable { mutableStateOf(false) }
+    var showAddWish by rememberSaveable { mutableStateOf(false) }
+    var pendingDeleteQuestId by rememberSaveable { mutableStateOf<Long?>(null) }
 
     val now = System.currentTimeMillis()
     val endingSoon = remember(quests) { quests.filter { it.status in listOf("TODO", "DOING") && it.expireAt in now..(now + 48L * 3_600_000L) } }
@@ -88,7 +91,7 @@ fun QuestsScreen(viewModel: QuestsViewModel = hiltViewModel()) {
                     }
                 }
                 item(key = "quests_add_btn") { Button(onClick = { showAddQuest = true }, shape = MaterialTheme.shapes.small, modifier = Modifier.fillMaxWidth().height(46.dp)) { Text(stringResource(R.string.quests_add_manual)) } }
-                items(quests, key = { it.id }) { q ->
+                items(quests, key = { "quest_${it.id}" }) { q ->
                     val status = runCatching { QuestStatus.valueOf(q.status) }.getOrDefault(QuestStatus.TODO)
                     val hrs = ((q.expireAt - now) / 3_600_000L).coerceAtLeast(0L)
                     ThemedCard {
@@ -101,7 +104,7 @@ fun QuestsScreen(viewModel: QuestsViewModel = hiltViewModel()) {
                             Text("${q.loggedSec / 60}/${q.requiredMin} min", style = MaterialTheme.typography.labelSmall, color = semantic.mutedText)
                             Spacer(Modifier.weight(1f))
                             OutlinedButton(onClick = { viewModel.startTimer(q.id) }, shape = MaterialTheme.shapes.small) { Text(stringResource(R.string.quests_start_timer)) }
-                            IconButton(onClick = { viewModel.deleteQuest(q.id) }) { Icon(Icons.Rounded.Delete, stringResource(R.string.action_delete)) }
+                            IconButton(onClick = { pendingDeleteQuestId = q.id }) { Icon(Icons.Rounded.Delete, stringResource(R.string.action_delete)) }
                         }
                     }
                 }
@@ -112,12 +115,18 @@ fun QuestsScreen(viewModel: QuestsViewModel = hiltViewModel()) {
                         FilledTonalButton(onClick = { showAddWish = true }, shape = MaterialTheme.shapes.small, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.quests_add_wishlist)) }
                     }
                 }
-                items(wishlist, key = { it.id }) { item ->
+                items(wishlist, key = { "wish_${it.id}" }) { item ->
                     val rem = (item.costOrbs - totalOrbs).coerceAtLeast(0)
                     val eta = if (rem == 0) 0 else ceil(rem.toDouble() / avgOrbs.coerceAtLeast(1)).toInt()
                     ThemedCard {
                         Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-                            Text("${item.name} (${item.costOrbs} Orbs)", fontWeight = FontWeight.SemiBold)
+                            Text(
+                                "${item.name} (${item.costOrbs} Orbs)",
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f)
+                            )
                             IconButton(onClick = { viewModel.deleteWishlistItem(item.id) }) { Icon(Icons.Rounded.Delete, stringResource(R.string.action_delete)) }
                         }
                         LinearProgressIndicator(progress = { (totalOrbs.toFloat() / item.costOrbs.coerceAtLeast(1)).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth())
@@ -128,10 +137,10 @@ fun QuestsScreen(viewModel: QuestsViewModel = hiltViewModel()) {
                         )
                     }
                 }
-                items(orbs, key = { it.id }) { e ->
+                items(orbs, key = { "orbs_${it.id}" }) { e ->
                     ThemedCard {
                         Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-                            Text(e.note, modifier = Modifier.weight(1f))
+                            Text(e.note, modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis)
                             Text(if (e.deltaOrbs > 0) "+${e.deltaOrbs}" else "${e.deltaOrbs}", color = if (e.deltaOrbs > 0) semantic.success else semantic.error, fontWeight = FontWeight.Bold)
                             IconButton(onClick = { viewModel.deleteOrbsEntry(e.id) }) { Icon(Icons.Rounded.Delete, stringResource(R.string.action_delete)) }
                         }
@@ -139,6 +148,24 @@ fun QuestsScreen(viewModel: QuestsViewModel = hiltViewModel()) {
                 }
             }
         }
+    }
+
+    pendingDeleteQuestId?.let { qId ->
+        val questTitle = quests.firstOrNull { it.id == qId }?.title.orEmpty()
+        AlertDialog(
+            onDismissRequest = { pendingDeleteQuestId = null },
+            title = { Text(stringResource(R.string.action_delete)) },
+            text = { Text(questTitle.ifBlank { "#$qId" }) },
+            confirmButton = {
+                TextButton(onClick = {
+                    viewModel.deleteQuest(qId)
+                    pendingDeleteQuestId = null
+                }) { Text(stringResource(R.string.action_delete), color = semantic.error) }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingDeleteQuestId = null }) { Text(stringResource(R.string.action_cancel)) }
+            }
+        )
     }
 
     if (showAddQuest) {
@@ -152,9 +179,9 @@ fun QuestsScreen(viewModel: QuestsViewModel = hiltViewModel()) {
                     OutlinedTextField(value = game, onValueChange = { game = it }, label = { Text(stringResource(R.string.quests_game_label)) }, singleLine = true)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) { QuestType.entries.forEach { t -> FilterChip(selected = type == t, onClick = { type = t }, label = { Text(t.label) }) } }
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        OutlinedTextField(value = mins, onValueChange = { mins = it.filter { c -> c.isDigit() } }, label = { Text(stringResource(R.string.quests_min_label)) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.weight(1f))
-                        OutlinedTextField(value = orbsTxt, onValueChange = { orbsTxt = it.filter { c -> c.isDigit() } }, label = { Text("Orbs") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.weight(1f))
-                        OutlinedTextField(value = days, onValueChange = { days = it.filter { c -> c.isDigit() } }, label = { Text(stringResource(R.string.quests_days_label)) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.weight(1f))
+                        OutlinedTextField(value = mins, onValueChange = { mins = it.filter { c -> c in '0'..'9' } }, label = { Text(stringResource(R.string.quests_min_label)) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.weight(1f))
+                        OutlinedTextField(value = orbsTxt, onValueChange = { orbsTxt = it.filter { c -> c in '0'..'9' } }, label = { Text("Orbs") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.weight(1f))
+                        OutlinedTextField(value = days, onValueChange = { days = it.filter { c -> c in '0'..'9' } }, label = { Text(stringResource(R.string.quests_days_label)) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.weight(1f))
                     }
                 }
             },
@@ -178,7 +205,20 @@ fun QuestsScreen(viewModel: QuestsViewModel = hiltViewModel()) {
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     OutlinedTextField(value = note, onValueChange = { note = it }, label = { Text(stringResource(R.string.auto_rule_name)) }, singleLine = true)
-                    OutlinedTextField(value = delta, onValueChange = { delta = it.filter { c -> c.isDigit() || c == '-' } }, label = { Text("Orbs (+/-)") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true)
+                    OutlinedTextField(
+                        value = delta,
+                        onValueChange = { raw ->
+                            val clean = buildString {
+                                raw.forEachIndexed { idx, c ->
+                                    if (c in '0'..'9' || (c == '-' && idx == 0)) append(c)
+                                }
+                            }
+                            delta = clean
+                        },
+                        label = { Text("Orbs (+/-)") },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii),
+                        singleLine = true
+                    )
                 }
             },
             confirmButton = { TextButton(onClick = { viewModel.addOrbsEntry(note, delta.toIntOrNull() ?: 0); showAddOrbs = false }) { Text(stringResource(R.string.action_save)) } },
@@ -192,7 +232,7 @@ fun QuestsScreen(viewModel: QuestsViewModel = hiltViewModel()) {
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text(stringResource(R.string.auto_rule_name)) }, singleLine = true)
-                    OutlinedTextField(value = cost, onValueChange = { cost = it.filter { c -> c.isDigit() } }, label = { Text("Orbs") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true)
+                    OutlinedTextField(value = cost, onValueChange = { cost = it.filter { c -> c in '0'..'9' } }, label = { Text("Orbs") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true)
                 }
             },
             confirmButton = { TextButton(onClick = { viewModel.addWishlistItem(name, cost.toIntOrNull() ?: 1000); showAddWish = false }) { Text(stringResource(R.string.action_save)) } },

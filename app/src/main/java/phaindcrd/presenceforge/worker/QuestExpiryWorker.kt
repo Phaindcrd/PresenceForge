@@ -15,8 +15,11 @@ class QuestExpiryWorker(private val appContext: Context, params: WorkerParameter
         val db = Room.databaseBuilder(appContext, PresenceForgeDatabase::class.java, "presenceforge.db")
             .fallbackToDestructiveMigration().build()
         val now = System.currentTimeMillis()
-        val soon = db.questDao().getExpiringSoon(now, now + 24L * 3_600_000L)
-        db.close()
+        val soon = try {
+            db.questDao().getExpiringSoon(now, now + 24L * 3_600_000L)
+        } finally {
+            db.close()
+        }
         if (soon.isNotEmpty()) {
             val nm = appContext.getSystemService(NotificationManager::class.java)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {

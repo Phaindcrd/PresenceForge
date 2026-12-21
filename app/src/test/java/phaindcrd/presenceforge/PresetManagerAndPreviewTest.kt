@@ -1,0 +1,147 @@
+package phaindcrd.presenceforge
+
+import kotlinx.serialization.json.Json
+import org.junit.Assert.*
+import org.junit.Test
+import phaindcrd.presenceforge.domain.*
+import phaindcrd.presenceforge.engine.*
+import phaindcrd.presenceforge.ui.components.ImageSourceClassifier
+import phaindcrd.presenceforge.ui.components.ImageSourceKind
+import phaindcrd.presenceforge.ui.preview.PresencePreviewFormatter
+import java.net.InetAddress
+
+class PresetManagerAndPreviewTest {
+    private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
+
+    @Test
+    fun presetTransferNormalizesTitlesFoldersAndDeduplicatesCaseInsensitively() {
+        assertEquals("General", PresetTransfer.normalizeFolder("All"))
+        assertEquals("General", PresetTransfer.normalizeFolder("  all  "))
+        assertEquals("General", PresetTransfer.normalizeFolder("   "))
+        assertEquals("Gaming", PresetTransfer.normalizeFolder("  Gaming\n "))
+
+        assertEquals("Untitled Preset", PresetTransfer.normalizeTitle("  \n\t "))
+        assertEquals("Night Session", PresetTransfer.normalizeTitle("Night\nSession"))
+
+        val existing = listOf("Coding", "Coding (2)")
+        assertEquals("Coding (3)", PresetTransfer.deduplicateTitle("coding", existing))
+        // Renaming a preset without changing its title keeps its own title
+        assertEquals("Coding", PresetTransfer.deduplicateTitle("Coding", existing, ignoreCurrentTitle = "Coding"))
+
+        val dup1 = PresetTransfer.buildDuplicateTitle("Coding", existing)
+        assertEquals("Coding (Copy)", dup1)
+        val dup2 = PresetTransfer.buildDuplicateTitle("Coding", existing + dup1)
+        assertEquals("Coding (Copy) (2)", dup2)
+    }
+
+    @Test
+    fun presetTransferRejectsUnsupportedSchemaAndOversizedJson() {
+        val futureSchema = """{"schemaVersion":99,"presets":[{"title":"X","activity":{"name":"A"}}]}"""
+        assertTrue(PresetTransfer.decodeBundle(json, futureSchema).isFailure)
+
+        val nonObject = """[1, 2, 3]"""
+        assertTrue(PresetTransfer.decodeBundle(json, nonObject).isFailure)
+
+        val oversized = "{\"presets\":[{\"title\":\"${"a".repeat(600_000)}\",\"activity\":{\"name\":\"X\"}}]}"
+        assertTrue(PresetTransfer.decodeBundle(json, oversized).isFailure)
+    }
+
+    @Test
+    fun previewFormatterReflectsAllSupportedFieldsWithoutTouchingDiscord() {
+        val act = ActivityModel(
+            type = ActivityType.LISTENING,
+            name = "Midnight Mix",
+            details = "Lo-Fi Beats",
+            detailsUrl = "https://example.com/mix",
+            state = "Chilling",
+            stateUrl = "https://example.com/state",
+            statusDisplay = StatusDisplay.DETAILS,
+            timeMode = TimeMode.START_AND_END,
+            startEpoch = 1000L,
+            endEpoch = 1200L,
+            largeImage = "Cover_Key",
+            largeText = "Album Art",
+            smallImage = "https://cdn.example.com/badge.png",
+            smallText = "Verified",
+            inviteCoverImage = "https://cdn.example.com/invite.png",
+            buttons = listOf(
+                ActivityButtonModel("Listen", "https://example.com/1"),
+                ActivityButtonModel("Website", "https://example.com/2"),
+                ActivityButtonModel("ExtraIgnored", "https://example.com/3")
+            ),
+            partyCur = 2,
+            partyMax = 4
+        )
+
+        val preview = PresencePreviewFormatter.format(
+            activity = act,
+            portalAssetUrls = mapOf("cover_key" to "https://cdn.discordapp.com/app-assets/1/2.png"),
+            nowSec = 1050L,
+            sessionStartSec = 1000L
+        )
+
+        assertEquals("Listening to", preview.verb)
+        assertEquals("LISTENING TO Midnight Mix", preview.headerLine)
+        assertEquals("Midnight Mix", preview.title)
+        assertEquals("Lo-Fi Beats", preview.details)
+        assertTrue(preview.detailsHasLink)
+        assertEquals("Chilling (2 of 4)", preview.stateWithParty)
+        assertTrue(preview.stateHasLink)
+        assertEquals("Lo-Fi Beats", preview.compactSubject)
+        assertEquals("https://cdn.discordapp.com/app-assets/1/2.png", preview.largeImageSource)
+        assertEquals("Album Art", preview.largeTooltip)
+        assertEquals("https://cdn.example.com/badge.png", preview.smallImageSource)
+        assertEquals("Verified", preview.smallTooltip)
+        assertTrue(preview.hasInviteCover)
+        assertEquals(listOf("Listen", "Website"), preview.buttons)
+        assertEquals("00:50 / 03:20", preview.timerText)
+        assertEquals(0.25f, preview.progress ?: -1f, 0.001f)
+        assertFalse(preview.hasLocalOnlyArtwork)
+        assertFalse(preview.hasCleartextImageUrl)
+        assertNull(preview.experimentalNote)
+        assertFalse(preview.isEmpty)
+    }
+
+    @Test
+    fun previewFormatterHandlesEmptyLocalCleartextExperimentalAndLongContentSafely() {
+        val emptyPreview = PresencePreviewFormatter.format(ActivityModel())
+        assertTrue(emptyPreview.isEmpty)
+        assertEquals("PresenceForge", emptyPreview.title)
+        assertNull(emptyPreview.timerText)
+
+        val tricky = ActivityModel(
+            type = ActivityType.STREAMING,
+            name = "N".repeat(200),
+            details = "D".repeat(200),
+            largeImage = "file:///data/user/0/phaindcrd.presenceforge/files/library_images/a.png",
+            smallImage = "http://insecure.example.com/b.png",
+            partyCur = 5,
+            partyMax = 2 // invalid party must not render "(5 of 2)"
+        )
+        val preview = PresencePreviewFormatter.format(tricky)
+        assertTrue(preview.hasLocalOnlyArtwork)
+        assertTrue(preview.hasCleartextImageUrl)
+        assertNotNull(preview.experimentalNote)
+        assertEquals("", preview.stateWithParty)
+    }
+
+    @Test
+    fun imageClassifierAndSecurityHelpersEnforceHttpsAndStorageBoundaries() {
+        assertEquals(ImageSourceKind.REMOTE_HTTP_CLEARTEXT, ImageSourceClassifier.classify("http://example.com/a.png"))
+        assertFalse(ImageSourceClassifier.isRenderableByCoil("http://example.com/a.png"))
+        assertTrue(ImageSourceClassifier.isRenderableByCoil("https://example.com/a.png"))
+
+        assertTrue(LocalImageStorage.isPathInsideDirectory("/data/user/0/app/files/library_images/img.png", "/data/user/0/app/files/library_images"))
+        assertFalse(LocalImageStorage.isPathInsideDirectory("/data/user/0/app/files/library_images_evil/x.png", "/data/user/0/app/files/library_images"))
+        assertFalse(LocalImageStorage.isPathInsideDirectory("/data/user/0/app/files/datastore/prefs.pb", "/data/user/0/app/files/library_images"))
+
+        assertFalse(ImageUrlValidator.isPublicHostAddress(InetAddress.getByName("127.0.0.1")))
+        assertFalse(ImageUrlValidator.isPublicHostAddress(InetAddress.getByName("192.168.1.1")))
+        assertFalse(ImageUrlValidator.isPublicHostAddress(InetAddress.getByName("10.0.0.5")))
+        assertTrue(ImageUrlValidator.isPublicHostAddress(InetAddress.getByName("93.184.216.34")))
+
+        val gh = GitHubRawHostAdapter.convertToRawUrl("https://github.com/user/repo/blob/main/dir/blob/icon.png")
+        assertTrue(gh.isSuccess)
+        assertEquals("https://raw.githubusercontent.com/user/repo/main/dir/blob/icon.png", gh.getOrThrow())
+    }
+}

@@ -16,6 +16,7 @@ import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -25,6 +26,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import phaindcrd.presenceforge.R
 import phaindcrd.presenceforge.ui.auto.AutoScreen
 import phaindcrd.presenceforge.ui.library.LibraryScreen
@@ -55,7 +58,11 @@ private const val NAV_ANIM_MS = 210
 @Composable
 fun PresenceForgeNavHost(studioViewModel: StudioViewModel = hiltViewModel()) {
     val navController = rememberNavController()
-    val studioUi by studioViewModel.uiState.collectAsStateWithLifecycle()
+    val activeMarkers by remember(studioViewModel) {
+        studioViewModel.uiState
+            .map { it.activeTemplateId to it.activePresetId }
+            .distinctUntilChanged()
+    }.collectAsStateWithLifecycle(initialValue = null to null)
     val backStack by navController.currentBackStackEntryAsState()
     val currentRoute = backStack?.destination?.route ?: CoreTab.STUDIO.route
     val reducedMotion = LocalReducedMotion.current
@@ -70,7 +77,9 @@ fun PresenceForgeNavHost(studioViewModel: StudioViewModel = hiltViewModel()) {
                     NavigationBarItem(
                         selected = selected,
                         onClick = {
-                            if (currentRoute != tab.route) {
+                            if (tab == CoreTab.SETTINGS && (currentRoute == "auto" || currentRoute == "quests")) {
+                                navController.popBackStack(CoreTab.SETTINGS.route, inclusive = false)
+                            } else if (currentRoute != tab.route) {
                                 navController.navigate(tab.route) {
                                     popUpTo(CoreTab.STUDIO.route) { saveState = true }
                                     launchSingleTop = true
@@ -158,6 +167,14 @@ fun PresenceForgeNavHost(studioViewModel: StudioViewModel = hiltViewModel()) {
                             restoreState = true
                         }
                     },
+                    onApplyPreset = { e ->
+                        studioViewModel.applyPreset(e)
+                        navController.navigate(CoreTab.STUDIO.route) {
+                            popUpTo(CoreTab.STUDIO.route) { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    },
                     onLoadTemplate = { id, a, apply ->
                         studioViewModel.loadTemplate(id, a, apply)
                         navController.navigate(CoreTab.STUDIO.route) {
@@ -166,7 +183,8 @@ fun PresenceForgeNavHost(studioViewModel: StudioViewModel = hiltViewModel()) {
                             restoreState = true
                         }
                     },
-                    activeTemplateId = studioUi.activeTemplateId,
+                    activeTemplateId = activeMarkers.first,
+                    activePresetId = activeMarkers.second,
                     onApplyImageToStudio = { v, large ->
                         studioViewModel.updateActivity { if (large) it.copy(largeImage = v) else it.copy(smallImage = v) }
                         navController.navigate(CoreTab.STUDIO.route) {

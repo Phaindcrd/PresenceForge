@@ -15,6 +15,7 @@ import phaindcrd.presenceforge.data.prefs.AppPreferences
 import phaindcrd.presenceforge.data.prefs.UserPrefs
 import phaindcrd.presenceforge.domain.*
 import phaindcrd.presenceforge.engine.ActivityModel
+import phaindcrd.presenceforge.service.AutomationCoordinator
 import phaindcrd.presenceforge.service.KeeperPublishStatus
 import phaindcrd.presenceforge.service.KeeperSnapshot
 import phaindcrd.presenceforge.service.PresenceKeeperService
@@ -32,7 +33,9 @@ data class StudioUiState(
     val canRedo: Boolean = false,
     val userPrefs: UserPrefs = UserPrefs(),
     val portalAssetUrls: Map<String, String> = emptyMap(),
-    val activeTemplateId: String? = null
+    val activeTemplateId: String? = null,
+    val activePresetId: Long? = null,
+    val activePresetTitle: String? = null
 ) {
     val isBusy: Boolean
         get() = keeper.status == KeeperPublishStatus.CONNECTING ||
@@ -59,6 +62,7 @@ class StudioViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val presetDao: PresetDao,
     private val appPreferences: AppPreferences,
+    private val automationCoordinator: AutomationCoordinator,
     private val json: Json
 ) : ViewModel() {
 
@@ -74,9 +78,13 @@ class StudioViewModel @Inject constructor(
         viewModelScope.launch {
             appPreferences.prefs.collect { p ->
                 _uiState.update { state ->
-                    val act = if (!restoredOnce && p.lastActivityJson.isNotBlank()) {
+                    val act = if (!restoredOnce) {
                         restoredOnce = true
-                        runCatching { json.decodeFromString<ActivityModel>(p.lastActivityJson) }.getOrDefault(state.activity)
+                        if (p.lastActivityJson.isNotBlank()) {
+                            runCatching { json.decodeFromString<ActivityModel>(p.lastActivityJson) }.getOrDefault(state.activity)
+                        } else {
+                            state.activity
+                        }
                     } else state.activity
                     state.copy(
                         prefsLoaded = true,
@@ -116,15 +124,23 @@ class StudioViewModel @Inject constructor(
     }
 
     fun updateActivity(transform: (ActivityModel) -> ActivityModel) {
+        updateActivityInternal(transform = transform, clearActiveMarkers = true, autoPublishTypeSwitch = true)
+    }
+
+    private fun updateActivityInternal(
+        transform: (ActivityModel) -> ActivityModel,
+        clearActiveMarkers: Boolean,
+        autoPublishTypeSwitch: Boolean
+    ) {
         val cur = _uiState.value.activity
         val upd = transform(cur)
         if (upd == cur) return
         if (undoStack.size >= 40) undoStack.removeFirst()
         undoStack.addLast(cur)
         redoStack.clear()
-        applyEdited(upd)
+        applyEdited(upd, clearActiveMarkers = clearActiveMarkers)
 
-        if (cur.type != upd.type && _uiState.value.keeper.status == KeeperPublishStatus.LIVE) {
+        if (autoPublishTypeSwitch && cur.type != upd.type && _uiState.value.keeper.status == KeeperPublishStatus.LIVE) {
             val v = ActivityValidator.validate(upd, _uiState.value.portalAssetUrls.keys)
             if (v.isValid && AppIdValidator.isConfigured(_uiState.value.userPrefs.appId)) {
                 PresenceKeeperService.startPublish(context, json.encodeToString(upd), coalesceMs = 180L)
@@ -133,8 +149,8 @@ class StudioViewModel @Inject constructor(
     }
 
     fun resetActivity() {
-        updateActivity { ActivityModel() }
-        _uiState.update { it.copy(statusBanner = null, activeTemplateId = null) }
+        updateActivityInternal(transform = { ActivityModel() }, clearActiveMarkers = true, autoPublishTypeSwitch = false)
+        _uiState.update { it.copy(statusBanner = null, activeTemplateId = null, activePresetId = null, activePresetTitle = null) }
     }
 
     fun dismissMissingAppIdDialog() {
@@ -144,22 +160,25 @@ class StudioViewModel @Inject constructor(
     fun undo() {
         val p = undoStack.removeLastOrNull() ?: return
         redoStack.addLast(_uiState.value.activity)
-        applyEdited(p)
+        applyEdited(p, clearActiveMarkers = false)
     }
 
     fun redo() {
         val n = redoStack.removeLastOrNull() ?: return
         undoStack.addLast(_uiState.value.activity)
-        applyEdited(n)
+        applyEdited(n, clearActiveMarkers = false)
     }
 
-    private fun applyEdited(upd: ActivityModel) {
+    private fun applyEdited(upd: ActivityModel, clearActiveMarkers: Boolean) {
         _uiState.update {
             it.copy(
                 activity = upd,
                 validation = ActivityValidator.validate(upd, it.portalAssetUrls.keys),
                 canUndo = undoStack.isNotEmpty(),
-                canRedo = redoStack.isNotEmpty()
+                canRedo = redoStack.isNotEmpty(),
+                activeTemplateId = if (clearActiveMarkers) null else it.activeTemplateId,
+                activePresetId = if (clearActiveMarkers) null else it.activePresetId,
+                activePresetTitle = if (clearActiveMarkers) null else it.activePresetTitle
             )
         }
     }
@@ -174,26 +193,39 @@ class StudioViewModel @Inject constructor(
             viewModelScope.launch {
                 val loaded = appPreferences.prefs.first()
                 _uiState.update { it.copy(prefsLoaded = true, userPrefs = loaded) }
-                applyPresenceInternal(_uiState.value)
+                applyPresenceInternal(_uiState.value, overrideReason = "Manual apply")
             }
             return
         }
-        applyPresenceInternal(cur)
+        applyPresenceInternal(cur, overrideReason = "Manual apply")
     }
 
-    private fun applyPresenceInternal(cur: StudioUiState) {
+    private fun applyPresenceInternal(cur: StudioUiState, overrideReason: String): Boolean {
         if (!AppIdValidator.isConfigured(cur.userPrefs.appId)) {
             _uiState.update { it.copy(showMissingAppIdDialog = true, requestedEnabled = false) }
-            return
+            return false
         }
         val v = ActivityValidator.validate(cur.activity, cur.portalAssetUrls.keys)
         _uiState.update { it.copy(validation = v) }
         if (!v.isValid) {
             _uiState.update { it.copy(statusBanner = v.errors.first(), requestedEnabled = false) }
-            return
+            return false
+        }
+        if (automationCoordinator.config.value.enabled) {
+            automationCoordinator.activateManualOverride(reason = overrideReason)
+        }
+        val started = PresenceKeeperService.startPublish(context, json.encodeToString(cur.activity))
+        if (!started) {
+            _uiState.update {
+                it.copy(
+                    requestedEnabled = false,
+                    statusBanner = "Unable to start Presence service right now. Keep app in foreground and retry."
+                )
+            }
+            return false
         }
         _uiState.update { it.copy(requestedEnabled = true, statusBanner = null) }
-        PresenceKeeperService.startPublish(context, json.encodeToString(cur.activity))
+        return true
     }
 
     fun clearPresence() {
@@ -201,19 +233,32 @@ class StudioViewModel @Inject constructor(
         PresenceKeeperService.sendAction(context, PresenceKeeperService.ACTION_CLEAR)
     }
 
-    fun saveAsPreset(title: String) {
-        val clean = title.trim().ifEmpty { _uiState.value.activity.name.ifBlank { "Untitled Preset" } }
+    fun saveAsPreset(title: String, folder: String = "General") {
+        val fallbackTitle = _uiState.value.activity.name.ifBlank { "Untitled Preset" }
+        val normalizedFolder = PresetTransfer.normalizeFolder(folder)
         viewModelScope.launch {
+            val existingTitles = presetDao.observeAll().first().map { it.title }
+            val uniqueTitle = PresetTransfer.deduplicateTitle(
+                desired = title.trim().ifEmpty { fallbackTitle },
+                existingTitles = existingTitles
+            )
             val now = System.currentTimeMillis()
-            presetDao.upsert(
+            val id = presetDao.upsert(
                 PresetEntity(
-                    title = clean,
+                    title = uniqueTitle,
+                    folder = normalizedFolder,
                     activityJson = json.encodeToString(_uiState.value.activity),
                     createdAt = now,
                     updatedAt = now
                 )
             )
-            _uiState.update { it.copy(statusBanner = "Saved \"$clean\"") }
+            _uiState.update {
+                it.copy(
+                    activePresetId = id,
+                    activePresetTitle = uniqueTitle,
+                    statusBanner = "Saved \"$uniqueTitle\" ($normalizedFolder)"
+                )
+            }
         }
     }
 
@@ -223,14 +268,18 @@ class StudioViewModel @Inject constructor(
      * custom buttons/links when the template does not specify them.
      */
     fun loadTemplate(templateId: String, templateActivity: ActivityModel, applyImmediately: Boolean = false) {
-        updateActivity { current ->
-            templateActivity.copy(
-                buttons = templateActivity.buttons.ifEmpty { current.buttons },
-                detailsUrl = templateActivity.detailsUrl.ifBlank { current.detailsUrl },
-                stateUrl = templateActivity.stateUrl.ifBlank { current.stateUrl }
-            )
-        }
-        _uiState.update { it.copy(activeTemplateId = templateId) }
+        updateActivityInternal(
+            transform = { current ->
+                templateActivity.copy(
+                    buttons = templateActivity.buttons.ifEmpty { current.buttons },
+                    detailsUrl = templateActivity.detailsUrl.ifBlank { current.detailsUrl },
+                    stateUrl = templateActivity.stateUrl.ifBlank { current.stateUrl }
+                )
+            },
+            clearActiveMarkers = false,
+            autoPublishTypeSwitch = false
+        )
+        _uiState.update { it.copy(activeTemplateId = templateId, activePresetId = null, activePresetTitle = null) }
         val snap = _uiState.value
         val shouldPublish = applyImmediately || snap.keeper.status == KeeperPublishStatus.LIVE
         if (shouldPublish) {
@@ -239,20 +288,77 @@ class StudioViewModel @Inject constructor(
                 return
             }
             val v = ActivityValidator.validate(snap.activity, snap.portalAssetUrls.keys)
-            if (v.isValid) {
-                PresenceKeeperService.startPublish(context, json.encodeToString(snap.activity), coalesceMs = 150L)
+            if (!v.isValid) {
+                _uiState.update { it.copy(validation = v, statusBanner = v.errors.first()) }
+                return
+            }
+            if (applyImmediately && automationCoordinator.config.value.enabled) {
+                automationCoordinator.activateManualOverride(reason = "Applied template: $templateId")
+            }
+            val started = PresenceKeeperService.startPublish(context, json.encodeToString(snap.activity), coalesceMs = 150L)
+            if (!started) {
+                _uiState.update { it.copy(statusBanner = "Unable to start Presence service right now.") }
+            } else {
+                _uiState.update { it.copy(statusBanner = null) }
             }
         }
     }
 
+    /** Loads a saved preset into the Studio draft without sending anything to Discord. */
     fun loadPreset(entity: PresetEntity) {
         runCatching { json.decodeFromString<ActivityModel>(entity.activityJson) }
             .onSuccess { d ->
-                updateActivity { d }
-                _uiState.update { it.copy(statusBanner = "Loaded \"${entity.title}\"") }
+                updateActivityInternal(
+                    transform = { d },
+                    clearActiveMarkers = false,
+                    autoPublishTypeSwitch = false
+                )
+                _uiState.update {
+                    it.copy(
+                        activeTemplateId = null,
+                        activePresetId = entity.id,
+                        activePresetTitle = entity.title,
+                        statusBanner = "Loaded \"${entity.title}\" (draft)"
+                    )
+                }
             }
             .onFailure { e ->
                 _uiState.update { it.copy(statusBanner = "Load failed: ${e.message}") }
             }
+    }
+
+    /** Validates and applies a saved preset through the existing Studio/Discord publish pipeline. */
+    fun applyPreset(entity: PresetEntity) {
+        val decoded = runCatching { json.decodeFromString<ActivityModel>(entity.activityJson) }
+            .getOrElse { e ->
+                _uiState.update { it.copy(statusBanner = "Cannot apply \"${entity.title}\": ${e.message}") }
+                return
+            }
+        updateActivityInternal(
+            transform = { decoded },
+            clearActiveMarkers = false,
+            autoPublishTypeSwitch = false
+        )
+        _uiState.update {
+            it.copy(
+                activeTemplateId = null,
+                activePresetId = entity.id,
+                activePresetTitle = entity.title
+            )
+        }
+        val cur = _uiState.value
+        if (!cur.prefsLoaded) {
+            viewModelScope.launch {
+                val loaded = appPreferences.prefs.first()
+                _uiState.update { it.copy(prefsLoaded = true, userPrefs = loaded) }
+                if (applyPresenceInternal(_uiState.value, overrideReason = "Applied preset: ${entity.title}")) {
+                    _uiState.update { it.copy(statusBanner = "Applying \"${entity.title}\"…") }
+                }
+            }
+            return
+        }
+        if (applyPresenceInternal(cur, overrideReason = "Applied preset: ${entity.title}")) {
+            _uiState.update { it.copy(statusBanner = "Applying \"${entity.title}\"…") }
+        }
     }
 }

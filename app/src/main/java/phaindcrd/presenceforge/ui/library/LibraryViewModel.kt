@@ -1,17 +1,21 @@
 package phaindcrd.presenceforge.ui.library
 
 import android.content.Context
+import android.graphics.Bitmap
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import phaindcrd.presenceforge.data.db.*
 import phaindcrd.presenceforge.data.prefs.AppPreferences
+import phaindcrd.presenceforge.data.prefs.CustomizationPrefs
 import phaindcrd.presenceforge.domain.*
 import phaindcrd.presenceforge.engine.ActivityModel
 import javax.inject.Inject
@@ -24,9 +28,17 @@ data class LibraryUiState(
     val urlCheckResult: UrlValidationOutcome? = null,
     val isValidatingUrl: Boolean = false,
     val isCroppingImage: Boolean = false,
+    val isGeneratingQr: Boolean = false,
     val selectedPreviewStyleKey: String = PresenceTextStyle.REGULAR.name,
+    val customization: CustomizationPrefs = CustomizationPrefs(),
     val configuredAppId: Long = 0L,
-    val portalAssetsState: PortalAssetsResult = PortalAssetsResult.Idle
+    val portalAssetsState: PortalAssetsResult = PortalAssetsResult.Idle,
+    val portalAssetUrls: Map<String, String> = emptyMap()
+)
+
+data class QrPreviewState(
+    val title: String,
+    val bitmap: Bitmap
 )
 
 @HiltViewModel
@@ -39,6 +51,9 @@ class LibraryViewModel @Inject constructor(
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(LibraryUiState())
     val uiState: StateFlow<LibraryUiState> = _uiState.asStateFlow()
+    private val _qrPreview = MutableStateFlow<QrPreviewState?>(null)
+    val qrPreview: StateFlow<QrPreviewState?> = _qrPreview.asStateFlow()
+
     val presets: StateFlow<List<PresetEntity>> = presetDao.observeAll().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
     val imageAssets: StateFlow<List<ImageAssetEntity>> = imageAssetDao.observeAll().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
@@ -49,6 +64,7 @@ class LibraryViewModel @Inject constructor(
                 _uiState.update {
                     it.copy(
                         selectedPreviewStyleKey = p.customization.previewTextStyleKey,
+                        customization = p.customization,
                         configuredAppId = p.appId
                     )
                 }
@@ -67,7 +83,14 @@ class LibraryViewModel @Inject constructor(
         }
         _uiState.update { it.copy(portalAssetsState = PortalAssetsResult.Loading) }
         DiscordPortalAssetsClient.fetchAssets(appId, forceRefresh)
-            .onSuccess { list -> _uiState.update { it.copy(portalAssetsState = PortalAssetsResult.Success(list)) } }
+            .onSuccess { list ->
+                _uiState.update {
+                    it.copy(
+                        portalAssetsState = PortalAssetsResult.Success(list),
+                        portalAssetUrls = list.associate { a -> a.key to a.previewUrl }
+                    )
+                }
+            }
             .onFailure { err -> _uiState.update { it.copy(portalAssetsState = PortalAssetsResult.Error(err.message ?: "Failed to load Portal assets")) } }
     }
 
@@ -75,32 +98,113 @@ class LibraryViewModel @Inject constructor(
     fun onFolderSelected(f: String) = _uiState.update { it.copy(selectedFolder = f) }
     fun onToggleFavoritesOnly() = _uiState.update { it.copy(favoritesOnly = !it.favoritesOnly) }
     fun toggleFavorite(id: Long) = viewModelScope.launch { presetDao.toggleFavorite(id) }
-    fun deletePreset(id: Long) = viewModelScope.launch { presetDao.deleteById(id) }
+    fun deletePreset(id: Long) = viewModelScope.launch {
+        presetDao.deleteById(id)
+        _uiState.update { it.copy(statusMessage = "Deleted preset") }
+    }
+
+    fun decodeActivity(entity: PresetEntity): ActivityModel? =
+        runCatching { json.decodeFromString<ActivityModel>(entity.activityJson) }.getOrNull()
+
+    fun createPreset(title: String, folder: String, activity: ActivityModel) {
+        val v = ActivityValidator.validate(activity, _uiState.value.portalAssetUrls.keys)
+        if (!v.isValid) {
+            _uiState.update { it.copy(statusMessage = v.errors.first()) }
+            return
+        }
+        viewModelScope.launch {
+            val existingTitles = presetDao.observeAll().first().map { it.title }
+            val uniqueTitle = PresetTransfer.deduplicateTitle(
+                desired = title.ifBlank { activity.name.ifBlank { "Untitled Preset" } },
+                existingTitles = existingTitles
+            )
+            val cleanFolder = PresetTransfer.normalizeFolder(folder)
+            val now = System.currentTimeMillis()
+            presetDao.upsert(
+                PresetEntity(
+                    title = uniqueTitle,
+                    folder = cleanFolder,
+                    activityJson = json.encodeToString(activity),
+                    createdAt = now,
+                    updatedAt = now
+                )
+            )
+            _uiState.update { it.copy(statusMessage = "Created \"$uniqueTitle\"") }
+        }
+    }
+
+    /**
+     * Edits only the persisted preset row; never mutates the active Studio draft or live Discord presence.
+     */
+    fun updatePreset(existing: PresetEntity, newTitle: String, newFolder: String, updatedActivity: ActivityModel) {
+        val v = ActivityValidator.validate(updatedActivity, _uiState.value.portalAssetUrls.keys)
+        if (!v.isValid) {
+            _uiState.update { it.copy(statusMessage = v.errors.first()) }
+            return
+        }
+        viewModelScope.launch {
+            val existingTitles = presetDao.observeAll().first().map { it.title }
+            val uniqueTitle = PresetTransfer.deduplicateTitle(
+                desired = newTitle.ifBlank { existing.title },
+                existingTitles = existingTitles,
+                ignoreCurrentTitle = existing.title
+            )
+            val cleanFolder = PresetTransfer.normalizeFolder(newFolder)
+            presetDao.upsert(
+                existing.copy(
+                    title = uniqueTitle,
+                    folder = cleanFolder,
+                    activityJson = json.encodeToString(updatedActivity),
+                    updatedAt = System.currentTimeMillis()
+                )
+            )
+            _uiState.update { it.copy(statusMessage = "Updated \"$uniqueTitle\"") }
+        }
+    }
+
+    fun duplicatePreset(entity: PresetEntity) = viewModelScope.launch {
+        val existingTitles = presetDao.observeAll().first().map { it.title }
+        val dupTitle = PresetTransfer.buildDuplicateTitle(entity.title, existingTitles)
+        val now = System.currentTimeMillis()
+        presetDao.upsert(
+            entity.copy(
+                id = 0,
+                title = dupTitle,
+                folder = PresetTransfer.normalizeFolder(entity.folder),
+                favorite = false,
+                createdAt = now,
+                updatedAt = now
+            )
+        )
+        _uiState.update { it.copy(statusMessage = "Duplicated as \"$dupTitle\"") }
+    }
 
     fun selectPreviewTextStyle(style: PresenceTextStyle) = viewModelScope.launch {
         appPreferences.updateCustomization { it.copy(previewTextStyleKey = style.name) }
     }
 
     fun saveTemplateToLibrary(t: AestheticTemplate) = viewModelScope.launch {
+        val existingTitles = presetDao.observeAll().first().map { it.title }
+        val uniqueTitle = PresetTransfer.deduplicateTitle(t.title, existingTitles)
         val now = System.currentTimeMillis()
         presetDao.upsert(
             PresetEntity(
-                title = t.title,
-                folder = t.folder,
+                title = uniqueTitle,
+                folder = PresetTransfer.normalizeFolder(t.folder),
                 tagsJson = json.encodeToString(t.tags),
                 activityJson = json.encodeToString(t.activity),
                 createdAt = now,
                 updatedAt = now
             )
         )
-        _uiState.update { it.copy(statusMessage = "Saved \"${t.title}\"") }
+        _uiState.update { it.copy(statusMessage = "Saved \"$uniqueTitle\"") }
     }
 
     fun exportAllJson(): String = PresetTransfer.encodeBundle(json, presets.value.mapNotNull { e ->
         runCatching {
             ExportedPreset(
                 e.title,
-                e.folder,
+                PresetTransfer.normalizeFolder(e.folder),
                 runCatching { json.decodeFromString<List<String>>(e.tagsJson) }.getOrDefault(emptyList()),
                 json.decodeFromString(e.activityJson)
             )
@@ -110,17 +214,40 @@ class LibraryViewModel @Inject constructor(
     fun exportSingleJson(e: PresetEntity): String {
         val act = runCatching { json.decodeFromString<ActivityModel>(e.activityJson) }.getOrDefault(ActivityModel())
         val tags = runCatching { json.decodeFromString<List<String>>(e.tagsJson) }.getOrDefault(emptyList())
-        return json.encodeToString(ExportedPreset(e.title, e.folder, tags, act))
+        return json.encodeToString(ExportedPreset(e.title, PresetTransfer.normalizeFolder(e.folder), tags, act))
+    }
+
+    fun generateQrAsync(e: PresetEntity) = viewModelScope.launch {
+        _uiState.update { it.copy(isGeneratingQr = true) }
+        val act = runCatching { json.decodeFromString<ActivityModel>(e.activityJson) }.getOrDefault(ActivityModel())
+        val tags = runCatching { json.decodeFromString<List<String>>(e.tagsJson) }.getOrDefault(emptyList())
+        val compact = PresetTransfer.encodeSingleCompact(ExportedPreset(e.title, PresetTransfer.normalizeFolder(e.folder), tags, act))
+        val bmp = withContext(Dispatchers.Default) {
+            PresetTransfer.generateQrBitmap(compact)
+        }
+        _uiState.update { it.copy(isGeneratingQr = false) }
+        if (bmp != null) {
+            _qrPreview.value = QrPreviewState(e.title, bmp)
+        } else {
+            _uiState.update { it.copy(statusMessage = "Preset is too large for a QR code. Use Share or Export JSON instead.") }
+        }
+    }
+
+    fun dismissQr() {
+        _qrPreview.value = null
     }
 
     fun importJson(raw: String) = viewModelScope.launch {
         PresetTransfer.decodeBundle(json, raw).onSuccess { list ->
+            val existingTitles = presetDao.observeAll().first().map { it.title }.toMutableList()
             val now = System.currentTimeMillis()
             list.forEach { item ->
+                val uniqueTitle = PresetTransfer.deduplicateTitle(item.title, existingTitles)
+                existingTitles += uniqueTitle
                 presetDao.upsert(
                     PresetEntity(
-                        title = item.title,
-                        folder = item.folder,
+                        title = uniqueTitle,
+                        folder = PresetTransfer.normalizeFolder(item.folder),
                         tagsJson = json.encodeToString(item.tags),
                         activityJson = json.encodeToString(item.activity),
                         createdAt = now,
@@ -134,7 +261,12 @@ class LibraryViewModel @Inject constructor(
         }
     }
 
-    fun sharePreset(e: PresetEntity) = PresetTransfer.shareText(context, e.title, exportSingleJson(e))
+    fun sharePreset(e: PresetEntity) {
+        val ok = PresetTransfer.shareText(context, e.title, exportSingleJson(e))
+        if (!ok) {
+            _uiState.update { it.copy(statusMessage = "No app available to share preset text.") }
+        }
+    }
 
     fun validateImageUrl(raw: String, ghRaw: Boolean) = viewModelScope.launch {
         _uiState.update { it.copy(isValidatingUrl = true, urlCheckResult = null) }
@@ -156,13 +288,14 @@ class LibraryViewModel @Inject constructor(
                     mimeType = mime
                 )
             )
-            _uiState.update { it.copy(statusMessage = "Saved image asset") }
+            _uiState.update { it.copy(statusMessage = "Saved image asset", urlCheckResult = null) }
         }
     }
 
     fun deleteImageAsset(asset: ImageAssetEntity) = viewModelScope.launch {
         LocalImageStorage.deleteIfOwnedLocalFile(context, asset.value)
         imageAssetDao.deleteById(asset.id)
+        _uiState.update { it.copy(statusMessage = "Deleted image asset") }
     }
 
     fun cropGalleryImage(uri: Uri, zoom: Float) = viewModelScope.launch {

@@ -2,127 +2,436 @@ package phaindcrd.presenceforge.ui.auto
 
 import android.content.Intent
 import android.provider.Settings
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import phaindcrd.presenceforge.R
+import phaindcrd.presenceforge.data.db.AutomationRuleEntity
+import phaindcrd.presenceforge.data.db.PresetEntity
 import phaindcrd.presenceforge.data.db.TriggerType
+import phaindcrd.presenceforge.domain.AutoEngineStatus
+import phaindcrd.presenceforge.domain.AutoPresenceRuleEngine
+import phaindcrd.presenceforge.domain.FallbackPolicy
 import phaindcrd.presenceforge.service.AutomationCoordinator
 import phaindcrd.presenceforge.ui.theme.LocalPresenceColors
 import phaindcrd.presenceforge.ui.theme.ThemedCard
+import kotlin.math.roundToLong
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AutoScreen(viewModel: AutoViewModel = hiltViewModel()) {
     val semantic = LocalPresenceColors.current
     val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
     val cfg by viewModel.config.collectAsStateWithLifecycle()
     val summary by viewModel.activeSummary.collectAsStateWithLifecycle()
+    val decision by viewModel.decision.collectAsStateWithLifecycle()
+    val manualOverride by viewModel.manualOverride.collectAsStateWithLifecycle()
     val rules by viewModel.rules.collectAsStateWithLifecycle()
     val presets by viewModel.presets.collectAsStateWithLifecycle()
-    var showAdd by remember { mutableStateOf(false) }
-    var vars by remember { mutableStateOf(viewModel.previewVariables()) }
+    val vars by viewModel.liveVars.collectAsStateWithLifecycle()
+    val ruleMessage by viewModel.ruleMessage.collectAsStateWithLifecycle()
 
-    LazyColumn(Modifier.fillMaxSize().imePadding().padding(horizontal = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(vertical = 12.dp)) {
+    var showAdd by rememberSaveable { mutableStateOf(false) }
+    var editingRule by remember { mutableStateOf<AutomationRuleEntity?>(null) }
+    var deletingRule by remember { mutableStateOf<AutomationRuleEntity?>(null) }
+    var hasMediaAccess by remember { mutableStateOf(viewModel.hasMediaAccess()) }
+    var hasUsageAccess by remember { mutableStateOf(viewModel.hasUsageAccess()) }
+    var draftInterval by remember(cfg.rotationIntervalSec) { mutableFloatStateOf(cfg.rotationIntervalSec.toFloat()) }
+
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                hasMediaAccess = viewModel.hasMediaAccess()
+                hasUsageAccess = viewModel.hasUsageAccess()
+                viewModel.refreshVariables()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    val presetById = remember(presets) { presets.associateBy { it.id } }
+    val diagnosticByRuleId = remember(decision.ruleDiagnostics) {
+        decision.ruleDiagnostics.associateBy { it.ruleId }
+    }
+
+    LazyColumn(
+        Modifier.fillMaxSize().imePadding().padding(horizontal = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+        contentPadding = PaddingValues(vertical = 12.dp)
+    ) {
         item(key = "auto_engine") {
             ThemedCard {
                 Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(stringResource(R.string.auto_engine_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                         Text(summary, style = MaterialTheme.typography.bodySmall, color = semantic.mutedText)
+                        val statusColor = when (decision.status) {
+                            AutoEngineStatus.ACTIVE_RULE,
+                            AutoEngineStatus.ACTIVE_NOW_PLAYING,
+                            AutoEngineStatus.ACTIVE_ROTATION,
+                            AutoEngineStatus.FALLBACK_APPLIED -> semantic.success
+                            AutoEngineStatus.PAUSED_MANUAL_OVERRIDE,
+                            AutoEngineStatus.MISSING_PERMISSION,
+                            AutoEngineStatus.WAITING_FOR_DATA -> semantic.warning
+                            AutoEngineStatus.INVALID_RULES_ONLY -> semantic.error
+                            AutoEngineStatus.DISABLED,
+                            AutoEngineStatus.NO_MATCH_KEPT,
+                            AutoEngineStatus.FALLBACK_CLEARED -> semantic.mutedText
+                        }
+                        Text(
+                            text = stringResource(R.string.auto_status_label, decision.status.name),
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = statusColor
+                        )
                     }
                     Switch(checked = cfg.enabled, onCheckedChange = viewModel::setAutomationEnabled)
                 }
+                if (cfg.enabled && manualOverride.active) {
+                    Spacer(Modifier.height(8.dp))
+                    Surface(
+                        color = semantic.warning.copy(alpha = 0.14f),
+                        shape = MaterialTheme.shapes.small,
+                        border = BorderStroke(1.dp, semantic.warning.copy(alpha = 0.45f)),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(10.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Text(stringResource(R.string.auto_override_active), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium, color = semantic.warning)
+                                if (manualOverride.reason.isNotBlank()) {
+                                    Text(manualOverride.reason, style = MaterialTheme.typography.labelSmall, color = semantic.mutedText)
+                                }
+                            }
+                            Button(onClick = viewModel::resumeAutomation, shape = MaterialTheme.shapes.small) {
+                                Text(stringResource(R.string.auto_override_resume), maxLines = 1)
+                            }
+                        }
+                    }
+                }
                 Spacer(Modifier.height(8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     OutlinedButton(onClick = viewModel::runNow, shape = MaterialTheme.shapes.small) { Text(stringResource(R.string.auto_evaluate_now)) }
-                    OutlinedButton(onClick = { vars = viewModel.previewVariables() }, shape = MaterialTheme.shapes.small) { Text(stringResource(R.string.auto_refresh_vars)) }
+                    OutlinedButton(onClick = viewModel::refreshVariables, shape = MaterialTheme.shapes.small) { Text(stringResource(R.string.auto_refresh_vars)) }
                 }
                 Spacer(Modifier.height(6.dp))
-                Text(stringResource(R.string.auto_live_vars, vars.toString()), style = MaterialTheme.typography.labelSmall, color = semantic.mutedText)
+                Text(stringResource(R.string.auto_live_vars, vars), style = MaterialTheme.typography.labelSmall, color = semantic.mutedText)
+                ruleMessage?.let { err ->
+                    Spacer(Modifier.height(4.dp))
+                    Text(err, style = MaterialTheme.typography.labelSmall, color = semantic.error)
+                }
             }
         }
+
+        item(key = "auto_fallback") {
+            ThemedCard {
+                Text(stringResource(R.string.auto_fallback_title), fontWeight = FontWeight.SemiBold)
+                Spacer(Modifier.height(6.dp))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    FilterChip(
+                        selected = cfg.fallbackPolicy == FallbackPolicy.KEEP_CURRENT,
+                        onClick = { viewModel.setFallbackPolicy(FallbackPolicy.KEEP_CURRENT) },
+                        label = { Text(stringResource(R.string.auto_fallback_keep)) }
+                    )
+                    FilterChip(
+                        selected = cfg.fallbackPolicy == FallbackPolicy.APPLY_DEFAULT_PRESET,
+                        onClick = { viewModel.setFallbackPolicy(FallbackPolicy.APPLY_DEFAULT_PRESET) },
+                        label = { Text(stringResource(R.string.auto_fallback_preset)) }
+                    )
+                    FilterChip(
+                        selected = cfg.fallbackPolicy == FallbackPolicy.CLEAR_PRESENCE,
+                        onClick = { viewModel.setFallbackPolicy(FallbackPolicy.CLEAR_PRESENCE) },
+                        label = { Text(stringResource(R.string.auto_fallback_clear)) }
+                    )
+                }
+                Spacer(Modifier.height(4.dp))
+                val descRes = when (cfg.fallbackPolicy) {
+                    FallbackPolicy.KEEP_CURRENT -> R.string.auto_fallback_desc_keep
+                    FallbackPolicy.APPLY_DEFAULT_PRESET -> R.string.auto_fallback_desc_preset
+                    FallbackPolicy.CLEAR_PRESENCE -> R.string.auto_fallback_desc_clear
+                }
+                Text(stringResource(descRes), style = MaterialTheme.typography.labelSmall, color = semantic.mutedText)
+                if (cfg.fallbackPolicy == FallbackPolicy.APPLY_DEFAULT_PRESET && presets.isNotEmpty()) {
+                    Spacer(Modifier.height(6.dp))
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        presets.forEach { p ->
+                            FilterChip(
+                                selected = cfg.fallbackPresetId == p.id,
+                                onClick = { viewModel.setFallbackPreset(p.id) },
+                                label = { Text(p.title, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
         item(key = "auto_now_playing") {
             ThemedCard {
                 Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-                    Text(stringResource(R.string.auto_now_playing_title), fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.auto_now_playing_title), fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                     Switch(checked = cfg.nowPlayingEnabled, onCheckedChange = viewModel::setNowPlayingEnabled)
                 }
                 OutlinedTextField(value = cfg.nowPlayingDefaultImage, onValueChange = viewModel::setNowPlayingDefaultImage, label = { Text(stringResource(R.string.auto_fallback_image)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 Spacer(Modifier.height(8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }, shape = MaterialTheme.shapes.small) {
-                        Text(stringResource(if (viewModel.hasMediaAccess()) R.string.auto_media_on else R.string.auto_grant_media))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    OutlinedButton(
+                        onClick = { runCatching { context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) } },
+                        shape = MaterialTheme.shapes.small
+                    ) {
+                        Text(stringResource(if (hasMediaAccess) R.string.auto_media_on else R.string.auto_grant_media))
                     }
-                    OutlinedButton(onClick = { context.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) }, shape = MaterialTheme.shapes.small) {
-                        Text(stringResource(if (viewModel.hasUsageAccess()) R.string.auto_usage_on else R.string.auto_grant_usage))
+                    OutlinedButton(
+                        onClick = { runCatching { context.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) } },
+                        shape = MaterialTheme.shapes.small
+                    ) {
+                        Text(stringResource(if (hasUsageAccess) R.string.auto_usage_on else R.string.auto_grant_usage))
                     }
                 }
             }
         }
+
         item(key = "auto_rotation") {
             ThemedCard {
-                Text(stringResource(R.string.auto_rotation_title, cfg.rotationIntervalSec.toInt(), AutomationCoordinator.MIN_ROTATION_SEC.toInt()), fontWeight = FontWeight.SemiBold)
-                Slider(value = cfg.rotationIntervalSec.toFloat(), onValueChange = { viewModel.setRotationInterval(it.toLong()) }, valueRange = AutomationCoordinator.MIN_ROTATION_SEC.toFloat()..600f)
+                Text(stringResource(R.string.auto_rotation_title, draftInterval.roundToLong().toInt(), AutomationCoordinator.MIN_ROTATION_SEC.toInt()), fontWeight = FontWeight.SemiBold)
+                Slider(
+                    value = draftInterval,
+                    onValueChange = { draftInterval = it },
+                    onValueChangeFinished = { viewModel.setRotationInterval(draftInterval.roundToLong()) },
+                    valueRange = AutomationCoordinator.MIN_ROTATION_SEC.toFloat()..600f
+                )
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     presets.forEach { p -> FilterChip(selected = p.id in cfg.rotationPresetIds, onClick = { viewModel.togglePresetInRotation(p.id) }, label = { Text(p.title) }) }
                 }
             }
         }
+
         item(key = "auto_rules_header") {
             Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
                 Text(stringResource(R.string.auto_rules_title, rules.size), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 FilledTonalButton(onClick = { showAdd = true }, enabled = presets.isNotEmpty(), shape = MaterialTheme.shapes.small) { Text(stringResource(R.string.auto_add_rule)) }
             }
         }
+
         items(rules, key = { it.id }) { r ->
-            ThemedCard {
-                Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text("${r.title} (P${r.priority})", fontWeight = FontWeight.SemiBold)
-                        Text("${r.triggerType} ${r.triggerParam}".trim(), style = MaterialTheme.typography.labelSmall, color = semantic.mutedText)
+            val targetPreset = presetById[r.presetId]
+            val diag = diagnosticByRuleId[r.id]
+            val isWinner = decision.winningRuleId == r.id && decision.status == AutoEngineStatus.ACTIVE_RULE
+            Surface(
+                color = if (isWinner) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.22f) else semantic.cardSurface,
+                shape = MaterialTheme.shapes.medium,
+                border = BorderStroke(if (isWinner) 1.5.dp else 1.dp, if (isWinner) MaterialTheme.colorScheme.primary else semantic.border),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Text("${r.title} (P${r.priority})", fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                                if (isWinner) {
+                                    Text(
+                                        text = "ACTIVE",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = semantic.success,
+                                        fontWeight = FontWeight.Bold,
+                                        modifier = Modifier.background(semantic.success.copy(alpha = 0.14f), MaterialTheme.shapes.extraSmall).padding(horizontal = 6.dp, vertical = 1.dp)
+                                    )
+                                }
+                            }
+                            Text("${r.triggerType} ${r.triggerParam}".trim(), style = MaterialTheme.typography.labelSmall, color = semantic.mutedText)
+                            if (targetPreset != null) {
+                                Text("→ ${targetPreset.title}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                            } else {
+                                Text(stringResource(R.string.auto_rule_invalid_preset), style = MaterialTheme.typography.labelSmall, color = semantic.error)
+                            }
+                            if (diag != null && (!diag.valid || diag.matched)) {
+                                Text(diag.detail, style = MaterialTheme.typography.labelSmall, color = if (!diag.valid) semantic.error else semantic.success)
+                            }
+                        }
+                        Switch(checked = r.enabled, onCheckedChange = { viewModel.toggleRule(r.id, it) })
+                        IconButton(onClick = { editingRule = r }) { Icon(Icons.Rounded.Edit, stringResource(R.string.auto_edit_rule_title)) }
+                        IconButton(onClick = { deletingRule = r }) { Icon(Icons.Rounded.Delete, stringResource(R.string.action_delete)) }
                     }
-                    Switch(checked = r.enabled, onCheckedChange = { viewModel.toggleRule(r.id, it) })
-                    IconButton(onClick = { viewModel.deleteRule(r.id) }) { Icon(Icons.Rounded.Delete, stringResource(R.string.action_delete)) }
                 }
             }
         }
     }
 
     if (showAdd && presets.isNotEmpty()) {
-        var title by remember { mutableStateOf("") }
-        var trig by remember { mutableStateOf(TriggerType.TIME_SCHEDULE) }
-        var param by remember { mutableStateOf("22:00-06:00") }
-        var pid by remember { mutableLongStateOf(presets.first().id) }
-        var prio by remember { mutableStateOf("10") }
-        AlertDialog(
-            onDismissRequest = { showAdd = false },
-            title = { Text(stringResource(R.string.auto_new_rule_title)) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text(stringResource(R.string.auto_rule_name)) }, singleLine = true)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) { TriggerType.entries.forEach { t -> FilterChip(selected = trig == t, onClick = { trig = t }, label = { Text(t.label) }) } }
-                    if (trig == TriggerType.TIME_SCHEDULE || trig == TriggerType.FOREGROUND_APP) {
-                        OutlinedTextField(value = param, onValueChange = { param = it }, label = { Text(if (trig == TriggerType.TIME_SCHEDULE) "HH:MM-HH:MM" else stringResource(R.string.about_package_label)) }, singleLine = true)
-                    }
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) { presets.take(6).forEach { p -> FilterChip(selected = pid == p.id, onClick = { pid = p.id }, label = { Text(p.title) }) } }
-                    OutlinedTextField(value = prio, onValueChange = { prio = it.filter { c -> c.isDigit() } }, label = { Text(stringResource(R.string.auto_rule_priority)) }, singleLine = true)
+        RuleEditorDialog(
+            dialogTitle = stringResource(R.string.auto_new_rule_title),
+            initialRule = null,
+            presets = presets,
+            onDismiss = { showAdd = false },
+            onSave = { title, trig, param, pid, prio ->
+                if (viewModel.saveRule(0L, title, trig, param, pid, prio, enabled = true)) {
+                    showAdd = false
                 }
-            },
-            confirmButton = { TextButton(onClick = { viewModel.addRule(title, trig, param, pid, prio.toIntOrNull() ?: 10); showAdd = false }) { Text(stringResource(R.string.action_save)) } },
-            dismissButton = { TextButton(onClick = { showAdd = false }) { Text(stringResource(R.string.action_cancel)) } }
+            }
         )
     }
+
+    editingRule?.let { existing ->
+        if (presets.isNotEmpty()) {
+            RuleEditorDialog(
+                dialogTitle = stringResource(R.string.auto_edit_rule_title),
+                initialRule = existing,
+                presets = presets,
+                onDismiss = { editingRule = null },
+                onSave = { title, trig, param, pid, prio ->
+                    if (viewModel.saveRule(existing.id, title, trig, param, pid, prio, enabled = existing.enabled)) {
+                        editingRule = null
+                    }
+                }
+            )
+        }
+    }
+
+    deletingRule?.let { rule ->
+        AlertDialog(
+            onDismissRequest = { deletingRule = null },
+            title = { Text(stringResource(R.string.action_delete)) },
+            text = { Text(stringResource(R.string.auto_delete_rule_confirm, rule.title)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    viewModel.deleteRule(rule.id)
+                    deletingRule = null
+                }) { Text(stringResource(R.string.action_delete), color = semantic.error) }
+            },
+            dismissButton = {
+                TextButton(onClick = { deletingRule = null }) { Text(stringResource(R.string.action_cancel)) }
+            }
+        )
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun RuleEditorDialog(
+    dialogTitle: String,
+    initialRule: AutomationRuleEntity?,
+    presets: List<PresetEntity>,
+    onDismiss: () -> Unit,
+    onSave: (String, TriggerType, String, Long, Int) -> Unit
+) {
+    val semantic = LocalPresenceColors.current
+    val initTrigger = remember(initialRule) {
+        initialRule?.let { runCatching { TriggerType.valueOf(it.triggerType) }.getOrNull() } ?: TriggerType.TIME_SCHEDULE
+    }
+    var title by remember(initialRule) { mutableStateOf(initialRule?.title.orEmpty()) }
+    var trig by remember(initialRule) { mutableStateOf(initTrigger) }
+    var param by remember(initialRule) {
+        mutableStateOf(
+            initialRule?.triggerParam ?: if (initTrigger == TriggerType.TIME_SCHEDULE) "22:00-06:00" else ""
+        )
+    }
+    var pid by remember(initialRule, presets) {
+        mutableLongStateOf(
+            initialRule?.presetId?.takeIf { id -> presets.any { it.id == id } } ?: presets.first().id
+        )
+    }
+    var prio by remember(initialRule) { mutableStateOf((initialRule?.priority ?: 10).toString()) }
+
+    val draftValidation = remember(title, trig, param, pid, prio, presets) {
+        val candidate = AutomationRuleEntity(
+            id = initialRule?.id ?: 0L,
+            title = title.ifBlank { trig.label },
+            triggerType = trig.name,
+            triggerParam = if (trig == TriggerType.TIME_SCHEDULE || trig == TriggerType.FOREGROUND_APP) param.trim() else "",
+            presetId = pid,
+            priority = prio.toIntOrNull() ?: 10
+        )
+        AutoPresenceRuleEngine.validateRule(candidate, presets.map { it.id }.toSet())
+    }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(dialogTitle) },
+        text = {
+            Column(
+                modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text(stringResource(R.string.auto_rule_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    TriggerType.entries.forEach { t ->
+                        FilterChip(
+                            selected = trig == t,
+                            onClick = {
+                                trig = t
+                                param = when (t) {
+                                    TriggerType.TIME_SCHEDULE -> if (AutoPresenceRuleEngine.parseTimeRangeMinutes(param) != null) param else "22:00-06:00"
+                                    TriggerType.FOREGROUND_APP -> if (param.contains(':')) "" else param
+                                    else -> ""
+                                }
+                            },
+                            label = { Text(t.label) }
+                        )
+                    }
+                }
+                if (trig == TriggerType.TIME_SCHEDULE || trig == TriggerType.FOREGROUND_APP) {
+                    OutlinedTextField(
+                        value = param,
+                        onValueChange = { param = it },
+                        label = { Text(if (trig == TriggerType.TIME_SCHEDULE) "HH:MM-HH:MM" else stringResource(R.string.about_package_label)) },
+                        placeholder = { Text(if (trig == TriggerType.TIME_SCHEDULE) "22:00-06:00" else "com.spotify.music") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    presets.forEach { p ->
+                        FilterChip(selected = pid == p.id, onClick = { pid = p.id }, label = { Text(p.title, maxLines = 1, overflow = TextOverflow.Ellipsis) })
+                    }
+                }
+                OutlinedTextField(
+                    value = prio,
+                    onValueChange = { prio = it.filter { c -> c in '0'..'9' }.take(4) },
+                    label = { Text(stringResource(R.string.auto_rule_priority)) },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                draftValidation?.let { issue ->
+                    Text(issue.message, color = semantic.error, style = MaterialTheme.typography.labelSmall)
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = { onSave(title, trig, param, pid, prio.toIntOrNull() ?: 10) },
+                enabled = draftValidation == null
+            ) { Text(stringResource(R.string.action_save)) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } }
+    )
 }

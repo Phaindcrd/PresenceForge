@@ -16,6 +16,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
@@ -53,13 +54,13 @@ fun StudioScreen(
     val isScrolledDown by remember {
         derivedStateOf { listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 48 }
     }
-    var userPinnedExpanded by remember { mutableStateOf<Boolean?>(null) }
+    var userPinnedExpanded by rememberSaveable { mutableStateOf<Boolean?>(null) }
     val previewExpanded = userPinnedExpanded ?: !isScrolledDown
 
-    var showExperimentalTypes by remember { mutableStateOf(a.type.experimental) }
-    var showExperimentalInfo by remember { mutableStateOf(false) }
-    var showSaveDialog by remember { mutableStateOf(false) }
-    var showResetDialog by remember { mutableStateOf(false) }
+    var showExperimentalTypes by rememberSaveable { mutableStateOf(a.type.experimental) }
+    var showExperimentalInfo by rememberSaveable { mutableStateOf(false) }
+    var showSaveDialog by rememberSaveable { mutableStateOf(false) }
+    var showResetDialog by rememberSaveable { mutableStateOf(false) }
 
     var pickingForStart by remember { mutableStateOf<Boolean?>(null) }
     var pendingDateMillis by remember { mutableStateOf<Long?>(null) }
@@ -251,7 +252,12 @@ fun StudioScreen(
                     val b1 = a.buttons.getOrNull(0) ?: ActivityButtonModel()
                     val b2 = a.buttons.getOrNull(1) ?: ActivityButtonModel()
                     fun saveBtns(f: ActivityButtonModel, s: ActivityButtonModel) {
-                        viewModel.updateActivity { it.copy(buttons = listOf(f, s).filter { b -> b.label.isNotBlank() || b.url.isNotBlank() }) }
+                        val next = when {
+                            s.label.isNotBlank() || s.url.isNotBlank() -> listOf(f, s)
+                            f.label.isNotBlank() || f.url.isNotBlank() -> listOf(f)
+                            else -> emptyList()
+                        }
+                        viewModel.updateActivity { it.copy(buttons = next) }
                     }
                     CountedField(stringResource(R.string.field_btn1_label), b1.label, DiscordLimits.BUTTON_LABEL_MAX) { v -> saveBtns(b1.copy(label = v), b2) }
                     CountedField(stringResource(R.string.field_btn1_url), b1.url, DiscordLimits.BUTTON_URL_MAX) { v -> saveBtns(b1.copy(url = v), b2) }
@@ -264,15 +270,46 @@ fun StudioScreen(
                     val tzLabel = remember { TimerScheduleHelper.currentTimeZoneLabel() }
                     Text(stringResource(R.string.timer_timezone_label, tzLabel), style = MaterialTheme.typography.labelSmall, color = semantic.mutedText)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        TimeMode.entries.forEach { m -> FilterChip(selected = a.timeMode == m, onClick = { viewModel.updateActivity { it.copy(timeMode = m) } }, label = { Text(m.label) }) }
+                        TimeMode.entries.forEach { m ->
+                            FilterChip(
+                                selected = a.timeMode == m,
+                                onClick = {
+                                    viewModel.updateActivity {
+                                        val keepStart = m == TimeMode.COUNT_UP_PAST || m == TimeMode.START_AND_END
+                                        val keepEnd = m == TimeMode.COUNTDOWN_EXACT || m == TimeMode.START_AND_END
+                                        it.copy(
+                                            timeMode = m,
+                                            startEpoch = if (keepStart) it.startEpoch else null,
+                                            endEpoch = if (keepEnd) it.endEpoch else null
+                                        )
+                                    }
+                                },
+                                label = { Text(m.label) }
+                            )
+                        }
                     }
                     if (a.timeMode == TimeMode.COUNTDOWN_DURATION || a.timeMode == TimeMode.LOOPING || a.timeMode == TimeMode.START_AND_END) {
+                        var durationDraft by remember(a.timeMode) { mutableStateOf(((a.durationSec ?: 600L) / 60L).toString()) }
+                        LaunchedEffect(a.durationSec) {
+                            val extMin = (a.durationSec ?: 600L) / 60L
+                            if (durationDraft.isNotEmpty() && durationDraft.toLongOrNull() != extMin) {
+                                durationDraft = extMin.toString()
+                            }
+                        }
                         OutlinedTextField(
-                            value = ((a.durationSec ?: 600L) / 60L).toString(),
-                            onValueChange = { r -> viewModel.updateActivity { it.copy(durationSec = (r.filter { c -> c.isDigit() }.toLongOrNull() ?: 10L) * 60L) } },
+                            value = durationDraft,
+                            onValueChange = { r ->
+                                val clean = r.filter { c -> c in '0'..'9' }.take(5)
+                                durationDraft = clean
+                                val mins = clean.toLongOrNull()
+                                if (mins != null && mins > 0L) {
+                                    viewModel.updateActivity { it.copy(durationSec = mins * 60L) }
+                                }
+                            },
                             label = { Text(stringResource(R.string.field_duration_min)) },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                            singleLine = true, modifier = Modifier.fillMaxWidth()
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth()
                         )
                     }
                     if (a.timeMode == TimeMode.COUNT_UP_PAST || a.timeMode == TimeMode.START_AND_END) {
@@ -317,8 +354,8 @@ fun StudioScreen(
                 CollapsibleSection(stringResource(R.string.section_party)) {
                     CountedField(stringResource(R.string.field_party_id), a.partyId, 128) { v -> viewModel.updateActivity { it.copy(partyId = v) } }
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        OutlinedTextField(value = a.partyCur?.toString().orEmpty(), onValueChange = { r -> viewModel.updateActivity { it.copy(partyCur = r.filter { c -> c.isDigit() }.toIntOrNull()) } }, label = { Text(stringResource(R.string.field_party_cur)) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true, modifier = Modifier.weight(1f))
-                        OutlinedTextField(value = a.partyMax?.toString().orEmpty(), onValueChange = { r -> viewModel.updateActivity { it.copy(partyMax = r.filter { c -> c.isDigit() }.toIntOrNull()) } }, label = { Text(stringResource(R.string.field_party_max)) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true, modifier = Modifier.weight(1f))
+                        OutlinedTextField(value = a.partyCur?.toString().orEmpty(), onValueChange = { r -> viewModel.updateActivity { it.copy(partyCur = r.filter { c -> c in '0'..'9' }.toIntOrNull()) } }, label = { Text(stringResource(R.string.field_party_cur)) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true, modifier = Modifier.weight(1f))
+                        OutlinedTextField(value = a.partyMax?.toString().orEmpty(), onValueChange = { r -> viewModel.updateActivity { it.copy(partyMax = r.filter { c -> c in '0'..'9' }.toIntOrNull()) } }, label = { Text(stringResource(R.string.field_party_max)) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true, modifier = Modifier.weight(1f))
                     }
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         PartyPrivacy.entries.forEach { p ->
@@ -351,11 +388,12 @@ fun StudioScreen(
     val isPickingStart = pickingForStart
     if (isPickingStart != null && pendingDateMillis == null) {
         val initialSec = if (isPickingStart) (a.startEpoch ?: (System.currentTimeMillis() / 1000L)) else (a.endEpoch ?: (System.currentTimeMillis() / 1000L + 3600L))
-        val datePickerState = rememberDatePickerState(initialSelectedDateMillis = initialSec * 1000L)
+        val initialUtcMillis = remember(initialSec) { TimerScheduleHelper.toUtcDatePickerMillis(initialSec) }
+        val datePickerState = rememberDatePickerState(initialSelectedDateMillis = initialUtcMillis)
         DatePickerDialog(
             onDismissRequest = { pickingForStart = null },
             confirmButton = {
-                TextButton(onClick = { pendingDateMillis = datePickerState.selectedDateMillis ?: (initialSec * 1000L) }) {
+                TextButton(onClick = { pendingDateMillis = datePickerState.selectedDateMillis ?: initialUtcMillis }) {
                     Text(stringResource(R.string.timer_next_time))
                 }
             },
@@ -399,12 +437,18 @@ fun StudioScreen(
         )
     }
     if (showSaveDialog) {
-        var title by remember { mutableStateOf(a.name.ifBlank { "My Preset" }) }
+        var title by rememberSaveable { mutableStateOf(a.name.ifBlank { "My Preset" }) }
+        var folder by rememberSaveable { mutableStateOf("General") }
         AlertDialog(
             onDismissRequest = { showSaveDialog = false },
             title = { Text(stringResource(R.string.save_dialog_title)) },
-            text = { OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text(stringResource(R.string.save_dialog_hint)) }, singleLine = true) },
-            confirmButton = { TextButton(onClick = { viewModel.saveAsPreset(title); showSaveDialog = false }) { Text(stringResource(R.string.action_save)) } },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text(stringResource(R.string.save_dialog_hint)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(value = folder, onValueChange = { folder = it }, label = { Text(stringResource(R.string.save_dialog_folder_hint)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                }
+            },
+            confirmButton = { TextButton(onClick = { viewModel.saveAsPreset(title, folder); showSaveDialog = false }) { Text(stringResource(R.string.action_save)) } },
             dismissButton = { TextButton(onClick = { showSaveDialog = false }) { Text(stringResource(R.string.action_cancel)) } }
         )
     }

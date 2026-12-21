@@ -16,6 +16,7 @@ import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -30,11 +31,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.delay
 import phaindcrd.presenceforge.R
 import phaindcrd.presenceforge.data.prefs.CustomizationPrefs
 import phaindcrd.presenceforge.domain.PresenceTextStyle
-import phaindcrd.presenceforge.domain.StyleHelper
 import phaindcrd.presenceforge.engine.*
 import phaindcrd.presenceforge.ui.components.ManagedAsyncImage
 import phaindcrd.presenceforge.ui.theme.*
@@ -49,25 +52,14 @@ fun LivePreviewCard(
     expanded: Boolean,
     onToggleExpanded: () -> Unit,
     portalAssetUrls: Map<String, String> = emptyMap(),
+    isPresetPreview: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val semantic = LocalPresenceColors.current
     val reduced = LocalReducedMotion.current
-    var styleIdx by remember { mutableIntStateOf(0) }
-    var previewDarkOverride by remember { mutableStateOf<Boolean?>(null) }
+    var styleIdx by rememberSaveable { mutableIntStateOf(0) }
+    var previewDarkOverride by rememberSaveable { mutableStateOf<Boolean?>(null) }
     val previewDark = previewDarkOverride ?: semantic.isDark
-
-    var nowSec by remember { mutableLongStateOf(System.currentTimeMillis() / 1000L) }
-    val sessionStartSec = remember(activity.timeMode, activity.durationSec) { System.currentTimeMillis() / 1000L }
-
-    LaunchedEffect(expanded, activity.timeMode) {
-        if (!expanded || activity.timeMode == TimeMode.NONE) return@LaunchedEffect
-        nowSec = System.currentTimeMillis() / 1000L
-        while (true) {
-            delay(1000L)
-            nowSec = System.currentTimeMillis() / 1000L
-        }
-    }
 
     val textStyle = customization.previewTextStyle
     val discordOuterBg = if (previewDark) Color(0xFF1E1F22) else Color(0xFFF2F3F5)
@@ -79,12 +71,16 @@ fun LivePreviewCard(
     val previewUserName = connectedUser?.displayName?.ifBlank { connectedUser.username }?.ifBlank { fallbackUsername }
         ?: fallbackUsername
 
-    val resolvedLargeImage = remember(activity.largeImage, portalAssetUrls) { portalAssetUrls[activity.largeImage.trim().lowercase()] ?: activity.largeImage }
-    val resolvedSmallImage = remember(activity.smallImage, portalAssetUrls) { portalAssetUrls[activity.smallImage.trim().lowercase()] ?: activity.smallImage }
-    val previewActivity = remember(activity, resolvedLargeImage, resolvedSmallImage) { activity.copy(largeImage = resolvedLargeImage, smallImage = resolvedSmallImage) }
-    val hasAnyContent = activity.name.isNotBlank() || activity.details.isNotBlank() || activity.state.isNotBlank()
-    val rawTitle = activity.name.ifBlank { "PresenceForge" }
-    val displayTitle = remember(rawTitle, textStyle) { StyleHelper.transformText(rawTitle, textStyle) }
+    val sessionStartSec = remember(activity.timeMode, activity.durationSec) { System.currentTimeMillis() / 1000L }
+    val baseData = remember(activity, portalAssetUrls, textStyle, sessionStartSec) {
+        PresencePreviewFormatter.format(
+            activity = activity,
+            portalAssetUrls = portalAssetUrls,
+            textStyle = textStyle,
+            nowSec = sessionStartSec,
+            sessionStartSec = sessionStartSec
+        )
+    }
 
     ThemedCard(
         modifier = modifier.then(if (reduced) Modifier else Modifier.animateContentSize(spring(stiffness = Spring.StiffnessMediumLow)))
@@ -92,22 +88,22 @@ fun LivePreviewCard(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = 44.dp)
+                .heightIn(min = 48.dp)
                 .clippedClickable(shape = MaterialTheme.shapes.small, role = Role.Button) { onToggleExpanded() }
                 .padding(horizontal = 2.dp, vertical = 2.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             ManagedAsyncImage(
-                source = resolvedLargeImage,
-                contentDescription = null,
+                source = baseData.largeImageSource,
+                contentDescription = baseData.largeTooltip.ifBlank { null },
                 targetSizePx = 128,
                 modifier = Modifier.size(34.dp).clip(MaterialTheme.shapes.small)
             )
             Column(modifier = Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(
-                        text = "${verbFor(activity.type)} $displayTitle".trim(),
+                        text = "${baseData.verb} ${baseData.title}".trim(),
                         color = MaterialTheme.colorScheme.onSurface,
                         fontWeight = previewFontWeight(textStyle, FontWeight.SemiBold),
                         fontStyle = previewFontStyle(textStyle),
@@ -118,14 +114,13 @@ fun LivePreviewCard(
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false)
                     )
-                    StatusPill(isLive = isLive, hasUnpublishedEdits = hasUnpublishedEdits)
+                    StatusPill(isLive = isLive, hasUnpublishedEdits = hasUnpublishedEdits, isPresetPreview = isPresetPreview)
                 }
                 Text(
-                    text = if (hasAnyContent) {
-                        StyleHelper.transformText(
-                            activity.details.ifBlank { activity.state.ifBlank { stringResource(R.string.preview_approx_label) } },
-                            textStyle
-                        )
+                    text = if (!baseData.isEmpty) {
+                        baseData.details.ifBlank {
+                            baseData.stateWithParty.ifBlank { stringResource(R.string.preview_approx_label) }
+                        }
                     } else {
                         stringResource(R.string.preview_empty_hint)
                     },
@@ -148,9 +143,10 @@ fun LivePreviewCard(
                     Text(
                         text = stringResource(R.string.preview_approx_label),
                         style = MaterialTheme.typography.labelSmall,
-                        color = semantic.mutedText
+                        color = semantic.mutedText,
+                        modifier = Modifier.weight(1f)
                     )
-                    IconButton(onClick = { previewDarkOverride = !previewDark }, modifier = Modifier.size(34.dp)) {
+                    IconButton(onClick = { previewDarkOverride = !previewDark }, modifier = Modifier.size(48.dp)) {
                         Icon(
                             if (previewDark) Icons.Rounded.LightMode else Icons.Rounded.DarkMode,
                             contentDescription = stringResource(R.string.preview_toggle_mode_cd),
@@ -169,9 +165,6 @@ fun LivePreviewCard(
                     onSelect = { styleIdx = it }
                 )
 
-                val timerText = computeTimer(activity, nowSec, sessionStartSec)
-                val progress = computeProgress(activity, nowSec, sessionStartSec)
-
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -180,18 +173,18 @@ fun LivePreviewCard(
                         .padding(10.dp)
                 ) {
                     when (styleIdx) {
-                        0 -> PopoutPreview(
-                            a = previewActivity,
+                        0 -> LivePopoutPreview(
+                            activity = activity,
+                            baseData = baseData,
+                            sessionStartSec = sessionStartSec,
                             userLabel = previewUserName,
                             textStyle = textStyle,
-                            timer = timerText,
-                            progress = progress,
                             bg = discordInnerBg,
                             tp = discordTextPrimary,
                             ts = discordTextSecondary
                         )
                         1 -> CompactRowPreview(
-                            a = previewActivity,
+                            data = baseData,
                             userLabel = previewUserName,
                             textStyle = textStyle,
                             prefix = null,
@@ -200,7 +193,7 @@ fun LivePreviewCard(
                             ts = discordTextSecondary
                         )
                         else -> CompactRowPreview(
-                            a = previewActivity,
+                            data = baseData,
                             userLabel = previewUserName,
                             textStyle = textStyle,
                             prefix = "Online · ",
@@ -210,20 +203,60 @@ fun LivePreviewCard(
                         )
                     }
                 }
+
+                // Transparent preview notices (tooltips, local-only artwork, experimental types)
+                val notes = remember(baseData) {
+                    buildList {
+                        if (baseData.largeTooltip.isNotEmpty() || baseData.smallTooltip.isNotEmpty()) {
+                            val parts = listOfNotNull(
+                                baseData.largeTooltip.takeIf { it.isNotEmpty() }?.let { "Large: $it" },
+                                baseData.smallTooltip.takeIf { it.isNotEmpty() }?.let { "Small: $it" }
+                            )
+                            add("Tooltips · ${parts.joinToString(" · ")}")
+                        }
+                        if (baseData.hasInviteCover) {
+                            add("Invite cover configured (shown on Discord invites, not profile popout)")
+                        }
+                        if (baseData.hasLocalOnlyArtwork) {
+                            add("Local image shown in app preview only; upload to https:// or Discord Portal for Discord.")
+                        }
+                        if (baseData.hasCleartextImageUrl) {
+                            add("http:// artwork URLs are blocked in app preview; prefer https://.")
+                        }
+                        baseData.experimentalNote?.let { add(it) }
+                    }
+                }
+                if (notes.isNotEmpty()) {
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        notes.forEach { note ->
+                            Text(
+                                text = "• $note",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = if (baseData.hasLocalOnlyArtwork || baseData.hasCleartextImageUrl || baseData.experimentalNote != null) {
+                                    semantic.warning
+                                } else {
+                                    semantic.mutedText
+                                }
+                            )
+                        }
+                    }
+                }
             }
         }
     }
 }
 
 @Composable
-private fun StatusPill(isLive: Boolean, hasUnpublishedEdits: Boolean) {
+private fun StatusPill(isLive: Boolean, hasUnpublishedEdits: Boolean, isPresetPreview: Boolean = false) {
     val semantic = LocalPresenceColors.current
     val label = when {
+        isPresetPreview -> stringResource(R.string.preview_badge_preset)
         isLive && hasUnpublishedEdits -> stringResource(R.string.preview_badge_edited)
         isLive -> stringResource(R.string.preview_badge_live)
         else -> stringResource(R.string.preview_badge_draft)
     }
     val color = when {
+        isPresetPreview -> MaterialTheme.colorScheme.primary
         isLive && hasUnpublishedEdits -> semantic.warning
         isLive -> semantic.success
         else -> semantic.mutedText
@@ -234,29 +267,47 @@ private fun StatusPill(isLive: Boolean, hasUnpublishedEdits: Boolean) {
             .background(color.copy(alpha = 0.16f), MaterialTheme.shapes.extraSmall)
             .padding(horizontal = 6.dp, vertical = 2.dp)
     ) {
-        if (isLive && !hasUnpublishedEdits) {
+        if (!isPresetPreview && isLive && !hasUnpublishedEdits) {
             Box(Modifier.size(6.dp).background(color, CircleShape))
             Spacer(Modifier.width(4.dp))
         }
-        Text(label, color = color, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+        Text(label, color = color, fontSize = 10.sp, fontWeight = FontWeight.Bold)
     }
 }
 
 @Composable
-private fun PopoutPreview(
-    a: ActivityModel,
+private fun LivePopoutPreview(
+    activity: ActivityModel,
+    baseData: PresencePreviewData,
+    sessionStartSec: Long,
     userLabel: String,
     textStyle: PresenceTextStyle,
-    timer: String?,
-    progress: Float?,
     bg: Color,
     tp: Color,
     ts: Color
 ) {
-    val title = StyleHelper.transformText(a.name.ifBlank { "PresenceForge" }, textStyle)
-    val detailsText = StyleHelper.transformText(a.details, textStyle)
-    val party = if ((a.partyCur ?: 0) > 0 && (a.partyMax ?: 0) >= (a.partyCur ?: 0)) " (${a.partyCur} of ${a.partyMax})" else ""
-    val stateText = StyleHelper.transformText("${a.state}$party".trim(), textStyle)
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var nowSec by remember(activity.timeMode, sessionStartSec) {
+        mutableLongStateOf(System.currentTimeMillis() / 1000L)
+    }
+
+    LaunchedEffect(activity.timeMode, lifecycleOwner) {
+        if (activity.timeMode == TimeMode.NONE) return@LaunchedEffect
+        lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            nowSec = System.currentTimeMillis() / 1000L
+            while (true) {
+                delay(1000L)
+                nowSec = System.currentTimeMillis() / 1000L
+            }
+        }
+    }
+
+    val timer = remember(activity, nowSec, sessionStartSec) {
+        PresencePreviewFormatter.computeTimer(activity, nowSec, sessionStartSec)
+    }
+    val progress = remember(activity, nowSec, sessionStartSec) {
+        PresencePreviewFormatter.computeProgress(activity, nowSec, sessionStartSec)
+    }
 
     Column(
         Modifier.fillMaxWidth().clip(MaterialTheme.shapes.small).background(bg).padding(10.dp),
@@ -272,7 +323,7 @@ private fun PopoutPreview(
             Text(userLabel, color = tp, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
         }
         Text(
-            text = "${verbFor(a.type).uppercase()} $title".trim(),
+            text = baseData.headerLine,
             fontSize = 10.sp,
             fontWeight = FontWeight.Bold,
             color = ts,
@@ -281,44 +332,51 @@ private fun PopoutPreview(
         )
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Box(Modifier.size(58.dp)) {
-                ManagedAsyncImage(a.largeImage, null, targetSizePx = 192, modifier = Modifier.fillMaxSize().clip(MaterialTheme.shapes.small))
-                if (a.smallImage.isNotBlank()) {
+                ManagedAsyncImage(
+                    source = baseData.largeImageSource,
+                    contentDescription = baseData.largeTooltip.ifBlank { null },
+                    targetSizePx = 192,
+                    modifier = Modifier.fillMaxSize().clip(MaterialTheme.shapes.small)
+                )
+                if (baseData.smallImageSource.isNotBlank()) {
                     ManagedAsyncImage(
-                        a.smallImage, null, targetSizePx = 96,
+                        source = baseData.smallImageSource,
+                        contentDescription = baseData.smallTooltip.ifBlank { null },
+                        targetSizePx = 96,
                         modifier = Modifier.size(21.dp).align(Alignment.BottomEnd).clip(CircleShape).background(bg).border(2.dp, bg, CircleShape)
                     )
                 }
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
-                    text = title, color = tp,
+                    text = baseData.title, color = tp,
                     fontWeight = previewFontWeight(textStyle, FontWeight.SemiBold),
                     fontStyle = previewFontStyle(textStyle),
                     fontFamily = previewFontFamilyOverride(textStyle),
                     letterSpacing = previewLetterSpacing(textStyle),
                     fontSize = 13.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
                 )
-                if (detailsText.isNotBlank()) {
+                if (baseData.details.isNotBlank()) {
                     Text(
-                        text = detailsText, color = ts,
+                        text = baseData.details, color = ts,
                         fontWeight = previewFontWeight(textStyle, FontWeight.Normal),
                         fontStyle = previewFontStyle(textStyle),
                         fontFamily = previewFontFamilyOverride(textStyle),
                         letterSpacing = previewLetterSpacing(textStyle),
                         fontSize = 12.sp,
-                        textDecoration = if (a.detailsUrl.isNotBlank()) TextDecoration.Underline else null,
+                        textDecoration = if (baseData.detailsHasLink) TextDecoration.Underline else null,
                         maxLines = 1, overflow = TextOverflow.Ellipsis
                     )
                 }
-                if (stateText.isNotBlank()) {
+                if (baseData.stateWithParty.isNotBlank()) {
                     Text(
-                        text = stateText, color = ts,
+                        text = baseData.stateWithParty, color = ts,
                         fontWeight = previewFontWeight(textStyle, FontWeight.Normal),
                         fontStyle = previewFontStyle(textStyle),
                         fontFamily = previewFontFamilyOverride(textStyle),
                         letterSpacing = previewLetterSpacing(textStyle),
                         fontSize = 12.sp,
-                        textDecoration = if (a.stateUrl.isNotBlank()) TextDecoration.Underline else null,
+                        textDecoration = if (baseData.stateHasLink) TextDecoration.Underline else null,
                         maxLines = 1, overflow = TextOverflow.Ellipsis
                     )
                 }
@@ -328,12 +386,12 @@ private fun PopoutPreview(
         if (progress != null) {
             LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth().height(4.dp).clip(MaterialTheme.shapes.extraSmall))
         }
-        a.buttons.filter { it.label.isNotBlank() }.take(2).forEach { btn ->
+        baseData.buttons.forEach { btnLabel ->
             Box(
                 modifier = Modifier.fillMaxWidth().height(32.dp).clip(MaterialTheme.shapes.extraSmall).background(Color(0xFF4E5058).copy(alpha = 0.35f)),
                 contentAlignment = Alignment.Center
             ) {
-                Text(btn.label, color = tp, fontSize = 12.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(btnLabel, color = tp, fontSize = 12.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }
@@ -341,7 +399,7 @@ private fun PopoutPreview(
 
 @Composable
 private fun CompactRowPreview(
-    a: ActivityModel,
+    data: PresencePreviewData,
     userLabel: String,
     textStyle: PresenceTextStyle,
     prefix: String?,
@@ -349,12 +407,6 @@ private fun CompactRowPreview(
     tp: Color,
     ts: Color
 ) {
-    val rawSubject = when (a.statusDisplay) {
-        StatusDisplay.NAME -> a.name.ifBlank { "PresenceForge" }
-        StatusDisplay.STATE -> a.state.ifBlank { a.name.ifBlank { "PresenceForge" } }
-        StatusDisplay.DETAILS -> a.details.ifBlank { a.name.ifBlank { "PresenceForge" } }
-    }
-    val subject = StyleHelper.transformText(rawSubject, textStyle)
     Row(
         Modifier.fillMaxWidth().clip(MaterialTheme.shapes.small).background(bg).padding(horizontal = 10.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -369,7 +421,7 @@ private fun CompactRowPreview(
         Column(Modifier.weight(1f)) {
             Text(userLabel, color = tp, fontWeight = FontWeight.SemiBold, fontSize = 13.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
-                text = "${prefix.orEmpty()}${verbFor(a.type)} $subject".trim(),
+                text = "${prefix.orEmpty()}${data.verb} ${data.compactSubject}".trim(),
                 color = ts,
                 fontWeight = previewFontWeight(textStyle, FontWeight.Normal),
                 fontStyle = previewFontStyle(textStyle),
@@ -400,35 +452,4 @@ fun previewLetterSpacing(style: PresenceTextStyle): TextUnit = when (style) {
     PresenceTextStyle.COMPACT -> (-0.4).sp
     PresenceTextStyle.SPACED -> 1.8.sp
     else -> TextUnit.Unspecified
-}
-
-private fun verbFor(t: ActivityType): String = when (t) {
-    ActivityType.PLAYING -> "Playing"
-    ActivityType.STREAMING -> "Streaming"
-    ActivityType.LISTENING -> "Listening to"
-    ActivityType.WATCHING -> "Watching"
-    ActivityType.CUSTOM_STATUS -> ""
-    ActivityType.COMPETING -> "Competing in"
-    ActivityType.HANG_STATUS -> "Hanging out:"
-}
-
-private fun computeTimer(a: ActivityModel, now: Long, start: Long): String? = when (a.timeMode) {
-    TimeMode.NONE -> null
-    TimeMode.COUNT_UP_NOW -> "${fmt((now - start).coerceAtLeast(0))} elapsed"
-    TimeMode.COUNT_UP_PAST -> "${fmt((now - (a.startEpoch ?: start)).coerceAtLeast(0))} elapsed"
-    TimeMode.COUNTDOWN_DURATION -> "${fmt((start + (a.durationSec ?: 600L) - now).coerceAtLeast(0))} left"
-    TimeMode.COUNTDOWN_EXACT -> "${fmt(((a.endEpoch ?: (start + 600L)) - now).coerceAtLeast(0))} left"
-    TimeMode.LOOPING -> { val d = (a.durationSec ?: 600L).coerceAtLeast(60L); "${fmt(d - ((now - start).coerceAtLeast(0) % d))} left (loop)" }
-    TimeMode.START_AND_END -> { val s = a.startEpoch ?: start; val e = a.endEpoch ?: (s + (a.durationSec ?: 180L)); val tot = (e - s).coerceAtLeast(1); "${fmt((now - s).coerceIn(0, tot))} / ${fmt(tot)}" }
-}
-
-private fun computeProgress(a: ActivityModel, now: Long, start: Long): Float? {
-    if (a.timeMode != TimeMode.START_AND_END) return null
-    val s = a.startEpoch ?: start; val e = a.endEpoch ?: (s + (a.durationSec ?: 180L))
-    return ((now - s).toFloat() / (e - s).coerceAtLeast(1).toFloat()).coerceIn(0f, 1f)
-}
-
-private fun fmt(sec: Long): String {
-    val h = sec / 3600; val m = (sec % 3600) / 60; val s = sec % 60
-    return if (h > 0) "%d:%02d:%02d".format(h, m, s) else "%02d:%02d".format(m, s)
 }

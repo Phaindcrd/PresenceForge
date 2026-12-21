@@ -32,7 +32,7 @@ class LocalizationConsistencyTest {
         var autoPos = 1
         for (match in formatSpecRegex.findAll(text)) {
             val idxStr = match.groupValues[1]
-            val typeChar = match.groupValues[2].lowercaseChar()
+            val typeChar = match.groupValues[2].first().lowercaseChar()
             val pos = if (idxStr.isNotEmpty()) idxStr.toInt() else autoPos++
             out += pos to typeChar
         }

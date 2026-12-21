@@ -25,7 +25,7 @@ object DiagnosticsLogger {
     private val sensitivePairRegex = Regex(
         """(?i)(bearer\s+[a-z0-9._\-~+/]+=*|(?:access_?token|refresh_?token|bot_?token|password|passwd|secret|api_?key|authorization)\s*[:=]\s*[^\s,;]+)""",
     )
-    private val discordTokenRegex = Regex("""\b[MN][A-Za-z\d]{23,28}\.[A-Za-z\d_-]{6}\.[A-Za-z\d_-]{27,}\b""")
+    private val discordTokenRegex = Regex("""\b[MN][A-Za-z\d_-]{23,36}\.[A-Za-z\d_-]{6}\.[A-Za-z\d_-]{27,}\b""")
 
     private val lock = Any()
     private val buffer = ArrayDeque<DiagnosticsEntry>(MAX_LINES)

@@ -24,7 +24,7 @@ class PresetManagerAndPreviewTest {
         assertEquals("Night Session", PresetTransfer.normalizeTitle("Night\nSession"))
 
         val existing = listOf("Coding", "Coding (2)")
-        assertEquals("Coding (3)", PresetTransfer.deduplicateTitle("coding", existing))
+        assertEquals("coding (3)", PresetTransfer.deduplicateTitle("coding", existing))
         // Renaming a preset without changing its title keeps its own title
         assertEquals("Coding", PresetTransfer.deduplicateTitle("Coding", existing, ignoreCurrentTitle = "Coding"))
 

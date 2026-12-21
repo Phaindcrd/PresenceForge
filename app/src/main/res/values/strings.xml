@@ -176,6 +176,32 @@
     <string name="about_package_label">Package ID</string>
     <string name="about_author_label">Author</string>
     <string name="about_open_repo_cd">Open GitHub repository</string>
+    <string name="about_tagline">Custom Discord Rich Presence studio for Android</string>
+    <string name="about_highlights_title">Key capabilities</string>
+    <string name="about_hl_studio">Studio &amp; Live Preview</string>
+    <string name="about_hl_presets">Preset Manager</string>
+    <string name="about_hl_auto">Auto Rules</string>
+    <string name="about_hl_backup">SAF Backup v2</string>
+    <string name="about_hl_locales">13 Languages</string>
+    <string name="about_build_info_title">Build &amp; runtime</string>
+    <string name="about_copy_build_info">Copy info</string>
+    <string name="about_build_info_copied">Copied</string>
+    <string name="about_build_type_label">Build type</string>
+    <string name="about_sdk_label">Discord Social SDK</string>
+    <string name="about_sdk_bundled">Bundled</string>
+    <string name="about_sdk_not_bundled">Not bundled</string>
+    <string name="about_android_label">Android</string>
+    <string name="about_license_label">License</string>
+    <string name="about_links_title">Project &amp; legal</string>
+    <string name="about_link_repo">Source code on GitHub</string>
+    <string name="about_link_changelog">Changelog</string>
+    <string name="about_link_privacy">Privacy Policy</string>
+    <string name="about_link_support">Support &amp; Issue Tracker</string>
+    <string name="about_link_contributing">Contributing Guide</string>
+    <string name="about_link_licenses">Licenses &amp; Notices</string>
+    <string name="about_open_link_cd">Open %1$s</string>
+    <string name="about_open_link_failed">No browser app found to open this link.</string>
+    <string name="about_footer_disclaimer">PresenceForge is an independent open-source project and is not affiliated with or endorsed by Discord Inc.</string>
 
     <!-- Phase 1-4 Additions -->
     <string name="missing_appid_title">Application ID Required</string>

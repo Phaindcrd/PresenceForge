@@ -176,6 +176,32 @@
     <string name="about_package_label">Mã gói (Package ID)</string>
     <string name="about_author_label">Tác giả</string>
     <string name="about_open_repo_cd">Mở kho mã nguồn GitHub</string>
+    <string name="about_tagline">Studio tạo Discord Rich Presence tùy chỉnh trên Android</string>
+    <string name="about_highlights_title">Tính năng chính</string>
+    <string name="about_hl_studio">Studio &amp; Xem trước</string>
+    <string name="about_hl_presets">Quản lý Preset</string>
+    <string name="about_hl_auto">Quy tắc tự động</string>
+    <string name="about_hl_backup">Sao lưu SAF v2</string>
+    <string name="about_hl_locales">13 ngôn ngữ</string>
+    <string name="about_build_info_title">Bản dựng &amp; môi trường</string>
+    <string name="about_copy_build_info">Sao chép</string>
+    <string name="about_build_info_copied">Đã sao chép</string>
+    <string name="about_build_type_label">Loại bản dựng</string>
+    <string name="about_sdk_label">Discord Social SDK</string>
+    <string name="about_sdk_bundled">Đã tích hợp</string>
+    <string name="about_sdk_not_bundled">Chưa tích hợp</string>
+    <string name="about_android_label">Android</string>
+    <string name="about_license_label">Giấy phép</string>
+    <string name="about_links_title">Dự án &amp; pháp lý</string>
+    <string name="about_link_repo">Mã nguồn trên GitHub</string>
+    <string name="about_link_changelog">Nhật ký thay đổi</string>
+    <string name="about_link_privacy">Chính sách quyền riêng tư</string>
+    <string name="about_link_support">Hỗ trợ &amp; báo lỗi</string>
+    <string name="about_link_contributing">Hướng dẫn đóng góp</string>
+    <string name="about_link_licenses">Giấy phép &amp; thông báo</string>
+    <string name="about_open_link_cd">Mở %1$s</string>
+    <string name="about_open_link_failed">Không tìm thấy trình duyệt để mở liên kết này.</string>
+    <string name="about_footer_disclaimer">PresenceForge là dự án mã nguồn mở độc lập và không liên kết hay được bảo trợ bởi Discord Inc.</string>
 
     <!-- Bổ sung Phase 1-4 -->
     <string name="missing_appid_title">Cần cấu hình Application ID</string>

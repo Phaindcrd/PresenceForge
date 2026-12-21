@@ -115,7 +115,7 @@ object SemVerComparator {
 
 object UpdateChecker {
     const val REPO_RELEASES_API = "https://api.github.com/repos/Phaindcrd/PresenceForge/releases/latest"
-    const val REPO_RELEASES_WEB = "https://github.com/Phaindcrd/PresenceForge/releases"
+    const val REPO_RELEASES_WEB = ProjectLinks.RELEASES
     private const val MAX_RESPONSE_BYTES = 512 * 1024
     private val json = Json { ignoreUnknownKeys = true }
 

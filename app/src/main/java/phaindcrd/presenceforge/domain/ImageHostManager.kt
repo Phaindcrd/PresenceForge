@@ -9,11 +9,16 @@ import kotlinx.coroutines.withContext
 import phaindcrd.presenceforge.BuildConfig
 import java.io.File
 import java.io.FileOutputStream
-import java.net.HttpURLConnection
+import java.io.IOException
 import java.net.InetAddress
+import java.net.InetSocketAddress
+import java.net.Proxy
+import java.net.Socket
 import java.net.URL
 import java.util.Locale
 import java.util.UUID
+import javax.net.ssl.HttpsURLConnection
+import javax.net.ssl.SSLSocketFactory
 
 data class UrlValidationOutcome(val ok: Boolean, val message: String, val mimeType: String = "", val sizeBytes: Long = -1L)
 
@@ -41,6 +46,75 @@ class GitHubRawHostAdapter : ImageHostAdapter {
             return if (conv.startsWith("https://raw.githubusercontent.com/", ignoreCase = true)) Result.success(conv)
             else Result.failure(IllegalArgumentException("Paste a GitHub blob or raw URL."))
         }
+    }
+}
+
+/**
+ * Wraps an [SSLSocketFactory] to defend against DNS-rebinding TOCTOU gaps between pre-connect DNS
+ * validation and the actual TLS connection:
+ * - On Android's OkHttp-backed [HttpsURLConnection], verifies the connected peer [Socket.getInetAddress]
+ *   inside [createSocket(Socket, String, int, boolean)] BEFORE any TLS ClientHello or HTTP bytes are sent.
+ * - On standard JVM [HttpsURLConnection], connects directly to the already-validated [pinnedAddress]
+ *   while layering TLS over the original hostname to preserve SNI and X.509 hostname verification.
+ */
+internal class PublicAddressEnforcingSslSocketFactory(
+    private val delegate: SSLSocketFactory,
+    private val pinnedAddress: InetAddress,
+    private val connectTimeoutMs: Int = 6000
+) : SSLSocketFactory() {
+    override fun getDefaultCipherSuites(): Array<String> = delegate.defaultCipherSuites
+    override fun getSupportedCipherSuites(): Array<String> = delegate.supportedCipherSuites
+
+    override fun createSocket(s: Socket, host: String, port: Int, autoClose: Boolean): Socket {
+        val remote = s.inetAddress
+        if (remote == null || !ImageUrlValidator.isPublicHostAddress(remote)) {
+            runCatching { s.close() }
+            throw IOException("Blocked connection to non-public IP address")
+        }
+        return delegate.createSocket(s, host, port, autoClose)
+    }
+
+    override fun createSocket(host: String, port: Int): Socket {
+        if (!ImageUrlValidator.isPublicHostAddress(pinnedAddress)) {
+            throw IOException("Blocked connection to non-public IP address")
+        }
+        val raw = Socket()
+        try {
+            raw.connect(InetSocketAddress(pinnedAddress, port), connectTimeoutMs)
+            return delegate.createSocket(raw, host, port, true)
+        } catch (t: Throwable) {
+            runCatching { raw.close() }
+            throw t
+        }
+    }
+
+    override fun createSocket(host: String, port: Int, localHost: InetAddress, localPort: Int): Socket {
+        if (!ImageUrlValidator.isPublicHostAddress(pinnedAddress)) {
+            throw IOException("Blocked connection to non-public IP address")
+        }
+        val raw = Socket()
+        try {
+            raw.bind(InetSocketAddress(localHost, localPort))
+            raw.connect(InetSocketAddress(pinnedAddress, port), connectTimeoutMs)
+            return delegate.createSocket(raw, host, port, true)
+        } catch (t: Throwable) {
+            runCatching { raw.close() }
+            throw t
+        }
+    }
+
+    override fun createSocket(host: InetAddress, port: Int): Socket {
+        if (!ImageUrlValidator.isPublicHostAddress(host)) {
+            throw IOException("Blocked connection to non-public IP address")
+        }
+        return delegate.createSocket(host, port)
+    }
+
+    override fun createSocket(address: InetAddress, port: Int, localAddress: InetAddress, localPort: Int): Socket {
+        if (!ImageUrlValidator.isPublicHostAddress(address)) {
+            throw IOException("Blocked connection to non-public IP address")
+        }
+        return delegate.createSocket(address, port, localAddress, localPort)
     }
 }
 
@@ -83,11 +157,25 @@ object ImageUrlValidator {
             if ((b0 and 0xFE) == 0xFC) return false
             // IPv6 Documentation prefix 2001:db8::/32 (RFC 3849)
             if (b0 == 0x20 && b1 == 0x01 && b2 == 0x0D && b3 == 0xB8) return false
+            // NAT64 well-known 64:ff9b::/96 (RFC 6052) and local-use 64:ff9b:1::/48 (RFC 8215)
+            if (b0 == 0x00 && b1 == 0x64 && b2 == 0xFF && b3 == 0x9B) {
+                val b4 = bytes[4].toInt() and 0xFF
+                val b5 = bytes[5].toInt() and 0xFF
+                if (b4 == 0x00 && b5 == 0x01) return false // 64:ff9b:1::/48 local-use NAT64
+                if ((4..11).all { bytes[it].toInt() == 0 }) {
+                    return isPublicIpv4Bytes(bytes[12].toInt() and 0xFF, bytes[13].toInt() and 0xFF, bytes[14].toInt() and 0xFF)
+                }
+            }
             // IPv4-mapped IPv6 ::ffff:0:0/96
             val isV4Mapped = (0..9).all { bytes[it].toInt() == 0 } &&
                 (bytes[10].toInt() and 0xFF) == 0xFF &&
                 (bytes[11].toInt() and 0xFF) == 0xFF
             if (isV4Mapped) {
+                return isPublicIpv4Bytes(bytes[12].toInt() and 0xFF, bytes[13].toInt() and 0xFF, bytes[14].toInt() and 0xFF)
+            }
+            // Deprecated IPv4-compatible IPv6 ::w.x.y.z/96
+            val isV4Compat = (0..11).all { bytes[it].toInt() == 0 }
+            if (isV4Compat) {
                 return isPublicIpv4Bytes(bytes[12].toInt() and 0xFF, bytes[13].toInt() and 0xFF, bytes[14].toInt() and 0xFF)
             }
         }
@@ -121,17 +209,23 @@ object ImageUrlValidator {
         val parsed = validateHttpsUrlSyntax(rawUrl).getOrElse { err ->
             return@withContext UrlValidationOutcome(false, err.message ?: "Invalid URL")
         }
-        var conn: HttpURLConnection? = null
+        var conn: HttpsURLConnection? = null
         try {
             val addrs = InetAddress.getAllByName(parsed.host)
             if (addrs.isEmpty() || addrs.any { !isPublicHostAddress(it) }) {
                 return@withContext UrlValidationOutcome(false, "Private or local network URLs are not allowed")
             }
-            conn = (parsed.openConnection() as HttpURLConnection).apply {
+            val pinnedAddr = addrs.first()
+            conn = (parsed.openConnection(Proxy.NO_PROXY) as HttpsURLConnection).apply {
                 requestMethod = "HEAD"
                 connectTimeout = 6000
                 readTimeout = 6000
                 instanceFollowRedirects = false
+                sslSocketFactory = PublicAddressEnforcingSslSocketFactory(
+                    delegate = HttpsURLConnection.getDefaultSSLSocketFactory(),
+                    pinnedAddress = pinnedAddr,
+                    connectTimeoutMs = 6000
+                )
                 setRequestProperty("User-Agent", "PresenceForge-Android/${BuildConfig.VERSION_NAME}")
             }
             val code = conn.responseCode

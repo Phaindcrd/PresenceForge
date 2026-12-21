@@ -8,7 +8,10 @@ import phaindcrd.presenceforge.engine.*
 import phaindcrd.presenceforge.ui.components.ImageSourceClassifier
 import phaindcrd.presenceforge.ui.components.ImageSourceKind
 import phaindcrd.presenceforge.ui.preview.PresencePreviewFormatter
+import java.io.IOException
 import java.net.InetAddress
+import java.net.Socket
+import javax.net.ssl.SSLSocketFactory
 
 class PresetManagerAndPreviewTest {
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
@@ -193,5 +196,55 @@ class PresetManagerAndPreviewTest {
         assertEquals("", decoded.activity.largeImage)
         assertEquals("", decoded.activity.smallImage)
         assertEquals("https://cdn.example.com/safe.png", decoded.activity.inviteCoverImage)
+    }
+
+    @Test
+    fun sslSocketFactoryBlocksDnsRebindingToPrivateIpBeforeTlsHandshake() {
+        assertFalse(ImageUrlValidator.isPublicHostAddress(InetAddress.getByName("64:ff9b::127.0.0.1")))
+        assertFalse(ImageUrlValidator.isPublicHostAddress(InetAddress.getByName("64:ff9b::10.0.0.1")))
+        assertFalse(ImageUrlValidator.isPublicHostAddress(InetAddress.getByName("64:ff9b:1::1")))
+        assertTrue(ImageUrlValidator.isPublicHostAddress(InetAddress.getByName("64:ff9b::93.184.216.34")))
+
+        var delegateInvoked = false
+        val fakeDelegate = object : SSLSocketFactory() {
+            override fun getDefaultCipherSuites(): Array<String> = emptyArray()
+            override fun getSupportedCipherSuites(): Array<String> = emptyArray()
+            override fun createSocket(s: Socket, host: String, port: Int, autoClose: Boolean): Socket {
+                delegateInvoked = true
+                return s
+            }
+            override fun createSocket(host: String, port: Int): Socket = throw UnsupportedOperationException()
+            override fun createSocket(host: String, port: Int, localHost: InetAddress, localPort: Int): Socket = throw UnsupportedOperationException()
+            override fun createSocket(host: InetAddress, port: Int): Socket {
+                delegateInvoked = true
+                return Socket()
+            }
+            override fun createSocket(address: InetAddress, port: Int, localAddress: InetAddress, localPort: Int): Socket = throw UnsupportedOperationException()
+        }
+
+        val publicAddr = InetAddress.getByName("93.184.216.34")
+        val factory = PublicAddressEnforcingSslSocketFactory(fakeDelegate, publicAddr)
+
+        // Simulate DNS rebinding: underlying Socket connected to loopback or RFC1918 IP
+        for (reboundIp in listOf("127.0.0.1", "10.0.0.5", "169.254.169.254", "fd00::1")) {
+            delegateInvoked = false
+            var socketClosed = false
+            val fakeReboundSocket = object : Socket() {
+                override fun getInetAddress(): InetAddress = InetAddress.getByName(reboundIp)
+                override fun close() { socketClosed = true }
+            }
+            val thrown = runCatching { factory.createSocket(fakeReboundSocket, "rebind.example.com", 443, true) }.exceptionOrNull()
+            assertTrue("Expected IOException for $reboundIp", thrown is IOException)
+            assertTrue("Socket must be closed for $reboundIp", socketClosed)
+            assertFalse("TLS delegate must NOT be called for $reboundIp", delegateInvoked)
+        }
+
+        // Public IP socket passes through to delegate
+        delegateInvoked = false
+        val publicSocket = object : Socket() {
+            override fun getInetAddress(): InetAddress = publicAddr
+        }
+        factory.createSocket(publicSocket, "cdn.example.com", 443, true)
+        assertTrue(delegateInvoked)
     }
 }

@@ -132,7 +132,8 @@ jstring stdStringToJstring(JNIEnv* env, const std::string& utf8) {
             utf16.push_back(static_cast<jchar>(0xDC00u + (u & 0x3FFu)));
         }
     }
-    return env->NewString(utf16.empty() ? nullptr : utf16.data(), static_cast<jsize>(utf16.size()));
+    static constexpr jchar kEmpty = 0;
+    return env->NewString(utf16.empty() ? &kEmpty : utf16.data(), static_cast<jsize>(utf16.size()));
 }
 
 std::string sanitizePipe(const std::string& input) {

@@ -1,6 +1,7 @@
 package phaindcrd.presenceforge.domain
 
 import androidx.room.withTransaction
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
@@ -485,12 +486,24 @@ class FullBackupManager @Inject constructor(
             ValidatedBackup(sanitizedPayload, summary)
         }
 
+        private val canonicalCompareJson = Json {
+            ignoreUnknownKeys = true
+            encodeDefaults = true
+            prettyPrint = false
+        }
+
+        private fun canonicalActivityKey(rawJson: String): String {
+            val decoded = runCatching { canonicalCompareJson.decodeFromString<ActivityModel>(rawJson) }.getOrNull()
+                ?: return rawJson.trim()
+            return canonicalCompareJson.encodeToString(sanitizeActivityForTransfer(decoded))
+        }
+
         internal suspend fun restoreValidatedWithStorage(
             validated: ValidatedBackup,
             strategy: RestoreConflictStrategy,
             storage: BackupRestoreStorage,
             nowMs: Long = System.currentTimeMillis()
-        ): Result<RestoreOutcome> = runCatching {
+        ): Result<RestoreOutcome> = try {
             val p = validated.payload
             var presetsRestored = 0
             var presetsSkipped = 0
@@ -514,12 +527,14 @@ class FullBackupManager @Inject constructor(
                     emptyList()
                 }
                 existingPresets.forEach { validTargetPresetIds += it.id }
+                val existingCanonical = existingPresets.associate { it.id to canonicalActivityKey(it.activityJson) }
                 val usedTitles = existingPresets.map { it.title }.toMutableList()
 
                 p.presets.forEach { bp ->
                     if (strategy == RestoreConflictStrategy.MERGE) {
+                        val bpCanonical = canonicalActivityKey(bp.activityJson)
                         val exactDup = existingPresets.firstOrNull {
-                            it.title.equals(bp.title, ignoreCase = true) && it.activityJson == bp.activityJson
+                            it.title.equals(bp.title, ignoreCase = true) && existingCanonical[it.id] == bpCanonical
                         }
                         if (exactDup != null) {
                             if (bp.exportId > 0L) presetIdMap[bp.exportId] = exactDup.id
@@ -694,18 +709,24 @@ class FullBackupManager @Inject constructor(
                 }
             }
 
-            RestoreOutcome(
-                strategy = strategy,
-                presetsRestored = presetsRestored,
-                presetsSkippedDuplicates = presetsSkipped,
-                rulesRestored = rulesRestored,
-                rulesSkippedInvalidPreset = rulesSkippedInvalidPreset,
-                automationRefsDropped = automationRefsDropped,
-                questsRestored = questsRestored,
-                orbsRestored = orbsRestored,
-                wishlistRestored = wishlistRestored,
-                settingsRestored = settingsRestored
+            Result.success(
+                RestoreOutcome(
+                    strategy = strategy,
+                    presetsRestored = presetsRestored,
+                    presetsSkippedDuplicates = presetsSkipped,
+                    rulesRestored = rulesRestored,
+                    rulesSkippedInvalidPreset = rulesSkippedInvalidPreset,
+                    automationRefsDropped = automationRefsDropped,
+                    questsRestored = questsRestored,
+                    orbsRestored = orbsRestored,
+                    wishlistRestored = wishlistRestored,
+                    settingsRestored = settingsRestored
+                )
             )
+        } catch (ce: CancellationException) {
+            throw ce
+        } catch (t: Throwable) {
+            Result.failure(t)
         }
     }
 }

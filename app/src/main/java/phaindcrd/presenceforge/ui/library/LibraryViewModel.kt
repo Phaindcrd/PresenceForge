@@ -293,7 +293,9 @@ class LibraryViewModel @Inject constructor(
     }
 
     fun deleteImageAsset(asset: ImageAssetEntity) = viewModelScope.launch {
-        LocalImageStorage.deleteIfOwnedLocalFile(context, asset.value)
+        withContext(Dispatchers.IO) {
+            LocalImageStorage.deleteIfOwnedLocalFile(context, asset.value)
+        }
         imageAssetDao.deleteById(asset.id)
         _uiState.update { it.copy(statusMessage = "Deleted image asset") }
     }

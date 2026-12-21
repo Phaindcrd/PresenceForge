@@ -82,7 +82,8 @@ class QuestTimerService : Service() {
                 questDao.getById(questId)
             } catch (ce: CancellationException) {
                 throw ce
-            } catch (_: Throwable) {
+            } catch (t: Throwable) {
+                DiagnosticsLogger.warn("QUEST", "Failed to load quest #$questId: ${t.message ?: t.javaClass.simpleName}", code = "QUEST_DB_LOAD_ERR")
                 null
             }
             if (q == null) {
@@ -98,7 +99,8 @@ class QuestTimerService : Service() {
                     questDao.updateStatus(q.id, QuestStatus.DOING.name)
                 } catch (ce: CancellationException) {
                     throw ce
-                } catch (_: Throwable) {
+                } catch (t: Throwable) {
+                    DiagnosticsLogger.warn("QUEST", "Failed to mark quest DOING: ${t.message ?: t.javaClass.simpleName}", code = "QUEST_DB_STATUS_ERR")
                 }
             }
             notifyState()
@@ -115,7 +117,8 @@ class QuestTimerService : Service() {
                             questDao.updateProgress(questId, elapsed, if (done) QuestStatus.DONE.name else QuestStatus.DOING.name)
                         } catch (ce: CancellationException) {
                             throw ce
-                        } catch (_: Throwable) {
+                        } catch (t: Throwable) {
+                            DiagnosticsLogger.warn("QUEST", "Failed to persist quest progress: ${t.message ?: t.javaClass.simpleName}", code = "QUEST_DB_SAVE_ERR")
                         }
                     }
                     notifyState()
@@ -140,7 +143,11 @@ class QuestTimerService : Service() {
         else startForeground(NOTIF_ID, n)
     }
 
-    private fun notifyState() { getSystemService(NotificationManager::class.java)?.notify(NOTIF_ID, buildNotification(_timer.value)) }
+    private fun notifyState() {
+        runCatching {
+            getSystemService(NotificationManager::class.java)?.notify(NOTIF_ID, buildNotification(_timer.value))
+        }
+    }
 
     private fun buildNotification(t: ActiveQuestTimer): Notification {
         val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)

@@ -432,4 +432,50 @@ class DiagnosticsAndBackupTest {
         assertEquals(listOf(originalPreset), storage.presets)
         assertNull(storage.appliedSettings)
     }
+
+    @Test
+    fun restorePropagatesCancellationAndMatchesCanonicalDuplicateJson() = runTest {
+        // 1. Canonical duplicate matching: target preset uses compact JSON + local file:// path; backup uses pretty JSON without local path
+        val existingPreset = PresetEntity(
+            id = 77L,
+            title = "Focus",
+            activityJson = """{"name":"Focus","details":"Deep work","largeImage":"file:///data/user/0/app/files/local_covers/a.jpg"}""",
+            createdAt = 1L,
+            updatedAt = 1L
+        )
+        val storage = FakeBackupRestoreStorage(initialPresets = listOf(existingPreset))
+        val backupPayload = FullBackupPayload(
+            schemaVersion = 2,
+            presets = listOf(
+                BackupPreset(
+                    exportId = 5L,
+                    title = "focus",
+                    activityJson = json.encodeToString(ActivityModel(name = "Focus", details = "Deep work"))
+                )
+            ),
+            rules = listOf(
+                BackupRule(title = "Focus Charge", triggerType = TriggerType.CHARGING.name, presetId = 5L)
+            )
+        )
+        val validated = FullBackupManager.parseAndValidate(json, json.encodeToString(backupPayload)).getOrThrow()
+        val outcome = FullBackupManager.restoreValidatedWithStorage(validated, RestoreConflictStrategy.MERGE, storage).getOrThrow()
+        assertEquals(0, outcome.presetsRestored)
+        assertEquals(1, outcome.presetsSkippedDuplicates)
+        assertEquals(1, outcome.rulesRestored)
+        assertEquals(77L, storage.rules.single().presetId)
+
+        // 2. CancellationException must be rethrown rather than swallowed into Result.failure
+        val cancellingStorage = object : BackupRestoreStorage by storage {
+            override suspend fun <T> runInTransaction(block: suspend () -> T): T {
+                throw kotlinx.coroutines.CancellationException("Cancelled mid-restore")
+            }
+        }
+        var caughtCancellation = false
+        try {
+            FullBackupManager.restoreValidatedWithStorage(validated, RestoreConflictStrategy.MERGE, cancellingStorage)
+        } catch (_: kotlinx.coroutines.CancellationException) {
+            caughtCancellation = true
+        }
+        assertTrue("CancellationException must propagate", caughtCancellation)
+    }
 }

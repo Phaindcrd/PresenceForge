@@ -1,8 +1,10 @@
 package phaindcrd.presenceforge
 
+import android.media.AudioTrack
 import org.junit.Assert.*
 import org.junit.Test
 import phaindcrd.presenceforge.ui.settings.EasterEggTapCounter
+import phaindcrd.presenceforge.ui.settings.StaticAudioTrackGuard
 import phaindcrd.presenceforge.ui.settings.UpdateButtonOutcome
 import phaindcrd.presenceforge.ui.settings.UpdateEasterEggController
 import phaindcrd.presenceforge.ui.util.DisplayRefreshHelper
@@ -67,5 +69,17 @@ class RefreshRateAndEasterEggTest {
         assertFalse(counter.registerTap(1600L))
         assertTrue(counter.registerTap(1800L))
         assertFalse(counter.registerTap(9000L))
+    }
+
+    @Test
+    fun staticAudioTrackGuardAllowsNoStaticDataBeforeWriteAndRequiresInitializedAfterWrite() {
+        assertTrue(StaticAudioTrackGuard.canWriteStaticData(AudioTrack.STATE_NO_STATIC_DATA))
+        assertTrue(StaticAudioTrackGuard.canWriteStaticData(AudioTrack.STATE_INITIALIZED))
+        assertFalse(StaticAudioTrackGuard.canWriteStaticData(AudioTrack.STATE_UNINITIALIZED))
+
+        assertTrue(StaticAudioTrackGuard.canStartPlayback(AudioTrack.STATE_INITIALIZED, writtenSamples = 22_050, expectedSamples = 22_050))
+        assertFalse(StaticAudioTrackGuard.canStartPlayback(AudioTrack.STATE_NO_STATIC_DATA, writtenSamples = 22_050, expectedSamples = 22_050))
+        assertFalse(StaticAudioTrackGuard.canStartPlayback(AudioTrack.STATE_INITIALIZED, writtenSamples = AudioTrack.ERROR_INVALID_OPERATION, expectedSamples = 22_050))
+        assertFalse(StaticAudioTrackGuard.canStartPlayback(AudioTrack.STATE_INITIALIZED, writtenSamples = 12_000, expectedSamples = 22_050))
     }
 }

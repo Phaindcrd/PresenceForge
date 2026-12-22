@@ -73,12 +73,15 @@ class UpdateCheckerTest {
         assertFalse(UpdateChecker.isAllowedGitHubApiRedirect("https://api.github.com@evil.com/releases/latest"))
         assertFalse(UpdateChecker.isAllowedGitHubApiRedirect("https://api.github.com:8443/releases/latest"))
         assertFalse(UpdateChecker.isAllowedGitHubApiRedirect("https://evil.example.com/releases/latest"))
+        assertFalse(UpdateChecker.isAllowedGitHubApiRedirect("https://api.github.com\\@evil.com/releases/latest"))
+        assertFalse(UpdateChecker.isAllowedGitHubApiRedirect("https://evil.com\\@api.github.com/releases/latest"))
         assertFalse(UpdateChecker.isAllowedGitHubApiRedirect("http://api.github.com/releases/latest"))
         assertFalse(UpdateChecker.isAllowedGitHubApiRedirect(null))
 
         assertTrue(UpdateChecker.isAllowedReleasePageUrl("https://github.com/Phaindcrd/PresenceForge/releases/tag/v1.1.0"))
         assertFalse(UpdateChecker.isAllowedReleasePageUrl("https://github.com.evil.com/Phaindcrd/PresenceForge/releases/tag/v1.1.0"))
         assertFalse(UpdateChecker.isAllowedReleasePageUrl("https://github.com@evil.com/Phaindcrd/PresenceForge/releases/tag/v1.1.0"))
+        assertFalse(UpdateChecker.isAllowedReleasePageUrl("https://github.com\\@evil.com/Phaindcrd/PresenceForge/releases/tag/v1.1.0"))
         assertFalse(UpdateChecker.isAllowedReleasePageUrl("https://github.com:8443/Phaindcrd/PresenceForge/releases/tag/v1.1.0"))
     }
 }

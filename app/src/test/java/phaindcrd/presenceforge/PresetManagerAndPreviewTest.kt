@@ -12,7 +12,9 @@ import okhttp3.OkHttpClient
 import okhttp3.Protocol
 import okhttp3.Request
 import okhttp3.Response
+import okhttp3.ResponseBody.Companion.asResponseBody
 import okhttp3.ResponseBody.Companion.toResponseBody
+import okio.Buffer
 import phaindcrd.presenceforge.ui.preview.PresencePreviewFormatter
 import java.io.IOException
 import java.net.InetAddress
@@ -546,6 +548,37 @@ class PresetManagerAndPreviewTest {
             blockedOversized = true
         }
         assertTrue("Interceptor must reject Content-Length > 10 MB", blockedOversized)
+
+        // Chunked / missing Content-Length response body exceeding cap must fail when read, while exact cap succeeds
+        fun executeStreamStub(payloadBytes: ByteArray, maxBytes: Long): ByteArray {
+            val stubClient = OkHttpClient.Builder()
+                .followRedirects(false)
+                .addInterceptor(SafeImageHttpClient.HttpsPublicRequestInterceptor(maxImageBytes = maxBytes))
+                .addInterceptor { chain ->
+                    Response.Builder()
+                        .request(chain.request())
+                        .protocol(Protocol.HTTP_1_1)
+                        .code(200)
+                        .message("OK")
+                        .body(Buffer().write(payloadBytes).asResponseBody(null, -1L))
+                        .build()
+                }
+                .build()
+            return stubClient.newCall(Request.Builder().url("https://cdn.example.com/chunked.png").build())
+                .execute()
+                .use { it.body!!.bytes() }
+        }
+
+        val exactPayload = ByteArray(128) { 0x2A }
+        assertEquals(128, executeStreamStub(exactPayload, maxBytes = 128L).size)
+
+        var blockedStreamOverflow = false
+        try {
+            executeStreamStub(ByteArray(129) { 0x2A }, maxBytes = 128L)
+        } catch (_: IOException) {
+            blockedStreamOverflow = true
+        }
+        assertTrue("Streaming body exceeding maxImageBytes without Content-Length header must throw IOException", blockedStreamOverflow)
 
         // Normal bundled artwork and owned local image paths remain supported
         assertNotNull(TemplateArtworkResolver.resolveDrawableRes("tpl_gaming_ranked"))

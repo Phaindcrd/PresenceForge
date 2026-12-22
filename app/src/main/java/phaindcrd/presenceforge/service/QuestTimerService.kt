@@ -55,14 +55,24 @@ class QuestTimerService : Service() {
                 if (current.questId > 0L) {
                     scope.launch {
                         val done = current.elapsedSec >= current.targetSec
-                        runCatching {
+                        try {
                             questDao.updateProgress(
                                 current.questId,
                                 current.elapsedSec,
                                 if (done) QuestStatus.DONE.name else QuestStatus.DOING.name
                             )
+                        } catch (ce: CancellationException) {
+                            throw ce
+                        } catch (t: Throwable) {
+                            DiagnosticsLogger.warn(
+                                "QUEST",
+                                "Failed to save quest progress on stop: ${t.message ?: t.javaClass.simpleName}",
+                                code = "QUEST_DB_STOP_SAVE_ERR"
+                            )
                         }
-                        stopForegroundAndSelf()
+                        if (_timer.value.questId <= 0L) {
+                            stopForegroundAndSelf()
+                        }
                     }
                 } else {
                     stopForegroundAndSelf()

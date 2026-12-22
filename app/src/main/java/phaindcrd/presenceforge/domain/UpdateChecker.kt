@@ -171,23 +171,33 @@ object UpdateChecker {
 
     internal fun isAllowedReleasePageUrl(raw: String?): Boolean {
         val trimmed = raw?.trim().orEmpty()
-        if (trimmed.isEmpty() || trimmed.any { ch -> ch.isWhitespace() || ch.isISOControl() }) return false
+        if (trimmed.isEmpty() || trimmed.contains('\\') || trimmed.any { ch -> ch.isWhitespace() || ch.isISOControl() }) return false
         val parsed = runCatching { URL(trimmed) }.getOrNull() ?: return false
+        val uri = runCatching { java.net.URI(trimmed) }.getOrNull() ?: return false
         return parsed.protocol.equals("https", ignoreCase = true) &&
+            uri.scheme.equals("https", ignoreCase = true) &&
             parsed.host.equals("github.com", ignoreCase = true) &&
+            uri.host.equals("github.com", ignoreCase = true) &&
             parsed.port == -1 &&
+            uri.port == -1 &&
             parsed.userInfo.isNullOrEmpty() &&
+            uri.rawUserInfo.isNullOrEmpty() &&
             parsed.path.startsWith("/Phaindcrd/PresenceForge/releases/")
     }
 
     internal fun isAllowedGitHubApiRedirect(location: String?): Boolean {
         val trimmed = location?.trim().orEmpty()
-        if (trimmed.isEmpty() || trimmed.any { ch -> ch.isWhitespace() || ch.isISOControl() }) return false
+        if (trimmed.isEmpty() || trimmed.contains('\\') || trimmed.any { ch -> ch.isWhitespace() || ch.isISOControl() }) return false
         val parsed = runCatching { URL(trimmed) }.getOrNull() ?: return false
+        val uri = runCatching { java.net.URI(trimmed) }.getOrNull() ?: return false
         return parsed.protocol.equals("https", ignoreCase = true) &&
+            uri.scheme.equals("https", ignoreCase = true) &&
             parsed.host.equals("api.github.com", ignoreCase = true) &&
+            uri.host.equals("api.github.com", ignoreCase = true) &&
             parsed.port == -1 &&
+            uri.port == -1 &&
             parsed.userInfo.isNullOrEmpty() &&
+            uri.rawUserInfo.isNullOrEmpty() &&
             parsed.path.startsWith("/")
     }
 

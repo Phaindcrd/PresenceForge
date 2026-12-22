@@ -8,8 +8,14 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.Dns
 import okhttp3.Interceptor
+import okhttp3.MediaType
 import okhttp3.OkHttpClient
 import okhttp3.Response
+import okhttp3.ResponseBody
+import okio.Buffer
+import okio.BufferedSource
+import okio.ForwardingSource
+import okio.buffer
 import phaindcrd.presenceforge.BuildConfig
 import java.io.File
 import java.io.FileOutputStream
@@ -423,7 +429,41 @@ object SafeImageHttpClient {
         }
     }
 
-    internal class HttpsPublicRequestInterceptor : Interceptor {
+    private class ByteLimitedResponseBody(
+        private val delegate: ResponseBody,
+        private val maxBytes: Long
+    ) : ResponseBody() {
+        private val limitedSource: BufferedSource by lazy {
+            object : ForwardingSource(delegate.source()) {
+                private var totalRead = 0L
+
+                override fun read(sink: Buffer, byteCount: Long): Long {
+                    if (totalRead > maxBytes) {
+                        throw IOException("Blocked oversized image response (>$maxBytes bytes)")
+                    }
+                    val remaining = maxBytes - totalRead
+                    val toRead = if (remaining < Long.MAX_VALUE) minOf(byteCount, remaining + 1L) else byteCount
+                    val read = super.read(sink, toRead)
+                    if (read > 0L) {
+                        totalRead += read
+                        if (totalRead > maxBytes) {
+                            throw IOException("Blocked oversized image response (>$maxBytes bytes)")
+                        }
+                    }
+                    return read
+                }
+            }.buffer()
+        }
+
+        override fun contentType(): MediaType? = delegate.contentType()
+        override fun contentLength(): Long = delegate.contentLength()
+        override fun source(): BufferedSource = limitedSource
+        override fun close() = delegate.close()
+    }
+
+    internal class HttpsPublicRequestInterceptor(
+        private val maxImageBytes: Long = MAX_IMAGE_BYTES
+    ) : Interceptor {
         override fun intercept(chain: Interceptor.Chain): Response {
             val req = chain.request()
             validateHttpUrl(req.url)
@@ -441,11 +481,18 @@ object SafeImageHttpClient {
                     resp.close()
                     throw e
                 }
+                return resp
             }
             val contentLen = resp.header("Content-Length")?.toLongOrNull()
-            if (contentLen != null && contentLen > MAX_IMAGE_BYTES) {
+            if (contentLen != null && contentLen > maxImageBytes) {
                 resp.close()
                 throw IOException("Blocked oversized image response ($contentLen bytes)")
+            }
+            val body = resp.body
+            if (body != null && body !is ByteLimitedResponseBody) {
+                return resp.newBuilder()
+                    .body(ByteLimitedResponseBody(body, maxImageBytes))
+                    .build()
             }
             return resp
         }

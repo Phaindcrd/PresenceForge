@@ -29,3 +29,7 @@ secrets.properties
 
 # Local repair backups
 .local-fix-backup/
+
+# Python bytecode
+__pycache__/
+*.py[cod]

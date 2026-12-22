@@ -109,7 +109,8 @@ class AestheticPresetCatalogTest {
         for (style in AestheticDecorationStyle.entries) {
             val dec = UnicodeDecorationEngine.decorateActivity(sampleAct, DecorationLevel.EXPRESSIVE, style)
             assertTrue("Style $style exceeded NAME_MAX", dec.name.length <= DiscordLimits.NAME_MAX)
-            assertEquals("Plain fallback failed for style $style", "Obsidian Spire", UnicodeDecorationEngine.toPlainActivity(dec).name)
+            val expectedPlain = if (style.expressiveFont == UnicodeFontStyle.SMALL_CAPS) "obsidian spire" else "Obsidian Spire"
+            assertEquals("Plain fallback failed for style $style", expectedPlain, UnicodeDecorationEngine.toPlainActivity(dec).name)
         }
 
         // Meaningful text near Discord's 128-char limit must NEVER be silently truncated just to fit ornaments

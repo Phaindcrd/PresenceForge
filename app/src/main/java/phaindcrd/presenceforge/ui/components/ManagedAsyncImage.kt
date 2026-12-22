@@ -109,12 +109,16 @@ fun ManagedAsyncImage(
     }
 
     val trimmedSource = source.trim()
-    val blockedLocalFile = remember(trimmedSource, kind, context) {
-        kind == ImageSourceKind.LOCAL_URI &&
-            trimmedSource.startsWith("file://", ignoreCase = true) &&
-            !phaindcrd.presenceforge.domain.LocalImageStorage.isOwnedLocalImageUri(context, trimmedSource)
+    val blockedSource = remember(trimmedSource, kind, context) {
+        when (kind) {
+            ImageSourceKind.LOCAL_URI ->
+                !phaindcrd.presenceforge.domain.LocalImageStorage.isOwnedLocalImageUri(context, trimmedSource)
+            ImageSourceKind.REMOTE_HTTPS ->
+                phaindcrd.presenceforge.domain.ImageUrlValidator.validateHttpsUrlSyntax(trimmedSource).isFailure
+            else -> false
+        }
     }
-    if (blockedLocalFile) {
+    if (blockedSource) {
         Box(
             contentAlignment = Alignment.Center,
             modifier = modifier.background(semantic.elevatedSurface)

@@ -112,7 +112,7 @@ class PresenceKeeperService : Service() {
                 val coalesceMs = intent.getLongExtra(EXTRA_COALESCE_MS, 0L)
                 val force = intent.getBooleanExtra(EXTRA_FORCE_PUBLISH, true)
                 val model = raw?.let { runCatching { json.decodeFromString<ActivityModel>(it) }.getOrNull() }
-                if (model != null && raw != null) {
+                if (model != null) {
                     val anchored = anchorSessionTimestamps(model)
                     lastActivity = model
                     anchoredActivity = anchored

@@ -7,10 +7,14 @@ import phaindcrd.presenceforge.domain.*
 import phaindcrd.presenceforge.engine.*
 import phaindcrd.presenceforge.ui.components.ImageSourceClassifier
 import phaindcrd.presenceforge.ui.components.ImageSourceKind
+import okhttp3.Dns
+import okhttp3.Request
 import phaindcrd.presenceforge.ui.preview.PresencePreviewFormatter
 import java.io.IOException
 import java.net.InetAddress
+import java.net.InetSocketAddress
 import java.net.Socket
+import java.net.UnknownHostException
 import javax.net.ssl.SSLSocketFactory
 
 class PresetManagerAndPreviewTest {
@@ -365,6 +369,81 @@ class PresetManagerAndPreviewTest {
             val raw = rawV4MappedBytes(octets[0], octets[1], octets[2], octets[3])
             assertEquals("16-byte ::ffff:${octets.joinToString(".")}", expected, ImageUrlValidator.isPublicIpv6Bytes(raw))
             assertEquals("InetAddress ::ffff:${octets.joinToString(".")}", expected, ImageUrlValidator.isPublicHostAddress(InetAddress.getByAddress(raw)))
+        }
+    }
+
+    @Test
+    fun encodeSingleStripsLocalDevicePathsWhileKeepingPublicUrls() {
+        val raw = ExportedPreset(
+            title = "Local Cover Test",
+            folder = "General",
+            tags = listOf("cover"),
+            activity = ActivityModel(
+                name = "Coding",
+                largeImage = "file:///data/user/0/phaindcrd.presenceforge/files/local_covers/cover_1.jpg",
+                smallImage = "content://com.android.providers.media.documents/document/image:1",
+                inviteCoverImage = "https://cdn.discordapp.com/app-assets/123/456.png"
+            )
+        )
+        val encoded = PresetTransfer.encodeSingle(json, raw)
+        assertFalse("Single export must not leak /data/user/0", encoded.contains("/data/user/0"))
+        assertFalse("Single export must not leak content://", encoded.contains("content://"))
+        assertTrue("Public HTTPS URL should be preserved", encoded.contains("https://cdn.discordapp.com/app-assets/123/456.png"))
+    }
+
+    @Test
+    fun validateHttpsUrlSyntaxRejectsParserDifferentialsAndNonStandardPorts() {
+        assertTrue(ImageUrlValidator.validateHttpsUrlSyntax("https://cdn.discordapp.com/app-assets/1/2.png").isSuccess)
+        assertTrue(ImageUrlValidator.validateHttpsUrlSyntax("https://cdn.discordapp.com:443/app-assets/1/2.png").isSuccess)
+        assertTrue(ImageUrlValidator.validateHttpsUrlSyntax("https://cdn.discordapp.com:8443/app-assets/1/2.png").isFailure)
+        assertTrue(ImageUrlValidator.validateHttpsUrlSyntax("https://evil.com\\@cdn.discordapp.com/a.png").isFailure)
+        assertTrue(ImageUrlValidator.validateHttpsUrlSyntax("https://user:pass@cdn.discordapp.com/a.png").isFailure)
+        assertTrue(ImageUrlValidator.validateHttpsUrlSyntax("http://cdn.discordapp.com/a.png").isFailure)
+    }
+
+    @Test
+    fun safeImageHttpClientDnsAndSocketFactoryBlockNonPublicAddressesAndBadRequests() {
+        // 1. PublicAddressValidatingDns blocks private/loopback/mixed DNS responses and allows public ones
+        val publicOnlyDns = PublicAddressValidatingDns(Dns { listOf(InetAddress.getByName("93.184.216.34")) })
+        assertEquals(1, publicOnlyDns.lookup("example.com").size)
+
+        val mixedDns = PublicAddressValidatingDns(
+            Dns { listOf(InetAddress.getByName("93.184.216.34"), InetAddress.getByName("127.0.0.1")) }
+        )
+        var blockedMixed = false
+        try {
+            mixedDns.lookup("rebind.example")
+        } catch (_: UnknownHostException) {
+            blockedMixed = true
+        }
+        assertTrue("DNS returning any non-public IP must be rejected", blockedMixed)
+
+        // 2. PublicAddressEnforcingSocketFactory blocks TCP connect to loopback/private IPs even if DNS was bypassed
+        val sf = PublicAddressEnforcingSocketFactory()
+        for (privateIp in listOf("127.0.0.1", "10.0.0.1", "169.254.169.254", "100.64.0.1", "::1", "fc00::1")) {
+            var blocked = false
+            try {
+                sf.createSocket().connect(InetSocketAddress(InetAddress.getByName(privateIp), 443), 250)
+            } catch (_: IOException) {
+                blocked = true
+            }
+            assertTrue("SocketFactory must block TCP connect to $privateIp", blocked)
+        }
+
+        // 3. SafeImageHttpClient blocks non-HTTPS, credentials, non-443 ports, and private IPs before network I/O
+        val client = SafeImageHttpClient.create(dns = publicOnlyDns)
+        for (badUrl in listOf(
+            "http://example.com/a.png",
+            "https://user:pass@example.com/a.png",
+            "https://example.com:8443/a.png"
+        )) {
+            var blocked = false
+            try {
+                client.newCall(Request.Builder().url(badUrl).build()).execute().close()
+            } catch (_: IOException) {
+                blocked = true
+            }
+            assertTrue("SafeImageHttpClient must reject $badUrl", blocked)
         }
     }
 }

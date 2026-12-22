@@ -26,6 +26,8 @@ object DiagnosticsLogger {
         """(?i)(bearer\s+[a-z0-9._\-~+/]+=*|(?:access_?token|refresh_?token|bot_?token|password|passwd|secret|api_?key|authorization)\s*[:=]\s*[^\s,;]+)""",
     )
     private val discordTokenRegex = Regex("""\b[MN][A-Za-z\d_-]{23,36}\.[A-Za-z\d_-]{6}\.[A-Za-z\d_-]{27,}\b""")
+    private val urlCredsRegex = Regex("""(?i)(https?://)[^@\s/]+@""")
+    private val privateDataPathRegex = Regex("""(?:file://)?/data/(?:user/\d+|data)/[^\s,;'"\])]+""")
 
     private val lock = Any()
     private val buffer = ArrayDeque<DiagnosticsEntry>(MAX_LINES)
@@ -77,10 +79,12 @@ object DiagnosticsLogger {
         val singleLine = raw.replace(Regex("[\\r\\n]+"), " ").trim()
         val noTokens = discordTokenRegex.replace(singleLine, "[REDACTED_TOKEN]")
         val noSecrets = sensitivePairRegex.replace(noTokens, "[REDACTED]")
-        return if (noSecrets.length > MAX_MESSAGE_LEN) {
-            noSecrets.take(MAX_MESSAGE_LEN - 1) + "…"
+        val noUrlCreds = urlCredsRegex.replace(noSecrets, "$1[REDACTED]@")
+        val noPrivatePaths = privateDataPathRegex.replace(noUrlCreds, "[REDACTED_PATH]")
+        return if (noPrivatePaths.length > MAX_MESSAGE_LEN) {
+            noPrivatePaths.take(MAX_MESSAGE_LEN - 1) + "…"
         } else {
-            noSecrets
+            noPrivatePaths
         }
     }
 

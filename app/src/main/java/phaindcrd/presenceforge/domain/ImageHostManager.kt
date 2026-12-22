@@ -6,6 +6,10 @@ import android.net.Uri
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import okhttp3.Dns
+import okhttp3.Interceptor
+import okhttp3.OkHttpClient
+import okhttp3.Response
 import phaindcrd.presenceforge.BuildConfig
 import java.io.File
 import java.io.FileOutputStream
@@ -14,9 +18,14 @@ import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.Proxy
 import java.net.Socket
+import java.net.SocketAddress
+import java.net.URI
 import java.net.URL
+import java.net.UnknownHostException
 import java.util.Locale
 import java.util.UUID
+import java.util.concurrent.TimeUnit
+import javax.net.SocketFactory
 import javax.net.ssl.HttpsURLConnection
 import javax.net.ssl.SSLSocketFactory
 
@@ -223,19 +232,26 @@ object ImageUrlValidator {
         if (!url.startsWith("https://", ignoreCase = true)) {
             return Result.failure(IllegalArgumentException("URL must use https://"))
         }
-        if (url.any { it.isWhitespace() || it.isISOControl() }) {
+        if (url.any { it.isWhitespace() || it.isISOControl() } || url.contains('\\')) {
             return Result.failure(IllegalArgumentException("URL contains invalid characters"))
         }
         val parsed = runCatching { URL(url) }.getOrElse {
             return Result.failure(IllegalArgumentException("Malformed URL"))
         }
-        if (!parsed.protocol.equals("https", ignoreCase = true)) {
+        val uri = runCatching { URI(url) }.getOrElse {
+            return Result.failure(IllegalArgumentException("Malformed URL"))
+        }
+        if (!parsed.protocol.equals("https", ignoreCase = true) || !uri.scheme.equals("https", ignoreCase = true)) {
             return Result.failure(IllegalArgumentException("URL must use https://"))
         }
-        if (!parsed.userInfo.isNullOrEmpty()) {
+        if (!parsed.userInfo.isNullOrEmpty() || !uri.rawUserInfo.isNullOrEmpty()) {
             return Result.failure(IllegalArgumentException("Credentials in image URL are not allowed"))
         }
-        if (parsed.host.isNullOrBlank()) {
+        if (parsed.port != -1 && parsed.port != 443) {
+            return Result.failure(IllegalArgumentException("Only standard HTTPS port 443 is allowed"))
+        }
+        val host = parsed.host.orEmpty()
+        if (host.isBlank() || !host.equals(uri.host, ignoreCase = true)) {
             return Result.failure(IllegalArgumentException("Invalid URL host"))
         }
         return Result.success(parsed)
@@ -282,6 +298,157 @@ object ImageUrlValidator {
         } finally {
             conn?.disconnect()
         }
+    }
+}
+
+/**
+ * Custom OkHttp [Dns] that rejects any hostname resolving to a non-globally-reachable IPv4/IPv6
+ * address (loopback, RFC 1918 private, CGNAT, link-local, ULA, metadata, documentation, etc.)
+ * before a TCP socket is opened.
+ */
+internal class PublicAddressValidatingDns(
+    private val delegate: Dns = Dns.SYSTEM
+) : Dns {
+    override fun lookup(hostname: String): List<InetAddress> {
+        val addresses = delegate.lookup(hostname)
+        if (addresses.isEmpty() || addresses.any { !ImageUrlValidator.isPublicHostAddress(it) }) {
+            throw UnknownHostException("Blocked non-public address resolution for $hostname")
+        }
+        return addresses
+    }
+}
+
+/**
+ * Custom [SocketFactory] whose sockets verify the peer [InetSocketAddress] against
+ * [ImageUrlValidator.isPublicHostAddress] inside [Socket.connect] BEFORE any TCP SYN packets
+ * are sent, eliminating DNS-rebinding TOCTOU gaps across OkHttp connections and redirects.
+ */
+internal class PublicAddressEnforcingSocketFactory : SocketFactory() {
+    private class ValidatingSocket : Socket() {
+        override fun connect(endpoint: SocketAddress?) {
+            verifyEndpoint(endpoint)
+            super.connect(endpoint)
+        }
+
+        override fun connect(endpoint: SocketAddress?, timeout: Int) {
+            verifyEndpoint(endpoint)
+            super.connect(endpoint, timeout)
+        }
+
+        private fun verifyEndpoint(endpoint: SocketAddress?) {
+            val inet = endpoint as? InetSocketAddress
+                ?: throw IOException("Blocked non-IP socket destination")
+            val addr = inet.address
+            if (addr == null || !ImageUrlValidator.isPublicHostAddress(addr)) {
+                throw IOException("Blocked TCP connection to non-public IP address")
+            }
+        }
+    }
+
+    override fun createSocket(): Socket = ValidatingSocket()
+
+    override fun createSocket(host: String, port: Int): Socket {
+        val addrs = InetAddress.getAllByName(host)
+        if (addrs.isEmpty() || addrs.any { !ImageUrlValidator.isPublicHostAddress(it) }) {
+            throw IOException("Blocked TCP connection to non-public IP address")
+        }
+        return ValidatingSocket().apply { connect(InetSocketAddress(addrs.first(), port)) }
+    }
+
+    override fun createSocket(host: String, port: Int, localHost: InetAddress, localPort: Int): Socket {
+        val addrs = InetAddress.getAllByName(host)
+        if (addrs.isEmpty() || addrs.any { !ImageUrlValidator.isPublicHostAddress(it) }) {
+            throw IOException("Blocked TCP connection to non-public IP address")
+        }
+        return ValidatingSocket().apply {
+            bind(InetSocketAddress(localHost, localPort))
+            connect(InetSocketAddress(addrs.first(), port))
+        }
+    }
+
+    override fun createSocket(host: InetAddress, port: Int): Socket {
+        if (!ImageUrlValidator.isPublicHostAddress(host)) {
+            throw IOException("Blocked TCP connection to non-public IP address")
+        }
+        return ValidatingSocket().apply { connect(InetSocketAddress(host, port)) }
+    }
+
+    override fun createSocket(address: InetAddress, port: Int, localAddress: InetAddress, localPort: Int): Socket {
+        if (!ImageUrlValidator.isPublicHostAddress(address)) {
+            throw IOException("Blocked TCP connection to non-public IP address")
+        }
+        return ValidatingSocket().apply {
+            bind(InetSocketAddress(localAddress, localPort))
+            connect(InetSocketAddress(address, port))
+        }
+    }
+}
+
+/**
+ * Builds a hardened OkHttpClient for Coil remote image loading:
+ * - Enforces HTTPS-only, empty userInfo, standard port 443, and no URL parser differentials on every request & redirect hop.
+ * - Blocks HTTPS -> HTTP protocol downgrades (`followSslRedirects(false)`).
+ * - Bypasses local proxies (`Proxy.NO_PROXY`).
+ * - Validates resolved IPv4/IPv6 addresses in both [PublicAddressValidatingDns] and [PublicAddressEnforcingSocketFactory].
+ * - Enforces bounded timeouts and rejects responses advertising > 10 MB payloads.
+ */
+object SafeImageHttpClient {
+    private const val MAX_IMAGE_BYTES = 10L * 1024L * 1024L
+
+    internal fun validateHttpUrl(url: okhttp3.HttpUrl) {
+        if (!url.isHttps) {
+            throw IOException("Blocked non-HTTPS image request")
+        }
+        if (url.username.isNotEmpty() || url.password.isNotEmpty()) {
+            throw IOException("Blocked image request containing URL credentials")
+        }
+        if (url.port != 443) {
+            throw IOException("Blocked image request on non-standard port ${url.port}")
+        }
+    }
+
+    internal class HttpsPublicRequestInterceptor : Interceptor {
+        override fun intercept(chain: Interceptor.Chain): Response {
+            val req = chain.request()
+            validateHttpUrl(req.url)
+            val resp = chain.proceed(req)
+            if (resp.isRedirect) {
+                val loc = resp.header("Location")
+                val target = loc?.let { req.url.resolve(it) }
+                if (target == null) {
+                    resp.close()
+                    throw IOException("Blocked malformed image redirect")
+                }
+                try {
+                    validateHttpUrl(target)
+                } catch (e: IOException) {
+                    resp.close()
+                    throw e
+                }
+            }
+            val contentLen = resp.header("Content-Length")?.toLongOrNull()
+            if (contentLen != null && contentLen > MAX_IMAGE_BYTES) {
+                resp.close()
+                throw IOException("Blocked oversized image response ($contentLen bytes)")
+            }
+            return resp
+        }
+    }
+
+    fun create(dns: Dns = PublicAddressValidatingDns()): OkHttpClient {
+        val guard = HttpsPublicRequestInterceptor()
+        return OkHttpClient.Builder()
+            .proxy(Proxy.NO_PROXY)
+            .dns(dns)
+            .socketFactory(PublicAddressEnforcingSocketFactory())
+            .followRedirects(true)
+            .followSslRedirects(false)
+            .connectTimeout(8, TimeUnit.SECONDS)
+            .readTimeout(8, TimeUnit.SECONDS)
+            .callTimeout(15, TimeUnit.SECONDS)
+            .addInterceptor(guard)
+            .addNetworkInterceptor(guard)
+            .build()
     }
 }
 

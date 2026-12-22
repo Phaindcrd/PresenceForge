@@ -368,6 +368,9 @@ extern "C" {
 
 JNIEXPORT jstring JNICALL
 Java_phaindcrd_presenceforge_engine_NativeDiscordBridge_nativeInit(JNIEnv* env, jobject, jlong appId) {
+    if (appId <= 0) {
+        return stdStringToJstring(env, "ERR|-1|3|0|0|Invalid application ID");
+    }
     try {
         return stdStringToJstring(env, bridge().init(static_cast<uint64_t>(appId)));
     } catch (const std::exception& e) {
@@ -479,6 +482,9 @@ Java_phaindcrd_presenceforge_engine_NativeDiscordBridge_nativePublish(
 
 JNIEXPORT jstring JNICALL
 Java_phaindcrd_presenceforge_engine_NativeDiscordBridge_nativeGetConnectedUser(JNIEnv* env, jobject, jlong appId) {
+    if (appId <= 0) {
+        return stdStringToJstring(env, "NONE|Invalid application ID");
+    }
     try {
         return stdStringToJstring(env, bridge().getConnectedUser(static_cast<uint64_t>(appId)));
     } catch (const std::exception& e) {

@@ -17,7 +17,11 @@ class BootCompletedReceiver : BroadcastReceiver() {
             try {
                 val prefs = AppPreferences(context.applicationContext).prefs.first()
                 if (prefs.restoreOnBoot && prefs.showRichPresence && prefs.lastActivityJson.isNotBlank()) {
-                    val started = PresenceKeeperService.startPublish(context.applicationContext, prefs.lastActivityJson)
+                    val started = PresenceKeeperService.startPublish(
+                        context.applicationContext,
+                        prefs.lastActivityJson,
+                        publishedSourceJson = prefs.lastPublishedSourceJson.ifBlank { null }
+                    )
                     if (!started) {
                         DiagnosticsLogger.warn("BOOT", "OS blocked auto-restore foreground service on boot", code = "BOOT_FGS_BLOCKED")
                     }

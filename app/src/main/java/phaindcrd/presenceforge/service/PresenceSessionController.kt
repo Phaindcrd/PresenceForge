@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import phaindcrd.presenceforge.domain.PublishedPresenceSource
 import phaindcrd.presenceforge.engine.*
 import java.util.concurrent.atomic.AtomicLong
 import kotlin.math.min
@@ -31,6 +32,7 @@ data class PresenceSessionState(
     val requestedEnabled: Boolean = false,
     val phase: PresencePhase = PresencePhase.DISABLED,
     val activeActivity: ActivityModel? = null,
+    val publishedSource: PublishedPresenceSource? = null,
     val connectedUser: ConnectedDiscordUser? = null,
     val userLookupState: UserLookupState = UserLookupState.IDLE,
     val statusMessage: String = "",
@@ -44,8 +46,8 @@ data class PresenceSessionState(
  *
  * Key guarantees:
  * - Latest-wins coalescing (`coalesceDelayMs`) prevents spamming Discord RPC during rapid type/field switches.
- * - `fetchConnectedUser()` runs asynchronously after `PUBLISHED` is confirmed and is cached for 30s per App ID,
- *   so slow IPC user lookups never delay `Playing -> Listening -> Competing -> Watching` transitions.
+ * - `fetchConnectedUser()` runs asynchronously after `PUBLISHED` is confirmed, is cached for 30s per App ID,
+ *   and is NOT discarded during rapid activity edits for the same App ID (preventing account-status flicker).
  * - Monotonic sequence (`opSeq`) guarantees callbacks from older sessions never overwrite newer state.
  */
 class PresenceSessionController(
@@ -67,17 +69,26 @@ class PresenceSessionController(
     private val opSeq = AtomicLong(0L)
     private var activeOpJob: Job? = null
     private var userLookupJob: Job? = null
+    private var userLookupAppId: Long = 0L
     private var backoffJob: Job? = null
     private var initializedAppId: Long = 0L
     private var lastEngine: PresenceEngine? = null
     private var lastPublishedSignature: String? = null
     private var lastRequestedActivity: ActivityModel? = null
+    private var lastRequestedSource: PublishedPresenceSource? = null
     private var cachedUserAppId: Long = 0L
     private var cachedUser: ConnectedDiscordUser? = null
     private var cachedUserAtMs: Long = 0L
 
-    fun requestPublish(activity: ActivityModel, force: Boolean = false, coalesceDelayMs: Long = 0L) {
+    fun requestPublish(
+        activity: ActivityModel,
+        force: Boolean = false,
+        coalesceDelayMs: Long = 0L,
+        source: PublishedPresenceSource? = null
+    ) {
+        val resolvedSource = source?.sanitized() ?: lastRequestedSource
         lastRequestedActivity = activity
+        lastRequestedSource = resolvedSource
         backoffJob?.cancel()
         activeOpJob?.cancel()
         val seq = opSeq.incrementAndGet()
@@ -87,15 +98,17 @@ class PresenceSessionController(
                 delay(coalesceDelayMs)
                 if (seq != opSeq.get()) return@launch
             }
-            runPublishSequence(seq, activity, force = force, retryAttempt = 0)
+            runPublishSequence(seq, activity, force = force, retryAttempt = 0, source = resolvedSource)
         }
     }
 
     fun requestClear() {
         lastRequestedActivity = null
+        lastRequestedSource = null
         lastPublishedSignature = null
         backoffJob?.cancel()
         userLookupJob?.cancel()
+        userLookupAppId = 0L
         activeOpJob?.cancel()
         val seq = opSeq.incrementAndGet()
 
@@ -158,6 +171,7 @@ class PresenceSessionController(
     fun requestPause() {
         backoffJob?.cancel()
         userLookupJob?.cancel()
+        userLookupAppId = 0L
         activeOpJob?.cancel()
         val seq = opSeq.incrementAndGet()
 
@@ -185,6 +199,7 @@ class PresenceSessionController(
                     requestedEnabled = false,
                     phase = PresencePhase.PAUSED,
                     activeActivity = null,
+                    publishedSource = null,
                     connectedUser = null,
                     userLookupState = UserLookupState.IDLE,
                     statusMessage = "",
@@ -223,9 +238,58 @@ class PresenceSessionController(
             val sig = buildSignature(act, appId, useRealSdk)
             val latest = _state.value
             if (latest.phase == PresencePhase.PUBLISHED && sig == lastPublishedSignature && (!forceResyncOnConfigChange || initializedAppId == appId)) {
+                if (useRealSdk && latest.connectedUser == null && latest.userLookupState == UserLookupState.UNAVAILABLE) {
+                    refreshConnectedUser()
+                }
                 return@launch
             }
-            requestPublish(act, force = true)
+            requestPublish(act, force = true, source = lastRequestedSource)
+        }
+    }
+
+    /**
+     * Re-queries the official Discord Social SDK (`GetDiscordClientConnectedUser`) for the current
+     * live session without disrupting the published Rich Presence activity.
+     */
+    fun refreshConnectedUser() {
+        val cur = _state.value
+        if (cur.phase != PresencePhase.PUBLISHED || cur.isSimulatedMode) return
+        val engine = lastEngine ?: return
+        val appId = initializedAppId
+        if (appId <= 0L) return
+        cachedUser = null
+        cachedUserAppId = 0L
+        cachedUserAtMs = 0L
+        userLookupJob?.cancel()
+        userLookupAppId = appId
+        val seq = opSeq.get()
+        userLookupJob = scope.launch {
+            emitIfCurrent(
+                seq,
+                _state.value.copy(userLookupState = UserLookupState.LOADING)
+            )
+            val fetched = try {
+                engine.fetchConnectedUser()
+            } catch (ce: CancellationException) {
+                throw ce
+            } catch (_: Throwable) {
+                null
+            }
+            if (appId != initializedAppId) return@launch
+            if (fetched != null) {
+                cachedUser = fetched
+                cachedUserAppId = appId
+                cachedUserAtMs = nowMsProvider()
+            }
+            val latest = _state.value
+            if (latest.phase == PresencePhase.PUBLISHED && !latest.isSimulatedMode) {
+                val updated = latest.copy(
+                    connectedUser = fetched,
+                    userLookupState = if (fetched != null) UserLookupState.LOADED else UserLookupState.UNAVAILABLE
+                )
+                _state.value = updated
+                onStateChanged(updated)
+            }
         }
     }
 
@@ -233,6 +297,7 @@ class PresenceSessionController(
         opSeq.incrementAndGet()
         backoffJob?.cancel()
         userLookupJob?.cancel()
+        userLookupAppId = 0L
         activeOpJob?.cancel()
     }
 
@@ -243,7 +308,8 @@ class PresenceSessionController(
         seq: Long,
         activity: ActivityModel,
         force: Boolean,
-        retryAttempt: Int
+        retryAttempt: Int,
+        source: PublishedPresenceSource? = lastRequestedSource
     ) {
         val appId = try {
             appIdProvider()
@@ -281,6 +347,9 @@ class PresenceSessionController(
         val sig = buildSignature(activity, appId, useRealSdk)
         val current = _state.value
         if (!force && sig == lastPublishedSignature && current.phase == PresencePhase.PUBLISHED && current.requestedEnabled) {
+            if (source != null && source != current.publishedSource) {
+                emitIfCurrent(seq, current.copy(publishedSource = source))
+            }
             return
         }
 
@@ -330,11 +399,14 @@ class PresenceSessionController(
             initializedAppId != appId
 
         if (needsInit) {
+            val sameAppUser = if (useRealSdk && initializedAppId == appId) _state.value.connectedUser else null
             emitIfCurrent(
                 seq,
                 _state.value.copy(
                     requestedEnabled = true,
                     phase = PresencePhase.CONNECTING,
+                    connectedUser = sameAppUser,
+                    userLookupState = if (sameAppUser != null) UserLookupState.LOADED else UserLookupState.IDLE,
                     statusMessage = "",
                     errorKind = EngineErrorKind.NONE,
                     isSimulatedMode = simulated,
@@ -379,16 +451,21 @@ class PresenceSessionController(
                 cachedUser = null
                 cachedUserAppId = 0L
                 cachedUserAtMs = 0L
+                userLookupJob?.cancel()
+                userLookupAppId = 0L
             }
             initializedAppId = appId
             lastEngine = engine
         }
 
+        val keptUser = if (useRealSdk && cachedUserAppId == appId) cachedUser ?: _state.value.connectedUser else null
         emitIfCurrent(
             seq,
             _state.value.copy(
                 requestedEnabled = true,
                 phase = PresencePhase.PUBLISHING,
+                connectedUser = keptUser,
+                userLookupState = if (keptUser != null) UserLookupState.LOADED else _state.value.userLookupState,
                 statusMessage = "",
                 errorKind = EngineErrorKind.NONE,
                 isSimulatedMode = simulated,
@@ -425,6 +502,7 @@ class PresenceSessionController(
                         requestedEnabled = true,
                         phase = PresencePhase.PUBLISHED,
                         activeActivity = activity,
+                        publishedSource = source,
                         connectedUser = initialUser,
                         userLookupState = initialLookupState,
                         statusMessage = result.message,
@@ -434,32 +512,35 @@ class PresenceSessionController(
                     )
                 )
 
-                // Fetch connected Discord username asynchronously without blocking next activity transitions.
+                // Fetch connected Discord username asynchronously without blocking or flickering across rapid edits.
                 if (useRealSdk && !hasFreshUser) {
-                    userLookupJob?.cancel()
-                    userLookupJob = scope.launch {
-                        val fetched = try {
-                            engine.fetchConnectedUser()
-                        } catch (ce: CancellationException) {
-                            throw ce
-                        } catch (_: Throwable) {
-                            null
-                        }
-                        if (seq != opSeq.get()) return@launch
-                        if (fetched != null) {
-                            cachedUser = fetched
-                            cachedUserAppId = appId
-                            cachedUserAtMs = nowMsProvider()
-                        }
-                        val cur = _state.value
-                        if (cur.phase == PresencePhase.PUBLISHED) {
-                            emitIfCurrent(
-                                seq,
-                                cur.copy(
+                    val alreadyFetchingSameApp = userLookupJob?.isActive == true && userLookupAppId == appId
+                    if (!alreadyFetchingSameApp) {
+                        userLookupJob?.cancel()
+                        userLookupAppId = appId
+                        userLookupJob = scope.launch {
+                            val fetched = try {
+                                engine.fetchConnectedUser()
+                            } catch (ce: CancellationException) {
+                                throw ce
+                            } catch (_: Throwable) {
+                                null
+                            }
+                            if (appId != initializedAppId) return@launch
+                            if (fetched != null) {
+                                cachedUser = fetched
+                                cachedUserAppId = appId
+                                cachedUserAtMs = nowMsProvider()
+                            }
+                            val cur = _state.value
+                            if (cur.phase == PresencePhase.PUBLISHED && !cur.isSimulatedMode) {
+                                val updated = cur.copy(
                                     connectedUser = fetched,
                                     userLookupState = if (fetched != null) UserLookupState.LOADED else UserLookupState.UNAVAILABLE
                                 )
-                            )
+                                _state.value = updated
+                                onStateChanged(updated)
+                            }
                         }
                     }
                 }
@@ -472,6 +553,7 @@ class PresenceSessionController(
                         requestedEnabled = canRetry,
                         phase = PresencePhase.ERROR,
                         activeActivity = null,
+                        publishedSource = null,
                         connectedUser = null,
                         userLookupState = UserLookupState.IDLE,
                         statusMessage = result.message,
@@ -481,7 +563,7 @@ class PresenceSessionController(
                     )
                 )
                 if (canRetry) {
-                    scheduleBoundedRetry(seq, activity, retryAttempt + 1, result.retryAfterSec)
+                    scheduleBoundedRetry(seq, activity, retryAttempt + 1, result.retryAfterSec, source)
                 } else {
                     onPersistShowRp(false)
                 }
@@ -489,7 +571,13 @@ class PresenceSessionController(
         }
     }
 
-    private fun scheduleBoundedRetry(seq: Long, activity: ActivityModel, nextAttempt: Int, retryAfterSec: Float) {
+    private fun scheduleBoundedRetry(
+        seq: Long,
+        activity: ActivityModel,
+        nextAttempt: Int,
+        retryAfterSec: Float,
+        source: PublishedPresenceSource?
+    ) {
         backoffJob?.cancel()
         val expMs = baseBackoffMs * (1L shl (nextAttempt - 1).coerceAtMost(4))
         val hintMs = (retryAfterSec * 1000f).toLong()
@@ -497,7 +585,7 @@ class PresenceSessionController(
         backoffJob = scope.launch {
             delay(waitMs)
             if (seq != opSeq.get()) return@launch
-            runPublishSequence(seq, activity, force = true, retryAttempt = nextAttempt)
+            runPublishSequence(seq, activity, force = true, retryAttempt = nextAttempt, source = source)
         }
     }
 

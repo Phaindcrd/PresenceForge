@@ -1,0 +1,52 @@
+name: Bug Report
+description: Report a reproducible bug, crash, or Rich Presence issue in PresenceForge.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug! Before submitting:
+        - Check [SUPPORT.md](https://github.com/Phaindcrd/PresenceForge/blob/main/SUPPORT.md) for common Discord Rich Presence visibility issues.
+        - **Never** post passwords, Discord tokens, signing keys, or private user data.
+        - For security vulnerabilities, please follow [SECURITY.md](https://github.com/Phaindcrd/PresenceForge/blob/main/SECURITY.md) instead of opening a public issue.
+
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Briefly describe the bug and how it differs from expected behavior.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Provide minimal steps to reproduce the issue.
+      placeholder: |
+        1. Open PresenceForge -> ...
+        2. Tap ...
+        3. Observe ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: build_info
+    attributes:
+      label: App & Device Info
+      description: Tip — tap **Settings → About → Copy info** inside PresenceForge and paste it here (it excludes tokens and Application IDs), then add your device model.
+      placeholder: |
+        PresenceForge v1.0 (code 1, debug)
+        Package: phaindcrd.presenceforge
+        Discord Social SDK: Bundled
+        Android: 15 (API 35)
+        Device model:
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Sanitized diagnostics or logs (optional)
+      description: Paste relevant output from **Settings → Diagnostics** or logcat with any personal details removed.
+      render: text

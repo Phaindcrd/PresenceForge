@@ -236,6 +236,17 @@ Android 14–15 `specialUse` foreground-service rules and manufacturer-specific 
 
 ---
 
+## Roadmap (`v1.0` Readiness)
+
+PresenceForge's core Android architecture, Studio, Preset Manager, Auto Presence Rules, Diagnostics, SAF Backup v2, network hardening, Material 3 polish, and 13-locale localization are implemented and verified in CI. Remaining items before tagging the first official `v1.0.0` release:
+
+- [ ] Physical-device & OEM smoke testing across Android 7.0 – 15 (foreground-service keepalive, boot restore, Discord local RPC round-trip).
+- [ ] Capture and commit real-device screenshots for the README gallery.
+- [ ] Configure production release signing outside the public repository.
+- [ ] Publish the first signed `v1.0.0` APK on GitHub Releases.
+
+---
+
 ## Documentation & Contributing
 
 | Document | Purpose |

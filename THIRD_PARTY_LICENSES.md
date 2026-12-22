@@ -1,36 +1,37 @@
 # Third-Party Licenses and Notices
 
-PresenceForge uses third-party libraries and integrates the Discord Social SDK. Each component remains subject to its own license and terms.
+PresenceForge uses open-source third-party libraries and integrates the proprietary Discord Social SDK. Each component remains subject to its own license and terms.
 
 ## PresenceForge source code
 
-The MIT License in `LICENSE` applies only to project-owned code that the project is authorized to license under those terms. It does not automatically apply to third-party components.
+The [MIT License](LICENSE) applies only to project-owned source code that the project is authorized to license under those terms. It does not replace or override the licenses of third-party components.
 
-## Discord Social SDK
+## Discord Social SDK (Proprietary)
 
-The Discord Social SDK is a separately governed component. Its terms are not replaced by the PresenceForge MIT License.
+The **Discord Social SDK** (`1.11.24259`, `discord_partner_sdk.aar`) is a separately governed proprietary component and is not covered by the MIT License.
 
-- Obtain the SDK through an authorized Discord Developer Portal account.
+- Obtain the SDK through an authorized [Discord Developer Portal](https://discord.com/developers/applications) account.
 - Review the [Discord Social SDK Terms](https://support-dev.discord.com/hc/en-us/articles/30225844245271-Discord-Social-SDK-Terms).
-- Do not redistribute the SDK unless its applicable terms explicitly permit it.
-- The SDK AAR is intentionally excluded from the public repository.
+- Do not redistribute the SDK binary unless its applicable terms explicitly permit it.
+- The SDK AAR is intentionally excluded from this public repository.
 
-## Other dependencies
+## Open-source dependencies (Cash App Licensee audit)
 
-The Android release dependency report was checked with Licensee 1.14.0.
+Release dependency licenses are validated automatically on every CI run using **Cash App Licensee `1.14.0`** (`gradle licenseeAndroidRelease --no-daemon`), configured in `app/build.gradle.kts` to allow only:
 
-The generated report contained 159 artifacts:
-- 157 artifacts identified as Apache-2.0.
-- 2 artifacts identified as BSD-3-Clause.
-- 0 artifacts without SPDX license metadata in the report.
+- [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0) (`Apache-2.0`)
+- [BSD 3-Clause License](https://opensource.org/license/bsd-3-clause) (`BSD-3-Clause`)
 
-These counts refer to resolved artifacts, including transitive dependencies, not necessarily 159 distinct libraries. The Licensee validation passed after explicitly allowing these two SPDX identifiers.
+Direct dependency families declared in `gradle/libs.versions.toml` include:
 
-- [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)
-- [BSD 3-Clause License](https://opensource.org/license/bsd-3-clause)
+- **AndroidX & Jetpack:** Core KTX, AppCompat, Lifecycle, Activity Compose, Navigation Compose, WorkManager, Room, DataStore, Glance AppWidget, and Jetpack Compose / Material 3 (`compose-bom`).
+- **Kotlin:** Kotlin standard library, `kotlinx-coroutines`, and `kotlinx-serialization-json`.
+- **Dependency Injection:** Dagger Hilt & KSP.
+- **Media & Utilities:** Coil (`coil-compose`, `coil-gif`), ZXing Core (`com.google.zxing:core`).
+- **Testing:** JUnit 4, `kotlinx-coroutines-test`.
 
-This automated report is a dependency-license inventory, not a substitute for reviewing the applicable license texts and fulfilling any required attribution or notice obligations in distributed releases. The Discord Social SDK remains separately governed by its own terms and is not covered by this inventory unless explicitly listed in the generated report.
+Any transitive dependency with an unapproved or missing SPDX license causes `licenseeAndroidRelease` in CI to fail. This summary is an inventory of declared dependencies and CI license policy, not a substitute for reviewing full upstream license texts and fulfilling attribution requirements when distributing signed builds.
 
 ## Updates
 
-This file should be updated when dependencies or their distribution terms change.
+Update this file whenever direct dependencies, allowed SPDX policies, or SDK terms change.

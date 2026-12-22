@@ -1,0 +1,30 @@
+name: Feature Request
+description: Propose a new capability or UX improvement for PresenceForge.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please check existing issues before opening a new request. Note that PresenceForge integrates with Discord strictly through the official Discord Social SDK local RPC bridge and does not support self-botting, user-token logins, or undocumented private Discord endpoints.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What workflow or limitation are you trying to solve?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Describe how you envision the feature working in PresenceForge.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives or extra context (optional)
+      description: Any workarounds, Android/Discord constraints, or UI notes.

@@ -126,7 +126,7 @@
     <string name="settings_privacy_btn">ऑन-डिवाइस गोपनीयता नीति</string>
     <string name="settings_restore_title">बैकअप JSON पुनर्स्थापित करें</string>
     <string name="settings_privacy_title">गोपनीयता आश्वासन</string>
-    <string name="settings_privacy_body">• 100% डिवाइस पर संग्रहण, कोई ट्रैकिंग नहीं।\n• केवल आधिकारिक Discord Social SDK का उपयोग।\n• कोई टोकन या पासवर्ड कभी नहीं माँगा जाता।</string>
+    <string name="settings_privacy_body">• डिवाइस पर स्थानीय संग्रहण, कोई ऐप-स्वामित्व वाला सर्वर या ट्रैकिंग नहीं।\n• आपके Application ID के साथ आधिकारिक Discord Social SDK का उपयोग करता है; वैकल्पिक सुविधाएँ GitHub Releases, Discord एसेट्स और इमेज URL के लिए HTTPS का उपयोग करती हैं।\n• कभी भी Discord टोकन या पासवर्ड नहीं माँगता, सहेजता या लॉग करता है।</string>
     <string name="settings_app_id_saved">Application ID सहेजा गया</string>
     <string name="health_title">स्वास्थ्य जाँच और संगतता</string>
     <string name="health_discord_app">Discord ऐप (com.discord)</string>

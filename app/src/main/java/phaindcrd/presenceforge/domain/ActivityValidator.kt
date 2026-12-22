@@ -160,7 +160,7 @@ object ActivityValidator {
         if (lower.startsWith("http://")) {
             warnings += "$label uses http://; prefer https:// for reliable Discord media proxy loading."
         }
-        if (isUrl && (trimmed.any { it.isWhitespace() } || trimmed.substringAfter("://").isBlank())) {
+        if (isUrl && (trimmed.any { it.isWhitespace() || it.isISOControl() } || trimmed.substringAfter("://").isBlank())) {
             errors += "$label URL is malformed."
         }
     }
@@ -183,7 +183,7 @@ object ActivityValidator {
         if (trimmed.length !in min..max) out += "$label must be $min-$max chars."
         if (!lower.startsWith("https://") && !lower.startsWith("http://")) {
             out += "$label must start with https:// or http://."
-        } else if (trimmed.any { it.isWhitespace() } || trimmed.substringAfter("://").isBlank()) {
+        } else if (trimmed.any { it.isWhitespace() || it.isISOControl() } || trimmed.substringAfter("://").isBlank()) {
             out += "$label is not a valid URL."
         }
     }

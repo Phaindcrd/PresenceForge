@@ -255,7 +255,10 @@ class LibraryViewModel @Inject constructor(
     }
 
     fun importJson(raw: String) = viewModelScope.launch {
-        PresetTransfer.decodeBundle(json, raw).onSuccess { list ->
+        val decoded = withContext(Dispatchers.Default) {
+            PresetTransfer.decodeBundle(json, raw)
+        }
+        decoded.onSuccess { list ->
             val existingTitles = presetDao.observeAll().first().map { it.title }.toMutableList()
             val now = System.currentTimeMillis()
             list.forEach { item ->

@@ -126,7 +126,7 @@
     <string name="settings_privacy_btn">Privacidad en el dispositivo</string>
     <string name="settings_restore_title">Restaurar respaldo JSON</string>
     <string name="settings_privacy_title">Garantía de privacidad</string>
-    <string name="settings_privacy_body">• Almacenamiento 100 % local sin analíticas.\n• Solo usa el Discord Social SDK oficial.\n• Nunca solicita ni guarda tokens ni contraseñas.</string>
+    <string name="settings_privacy_body">• Almacenamiento local en el dispositivo, sin servidor propio ni analíticas.\n• Publica mediante el Discord Social SDK oficial con tu Application ID; funciones opcionales usan HTTPS para GitHub Releases, recursos de Discord y URLs de imágenes.\n• Nunca solicita, guarda ni registra tokens ni contraseñas de Discord.</string>
     <string name="settings_app_id_saved">Application ID guardado</string>
     <string name="health_title">Diagnóstico y compatibilidad</string>
     <string name="health_discord_app">App Discord (com.discord)</string>

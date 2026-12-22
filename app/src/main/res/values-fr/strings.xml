@@ -126,7 +126,7 @@
     <string name="settings_privacy_btn">Confidentialité locale</string>
     <string name="settings_restore_title">Restaurer la sauvegarde JSON</string>
     <string name="settings_privacy_title">Garantie de confidentialité</string>
-    <string name="settings_privacy_body">• Stockage 100 % local, aucune télémétrie.\n• Utilise uniquement le Discord Social SDK officiel.\n• Ne demande ni ne stocke jamais vos jetons ou mots de passe.</string>
+    <string name="settings_privacy_body">• Stockage local sur l\'appareil, sans serveur propre ni télémétrie.\n• Publie via le Discord Social SDK officiel avec votre Application ID ; des fonctions optionnelles utilisent HTTPS pour GitHub Releases, les ressources Discord et les URL d\'images.\n• Ne demande, ne stocke et ne journalise jamais vos jetons ou mots de passe Discord.</string>
     <string name="settings_app_id_saved">Application ID enregistré</string>
     <string name="health_title">Diagnostic et compatibilité</string>
     <string name="health_discord_app">App Discord (com.discord)</string>

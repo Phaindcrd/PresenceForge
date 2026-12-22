@@ -126,7 +126,7 @@
     <string name="settings_privacy_btn">Локальная политика приватности</string>
     <string name="settings_restore_title">Восстановление из JSON</string>
     <string name="settings_privacy_title">Гарантия приватности</string>
-    <string name="settings_privacy_body">• 100% локальное хранение без аналитики.\n• Используется только официальный Discord Social SDK.\n• Токены и пароли никогда не запрашиваются и не сохраняются.</string>
+    <string name="settings_privacy_body">• Локальное хранение на устройстве без собственного сервера и аналитики.\n• Публикует через официальный Discord Social SDK с вашим Application ID; дополнительные функции используют HTTPS для GitHub Releases, ресурсов Discord и URL изображений.\n• Никогда не запрашивает, не хранит и не записывает токены или пароли Discord.</string>
     <string name="settings_app_id_saved">Application ID сохранён</string>
     <string name="health_title">Диагностика и совместимость</string>
     <string name="health_discord_app">Приложение Discord (com.discord)</string>

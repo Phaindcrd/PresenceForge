@@ -150,6 +150,7 @@ class SettingsViewModel @Inject constructor(
     }
 
     fun exportFullBackup() = viewModelScope.launch {
+        if (_isBackupBusy.value) return@launch
         _isBackupBusy.value = true
         try {
             val payload = withContext(Dispatchers.IO) { backupManager.exportAll() }
@@ -170,6 +171,7 @@ class SettingsViewModel @Inject constructor(
     }
 
     fun exportBackupToUri(uri: Uri) = viewModelScope.launch {
+        if (_isBackupBusy.value) return@launch
         _isBackupBusy.value = true
         _backupMessage.value = null
         try {
@@ -197,13 +199,14 @@ class SettingsViewModel @Inject constructor(
     }
 
     fun inspectBackupUri(uri: Uri) = viewModelScope.launch {
+        if (_isBackupBusy.value) return@launch
         _isBackupBusy.value = true
         _backupMessage.value = null
         try {
-            val raw = withContext(Dispatchers.IO) {
+            val validatedResult = withContext(Dispatchers.IO) {
                 val stream = context.contentResolver.openInputStream(uri)
                     ?: throw IllegalStateException("Could not open selected file.")
-                stream.use { input ->
+                val raw = stream.use { input ->
                     val out = ByteArrayOutputStream()
                     val buf = ByteArray(8 * 1024)
                     var total = 0
@@ -218,8 +221,9 @@ class SettingsViewModel @Inject constructor(
                     }
                     out.toString(Charsets.UTF_8.name())
                 }
+                backupManager.parseAndValidate(raw)
             }
-            backupManager.parseAndValidate(raw)
+            validatedResult
                 .onSuccess { validated -> _pendingRestore.value = validated }
                 .onFailure { err -> _backupMessage.value = "Backup validation failed: ${err.message}" }
         } catch (ce: CancellationException) {
@@ -232,11 +236,22 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
-    fun inspectBackupJson(raw: String) {
+    fun inspectBackupJson(raw: String) = viewModelScope.launch {
+        if (_isBackupBusy.value) return@launch
+        _isBackupBusy.value = true
         _backupMessage.value = null
-        backupManager.parseAndValidate(raw)
-            .onSuccess { validated -> _pendingRestore.value = validated }
-            .onFailure { err -> _backupMessage.value = "Backup validation failed: ${err.message}" }
+        try {
+            val validatedResult = withContext(Dispatchers.Default) {
+                backupManager.parseAndValidate(raw)
+            }
+            validatedResult
+                .onSuccess { validated -> _pendingRestore.value = validated }
+                .onFailure { err -> _backupMessage.value = "Backup validation failed: ${err.message}" }
+        } catch (ce: CancellationException) {
+            throw ce
+        } finally {
+            _isBackupBusy.value = false
+        }
     }
 
     fun dismissPendingRestore() {
@@ -244,6 +259,7 @@ class SettingsViewModel @Inject constructor(
     }
 
     fun confirmRestore(strategy: RestoreConflictStrategy) = viewModelScope.launch {
+        if (_isBackupBusy.value) return@launch
         val validated = _pendingRestore.value ?: return@launch
         _pendingRestore.value = null
         _isBackupBusy.value = true

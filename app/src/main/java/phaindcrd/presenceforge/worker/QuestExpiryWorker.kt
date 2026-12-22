@@ -15,6 +15,7 @@ import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.CancellationException
 import phaindcrd.presenceforge.data.db.QuestDao
+import phaindcrd.presenceforge.service.DiagnosticsLogger
 import java.util.concurrent.TimeUnit
 
 class QuestExpiryWorker(private val appContext: Context, params: WorkerParameters) : CoroutineWorker(appContext, params) {
@@ -34,13 +35,18 @@ class QuestExpiryWorker(private val appContext: Context, params: WorkerParameter
             questDao.getExpiringSoon(now, now + 24L * 3_600_000L)
         } catch (ce: CancellationException) {
             throw ce
-        } catch (_: Throwable) {
-            return Result.success()
+        } catch (t: Throwable) {
+            DiagnosticsLogger.warn(
+                "QUEST",
+                "Quest expiry check failed: ${t.message ?: t.javaClass.simpleName}",
+                code = "QUEST_EXPIRY_DB_ERR"
+            )
+            return if (runAttemptCount < 2) Result.retry() else Result.failure()
         }
         val canNotify = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
             ContextCompat.checkSelfPermission(appContext, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
         if (soon.isNotEmpty() && canNotify) {
-            runCatching {
+            try {
                 val nm = appContext.getSystemService(NotificationManager::class.java)
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                     nm?.createNotificationChannel(
@@ -55,6 +61,14 @@ class QuestExpiryWorker(private val appContext: Context, params: WorkerParameter
                         .setContentText(soon.joinToString(", ") { it.title })
                         .setAutoCancel(true)
                         .build()
+                )
+            } catch (ce: CancellationException) {
+                throw ce
+            } catch (t: Throwable) {
+                DiagnosticsLogger.warn(
+                    "QUEST",
+                    "Quest expiry notification failed: ${t.message ?: t.javaClass.simpleName}",
+                    code = "QUEST_EXPIRY_NOTIF_ERR"
                 )
             }
         }

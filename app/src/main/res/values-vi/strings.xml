@@ -143,7 +143,7 @@
     <string name="settings_privacy_btn">Chính sách riêng tư trên thiết bị</string>
     <string name="settings_restore_title">Khôi phục bản sao lưu JSON</string>
     <string name="settings_privacy_title">Cam kết quyền riêng tư</string>
-    <string name="settings_privacy_body">• Lưu trữ 100% trên thiết bị, không thu thập dữ liệu phân tích.\n• Chỉ sử dụng Discord Social SDK RPC chính thức qua Application ID của bạn.\n• Không bao giờ yêu cầu, lưu trữ hay ghi log token hoặc mật khẩu Discord.</string>
+    <string name="settings_privacy_body">• Lưu trữ cục bộ trên thiết bị, không có máy chủ riêng hay phân tích theo dõi.\n• Xuất bản qua Discord Social SDK chính thức bằng Application ID của bạn; các tính năng tùy chọn dùng HTTPS cho GitHub Releases, tài sản Discord và URL ảnh.\n• Không bao giờ yêu cầu, lưu trữ hay ghi log token hoặc mật khẩu Discord.</string>
     <string name="settings_app_id_saved">Đã lưu Application ID</string>
 
     <!-- Kiểm tra hệ thống & Giới thiệu -->

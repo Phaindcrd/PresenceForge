@@ -126,7 +126,7 @@
     <string name="settings_privacy_btn">온디바이스 개인정보 보호 정책</string>
     <string name="settings_restore_title">백업 JSON 복원</string>
     <string name="settings_privacy_title">개인정보 보호 약속</string>
-    <string name="settings_privacy_body">• 100% 기기 내 저장, 추적 분석 없음.\n• 공식 Discord Social SDK만 사용.\n• 토큰이나 비밀번호를 요구하거나 저장하지 않습니다.</string>
+    <string name="settings_privacy_body">• 앱 자체 서버나 분석 추적 없이 기기 내 로컬 저장을 우선합니다.\n• Application ID로 공식 Discord Social SDK를 통해 게시하며, 선택 기능은 GitHub Releases·Discord 에셋·이미지 URL에 HTTPS를 사용합니다.\n• Discord 사용자 토큰이나 비밀번호를 절대 요구·저장·기록하지 않습니다.</string>
     <string name="settings_app_id_saved">Application ID가 저장되었습니다</string>
     <string name="health_title">상태 점검 및 호환성</string>
     <string name="health_discord_app">Discord 앱 (com.discord)</string>

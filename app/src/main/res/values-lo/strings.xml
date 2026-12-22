@@ -126,7 +126,7 @@
     <string name="settings_privacy_btn">ນະໂຍບາຍຄວາມເປັນສ່ວນຕົວ</string>
     <string name="settings_restore_title">ກູ້ຄືນຂໍ້ມູນ JSON</string>
     <string name="settings_privacy_title">ການຮັບປະກັນຄວາມເປັນສ່ວນຕົວ</string>
-    <string name="settings_privacy_body">• ເກັບຂໍ້ມູນໃນເຄື່ອງ 100%, ບໍ່ມີການຕິດຕາມ.\n• ໃຊ້ສະເພາະ Discord Social SDK ທາງການ.\n• ບໍ່ເຄີຍຂໍ ຫຼື ເກັບໂທເຄັນ ແລະ ລະຫັດຜ່ານ.</string>
+    <string name="settings_privacy_body">• ເກັບຂໍ້ມູນໄວ້ໃນເຄື່ອງເປັນຫຼັກ ໂດຍບໍ່ມີເຊີເວີຂອງແອັບ ຫຼື ການຕິດຕາມວິເຄາະ.\n• ເຜີຍແຜ່ຜ່ານ Discord Social SDK ທາງການດ້ວຍ Application ID ຂອງທ່ານ; ຟີເຈີເສີມໃຊ້ HTTPS ສຳລັບ GitHub Releases, ຊັບສິນ Discord ແລະ URL ຮູບພາບ.\n• ບໍ່ເຄີຍຂໍ, ເກັບຮັກສາ ຫຼື ບັນທຶກໂທເຄັນ ແລະ ລະຫັດຜ່ານ Discord.</string>
     <string name="settings_app_id_saved">ບັນທຶກ Application ID ແລ້ວ</string>
     <string name="health_title">ກວດສອບລະບົບ</string>
     <string name="health_discord_app">ແອັບ Discord (com.discord)</string>

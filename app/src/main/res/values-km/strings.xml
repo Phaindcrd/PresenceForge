@@ -126,7 +126,7 @@
     <string name="settings_privacy_btn">គោលការណ៍ឯកជនភាពលើឧបករណ៍</string>
     <string name="settings_restore_title">ស្តារការបម្រុងទុក JSON</string>
     <string name="settings_privacy_title">ការធានាឯកជនភាព</string>
-    <string name="settings_privacy_body">• រក្សាទុកលើឧបករណ៍ 100% គ្មានការតាមដាន។\n• ប្រើតែ Discord Social SDK ផ្លូវការ។\n• មិនស្នើសុំ ឬរក្សាទុក token ឬពាក្យសម្ងាត់ទេ។</string>
+    <string name="settings_privacy_body">• រក្សាទុកទិន្នន័យលើឧបករណ៍ ដោយគ្មានម៉ាស៊ីនមេផ្ទាល់ខ្លួន ឬការតាមដានវិភាគទេ។\n• ផ្សាយតាម Discord Social SDK ផ្លូវការដោយប្រើ Application ID របស់អ្នក; មុខងារជម្រើសប្រើ HTTPS សម្រាប់ GitHub Releases ធនធាន Discord និង URL រូបភាព។\n• មិនដែលស្នើសុំ រក្សាទុក ឬកត់ត្រា token ឬពាក្យសម្ងាត់ Discord ឡើយ។</string>
     <string name="settings_app_id_saved">បានរក្សាទុក Application ID</string>
     <string name="health_title">ពិនិត្យសុខភាពកម្មវិធី</string>
     <string name="health_discord_app">កម្មវិធី Discord (com.discord)</string>

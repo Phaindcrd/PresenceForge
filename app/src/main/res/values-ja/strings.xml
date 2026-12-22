@@ -126,7 +126,7 @@
     <string name="settings_privacy_btn">オンデバイスプライバシー方針</string>
     <string name="settings_restore_title">バックアップ JSON を復元</string>
     <string name="settings_privacy_title">プライバシー保護</string>
-    <string name="settings_privacy_body">• 100% デバイス内保存・解析トラッキングなし。\n• 公式 Discord Social SDK のみを使用。\n• トークンやパスワードは一切要求・保存しません。</string>
+    <string name="settings_privacy_body">• デバイス内ローカル保存。アプリ独自のサーバーや解析トラッキングはありません。\n• Application ID を使い公式 Discord Social SDK で公開します。任意機能では GitHub Releases・Discord アセット・画像 URL の取得に HTTPS を使用します。\n• Discord のユーザートークンやパスワードを要求・保存・記録することは一切ありません。</string>
     <string name="settings_app_id_saved">Application ID を保存しました</string>
     <string name="health_title">ヘルスチェックと互換性</string>
     <string name="health_discord_app">Discord アプリ (com.discord)</string>

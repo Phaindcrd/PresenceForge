@@ -126,7 +126,7 @@
     <string name="settings_privacy_btn">本地隐私说明</string>
     <string name="settings_restore_title">恢复备份 JSON</string>
     <string name="settings_privacy_title">隐私承诺</string>
-    <string name="settings_privacy_body">• 100% 本地存储，零追踪统计。\n• 仅使用官方 Discord Social SDK。\n• 绝不请求或保存您的令牌与密码。</string>
+    <string name="settings_privacy_body">• 优先本地存储，无自有后台或统计追踪。\n• 通过您的 Application ID 使用官方 Discord Social SDK 发布；可选功能会通过 HTTPS 访问 GitHub Releases、Discord 资源和图片 URL。\n• 绝不请求、保存或记录 Discord 用户令牌与密码。</string>
     <string name="settings_app_id_saved">Application ID 已保存</string>
     <string name="health_title">健康检查与兼容性</string>
     <string name="health_discord_app">Discord 应用 (com.discord)</string>

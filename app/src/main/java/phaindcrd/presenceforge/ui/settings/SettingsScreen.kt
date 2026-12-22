@@ -46,6 +46,7 @@ import phaindcrd.presenceforge.BuildConfig
 import phaindcrd.presenceforge.R
 import phaindcrd.presenceforge.data.prefs.CustomizationPrefs
 import phaindcrd.presenceforge.domain.AppIdValidator
+import phaindcrd.presenceforge.domain.ProjectLinks
 import phaindcrd.presenceforge.domain.RestoreConflictStrategy
 import phaindcrd.presenceforge.domain.UpdateCheckState
 import phaindcrd.presenceforge.engine.DiscordSdkAndroidBridge
@@ -721,7 +722,13 @@ fun SettingsScreen(
             onDismissRequest = { showPrivacy = false },
             title = { Text(stringResource(R.string.settings_privacy_title)) },
             text = { Text(stringResource(R.string.settings_privacy_body)) },
-            confirmButton = { TextButton(onClick = { showPrivacy = false }) { Text(stringResource(R.string.action_ok)) } }
+            confirmButton = { TextButton(onClick = { showPrivacy = false }) { Text(stringResource(R.string.action_ok)) } },
+            dismissButton = {
+                TextButton(onClick = {
+                    showPrivacy = false
+                    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(ProjectLinks.PRIVACY_POLICY))) }
+                }) { Text(stringResource(R.string.about_link_privacy)) }
+            }
         )
     }
     if (showResetCust) {

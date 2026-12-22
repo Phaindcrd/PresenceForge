@@ -143,7 +143,7 @@
     <string name="settings_privacy_btn">On-Device Privacy Policy</string>
     <string name="settings_restore_title">Restore Backup JSON</string>
     <string name="settings_privacy_title">Privacy Guarantee</string>
-    <string name="settings_privacy_body">• 100% on-device storage with zero analytics.\n• Uses only the official Discord Social SDK local RPC with your Application ID.\n• Never requests, stores, or logs Discord user tokens or passwords.</string>
+    <string name="settings_privacy_body">• Local-first on-device storage with no app-owned backend or analytics.\n• Publishes via the official Discord Social SDK using your Application ID; optional features use HTTPS for GitHub Releases, Discord assets, and artwork URLs.\n• Never requests, stores, or logs Discord user tokens or passwords.</string>
     <string name="settings_app_id_saved">Application ID saved</string>
 
     <!-- Health Check & About -->

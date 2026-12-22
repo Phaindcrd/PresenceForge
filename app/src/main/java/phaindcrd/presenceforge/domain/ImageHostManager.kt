@@ -249,6 +249,24 @@ object ImageUrlValidator {
         }
     }
 
+    private val animatedMimeTypes: Set<String> = setOf("image/gif", "image/webp", "image/avif")
+    private val animatedExtensions: List<String> = listOf(".gif", ".webp", ".avif")
+
+    fun isAnimatedMimeType(mimeType: String?): Boolean {
+        val clean = mimeType?.substringBefore(';')?.trim()?.lowercase(Locale.ROOT).orEmpty()
+        return clean in animatedMimeTypes
+    }
+
+    /**
+     * Returns true only if [rawUrl] passes strict HTTPS syntax validation and points to a path
+     * ending in a Discord-supported animated image extension (.gif, .webp, .avif).
+     */
+    fun isLikelyAnimatedUrl(rawUrl: String): Boolean {
+        val parsed = validateHttpsUrlSyntax(rawUrl).getOrNull() ?: return false
+        val path = parsed.path.orEmpty().lowercase(Locale.ROOT)
+        return animatedExtensions.any { path.endsWith(it) }
+    }
+
     internal fun validateHttpsUrlSyntax(rawUrl: String): Result<URL> {
         val url = rawUrl.trim()
         if (!url.startsWith("https://", ignoreCase = true)) {

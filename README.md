@@ -61,8 +61,8 @@
       Configure activity type, name, details, state, clickable URLs, large/small/invite-cover artwork, party size &amp; privacy, timestamps (count-up, countdown, start/end, looping), and up to 2 buttons. Live Preview updates locally as you edit without touching Discord until you apply, while status indicators clearly distinguish <strong>Selected</strong>, <strong>Published</strong>, and <strong>Automation Rule</strong> states alongside the SDK-verified Discord handle when exposed by the client.
     </td>
     <td width="50%" valign="top">
-      <h3>Preset Manager &amp; Artwork Library</h3>
-      Create, edit, rename, duplicate, favorite, search, filter by folder, and delete presets with confirmation dialogs—isolated from your active Studio draft. Includes 46 built-in templates, Style Helper text presets, JSON/QR preset sharing, an HTTPS image validator, and a 1:1 1024&times;1024 PNG cropper.
+      <h3>Preset Manager &amp; Aesthetic Preset Library</h3>
+      Create, edit, rename, duplicate, favorite, search, filter by folder, and delete presets with confirmation dialogs—isolated from your active Studio draft. Includes <strong>89 curated aesthetic presets across 12 categories</strong> (Y2K, Emo/Dark Academia, Cybercore, Anime/Manga, Dark Fantasy, Gaming/Esports, Rhythm/Indie, Lo-Fi, Dreamcore, Minimalist, Meme, Seasonal) with Clean/Medium/Expressive Unicode decoration, animated GIF in-app previews, Style Helper, JSON/QR sharing, HTTPS image validation, and a 1:1 1024&times;1024 PNG cropper.
     </td>
   </tr>
   <tr>

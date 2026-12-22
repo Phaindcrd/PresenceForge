@@ -89,7 +89,12 @@ fun LibraryScreen(
     val clipboard = LocalClipboardManager.current
 
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
-    var templateCategory by rememberSaveable { mutableStateOf("All") }
+    var templateQuery by rememberSaveable { mutableStateOf("") }
+    var templateCategoryKey by rememberSaveable { mutableStateOf("ALL") }
+    var templateFavoritesOnly by rememberSaveable { mutableStateOf(false) }
+    var templateAnimatedOnly by rememberSaveable { mutableStateOf(false) }
+    var decorationLevelKey by rememberSaveable { mutableStateOf(DecorationLevel.CLEAN.name) }
+    var previewingTemplate by remember { mutableStateOf<AestheticTemplate?>(null) }
     var showImport by rememberSaveable { mutableStateOf(false) }
     var showCreatePreset by rememberSaveable { mutableStateOf(false) }
     var editingPreset by remember { mutableStateOf<PresetEntity?>(null) }
@@ -287,11 +292,97 @@ fun LibraryScreen(
                     }
                 }
                 1 -> {
-                    val cats = remember { listOf("All") + BuiltInTemplates.all.map { it.folder }.distinct() }
-                    val shown = remember(templateCategory) {
-                        if (templateCategory == "All") BuiltInTemplates.all else BuiltInTemplates.all.filter { it.folder == templateCategory }
+                    val selectedCategory = remember(templateCategoryKey) {
+                        AestheticCategory.entries.firstOrNull { it.name == templateCategoryKey }
+                    }
+                    val decoLevel = remember(decorationLevelKey) { DecorationLevel.fromKey(decorationLevelKey) }
+                    val shown = remember(templateQuery, selectedCategory, templateFavoritesOnly, templateAnimatedOnly, ui.favoriteTemplateIds) {
+                        BuiltInTemplates.filter(
+                            query = templateQuery,
+                            category = selectedCategory,
+                            favoritesOnly = templateFavoritesOnly,
+                            animatedOnly = templateAnimatedOnly,
+                            favoriteIds = ui.favoriteTemplateIds
+                        )
                     }
                     LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(vertical = 10.dp)) {
+                        item(key = "tpl_search") {
+                            OutlinedTextField(
+                                value = templateQuery,
+                                onValueChange = { templateQuery = it },
+                                placeholder = { Text(stringResource(R.string.lib_tpl_search_hint), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                                leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
+                                trailingIcon = if (templateQuery.isNotEmpty()) {
+                                    {
+                                        IconButton(onClick = { templateQuery = "" }) {
+                                            Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.action_close))
+                                        }
+                                    }
+                                } else null,
+                                singleLine = true,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+                        item(key = "tpl_cats") {
+                            val allLabel = stringResource(R.string.lib_filter_all)
+                            LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                item(key = "ALL") {
+                                    FilterChip(
+                                        selected = selectedCategory == null,
+                                        onClick = { templateCategoryKey = "ALL" },
+                                        label = { Text(allLabel, maxLines = 1) }
+                                    )
+                                }
+                                items(AestheticCategory.entries, key = { it.name }) { cat ->
+                                    FilterChip(
+                                        selected = selectedCategory == cat,
+                                        onClick = { templateCategoryKey = cat.name },
+                                        label = { Text(stringResource(cat.labelRes), maxLines = 1) }
+                                    )
+                                }
+                            }
+                        }
+                        item(key = "tpl_controls") {
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    FilterChip(
+                                        selected = templateFavoritesOnly,
+                                        onClick = { templateFavoritesOnly = !templateFavoritesOnly },
+                                        leadingIcon = { Icon(if (templateFavoritesOnly) Icons.Rounded.Star else Icons.Rounded.StarBorder, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                                        label = { Text(stringResource(R.string.lib_favorites), maxLines = 1) }
+                                    )
+                                    FilterChip(
+                                        selected = templateAnimatedOnly,
+                                        onClick = { templateAnimatedOnly = !templateAnimatedOnly },
+                                        leadingIcon = { Icon(Icons.Rounded.Gif, contentDescription = null, modifier = Modifier.size(18.dp)) },
+                                        label = { Text(stringResource(R.string.lib_filter_animated), maxLines = 1) }
+                                    )
+                                    Spacer(Modifier.weight(1f))
+                                    Text(
+                                        text = stringResource(R.string.lib_tpl_count, shown.size),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = semantic.mutedText
+                                    )
+                                }
+                                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Text(
+                                        text = stringResource(R.string.deco_level_title),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = semantic.mutedText
+                                    )
+                                    val levels = DecorationLevel.entries
+                                    PillSegmentRow(
+                                        items = levels.map { stringResource(it.labelRes) },
+                                        selectedIndex = levels.indexOf(decoLevel).coerceAtLeast(0),
+                                        onSelect = { decorationLevelKey = levels[it].name }
+                                    )
+                                }
+                            }
+                        }
                         item(key = "tpl_discord_note") {
                             Surface(
                                 color = semantic.elevatedSurface,
@@ -313,82 +404,115 @@ fun LibraryScreen(
                                 }
                             }
                         }
-                        item(key = "tpl_cats") {
-                            val allLabel = stringResource(R.string.lib_filter_all)
-                            LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                items(cats, key = { it }) { c ->
-                                    FilterChip(
-                                        selected = templateCategory == c,
-                                        onClick = { templateCategory = c },
-                                        label = { Text(if (c == "All") allLabel else c) }
+                        if (shown.isEmpty()) {
+                            item(key = "tpl_empty") {
+                                Surface(
+                                    color = semantic.cardSurface,
+                                    shape = MaterialTheme.shapes.medium,
+                                    border = BorderStroke(1.dp, semantic.border),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.lib_tpl_empty),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = semantic.mutedText,
+                                        modifier = Modifier.padding(16.dp)
                                     )
                                 }
                             }
-                        }
-                        items(shown, key = { it.id }) { tpl ->
-                            val isActive = activeTemplateId == tpl.id
-                            Surface(
-                                color = if (isActive) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.25f) else semantic.cardSurface,
-                                shape = MaterialTheme.shapes.medium,
-                                border = BorderStroke(if (isActive) 1.5.dp else 1.dp, if (isActive) MaterialTheme.colorScheme.primary else semantic.border),
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                        Box(modifier = Modifier.size(60.dp)) {
-                                            Image(
-                                                painter = painterResource(id = tpl.primaryArtworkRes),
-                                                contentDescription = tpl.title,
-                                                contentScale = ContentScale.Crop,
-                                                modifier = Modifier.fillMaxSize().clip(MaterialTheme.shapes.small)
-                                            )
-                                            tpl.secondaryArtworkRes?.let { badgeRes ->
-                                                Image(
-                                                    painter = painterResource(id = badgeRes),
-                                                    contentDescription = null,
+                        } else {
+                            items(shown, key = { it.id }) { tpl ->
+                                val isActive = activeTemplateId == tpl.id
+                                val isFav = tpl.id in ui.favoriteTemplateIds
+                                val decorated = remember(tpl, decoLevel) { tpl.decoratedActivity(decoLevel) }
+                                Surface(
+                                    color = if (isActive) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.25f) else semantic.cardSurface,
+                                    shape = MaterialTheme.shapes.medium,
+                                    border = BorderStroke(if (isActive) 1.5.dp else 1.dp, if (isActive) MaterialTheme.colorScheme.primary else semantic.border),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                            Box(modifier = Modifier.size(64.dp)) {
+                                                ManagedAsyncImage(
+                                                    source = decorated.largeImage,
+                                                    contentDescription = tpl.title,
                                                     contentScale = ContentScale.Crop,
-                                                    modifier = Modifier
-                                                        .size(20.dp)
-                                                        .align(Alignment.BottomEnd)
-                                                        .clip(CircleShape)
-                                                        .border(2.dp, semantic.cardSurface, CircleShape)
+                                                    targetSizePx = 128,
+                                                    fallbackDrawableRes = tpl.primaryArtworkRes,
+                                                    animatedPreviewRes = tpl.animatedPreviewRes,
+                                                    modifier = Modifier.fillMaxSize().clip(MaterialTheme.shapes.small)
                                                 )
+                                                if (tpl.hasAnimatedPreview) {
+                                                    Text(
+                                                        text = stringResource(R.string.lib_badge_gif),
+                                                        style = MaterialTheme.typography.labelSmall,
+                                                        fontWeight = FontWeight.Bold,
+                                                        color = MaterialTheme.colorScheme.onPrimary,
+                                                        modifier = Modifier
+                                                            .align(Alignment.TopStart)
+                                                            .padding(3.dp)
+                                                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.88f), MaterialTheme.shapes.extraSmall)
+                                                            .padding(horizontal = 4.dp, vertical = 1.dp)
+                                                    )
+                                                }
+                                                tpl.secondaryArtworkRes?.let { badgeRes ->
+                                                    Image(
+                                                        painter = painterResource(id = badgeRes),
+                                                        contentDescription = null,
+                                                        contentScale = ContentScale.Crop,
+                                                        modifier = Modifier
+                                                            .size(20.dp)
+                                                            .align(Alignment.BottomEnd)
+                                                            .clip(CircleShape)
+                                                            .border(2.dp, semantic.cardSurface, CircleShape)
+                                                    )
+                                                }
                                             }
-                                        }
-                                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                                Text(tpl.title, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                                    Text(tpl.title, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                                                    PresenceStatusBadge(
+                                                        label = stringResource(tpl.aestheticCategory.labelRes),
+                                                        color = MaterialTheme.colorScheme.primary
+                                                    )
+                                                }
+                                                Text(tpl.description, style = MaterialTheme.typography.bodySmall, color = semantic.mutedText, maxLines = 2, overflow = TextOverflow.Ellipsis)
                                                 Text(
-                                                    text = tpl.activity.type.label,
+                                                    text = listOf(decorated.name, decorated.details, decorated.state).filter { it.isNotBlank() }.joinToString(" · "),
                                                     style = MaterialTheme.typography.labelSmall,
-                                                    color = MaterialTheme.colorScheme.primary,
-                                                    modifier = Modifier.background(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.shapes.extraSmall).padding(horizontal = 6.dp, vertical = 1.dp)
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    maxLines = 2,
+                                                    overflow = TextOverflow.Ellipsis
                                                 )
                                             }
-                                            Text(tpl.description, style = MaterialTheme.typography.bodySmall, color = semantic.mutedText, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                                            Text(
-                                                text = "${tpl.activity.name} · ${tpl.activity.details}",
-                                                style = MaterialTheme.typography.labelSmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                maxLines = 1, overflow = TextOverflow.Ellipsis
-                                            )
-                                        }
-                                    }
-                                    Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-                                        if (isActive) {
-                                            Text(stringResource(R.string.lib_template_active_badge), style = MaterialTheme.typography.labelSmall, color = semantic.success, fontWeight = FontWeight.Bold)
-                                        } else {
-                                            Spacer(Modifier.width(1.dp))
-                                        }
-                                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                            IconButton(onClick = { viewModel.saveTemplateToLibrary(tpl) }) {
-                                                Icon(Icons.Rounded.BookmarkAdd, contentDescription = stringResource(R.string.action_save))
+                                            IconButton(onClick = { viewModel.toggleFavoriteTemplate(tpl.id) }) {
+                                                Icon(
+                                                    imageVector = if (isFav) Icons.Rounded.Star else Icons.Rounded.StarBorder,
+                                                    contentDescription = stringResource(R.string.lib_favorites),
+                                                    tint = if (isFav) semantic.warning else semantic.mutedText
+                                                )
                                             }
-                                            OutlinedButton(onClick = { onLoadTemplate(tpl.id, tpl.activity, false) }, shape = MaterialTheme.shapes.small, contentPadding = PaddingValues(horizontal = 12.dp)) {
-                                                Text(stringResource(R.string.lib_preview_btn), maxLines = 1)
+                                        }
+                                        Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+                                            if (isActive) {
+                                                Text(stringResource(R.string.lib_template_active_badge), style = MaterialTheme.typography.labelSmall, color = semantic.success, fontWeight = FontWeight.Bold)
+                                            } else {
+                                                Spacer(Modifier.width(1.dp))
                                             }
-                                            Button(onClick = { onLoadTemplate(tpl.id, tpl.activity, true) }, shape = MaterialTheme.shapes.small, contentPadding = PaddingValues(horizontal = 14.dp)) {
-                                                Text(stringResource(R.string.lib_apply_now_btn), maxLines = 1)
+                                            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                                IconButton(onClick = { viewModel.saveTemplateToLibrary(tpl, decoLevel) }) {
+                                                    Icon(Icons.Rounded.BookmarkAdd, contentDescription = stringResource(R.string.action_save))
+                                                }
+                                                PresenceOutlinedButton(
+                                                    text = stringResource(R.string.lib_preview_btn),
+                                                    onClick = { previewingTemplate = tpl }
+                                                )
+                                                PresencePrimaryButton(
+                                                    text = stringResource(R.string.lib_apply_now_btn),
+                                                    onClick = { onLoadTemplate(tpl.id, decorated, true) },
+                                                    compact = true
+                                                )
                                             }
                                         }
                                     }
@@ -465,6 +589,50 @@ fun LibraryScreen(
             },
             dismissButton = {
                 TextButton(onClick = { previewingPreset = null }) { Text(stringResource(R.string.action_close)) }
+            }
+        )
+    }
+    previewingTemplate?.let { tpl ->
+        val decoLevel = DecorationLevel.fromKey(decorationLevelKey)
+        val decorated = remember(tpl, decoLevel) { tpl.decoratedActivity(decoLevel) }
+        AlertDialog(
+            onDismissRequest = { previewingTemplate = null },
+            title = { Text(tpl.title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            text = {
+                Column(modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    LivePreviewCard(
+                        activity = decorated,
+                        isLive = false,
+                        hasUnpublishedEdits = false,
+                        connectedUser = null,
+                        customization = ui.customization,
+                        expanded = true,
+                        onToggleExpanded = {},
+                        portalAssetUrls = ui.portalAssetUrls,
+                        isPresetPreview = true
+                    )
+                    Text(
+                        text = stringResource(R.string.lib_tpl_attribution, tpl.artworkAttribution),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = semantic.mutedText
+                    )
+                    if (tpl.hasAnimatedPreview) {
+                        Text(
+                            text = stringResource(R.string.lib_tpl_animated_note),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = semantic.mutedText
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    TextButton(onClick = { previewingTemplate = null; onLoadTemplate(tpl.id, decorated, false) }) { Text(stringResource(R.string.lib_load)) }
+                    Button(onClick = { previewingTemplate = null; onLoadTemplate(tpl.id, decorated, true) }) { Text(stringResource(R.string.lib_apply)) }
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { previewingTemplate = null }) { Text(stringResource(R.string.action_close)) }
             }
         )
     }
@@ -923,6 +1091,13 @@ private fun StyleHelperPane(
                 Text(stringResource(R.string.style_separators_title), style = MaterialTheme.typography.labelMedium, color = semantic.mutedText)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     StyleHelper.separators.forEach { s -> AssistChip(onClick = { clipboard.setText(AnnotatedString(s)) }, label = { Text(s) }) }
+                }
+                Spacer(Modifier.height(4.dp))
+                Text(stringResource(R.string.style_curated_symbols_title), style = MaterialTheme.typography.labelMedium, color = semantic.mutedText)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    UnicodeDecorationEngine.curatedSymbols.forEach { sym ->
+                        AssistChip(onClick = { clipboard.setText(AnnotatedString(sym)) }, label = { Text(sym) })
+                    }
                 }
             }
         }

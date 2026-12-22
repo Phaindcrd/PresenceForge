@@ -355,7 +355,7 @@
     <string name="auto_delete_rule_confirm">क्या ऑटोमेशन नियम \"%1$s\" हटाएं?</string>
     <string name="auto_rule_invalid_preset">लक्ष्य प्रीसेट हटा दिया गया है — इस नियम को संपादित या हटाएं।</string>
     <string name="auto_status_label">स्थिति: %1$s</string>
-    <!-- Active Presence Identity, Motion & Localized Labels -->
+    <!-- Active Presence Identity, Motion &amp; Localized Labels -->
     <string name="connected_account_simulated">मोड: सिमुलेशन (कोई Discord खाता नहीं)</string>
     <string name="connected_account_refresh_cd">Discord खाता रीफ़्रेश करें</string>
     <string name="rp_published_profile_label">प्रकाशित: %1$s</string>
@@ -469,4 +469,28 @@
     <string name="vm_diag_local_image_only">स्थानीय डिवाइस फ़ाइल (केवल ऐप में प्रीव्यू)</string>
     <string name="vm_diag_check_timeout">10 सेकंड बाद जाँच का समय समाप्त हुआ</string>
     <string name="vm_backup_shared_msg">बैकअप साझा करने की शीट खोली गई (स्कीमा v%1$d)।</string>
+    <string name="cat_y2k">Y2K और ऑल्ट</string>
+    <string name="cat_emo_grunge">इमो और एकेडेमिया</string>
+    <string name="cat_cybercore">साइबरकोर</string>
+    <string name="cat_anime_manga">एनीमे और मंगा</string>
+    <string name="cat_dark_fantasy">डार्क फ़ैंटेसी</string>
+    <string name="cat_gaming_esports">गेमिंग और ईस्पोर्ट्स</string>
+    <string name="cat_rhythm_indie">रिदम और इंडी</string>
+    <string name="cat_lofi_music">लो-फ़ाई और नाइट ड्राइव</string>
+    <string name="cat_romantic_dreamcore">सॉफ़्ट और ड्रीमकोर</string>
+    <string name="cat_minimalist_clean">मिनिमल और फ़ोकस</string>
+    <string name="cat_meme_internet">मीम और इंटरनेट</string>
+    <string name="cat_seasonal_experimental">मौसमी और प्रयोगात्मक</string>
+    <string name="deco_level_title">यूनिकोड सजावट स्तर</string>
+    <string name="deco_level_clean">सरल</string>
+    <string name="deco_level_medium">मध्यम</string>
+    <string name="deco_level_expressive">सजावटी</string>
+    <string name="lib_tpl_search_hint">प्रीसेट, टैग, एनीमे, मूड खोजें…</string>
+    <string name="lib_filter_animated">एनिमेटेड</string>
+    <string name="lib_tpl_count">%1$d प्रीसेट</string>
+    <string name="lib_tpl_empty">वर्तमान फ़िल्टर से कोई प्रीसेट मेल नहीं खाता।</string>
+    <string name="lib_badge_gif">GIF</string>
+    <string name="lib_tpl_attribution">आर्टवर्क: %1$s</string>
+    <string name="lib_tpl_animated_note">ऐप में GIF प्रीव्यू कम-मोशन सेटिंग का पालन करता है। Discord सार्वजनिक HTTPS आर्टवर्क या आपका कस्टम HTTPS GIF/WebP URL दिखाता है।</string>
+    <string name="style_curated_symbols_title">चयनित यूनिकोड चिह्न (कॉपी करने के लिए टैप करें)</string>
 </resources>

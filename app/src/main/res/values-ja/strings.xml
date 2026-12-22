@@ -356,7 +356,7 @@
     <string name="auto_delete_rule_confirm">自動化ルール「%1$s」を削除しますか？</string>
     <string name="auto_rule_invalid_preset">参照先プリセットが削除されています。編集または削除してください。</string>
     <string name="auto_status_label">状態: %1$s</string>
-    <!-- Active Presence Identity, Motion & Localized Labels -->
+    <!-- Active Presence Identity, Motion &amp; Localized Labels -->
     <string name="connected_account_simulated">モード: シミュレーション (Discord アカウントなし)</string>
     <string name="connected_account_refresh_cd">Discord アカウントを再取得</string>
     <string name="rp_published_profile_label">公開中: %1$s</string>
@@ -470,4 +470,28 @@
     <string name="vm_diag_local_image_only">端末内ローカルファイル（アプリ内プレビュー専用）</string>
     <string name="vm_diag_check_timeout">10秒経過したためチェックがタイムアウトしました</string>
     <string name="vm_backup_shared_msg">バックアップの共有シートを開きました（スキーマ v%1$d）。</string>
+    <string name="cat_y2k">Y2K・サブカル</string>
+    <string name="cat_emo_grunge">エモ・アカデミア</string>
+    <string name="cat_cybercore">サイバーコア</string>
+    <string name="cat_anime_manga">アニメ・マンガ</string>
+    <string name="cat_dark_fantasy">ダークファンタジー</string>
+    <string name="cat_gaming_esports">ゲーム・eスポーツ</string>
+    <string name="cat_rhythm_indie">音ゲー・インディー</string>
+    <string name="cat_lofi_music">Lo-Fi・夜ドライブ</string>
+    <string name="cat_romantic_dreamcore">ソフト・ドリームコア</string>
+    <string name="cat_minimalist_clean">ミニマル・集中</string>
+    <string name="cat_meme_internet">ミーム・ネット文化</string>
+    <string name="cat_seasonal_experimental">季節・実験的</string>
+    <string name="deco_level_title">Unicode 装飾スタイル</string>
+    <string name="deco_level_clean">シンプル</string>
+    <string name="deco_level_medium">標準</string>
+    <string name="deco_level_expressive">装飾あり</string>
+    <string name="lib_tpl_search_hint">プリセット・タグ・アニメ・雰囲気を検索…</string>
+    <string name="lib_filter_animated">アニメ付き</string>
+    <string name="lib_tpl_count">%1$d 件のプリセット</string>
+    <string name="lib_tpl_empty">現在のフィルターに一致するプリセットがありません。</string>
+    <string name="lib_badge_gif">GIF</string>
+    <string name="lib_tpl_attribution">アートワーク: %1$s</string>
+    <string name="lib_tpl_animated_note">アプリ内の GIF プレビューはモーション軽減設定を尊重します。Discord には公開 HTTPS 画像または指定の HTTPS GIF/WebP URL が表示されます。</string>
+    <string name="style_curated_symbols_title">厳選 Unicode 記号（タップでコピー）</string>
 </resources>

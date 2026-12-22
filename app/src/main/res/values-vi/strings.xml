@@ -6,7 +6,7 @@
     <string name="nav_library">Thư viện</string>
     <string name="nav_settings">Cài đặt</string>
 
-    <!-- Kết nối & Hiển thị -->
+    <!-- Kết nối &amp; Hiển thị -->
     <string name="toggle_show_presence">Hiển thị Rich Presence</string>
     <string name="status_disconnected">Chưa kết nối · Đang tắt</string>
     <string name="status_connecting">Đang kết nối với Discord…</string>
@@ -53,7 +53,7 @@
     <string name="section_timer">Bộ đếm thời gian</string>
     <string name="section_party">Nhóm (Party) &amp; Quyền riêng tư</string>
 
-    <!-- Trường nhập & Gợi ý Studio -->
+    <!-- Trường nhập &amp; Gợi ý Studio -->
     <string name="label_supported_types">Loại hoạt động được hỗ trợ</string>
     <string name="label_experimental_types">Loại SDK thử nghiệm (có giới hạn)</string>
     <string name="hint_experimental_warning">Lưu ý: Discord Social SDK không có trường stream_url cho Streaming, còn Custom/Hang qua RPC không phải Custom Status tài khoản hay Voice Hang Status của Discord.</string>
@@ -141,7 +141,7 @@
     <string name="settings_privacy_title">Cam kết quyền riêng tư</string>
     <string name="settings_privacy_body">• Lưu trữ cục bộ trên thiết bị, không có máy chủ riêng hay phân tích theo dõi.\n• Xuất bản qua Discord Social SDK chính thức bằng Application ID của bạn; các tính năng tùy chọn dùng HTTPS cho GitHub Releases, tài sản Discord và URL ảnh.\n• Không bao giờ yêu cầu, lưu trữ hay ghi log token hoặc mật khẩu Discord.</string>
 
-    <!-- Kiểm tra hệ thống & Giới thiệu -->
+    <!-- Kiểm tra hệ thống &amp; Giới thiệu -->
     <string name="health_title">Kiểm tra hệ thống &amp; Tương thích</string>
     <string name="health_yes">Có</string>
     <string name="health_no">Chưa</string>
@@ -384,7 +384,7 @@ Bởi sự hiện diện chưa bao giờ chỉ là vài dòng chữ vô tri. Đ�
     <string name="auto_delete_rule_confirm">Xóa quy tắc tự động \"%1$s\"?</string>
     <string name="auto_rule_invalid_preset">Preset được tham chiếu đã bị xóa — hãy sửa hoặc xóa quy tắc này.</string>
     <string name="auto_status_label">Trạng thái: %1$s</string>
-    <!-- Active Presence Identity, Motion & Localized Labels -->
+    <!-- Active Presence Identity, Motion &amp; Localized Labels -->
     <string name="connected_account_simulated">Chế độ: Mô phỏng (không kết nối tài khoản Discord)</string>
     <string name="connected_account_refresh_cd">Làm mới tài khoản Discord</string>
     <string name="rp_published_profile_label">Đang phát: %1$s</string>
@@ -498,4 +498,28 @@ Bởi sự hiện diện chưa bao giờ chỉ là vài dòng chữ vô tri. Đ�
     <string name="vm_diag_local_image_only">Tệp cục bộ trên máy (chỉ xem trước trong ứng dụng)</string>
     <string name="vm_diag_check_timeout">Hết thời gian kiểm tra sau 10 giây</string>
     <string name="vm_backup_shared_msg">Đã mở bảng chia sẻ sao lưu (lược đồ v%1$d).</string>
+    <string name="cat_y2k">Y2K &amp; Alt</string>
+    <string name="cat_emo_grunge">Emo &amp; Cổ điển</string>
+    <string name="cat_cybercore">Cybercore</string>
+    <string name="cat_anime_manga">Anime &amp; Manga</string>
+    <string name="cat_dark_fantasy">Kỳ ảo &amp; Gothic</string>
+    <string name="cat_gaming_esports">Game &amp; Esports</string>
+    <string name="cat_rhythm_indie">Nhịp điệu &amp; Indie</string>
+    <string name="cat_lofi_music">Lo-Fi &amp; Lái đêm</string>
+    <string name="cat_romantic_dreamcore">Dịu nhẹ &amp; Mộng mơ</string>
+    <string name="cat_minimalist_clean">Tối giản &amp; Tập trung</string>
+    <string name="cat_meme_internet">Meme &amp; Mạng</string>
+    <string name="cat_seasonal_experimental">Theo mùa &amp; Thử nghiệm</string>
+    <string name="deco_level_title">Mức trang trí Unicode</string>
+    <string name="deco_level_clean">Tối giản</string>
+    <string name="deco_level_medium">Vừa phải</string>
+    <string name="deco_level_expressive">Nổi bật</string>
+    <string name="lib_tpl_search_hint">Tìm mẫu, thẻ, anime, tâm trạng…</string>
+    <string name="lib_filter_animated">Ảnh động</string>
+    <string name="lib_tpl_count">%1$d mẫu</string>
+    <string name="lib_tpl_empty">Không có mẫu nào khớp bộ lọc hiện tại.</string>
+    <string name="lib_badge_gif">GIF</string>
+    <string name="lib_tpl_attribution">Ảnh minh họa: %1$s</string>
+    <string name="lib_tpl_animated_note">Bản xem trước GIF trong ứng dụng tôn trọng chế độ giảm chuyển động. Discord sẽ hiển thị ảnh HTTPS công khai hoặc URL GIF/WebP HTTPS do bạn nhập.</string>
+    <string name="style_curated_symbols_title">Ký tự Unicode tuyển chọn (chạm để chép)</string>
 </resources>

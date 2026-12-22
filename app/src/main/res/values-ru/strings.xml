@@ -355,7 +355,7 @@
     <string name="auto_delete_rule_confirm">Удалить правило \"%1$s\"?</string>
     <string name="auto_rule_invalid_preset">Связанный пресет удалён — измените или удалите это правило.</string>
     <string name="auto_status_label">Статус: %1$s</string>
-    <!-- Active Presence Identity, Motion & Localized Labels -->
+    <!-- Active Presence Identity, Motion &amp; Localized Labels -->
     <string name="connected_account_simulated">Режим: Симуляция (без аккаунта Discord)</string>
     <string name="connected_account_refresh_cd">Обновить аккаунт Discord</string>
     <string name="rp_published_profile_label">Опубликовано: %1$s</string>
@@ -469,4 +469,28 @@
     <string name="vm_diag_local_image_only">Локальный файл устройства (только предпросмотр в приложении)</string>
     <string name="vm_diag_check_timeout">Время проверки истекло через 10 с</string>
     <string name="vm_backup_shared_msg">Открыто окно отправки резервной копии (схема v%1$d).</string>
+    <string name="cat_y2k">Y2K и Альт</string>
+    <string name="cat_emo_grunge">Эмо и Академия</string>
+    <string name="cat_cybercore">Киберпанк</string>
+    <string name="cat_anime_manga">Аниме и Манга</string>
+    <string name="cat_dark_fantasy">Тёмное фэнтези</string>
+    <string name="cat_gaming_esports">Игры и Киберспорт</string>
+    <string name="cat_rhythm_indie">Ритм и Инди</string>
+    <string name="cat_lofi_music">Лоу-фай и Ночь</string>
+    <string name="cat_romantic_dreamcore">Нежный и Дримкор</string>
+    <string name="cat_minimalist_clean">Минимализм</string>
+    <string name="cat_meme_internet">Мемы и Сеть</string>
+    <string name="cat_seasonal_experimental">Сезонные и Экспер.</string>
+    <string name="deco_level_title">Стиль оформления Unicode</string>
+    <string name="deco_level_clean">Чистый</string>
+    <string name="deco_level_medium">Умеренный</string>
+    <string name="deco_level_expressive">Выразительный</string>
+    <string name="lib_tpl_search_hint">Поиск пресетов, тегов, аниме…</string>
+    <string name="lib_filter_animated">Анимация</string>
+    <string name="lib_tpl_count">%1$d пресетов</string>
+    <string name="lib_tpl_empty">По текущему фильтру пресеты не найдены.</string>
+    <string name="lib_badge_gif">GIF</string>
+    <string name="lib_tpl_attribution">Арт: %1$s</string>
+    <string name="lib_tpl_animated_note">Анимированный GIF-предпросмотр в приложении учитывает снижение движения. В Discord отправляется публичный HTTPS-арт или ваш HTTPS GIF/WebP URL.</string>
+    <string name="style_curated_symbols_title">Подборка символов Unicode (нажмите для копирования)</string>
 </resources>

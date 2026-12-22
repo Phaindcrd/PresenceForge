@@ -356,7 +356,7 @@
     <string name="auto_delete_rule_confirm">자동화 규칙 \"%1$s\"을(를) 삭제할까요?</string>
     <string name="auto_rule_invalid_preset">연결된 프리셋이 삭제되었습니다. 이 규칙을 수정하거나 삭제하세요.</string>
     <string name="auto_status_label">상태: %1$s</string>
-    <!-- Active Presence Identity, Motion & Localized Labels -->
+    <!-- Active Presence Identity, Motion &amp; Localized Labels -->
     <string name="connected_account_simulated">모드: 시뮬레이션 (Discord 계정 없음)</string>
     <string name="connected_account_refresh_cd">Discord 계정 새로고침</string>
     <string name="rp_published_profile_label">게시됨: %1$s</string>
@@ -470,4 +470,28 @@
     <string name="vm_diag_local_image_only">기기 로컬 파일(앱 내 미리보기 전용)</string>
     <string name="vm_diag_check_timeout">10초 후 확인 시간이 초과됨</string>
     <string name="vm_backup_shared_msg">백업 공유 시트를 열었습니다(스키마 v%1$d).</string>
+    <string name="cat_y2k">Y2K · 얼터너티브</string>
+    <string name="cat_emo_grunge">이모 · 다크 아카데미아</string>
+    <string name="cat_cybercore">사이버코어</string>
+    <string name="cat_anime_manga">애니 · 만화</string>
+    <string name="cat_dark_fantasy">다크 판타지</string>
+    <string name="cat_gaming_esports">게이밍 · 이스포츠</string>
+    <string name="cat_rhythm_indie">리듬 · 인디 · 레트로</string>
+    <string name="cat_lofi_music">로파이 · 야간 드라이브</string>
+    <string name="cat_romantic_dreamcore">소프트 · 드림코어</string>
+    <string name="cat_minimalist_clean">미니멀 · 집중</string>
+    <string name="cat_meme_internet">밈 · 인터넷 문화</string>
+    <string name="cat_seasonal_experimental">계절 · 실험적</string>
+    <string name="deco_level_title">유니코드 꾸미기 단계</string>
+    <string name="deco_level_clean">깔끔하게</string>
+    <string name="deco_level_medium">보통</string>
+    <string name="deco_level_expressive">화려하게</string>
+    <string name="lib_tpl_search_hint">프리셋, 태그, 애니, 분위기 검색…</string>
+    <string name="lib_filter_animated">애니메이션</string>
+    <string name="lib_tpl_count">프리셋 %1$d개</string>
+    <string name="lib_tpl_empty">현재 필터와 일치하는 프리셋이 없습니다.</string>
+    <string name="lib_badge_gif">GIF</string>
+    <string name="lib_tpl_attribution">아트워크: %1$s</string>
+    <string name="lib_tpl_animated_note">앱 내 GIF 미리보기는 동작 줄이기 설정을 따릅니다. Discord에는 공개 HTTPS 이미지 또는 직접 입력한 HTTPS GIF/WebP URL이 표시됩니다.</string>
+    <string name="style_curated_symbols_title">엄선된 유니코드 기호(탭하여 복사)</string>
 </resources>

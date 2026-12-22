@@ -92,7 +92,8 @@ data class UserPrefs(
     val fontFamilyKey: String = AppFontFamily.INTER.name,
     val refreshRateHz: Int = 0,
     val customization: CustomizationPrefs = CustomizationPrefs(),
-    val automation: PersistedAutomationPrefs = PersistedAutomationPrefs()
+    val automation: PersistedAutomationPrefs = PersistedAutomationPrefs(),
+    val favoriteTemplateIds: Set<String> = emptySet()
 ) {
     companion object { const val DEFAULT_APP_ID = 0L }
 }
@@ -113,6 +114,7 @@ class AppPreferences(private val context: Context) {
     private val keyGlobalUiScale = intPreferencesKey("cust_global_ui_scale_pct")
     private val keyGlobalCorner = intPreferencesKey("cust_global_corner_dp")
     private val keyPreviewTextStyle = stringPreferencesKey("cust_preview_text_style")
+    private val keyFavoriteTemplates = stringSetPreferencesKey("favorite_template_ids")
 
     private val keyAutoEnabled = booleanPreferencesKey("auto_enabled")
     private val keyAutoNowPlaying = booleanPreferencesKey("auto_now_playing")
@@ -160,10 +162,21 @@ class AppPreferences(private val context: Context) {
                     rotationIntervalSec = (d[keyAutoRotationSec] ?: 60L).coerceIn(20L, 600L),
                     fallbackPolicyKey = d[keyAutoFallbackPolicy] ?: "KEEP_CURRENT",
                     fallbackPresetId = d[keyAutoFallbackPresetId] ?: 0L
-                )
+                ),
+                favoriteTemplateIds = d[keyFavoriteTemplates].orEmpty()
             )
         }
         .distinctUntilChanged()
+
+    suspend fun toggleFavoriteTemplate(templateId: String) {
+        val clean = templateId.trim()
+        if (clean.isEmpty()) return
+        context.dataStore.edit { d ->
+            val current = d[keyFavoriteTemplates].orEmpty().toMutableSet()
+            if (!current.add(clean)) current.remove(clean)
+            d[keyFavoriteTemplates] = current
+        }
+    }
 
     suspend fun setAppId(appId: Long) { context.dataStore.edit { it[keyAppId] = appId.coerceAtLeast(0L) } }
     suspend fun setUseRealSdk(useReal: Boolean) { context.dataStore.edit { it[keyUseRealSdk] = useReal } }

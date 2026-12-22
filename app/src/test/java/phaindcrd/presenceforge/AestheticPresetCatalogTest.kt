@@ -1,0 +1,174 @@
+package phaindcrd.presenceforge
+
+import kotlinx.serialization.json.Json
+import org.junit.Assert.*
+import org.junit.Test
+import phaindcrd.presenceforge.domain.*
+import phaindcrd.presenceforge.engine.ActivityModel
+import phaindcrd.presenceforge.engine.ActivityType
+import phaindcrd.presenceforge.engine.BuiltInArtworkUrlResolver
+import phaindcrd.presenceforge.engine.DiscordAssetSanitizer
+
+class AestheticPresetCatalogTest {
+
+    private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
+
+    @Test
+    fun catalogHasAtLeastSixtyDistinctValidPresetsAcrossAllTwelveCategories() {
+        val templates = BuiltInTemplates.all
+        assertTrue("Expected at least 60 curated presets, got ${templates.size}", templates.size >= 60)
+
+        // Unique IDs
+        val ids = templates.map { it.id }
+        assertEquals("Duplicate template IDs detected", ids.size, ids.toSet().size)
+
+        // Every single AestheticCategory must have meaningful coverage
+        for (cat in AestheticCategory.entries) {
+            val count = templates.count { it.aestheticCategory == cat }
+            assertTrue("Category $cat must have >= 6 presets (found $count)", count >= 6)
+        }
+
+        // Preserve all legacy template IDs so existing saved references never break
+        val legacyIds = listOf(
+            "gaming_ranked", "gaming_coop", "gaming_tournament", "gaming_chill_rpg",
+            "coding", "coding_debug", "coding_ship", "design",
+            "study", "pomodoro", "exam_prep", "reading",
+            "music", "lofi_beats", "drive", "podcast", "rain",
+            "cinema", "anime_binge", "night_owl", "stargaze",
+            "work_focus", "work_meeting", "work_writing",
+            "afk_short", "coffee", "cooking", "workout", "travel",
+            "chill", "cozy", "cyberpunk", "minimal",
+            "creative_art", "creative_video", "creative_3d", "creative_beats",
+            "comp_scrims", "comp_speedrun", "minimal_dnd", "minimal_silent", "chill_tea"
+        )
+        val idSet = ids.toSet()
+        for (legacy in legacyIds) {
+            assertTrue("Legacy template ID must be preserved: $legacy", legacy in idSet)
+        }
+
+        // Every preset in Clean, Medium, and Expressive decoration must pass ActivityValidator with 0 errors
+        for (tpl in templates) {
+            assertTrue("Template ${tpl.id} must have non-blank title", tpl.title.isNotBlank())
+            assertTrue("Template ${tpl.id} must have non-blank description", tpl.description.isNotBlank())
+            assertTrue("Template ${tpl.id} must have at least 2 tags", tpl.tags.size >= 2)
+            assertTrue("Template ${tpl.id} must declare attribution", tpl.artworkAttribution.isNotBlank())
+            assertTrue(
+                "Template ${tpl.id} largeImage '${tpl.activity.largeImage}' must resolve to public GitHub Pages artwork",
+                BuiltInArtworkUrlResolver.isBuiltInArtworkKey(tpl.activity.largeImage)
+            )
+            for (level in DecorationLevel.entries) {
+                val decorated = tpl.decoratedActivity(level)
+                val result = ActivityValidator.validate(decorated)
+                assertTrue(
+                    "Template ${tpl.id} at level $level failed validation: ${result.errors}",
+                    result.isValid
+                )
+            }
+        }
+    }
+
+    @Test
+    fun catalogFilterSupportsSearchCategoryFavoritesAndAnimated() {
+        val anime = BuiltInTemplates.filter(category = AestheticCategory.ANIME_MANGA)
+        assertTrue(anime.size >= 6)
+        assertTrue(anime.all { it.aestheticCategory == AestheticCategory.ANIME_MANGA })
+
+        val byQuery = BuiltInTemplates.filter(query = "sakura")
+        assertTrue(byQuery.any { it.id == "anime_sakura_blade" })
+
+        val favs = BuiltInTemplates.filter(
+            favoritesOnly = true,
+            favoriteIds = setOf("y2k_chrome_heart", "villain_crimson_throne")
+        )
+        assertEquals(setOf("y2k_chrome_heart", "villain_crimson_throne"), favs.map { it.id }.toSet())
+
+        val animated = BuiltInTemplates.filter(animatedOnly = true)
+        assertTrue("Expected curated animated preview presets", animated.size >= 15)
+        assertTrue(animated.all { it.hasAnimatedPreview })
+    }
+
+    @Test
+    fun unicodeDecorationPreservesSurrogatePairsStripsUnsafeControlsAndProvidesPlainFallback() {
+        // Strip zero-width and BiDi override characters
+        val unsafe = "Night\u200B\u202E\u2066Walk\uFEFF"
+        assertEquals("NightWalk", UnicodeDecorationEngine.stripUnsafeControls(unsafe))
+
+        // Mathematical bold consists of UTF-16 surrogate pairs (2 chars per glyph)
+        val bold = StyleHelper.transform("PresenceForgeCyberpunkSession", UnicodeFontStyle.BOLD)
+        val truncated = UnicodeDecorationEngine.truncateSafely(bold, 15)
+        assertTrue("Truncated length must be <= 15", truncated.length <= 15)
+        assertFalse("Must never end on an unpaired high surrogate", Character.isHighSurrogate(truncated.last()))
+        assertFalse("Must never start on an unpaired low surrogate", Character.isLowSurrogate(truncated.first()))
+
+        // Plain-text fallback restores readable ASCII from expressive decorated Unicode
+        val expressive = UnicodeDecorationEngine.decorateActivity(
+            ActivityModel(ActivityType.PLAYING, "Obsidian Spire", "moonlight across stone", state = "vigil"),
+            DecorationLevel.EXPRESSIVE,
+            AestheticDecorationStyle.GOTHIC
+        )
+        assertTrue(expressive.name.length <= DiscordLimits.NAME_MAX)
+        assertEquals("Obsidian Spire", UnicodeDecorationEngine.toPlainFallback(expressive.name))
+        assertEquals("vigil", UnicodeDecorationEngine.toPlainFallback(expressive.state))
+
+        // Very long input stays strictly within DiscordLimits without corrupting surrogates
+        val huge = ActivityModel(
+            type = ActivityType.PLAYING,
+            name = "A".repeat(200),
+            details = "B".repeat(200),
+            state = "C".repeat(200),
+            largeText = "D".repeat(200)
+        )
+        val decoratedHuge = UnicodeDecorationEngine.decorateActivity(huge, DecorationLevel.EXPRESSIVE, AestheticDecorationStyle.CYBER)
+        assertTrue(decoratedHuge.name.length <= DiscordLimits.NAME_MAX)
+        assertTrue(decoratedHuge.details.length <= DiscordLimits.DETAILS_MAX)
+        assertTrue(decoratedHuge.state.length <= DiscordLimits.STATE_MAX)
+        assertTrue(decoratedHuge.largeText.length <= DiscordLimits.ASSET_TEXT_MAX)
+        assertFalse(Character.isHighSurrogate(decoratedHuge.name.last()))
+    }
+
+    @Test
+    fun gifAndAnimatedArtworkValidationPreservesSecurityBoundary() {
+        assertTrue(ImageUrlValidator.isAnimatedMimeType("image/gif"))
+        assertTrue(ImageUrlValidator.isAnimatedMimeType("image/webp; charset=binary"))
+        assertTrue(ImageUrlValidator.isAnimatedMimeType("image/avif"))
+        assertFalse(ImageUrlValidator.isAnimatedMimeType("image/png"))
+        assertFalse(ImageUrlValidator.isAnimatedMimeType("text/html"))
+
+        assertTrue(ImageUrlValidator.isLikelyAnimatedUrl("https://cdn.example.com/art/loop.gif"))
+        assertTrue(ImageUrlValidator.isLikelyAnimatedUrl("https://cdn.example.com/art/loop.webp?size=256"))
+        assertTrue(ImageUrlValidator.isLikelyAnimatedUrl("https://cdn.example.com/art/loop.avif"))
+
+        // Security boundaries must NOT be bypassed for GIF URLs
+        assertFalse(ImageUrlValidator.isLikelyAnimatedUrl("http://cdn.example.com/art/loop.gif"))
+        assertFalse(ImageUrlValidator.isLikelyAnimatedUrl("https://user:pass@cdn.example.com/art/loop.gif"))
+        assertFalse(ImageUrlValidator.isLikelyAnimatedUrl("https://cdn.example.com:8443/art/loop.gif"))
+        assertFalse(ImageUrlValidator.isLikelyAnimatedUrl("file:///data/data/phaindcrd.presenceforge/files/a.gif"))
+        assertFalse(ImageUrlValidator.isLikelyAnimatedUrl("content://media/external/images/1.gif"))
+        assertFalse(ImageUrlValidator.isLikelyAnimatedUrl("https://cdn.example.com/art/static.png"))
+
+        // DiscordAssetSanitizer passes external HTTPS GIF URLs verbatim and drops local paths
+        val gifUrl = "https://cdn.example.com/art/neon_loop.gif"
+        assertEquals(gifUrl, DiscordAssetSanitizer.sanitizeForDiscordPayload(gifUrl))
+        assertEquals("", DiscordAssetSanitizer.sanitizeForDiscordPayload("file:///storage/emulated/0/loop.gif"))
+        assertEquals("", DiscordAssetSanitizer.sanitizeForDiscordPayload("android.resource://phaindcrd.presenceforge/raw/anim_cyberpunk_grid"))
+    }
+
+    @Test
+    fun decoratedUnicodeAndGifPresetsRoundTripThroughPresetTransferWithoutBreakingSchema() {
+        val tpl = BuiltInTemplates.all.first { it.id == "anime_sakura_blade" }
+        val decorated = tpl.decoratedActivity(DecorationLevel.EXPRESSIVE).copy(
+            largeImage = "https://cdn.example.com/art/sakura.gif"
+        )
+        val exported = ExportedPreset(
+            title = tpl.title,
+            folder = tpl.folder,
+            tags = tpl.tags,
+            activity = decorated
+        )
+        val encoded = PresetTransfer.encodeSingle(json, exported)
+        val decoded = PresetTransfer.decodeBundle(json, encoded).getOrThrow()
+        assertEquals(1, decoded.size)
+        assertEquals(decorated, decoded.first().activity)
+        assertEquals(FullBackupManager.CURRENT_SCHEMA_VERSION, 2)
+    }
+}

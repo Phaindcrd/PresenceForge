@@ -355,7 +355,7 @@
     <string name="auto_delete_rule_confirm">Supprimer la règle \"%1$s\" ?</string>
     <string name="auto_rule_invalid_preset">Le préréglage associé a été supprimé — modifiez ou supprimez cette règle.</string>
     <string name="auto_status_label">Statut : %1$s</string>
-    <!-- Active Presence Identity, Motion & Localized Labels -->
+    <!-- Active Presence Identity, Motion &amp; Localized Labels -->
     <string name="connected_account_simulated">Mode : Simulation (aucun compte Discord)</string>
     <string name="connected_account_refresh_cd">Actualiser le compte Discord</string>
     <string name="rp_published_profile_label">Publié : %1$s</string>
@@ -469,4 +469,28 @@
     <string name="vm_diag_local_image_only">Fichier local (aperçu dans l\'application uniquement)</string>
     <string name="vm_diag_check_timeout">Vérification expirée après 10 s</string>
     <string name="vm_backup_shared_msg">Feuille de partage ouverte pour la sauvegarde (schéma v%1$d).</string>
+    <string name="cat_y2k">Y2K et Alt</string>
+    <string name="cat_emo_grunge">Emo et Academia</string>
+    <string name="cat_cybercore">Cyberpunk</string>
+    <string name="cat_anime_manga">Anime et Manga</string>
+    <string name="cat_dark_fantasy">Dark Fantasy</string>
+    <string name="cat_gaming_esports">Jeux et Esports</string>
+    <string name="cat_rhythm_indie">Rythme et Indie</string>
+    <string name="cat_lofi_music">Lo-Fi et Nuit</string>
+    <string name="cat_romantic_dreamcore">Doux et Dreamcore</string>
+    <string name="cat_minimalist_clean">Minimaliste</string>
+    <string name="cat_meme_internet">Mèmes et Web</string>
+    <string name="cat_seasonal_experimental">Saisonnier et Lab</string>
+    <string name="deco_level_title">Style de décoration Unicode</string>
+    <string name="deco_level_clean">Épuré</string>
+    <string name="deco_level_medium">Modéré</string>
+    <string name="deco_level_expressive">Expressif</string>
+    <string name="lib_tpl_search_hint">Rechercher préréglages, tags, anime…</string>
+    <string name="lib_filter_animated">Animés</string>
+    <string name="lib_tpl_count">%1$d préréglages</string>
+    <string name="lib_tpl_empty">Aucun préréglage ne correspond au filtre actuel.</string>
+    <string name="lib_badge_gif">GIF</string>
+    <string name="lib_tpl_attribution">Illustration : %1$s</string>
+    <string name="lib_tpl_animated_note">L\'aperçu GIF respecte la réduction des animations. Discord affiche l\'image HTTPS publique associée ou votre URL HTTPS GIF/WebP.</string>
+    <string name="style_curated_symbols_title">Symboles Unicode sélectionnés (appuyer pour copier)</string>
 </resources>

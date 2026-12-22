@@ -100,6 +100,23 @@ class LibraryViewModel @Inject constructor(
     fun toggleFavorite(id: Long) = viewModelScope.launch { presetDao.toggleFavorite(id) }
     fun deletePreset(id: Long) = viewModelScope.launch {
         presetDao.deleteById(id)
+        val auto = appPreferences.prefs.first().automation
+        val cleanedRot = auto.rotationPresetIds.filter { it != id }
+        val fallbackRemoved = auto.fallbackPresetId == id
+        if (cleanedRot.size != auto.rotationPresetIds.size || fallbackRemoved) {
+            val nextPolicy = if (fallbackRemoved && FallbackPolicy.fromKey(auto.fallbackPolicyKey) == FallbackPolicy.APPLY_DEFAULT_PRESET) {
+                FallbackPolicy.KEEP_CURRENT.name
+            } else {
+                auto.fallbackPolicyKey
+            }
+            appPreferences.setAutomationPrefs(
+                auto.copy(
+                    rotationPresetIds = cleanedRot,
+                    fallbackPresetId = if (fallbackRemoved) 0L else auto.fallbackPresetId,
+                    fallbackPolicyKey = nextPolicy
+                )
+            )
+        }
         _uiState.update { it.copy(statusMessage = "Deleted preset") }
     }
 
@@ -214,7 +231,7 @@ class LibraryViewModel @Inject constructor(
     fun exportSingleJson(e: PresetEntity): String {
         val act = runCatching { json.decodeFromString<ActivityModel>(e.activityJson) }.getOrDefault(ActivityModel())
         val tags = runCatching { json.decodeFromString<List<String>>(e.tagsJson) }.getOrDefault(emptyList())
-        return json.encodeToString(ExportedPreset(e.title, PresetTransfer.normalizeFolder(e.folder), tags, act))
+        return PresetTransfer.encodeSingle(json, ExportedPreset(e.title, PresetTransfer.normalizeFolder(e.folder), tags, act))
     }
 
     fun generateQrAsync(e: PresetEntity) = viewModelScope.launch {

@@ -85,6 +85,9 @@ object PresetTransfer {
     fun encodeBundle(json: Json, presets: List<ExportedPreset>): String =
         json.encodeToString(PresetBundle(presets = presets.map(::sanitizeExportedPreset)))
 
+    fun encodeSingle(json: Json, preset: ExportedPreset): String =
+        json.encodeToString(sanitizeExportedPreset(preset))
+
     fun encodeSingleCompact(preset: ExportedPreset): String =
         compactJson.encodeToString(sanitizeExportedPreset(preset))
 

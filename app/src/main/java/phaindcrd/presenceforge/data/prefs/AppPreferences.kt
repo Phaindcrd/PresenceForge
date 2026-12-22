@@ -201,8 +201,8 @@ class AppPreferences(private val context: Context) {
             d[keyThemeMode] = ThemeMode.fromKey(themeModeKey).name
             d[keyColorTheme] = AppColorTheme.fromKey(colorThemeKey).name
             d[keyFontFamily] = AppFontFamily.fromKey(fontFamilyKey).name
-            d[keyLanguage] = languageTag.trim().ifEmpty { "en" }.take(16)
-            d[keyRefreshRate] = refreshRateHz.coerceAtLeast(0)
+            d[keyLanguage] = sanitizeLanguageTag(languageTag)
+            d[keyRefreshRate] = refreshRateHz.coerceIn(0, MAX_REFRESH_RATE_HZ)
             d[keyGlobalUiScale] = customization.globalUiScalePct.coerceIn(CustomizationPrefs.MIN_UI_SCALE_PCT, CustomizationPrefs.MAX_UI_SCALE_PCT)
             d[keyGlobalCorner] = customization.globalCornerRadiusDp.coerceIn(CustomizationPrefs.MIN_CORNER_DP, CustomizationPrefs.MAX_CORNER_DP)
             d[keyPreviewTextStyle] = PresenceTextStyle.fromKey(customization.previewTextStyleKey).name
@@ -228,6 +228,15 @@ class AppPreferences(private val context: Context) {
     companion object {
         private val whitespaceRegex = Regex("[\\r\\n\\t]+")
 
+        val SUPPORTED_LANGUAGE_TAGS: Set<String> = setOf(
+            "en", "fr", "es", "it", "pt", "ru", "hi", "lo", "km", "vi", "ja", "ko", "zh-CN"
+        )
+
+        fun sanitizeLanguageTag(raw: String): String {
+            val trimmed = raw.trim()
+            return SUPPORTED_LANGUAGE_TAGS.firstOrNull { it.equals(trimmed, ignoreCase = true) } ?: "en"
+        }
+
         /**
          * Sanitizes a user-provided display name for safe, single-line presentation.
          */
@@ -237,6 +246,7 @@ class AppPreferences(private val context: Context) {
                 .take(MAX_DISPLAY_NAME_LEN)
 
         const val MAX_DISPLAY_NAME_LEN = 32
+        const val MAX_REFRESH_RATE_HZ = 240
         private const val MAX_LAST_ACTIVITY_CHARS = 32_768
     }
 }

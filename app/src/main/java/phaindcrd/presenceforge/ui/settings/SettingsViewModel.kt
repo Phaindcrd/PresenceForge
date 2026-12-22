@@ -252,6 +252,12 @@ class SettingsViewModel @Inject constructor(
                 backupManager.restoreValidated(validated, strategy)
             }
             result.onSuccess { outcome ->
+                if (outcome.settingsRestored) {
+                    validated.payload.settings?.languageTag?.let { rawTag ->
+                        val safeTag = AppPreferences.sanitizeLanguageTag(rawTag)
+                        AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(safeTag))
+                    }
+                }
                 val summary = outcome.formatSummary()
                 _backupMessage.value = summary
                 DiagnosticsLogger.info("BACKUP", summary, code = "BACKUP_RESTORE_OK")

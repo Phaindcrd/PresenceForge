@@ -7,6 +7,7 @@ import org.junit.Assert.*
 import org.junit.Before
 import org.junit.Test
 import phaindcrd.presenceforge.data.db.*
+import phaindcrd.presenceforge.data.prefs.AppPreferences
 import phaindcrd.presenceforge.data.prefs.PersistedAutomationPrefs
 import phaindcrd.presenceforge.domain.*
 import phaindcrd.presenceforge.engine.ActivityModel
@@ -477,5 +478,64 @@ class DiagnosticsAndBackupTest {
             caughtCancellation = true
         }
         assertTrue("CancellationException must propagate", caughtCancellation)
+    }
+
+    @Test
+    fun replaceWithoutAutomationClearsStaleRefsEvenWhenNewPresetReusesOldId() = runTest {
+        // Pre-existing DataStore references preset ID 1L, and the newly restored V1 backup preset is also assigned ID 1L.
+        // REPLACE wiped all prior presets, so prior automation refs MUST be cleared unconditionally rather than rebound to the new preset.
+        val storage = FakeBackupRestoreStorage(
+            initialPresets = emptyList(),
+            initialAuto = PersistedAutomationPrefs(
+                enabled = true,
+                rotationPresetIds = listOf(1L),
+                fallbackPolicyKey = FallbackPolicy.APPLY_DEFAULT_PRESET.name,
+                fallbackPresetId = 1L
+            )
+        )
+        val v1Json = """
+            {
+              "schemaVersion": 1,
+              "presets": [
+                { "title": "Unrelated New Preset", "activityJson": "{\"name\":\"Gaming\"}" }
+              ]
+            }
+        """.trimIndent()
+
+        val validated = FullBackupManager.parseAndValidate(json, v1Json).getOrThrow()
+        val outcome = FullBackupManager.restoreValidatedWithStorage(validated, RestoreConflictStrategy.REPLACE, storage).getOrThrow()
+
+        assertEquals(1L, storage.presets.single().id)
+        assertEquals(2, outcome.automationRefsDropped)
+        assertTrue("Prior rotation refs must be cleared on REPLACE", storage.automationPrefs.rotationPresetIds.isEmpty())
+        assertEquals(0L, storage.automationPrefs.fallbackPresetId)
+        assertEquals(FallbackPolicy.KEEP_CURRENT.name, storage.automationPrefs.fallbackPolicyKey)
+    }
+
+    @Test
+    fun sanitizeLanguageTagAllowsAllSupportedLocalesAndRejectsInvalidValues() {
+        assertEquals(13, AppPreferences.SUPPORTED_LANGUAGE_TAGS.size)
+        for (tag in AppPreferences.SUPPORTED_LANGUAGE_TAGS) {
+            assertEquals(tag, AppPreferences.sanitizeLanguageTag(tag))
+            assertEquals(tag, AppPreferences.sanitizeLanguageTag("  ${tag.uppercase()}  "))
+        }
+        assertEquals("en", AppPreferences.sanitizeLanguageTag(""))
+        assertEquals("en", AppPreferences.sanitizeLanguageTag("xx-INVALID"))
+        assertEquals("en", AppPreferences.sanitizeLanguageTag("../../etc"))
+    }
+
+    @Test
+    fun diagnosticsLoggerRedactsUrlCredentialsAndPrivateDataPaths() {
+        DiagnosticsLogger.error(
+            tag = "NET",
+            msg = "Failed https://alice:s3cr3t@cdn.example.com/img.png and file:///data/user/0/phaindcrd.presenceforge/files/local_covers/cover.jpg",
+            code = "IMG_ERR"
+        )
+        val exported = DiagnosticsLogger.exportText()
+        assertFalse(exported.contains("alice:s3cr3t"))
+        assertFalse(exported.contains("/data/user/0/"))
+        assertFalse(exported.contains("cover.jpg"))
+        assertTrue(exported.contains("https://[REDACTED]@cdn.example.com/img.png"))
+        assertTrue(exported.contains("[REDACTED_PATH]"))
     }
 }

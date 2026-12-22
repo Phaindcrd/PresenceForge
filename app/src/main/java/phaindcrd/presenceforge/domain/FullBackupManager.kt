@@ -685,24 +685,23 @@ class FullBackupManager @Inject constructor(
                 settingsRestored = true
             }
 
-            // On REPLACE without bundled automation settings (e.g. V1 backup), purge stale preset ID refs from DataStore
+            // On REPLACE without bundled automation settings (e.g. V1 backup), all pre-existing presets were wiped,
+            // so any prior rotation/fallback preset IDs MUST be cleared unconditionally (never matched against new IDs).
             if (strategy == RestoreConflictStrategy.REPLACE && p.settings?.automation == null) {
-                val filteredRot = currentAuto.rotationPresetIds.filter { it in validTargetPresetIds }
-                val validFallback = currentAuto.fallbackPresetId.takeIf { it in validTargetPresetIds } ?: 0L
-                val dropped = (currentAuto.rotationPresetIds.size - filteredRot.size) +
-                    (if (currentAuto.fallbackPresetId > 0L && validFallback == 0L) 1 else 0)
+                val dropped = currentAuto.rotationPresetIds.size +
+                    (if (currentAuto.fallbackPresetId > 0L) 1 else 0)
                 if (dropped > 0) {
                     automationRefsDropped += dropped
                     val currentPolicy = FallbackPolicy.fromKey(currentAuto.fallbackPolicyKey)
-                    val nextPolicy = if (validFallback == 0L && currentPolicy == FallbackPolicy.APPLY_DEFAULT_PRESET) {
+                    val nextPolicy = if (currentPolicy == FallbackPolicy.APPLY_DEFAULT_PRESET) {
                         FallbackPolicy.KEEP_CURRENT
                     } else {
                         currentPolicy
                     }
                     storage.setAutomationPrefs(
                         currentAuto.copy(
-                            rotationPresetIds = filteredRot,
-                            fallbackPresetId = validFallback,
+                            rotationPresetIds = emptyList(),
+                            fallbackPresetId = 0L,
                             fallbackPolicyKey = nextPolicy.name
                         )
                     )

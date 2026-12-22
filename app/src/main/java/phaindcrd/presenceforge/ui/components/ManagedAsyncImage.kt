@@ -67,11 +67,19 @@ fun ManagedAsyncImage(
     val semantic = LocalPresenceColors.current
     val reducedMotion = LocalReducedMotion.current
     val context = LocalContext.current
-    val kind = remember(source) { ImageSourceClassifier.classify(source) }
+    val effectiveSource = remember(source) {
+        val trimmed = source.trim()
+        if (ImageSourceClassifier.classify(trimmed) == ImageSourceKind.DISCORD_ASSET_KEY) {
+            phaindcrd.presenceforge.engine.BuiltInArtworkUrlResolver.resolveDynamicPublicUrl(trimmed) ?: trimmed
+        } else {
+            trimmed
+        }
+    }
+    val kind = remember(effectiveSource) { ImageSourceClassifier.classify(effectiveSource) }
 
-    val bundledDrawableRes = remember(source, kind, fallbackDrawableRes) {
+    val bundledDrawableRes = remember(effectiveSource, kind, fallbackDrawableRes) {
         if (kind == ImageSourceKind.DISCORD_ASSET_KEY) {
-            TemplateArtworkResolver.resolveDrawableRes(source) ?: fallbackDrawableRes
+            TemplateArtworkResolver.resolveDrawableRes(effectiveSource) ?: fallbackDrawableRes
         } else {
             fallbackDrawableRes
         }
@@ -180,7 +188,7 @@ fun ManagedAsyncImage(
         return
     }
 
-    val trimmedSource = source.trim()
+    val trimmedSource = effectiveSource
     val blockedSource = remember(trimmedSource, kind, context) {
         when (kind) {
             ImageSourceKind.LOCAL_URI ->

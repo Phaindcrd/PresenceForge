@@ -512,8 +512,8 @@ Because presence is never just metadata. It\'s the quiet nod across a server tha
     <string name="cat_seasonal_experimental">Seasonal &amp; Lab</string>
     <string name="deco_level_title">Unicode decoration style</string>
     <string name="deco_level_clean">Clean</string>
-    <string name="deco_level_medium">Medium</string>
-    <string name="deco_level_expressive">Expressive</string>
+    <string name="deco_level_medium">Styled</string>
+    <string name="deco_level_expressive">Maximalist</string>
     <string name="lib_tpl_search_hint">Search presets, tags, anime, mood…</string>
     <string name="lib_filter_animated">Animated</string>
     <string name="lib_tpl_count">%1$d presets</string>
@@ -522,4 +522,14 @@ Because presence is never just metadata. It\'s the quiet nod across a server tha
     <string name="lib_tpl_attribution">Artwork: %1$s</string>
     <string name="lib_tpl_animated_note">In-app animated GIF preview respects reduced motion. Discord displays the mapped public HTTPS artwork or your custom HTTPS GIF/WebP URL.</string>
     <string name="style_curated_symbols_title">Curated Unicode symbols (tap to copy)</string>
+    <string name="lib_badge_discord_gif">Discord GIF</string>
+    <string name="lib_tpl_discord_asset_target">Discord image payload: %1$s</string>
+    <string name="deco_style_override_label">Decoration style</string>
+    <string name="deco_style_default">Preset default</string>
+    <string name="deco_plain_fallback_toggle">Plain-text fallback (no special symbols)</string>
+    <string name="lib_public_catalog_title">Public Artwork Catalog</string>
+    <string name="lib_public_catalog_subtitle">HTTPS artwork &amp; personal GIFs hosted on PresenceForge-assets</string>
+    <string name="lib_public_catalog_gif_pending">No personal GIFs published in manifest yet — showing 46 built-in PNGs</string>
+    <string name="lib_public_catalog_synced">Synced %1$d public asset(s) (%2$d animated GIF)</string>
+    <string name="lib_public_catalog_offline">Offline fallback: 46 built-in PNGs available</string>
 </resources>

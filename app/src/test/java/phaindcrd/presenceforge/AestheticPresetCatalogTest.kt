@@ -89,9 +89,37 @@ class AestheticPresetCatalogTest {
 
     @Test
     fun unicodeDecorationPreservesSurrogatePairsStripsUnsafeControlsAndProvidesPlainFallback() {
-        // Strip zero-width and BiDi override characters
-        val unsafe = "Night\u200B\u202E\u2066Walk\uFEFF"
+        // Strip zero-width, CGJ, Arabic Letter Mark, Unicode Tags, and BiDi override characters
+        val unsafe = "Night\u200B\u034F\u061C\u202E\u2066Walk\uFEFF\uDB40\uDC41"
         assertEquals("NightWalk", UnicodeDecorationEngine.stripUnsafeControls(unsafe))
+
+        // DecorationLevel aliases remain backwards-compatible
+        assertEquals(DecorationLevel.MEDIUM, DecorationLevel.fromKey("STYLED"))
+        assertEquals(DecorationLevel.EXPRESSIVE, DecorationLevel.fromKey("MAXIMALIST"))
+        assertEquals(DecorationLevel.CLEAN, DecorationLevel.fromKey("unknown"))
+
+        // Mathematical bold, bold-italic, and Gothic Fraktur (including BMP exceptions C/H/I/R/Z) round-trip to plain ASCII
+        val fraktur = StyleHelper.transform("CHRZ Knight", UnicodeFontStyle.FRAKTUR)
+        assertEquals("CHRZ Knight", UnicodeDecorationEngine.toPlainFallback(fraktur))
+        val boldItalic = StyleHelper.transform("Coquette Ribbon", UnicodeFontStyle.BOLD_ITALIC)
+        assertEquals("Coquette Ribbon", UnicodeDecorationEngine.toPlainFallback(boldItalic))
+
+        // Every AestheticDecorationStyle produces valid, plain-text-recoverable output
+        val sampleAct = ActivityModel(ActivityType.PLAYING, "Obsidian Spire", "moonlight across stone", state = "vigil")
+        for (style in AestheticDecorationStyle.entries) {
+            val dec = UnicodeDecorationEngine.decorateActivity(sampleAct, DecorationLevel.EXPRESSIVE, style)
+            assertTrue("Style $style exceeded NAME_MAX", dec.name.length <= DiscordLimits.NAME_MAX)
+            val expectedPlain = if (style.expressiveFont == UnicodeFontStyle.SMALL_CAPS) "obsidian spire" else "Obsidian Spire"
+            assertEquals("Plain fallback failed for style $style", expectedPlain, UnicodeDecorationEngine.toPlainActivity(dec).name)
+        }
+
+        // Meaningful text near Discord's 128-char limit must NEVER be silently truncated just to fit ornaments
+        val nearLimitName = "MidnightSession" + "x".repeat(110) // 125 chars (< 128)
+        val nearLimit = ActivityModel(ActivityType.PLAYING, nearLimitName, "details line", state = "ready")
+        val styledNearLimit = UnicodeDecorationEngine.decorateActivity(nearLimit, DecorationLevel.MEDIUM, AestheticDecorationStyle.ROYAL_ORNATE)
+        assertEquals(nearLimitName, styledNearLimit.name)
+        val expressiveNearLimit = UnicodeDecorationEngine.decorateActivity(nearLimit, DecorationLevel.EXPRESSIVE, AestheticDecorationStyle.ROYAL_ORNATE)
+        assertEquals(nearLimitName, expressiveNearLimit.name)
 
         // Mathematical bold consists of UTF-16 surrogate pairs (2 chars per glyph)
         val bold = StyleHelper.transform("PresenceForgeCyberpunkSession", UnicodeFontStyle.BOLD)
@@ -102,7 +130,7 @@ class AestheticPresetCatalogTest {
 
         // Plain-text fallback restores readable ASCII from expressive decorated Unicode
         val expressive = UnicodeDecorationEngine.decorateActivity(
-            ActivityModel(ActivityType.PLAYING, "Obsidian Spire", "moonlight across stone", state = "vigil"),
+            sampleAct,
             DecorationLevel.EXPRESSIVE,
             AestheticDecorationStyle.GOTHIC
         )

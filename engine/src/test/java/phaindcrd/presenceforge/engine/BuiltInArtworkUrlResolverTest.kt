@@ -78,4 +78,58 @@ class BuiltInArtworkUrlResolverTest {
         assertEquals("tpl_badge_party", model.smallImage)
         assertEquals("tpl_cyberpunk", model.inviteCoverImage)
     }
+
+    @Test
+    fun dynamicManifestEntriesResolveSafelyWithoutOverwritingBuiltInKeys() {
+        try {
+            val accepted = BuiltInArtworkUrlResolver.registerDynamicEntries(
+                mapOf(
+                    "gif_anime_sakura" to "https://phaindcrd.github.io/PresenceForge-assets/assets/gif/anime/sakura.gif",
+                    // Must NOT overwrite built-in PNG key
+                    "tpl_cyberpunk" to "https://phaindcrd.github.io/PresenceForge-assets/assets/gif/cybercore/override.gif",
+                    // Must reject non-allowlisted hosts, traversal, and query parameters
+                    "gif_evil_host" to "https://evil.example.com/a.gif",
+                    "gif_traversal" to "https://phaindcrd.github.io/PresenceForge-assets/assets/gif/../secret.gif",
+                    "gif_query" to "https://phaindcrd.github.io/PresenceForge-assets/assets/gif/anime/a.gif?x=1",
+                    "BAD KEY!" to "https://phaindcrd.github.io/PresenceForge-assets/assets/gif/anime/b.gif"
+                )
+            )
+            assertEquals(1, accepted)
+            assertTrue(BuiltInArtworkUrlResolver.isKnownPublicArtworkKey("gif_anime_sakura"))
+            assertEquals(
+                "https://phaindcrd.github.io/PresenceForge-assets/assets/gif/anime/sakura.gif",
+                BuiltInArtworkUrlResolver.resolveDynamicPublicUrl("gif_anime_sakura")
+            )
+            assertEquals(
+                "https://phaindcrd.github.io/PresenceForge-assets/assets/gif/anime/sakura.gif",
+                DiscordAssetSanitizer.sanitizeForDiscordPayload("  GIF_Anime_Sakura  ")
+            )
+            // Built-in 46 PNG key remains immutable
+            assertEquals(
+                "https://phaindcrd.github.io/PresenceForge-assets/assets/tpl_cyberpunk.png",
+                BuiltInArtworkUrlResolver.resolvePublicUrl("tpl_cyberpunk")
+            )
+            assertNull(BuiltInArtworkUrlResolver.resolveDynamicPublicUrl("tpl_cyberpunk"))
+            // Rejected entries are NOT turned into invented URLs
+            assertNull(BuiltInArtworkUrlResolver.resolvePublicUrl("gif_evil_host"))
+            assertEquals("gif_evil_host", DiscordAssetSanitizer.sanitizeForDiscordPayload("gif_evil_host"))
+        } finally {
+            BuiltInArtworkUrlResolver.clearDynamicEntries()
+        }
+    }
+
+    @Test
+    fun sanitizerRejectsCleartextCredentialedPrivateAndOversizedUrls() {
+        assertEquals("", DiscordAssetSanitizer.sanitizeForDiscordPayload("http://cdn.example.com/a.gif"))
+        assertEquals("", DiscordAssetSanitizer.sanitizeForDiscordPayload("https://user:pass@cdn.example.com/a.gif"))
+        assertEquals("", DiscordAssetSanitizer.sanitizeForDiscordPayload("https://127.0.0.1/a.gif"))
+        assertEquals("", DiscordAssetSanitizer.sanitizeForDiscordPayload("https://192.168.1.10/a.gif"))
+        assertEquals("", DiscordAssetSanitizer.sanitizeForDiscordPayload("https://localhost/a.gif"))
+        assertEquals("", DiscordAssetSanitizer.sanitizeForDiscordPayload("https://[::1]/a.gif"))
+        assertEquals("", DiscordAssetSanitizer.sanitizeForDiscordPayload("https://cdn.example.com:8443/a.gif"))
+        assertEquals("", DiscordAssetSanitizer.sanitizeForDiscordPayload("https://cdn.example.com/a b.gif"))
+        assertEquals("", DiscordAssetSanitizer.sanitizeForDiscordPayload("/sdcard/Download/loop.gif"))
+        assertEquals("", DiscordAssetSanitizer.sanitizeForDiscordPayload("asset://raw/anim.gif"))
+        assertEquals("", DiscordAssetSanitizer.sanitizeForDiscordPayload("https://cdn.example.com/" + "a".repeat(290) + ".gif"))
+    }
 }

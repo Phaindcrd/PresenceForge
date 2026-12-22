@@ -292,17 +292,19 @@ fun LibraryScreen(
                     }
                 }
                 1 -> {
+                    val loadedManifest = (ui.publicArtworkState as? PublicArtworkCatalogState.Loaded)?.manifest
                     val selectedCategory = remember(templateCategoryKey) {
                         AestheticCategory.entries.firstOrNull { it.name == templateCategoryKey }
                     }
                     val decoLevel = remember(decorationLevelKey) { DecorationLevel.fromKey(decorationLevelKey) }
-                    val shown = remember(templateQuery, selectedCategory, templateFavoritesOnly, templateAnimatedOnly, ui.favoriteTemplateIds) {
+                    val shown = remember(templateQuery, selectedCategory, templateFavoritesOnly, templateAnimatedOnly, ui.favoriteTemplateIds, loadedManifest) {
                         BuiltInTemplates.filter(
                             query = templateQuery,
                             category = selectedCategory,
                             favoritesOnly = templateFavoritesOnly,
                             animatedOnly = templateAnimatedOnly,
-                            favoriteIds = ui.favoriteTemplateIds
+                            favoriteIds = ui.favoriteTemplateIds,
+                            manifest = loadedManifest
                         )
                     }
                     LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(vertical = 10.dp)) {
@@ -424,7 +426,12 @@ fun LibraryScreen(
                             items(shown, key = { it.id }) { tpl ->
                                 val isActive = activeTemplateId == tpl.id
                                 val isFav = tpl.id in ui.favoriteTemplateIds
-                                val decorated = remember(tpl, decoLevel) { tpl.decoratedActivity(decoLevel) }
+                                val manifestGif = remember(tpl, loadedManifest) {
+                                    ArtworkManifestCatalog.resolveAnimatedAssetForTemplate(tpl, loadedManifest)
+                                }
+                                val decorated = remember(tpl, decoLevel, loadedManifest) {
+                                    tpl.activityWithManifestArtwork(decoLevel, loadedManifest)
+                                }
                                 Surface(
                                     color = if (isActive) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.25f) else semantic.cardSurface,
                                     shape = MaterialTheme.shapes.medium,
@@ -440,19 +447,24 @@ fun LibraryScreen(
                                                     contentScale = ContentScale.Crop,
                                                     targetSizePx = 128,
                                                     fallbackDrawableRes = tpl.primaryArtworkRes,
-                                                    animatedPreviewRes = tpl.animatedPreviewRes,
+                                                    animatedPreviewRes = if (manifestGif != null) null else tpl.animatedPreviewRes,
                                                     modifier = Modifier.fillMaxSize().clip(MaterialTheme.shapes.small)
                                                 )
-                                                if (tpl.hasAnimatedPreview) {
+                                                if (manifestGif != null || tpl.hasAnimatedPreview) {
                                                     Text(
-                                                        text = stringResource(R.string.lib_badge_gif),
+                                                        text = stringResource(
+                                                            if (manifestGif != null) R.string.lib_badge_discord_gif else R.string.lib_badge_gif
+                                                        ),
                                                         style = MaterialTheme.typography.labelSmall,
                                                         fontWeight = FontWeight.Bold,
                                                         color = MaterialTheme.colorScheme.onPrimary,
                                                         modifier = Modifier
                                                             .align(Alignment.TopStart)
                                                             .padding(3.dp)
-                                                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.88f), MaterialTheme.shapes.extraSmall)
+                                                            .background(
+                                                                if (manifestGif != null) semantic.success.copy(alpha = 0.92f) else MaterialTheme.colorScheme.primary.copy(alpha = 0.88f),
+                                                                MaterialTheme.shapes.extraSmall
+                                                            )
                                                             .padding(horizontal = 4.dp, vertical = 1.dp)
                                                     )
                                                 }
@@ -501,7 +513,7 @@ fun LibraryScreen(
                                                 Spacer(Modifier.width(1.dp))
                                             }
                                             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                                IconButton(onClick = { viewModel.saveTemplateToLibrary(tpl, decoLevel) }) {
+                                                IconButton(onClick = { viewModel.saveTemplateToLibrary(tpl, decoLevel, decorated) }) {
                                                     Icon(Icons.Rounded.BookmarkAdd, contentDescription = stringResource(R.string.action_save))
                                                 }
                                                 PresenceOutlinedButton(
@@ -528,6 +540,7 @@ fun LibraryScreen(
                     onDelete = viewModel::deleteImageAsset,
                     onCrop = viewModel::cropGalleryImage,
                     onRefreshPortal = { viewModel.loadPortalAssets(true) },
+                    onRefreshPublicCatalog = viewModel::refreshPublicArtworkCatalog,
                     onApply = onApplyImageToStudio
                 )
                 else -> StyleHelperPane(
@@ -593,15 +606,27 @@ fun LibraryScreen(
         )
     }
     previewingTemplate?.let { tpl ->
+        val loadedManifest = (ui.publicArtworkState as? PublicArtworkCatalogState.Loaded)?.manifest
+        val manifestGif = remember(tpl, loadedManifest) {
+            ArtworkManifestCatalog.resolveAnimatedAssetForTemplate(tpl, loadedManifest)
+        }
         val decoLevel = DecorationLevel.fromKey(decorationLevelKey)
-        val decorated = remember(tpl, decoLevel) { tpl.decoratedActivity(decoLevel) }
+        var styleOverride by remember(tpl.id) { mutableStateOf<AestheticDecorationStyle?>(null) }
+        var plainFallback by remember(tpl.id) { mutableStateOf(false) }
+        val effectiveActivity = remember(tpl, decoLevel, loadedManifest, styleOverride, plainFallback) {
+            val base = tpl.activityWithManifestArtwork(decoLevel, loadedManifest, styleOverride)
+            if (plainFallback) UnicodeDecorationEngine.toPlainActivity(base) else base
+        }
+        val discordPayloadImage = remember(effectiveActivity.largeImage) {
+            phaindcrd.presenceforge.engine.DiscordAssetSanitizer.sanitizeForDiscordPayload(effectiveActivity.largeImage)
+        }
         AlertDialog(
             onDismissRequest = { previewingTemplate = null },
             title = { Text(tpl.title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
             text = {
                 Column(modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     LivePreviewCard(
-                        activity = decorated,
+                        activity = effectiveActivity,
                         isLive = false,
                         hasUnpublishedEdits = false,
                         connectedUser = null,
@@ -612,11 +637,52 @@ fun LibraryScreen(
                         isPresetPreview = true
                     )
                     Text(
-                        text = stringResource(R.string.lib_tpl_attribution, tpl.artworkAttribution),
+                        text = stringResource(R.string.deco_style_override_label),
                         style = MaterialTheme.typography.labelSmall,
                         color = semantic.mutedText
                     )
-                    if (tpl.hasAnimatedPreview) {
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        item(key = "style_default") {
+                            FilterChip(
+                                selected = styleOverride == null,
+                                onClick = { styleOverride = null },
+                                label = { Text(stringResource(R.string.deco_style_default), maxLines = 1) }
+                            )
+                        }
+                        items(AestheticDecorationStyle.entries.filter { it != AestheticDecorationStyle.NONE }, key = { it.name }) { st ->
+                            FilterChip(
+                                selected = styleOverride == st,
+                                onClick = { styleOverride = st },
+                                label = { Text(st.displayLabel, maxLines = 1) }
+                            )
+                        }
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = stringResource(R.string.deco_plain_fallback_toggle),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = semantic.mutedText,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Switch(checked = plainFallback, onCheckedChange = { plainFallback = it })
+                    }
+                    if (discordPayloadImage.isNotBlank()) {
+                        Text(
+                            text = stringResource(R.string.lib_tpl_discord_asset_target, discordPayloadImage),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                    Text(
+                        text = stringResource(R.string.lib_tpl_attribution, manifestGif?.attribution ?: tpl.artworkAttribution),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = semantic.mutedText
+                    )
+                    if (tpl.hasAnimatedPreview && manifestGif == null) {
                         Text(
                             text = stringResource(R.string.lib_tpl_animated_note),
                             style = MaterialTheme.typography.labelSmall,
@@ -627,8 +693,8 @@ fun LibraryScreen(
             },
             confirmButton = {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    TextButton(onClick = { previewingTemplate = null; onLoadTemplate(tpl.id, decorated, false) }) { Text(stringResource(R.string.lib_load)) }
-                    Button(onClick = { previewingTemplate = null; onLoadTemplate(tpl.id, decorated, true) }) { Text(stringResource(R.string.lib_apply)) }
+                    TextButton(onClick = { previewingTemplate = null; onLoadTemplate(tpl.id, effectiveActivity, false) }) { Text(stringResource(R.string.lib_load)) }
+                    Button(onClick = { previewingTemplate = null; onLoadTemplate(tpl.id, effectiveActivity, true) }) { Text(stringResource(R.string.lib_apply)) }
                 }
             },
             dismissButton = {
@@ -760,6 +826,7 @@ private fun ImageManagerPane(
     onDelete: (ImageAssetEntity) -> Unit,
     onCrop: (android.net.Uri, Float) -> Unit,
     onRefreshPortal: () -> Unit,
+    onRefreshPublicCatalog: () -> Unit,
     onApply: (String, Boolean) -> Unit
 ) {
     val semantic = LocalPresenceColors.current
@@ -768,6 +835,7 @@ private fun ImageManagerPane(
     var ghRaw by remember { mutableStateOf(false) }
     var zoom by remember { mutableFloatStateOf(1f) }
     var previewAsset by remember { mutableStateOf<ImageAssetEntity?>(null) }
+    var previewPublicEntry by remember { mutableStateOf<ManifestArtworkEntry?>(null) }
     var deletingImage by remember { mutableStateOf<ImageAssetEntity?>(null) }
     val context = LocalContext.current
     var searchKeyword by remember { mutableStateOf("") }
@@ -780,6 +848,80 @@ private fun ImageManagerPane(
     }
 
     LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(vertical = 10.dp)) {
+        item(key = "img_public_catalog") {
+            ThemedCard {
+                Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.lib_public_catalog_title), fontWeight = FontWeight.SemiBold)
+                        Text(stringResource(R.string.lib_public_catalog_subtitle), style = MaterialTheme.typography.labelSmall, color = semantic.mutedText)
+                    }
+                    OutlinedButton(onClick = onRefreshPublicCatalog, shape = MaterialTheme.shapes.small) {
+                        Text(stringResource(R.string.lib_portal_refresh), maxLines = 1)
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+                when (val ps = ui.publicArtworkState) {
+                    PublicArtworkCatalogState.Idle,
+                    PublicArtworkCatalogState.Loading -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+                        Text(stringResource(R.string.lib_portal_loading), style = MaterialTheme.typography.bodySmall, color = semantic.mutedText)
+                    }
+                    is PublicArtworkCatalogState.Loaded -> {
+                        val animatedCount = remember(ps.manifest) { ps.manifest.assets.count { it.isAnimatedGifOrWebp } }
+                        val ordered = remember(ps.manifest) {
+                            ps.manifest.assets.sortedByDescending { it.isAnimatedGifOrWebp }
+                        }
+                        Text(
+                            text = when {
+                                !ps.fromRemoteManifest -> stringResource(R.string.lib_public_catalog_offline)
+                                animatedCount == 0 -> stringResource(R.string.lib_public_catalog_gif_pending)
+                                else -> stringResource(R.string.lib_public_catalog_synced, ps.manifest.assets.size, animatedCount)
+                            },
+                            style = MaterialTheme.typography.labelSmall,
+                            color = if (animatedCount > 0) semantic.success else semantic.mutedText
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            items(ordered, key = { it.id }) { entry ->
+                                val fallbackRes = remember(entry.id) { TemplateArtworkResolver.resolveDrawableRes(entry.id) }
+                                Column(
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                                    modifier = Modifier
+                                        .width(84.dp)
+                                        .clippedClickable(shape = MaterialTheme.shapes.small, role = Role.Button) { previewPublicEntry = entry }
+                                        .padding(4.dp)
+                                ) {
+                                    Box(modifier = Modifier.size(60.dp)) {
+                                        ManagedAsyncImage(
+                                            source = if (fallbackRes != null) entry.id else entry.publicUrl,
+                                            contentDescription = entry.id,
+                                            targetSizePx = 160,
+                                            fallbackDrawableRes = fallbackRes,
+                                            modifier = Modifier.fillMaxSize().clip(MaterialTheme.shapes.small)
+                                        )
+                                        if (entry.isAnimatedGifOrWebp) {
+                                            Text(
+                                                text = stringResource(R.string.lib_badge_discord_gif),
+                                                style = MaterialTheme.typography.labelSmall,
+                                                fontWeight = FontWeight.Bold,
+                                                color = MaterialTheme.colorScheme.onPrimary,
+                                                modifier = Modifier
+                                                    .align(Alignment.TopStart)
+                                                    .padding(2.dp)
+                                                    .background(semantic.success.copy(alpha = 0.92f), MaterialTheme.shapes.extraSmall)
+                                                    .padding(horizontal = 3.dp, vertical = 1.dp)
+                                            )
+                                        }
+                                    }
+                                    Text(entry.id, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
         item(key = "img_portal_assets") {
             ThemedCard {
                 Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
@@ -968,6 +1110,46 @@ private fun ImageManagerPane(
                 }
             }
         }
+    }
+
+    previewPublicEntry?.let { entry ->
+        val fallbackRes = remember(entry.id) { TemplateArtworkResolver.resolveDrawableRes(entry.id) }
+        AlertDialog(
+            onDismissRequest = { previewPublicEntry = null },
+            title = { Text(entry.id, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            text = {
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    ManagedAsyncImage(
+                        source = if (fallbackRes != null) entry.id else entry.publicUrl,
+                        contentDescription = entry.id,
+                        contentScale = ContentScale.Fit,
+                        targetSizePx = 512,
+                        fallbackDrawableRes = fallbackRes,
+                        showRetryOnError = true,
+                        modifier = Modifier.fillMaxWidth().height(200.dp).clip(MaterialTheme.shapes.medium)
+                    )
+                    Text(
+                        text = stringResource(R.string.lib_tpl_discord_asset_target, entry.publicUrl),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Text(
+                        text = stringResource(R.string.lib_tpl_attribution, entry.attribution),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = semantic.mutedText
+                    )
+                }
+            },
+            confirmButton = {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    TextButton(onClick = { onApply(entry.id, false); previewPublicEntry = null }) { Text(stringResource(R.string.lib_img_set_small)) }
+                    Button(onClick = { onApply(entry.id, true); previewPublicEntry = null }) { Text(stringResource(R.string.lib_img_set_large)) }
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { previewPublicEntry = null }) { Text(stringResource(R.string.action_close)) }
+            }
+        )
     }
 
     previewAsset?.let { asset ->

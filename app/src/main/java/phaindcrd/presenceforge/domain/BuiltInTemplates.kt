@@ -42,8 +42,24 @@ data class AestheticTemplate(
 ) {
     val hasAnimatedPreview: Boolean get() = animatedPreviewRes != null
 
-    fun decoratedActivity(level: DecorationLevel): ActivityModel =
-        UnicodeDecorationEngine.decorateActivity(activity, level, decorationStyle)
+    fun decoratedActivity(
+        level: DecorationLevel,
+        styleOverride: AestheticDecorationStyle? = null
+    ): ActivityModel = UnicodeDecorationEngine.decorateActivity(
+        activity = activity,
+        level = level,
+        style = styleOverride ?: decorationStyle
+    )
+
+    fun activityWithManifestArtwork(
+        level: DecorationLevel,
+        manifest: ArtworkManifest?,
+        styleOverride: AestheticDecorationStyle? = null
+    ): ActivityModel {
+        val base = decoratedActivity(level, styleOverride)
+        val manifestGif = ArtworkManifestCatalog.resolveAnimatedAssetForTemplate(this, manifest)
+        return if (manifestGif != null) base.copy(largeImage = manifestGif.id) else base
+    }
 }
 
 object BuiltInTemplates {
@@ -1233,21 +1249,28 @@ object BuiltInTemplates {
         category: AestheticCategory? = null,
         favoritesOnly: Boolean = false,
         animatedOnly: Boolean = false,
-        favoriteIds: Set<String> = emptySet()
+        favoriteIds: Set<String> = emptySet(),
+        manifest: ArtworkManifest? = null
     ): List<AestheticTemplate> {
         val q = query.trim().lowercase()
         return all.filter { tpl ->
+            val manifestGif = ArtworkManifestCatalog.resolveAnimatedAssetForTemplate(tpl, manifest)
             if (category != null && tpl.aestheticCategory != category) return@filter false
             if (favoritesOnly && tpl.id !in favoriteIds) return@filter false
-            if (animatedOnly && !tpl.hasAnimatedPreview) return@filter false
+            if (animatedOnly && !tpl.hasAnimatedPreview && manifestGif == null) return@filter false
             if (q.isEmpty()) return@filter true
             tpl.title.lowercase().contains(q) ||
                 tpl.description.lowercase().contains(q) ||
                 tpl.folder.lowercase().contains(q) ||
+                tpl.aestheticCategory.name.lowercase().contains(q) ||
+                tpl.decorationStyle.displayLabel.lowercase().contains(q) ||
+                tpl.artworkAttribution.lowercase().contains(q) ||
                 tpl.tags.any { it.lowercase().contains(q) } ||
                 tpl.activity.name.lowercase().contains(q) ||
                 tpl.activity.details.lowercase().contains(q) ||
-                tpl.activity.state.lowercase().contains(q)
+                tpl.activity.state.lowercase().contains(q) ||
+                tpl.activity.largeImage.lowercase().contains(q) ||
+                (manifestGif != null && (manifestGif.id.lowercase().contains(q) || manifestGif.originalFilename.lowercase().contains(q)))
         }
     }
 }

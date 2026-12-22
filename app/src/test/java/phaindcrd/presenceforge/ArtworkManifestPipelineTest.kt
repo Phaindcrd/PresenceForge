@@ -1,0 +1,143 @@
+package phaindcrd.presenceforge
+
+import kotlinx.serialization.json.Json
+import org.junit.Assert.*
+import org.junit.Test
+import phaindcrd.presenceforge.domain.*
+import phaindcrd.presenceforge.engine.BuiltInArtworkUrlResolver
+import phaindcrd.presenceforge.engine.DiscordAssetSanitizer
+import phaindcrd.presenceforge.ui.preview.PresencePreviewFormatter
+import java.io.File
+
+class ArtworkManifestPipelineTest {
+
+    private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
+
+    private fun locateBaselineManifest(): File {
+        val candidates = listOf(
+            File("tools/assets-pipeline/baseline-manifest.json"),
+            File("../tools/assets-pipeline/baseline-manifest.json")
+        )
+        return candidates.firstOrNull { it.isFile }
+            ?: error("Could not locate tools/assets-pipeline/baseline-manifest.json from ${File("").absolutePath}")
+    }
+
+    @Test
+    fun baselineManifestParsesCleanlyAndCoversAll46BuiltInPngKeys() {
+        val raw = locateBaselineManifest().readText(Charsets.UTF_8)
+        val parsed = ArtworkManifestCatalog.parseAndValidate(raw).getOrThrow()
+
+        assertEquals(1, parsed.schemaVersion)
+        assertEquals(BuiltInArtworkUrlResolver.BASE_URL, parsed.baseUrl)
+        assertEquals(46, parsed.assets.size)
+        assertEquals(BuiltInArtworkUrlResolver.supportedKeys, parsed.assets.map { it.id }.toSet())
+        assertTrue(parsed.assets.none { it.isAnimatedGifOrWebp })
+    }
+
+    @Test
+    fun dynamicPersonalGifManifestMapsToPresetPreviewAndDiscordPayloadWithoutCodeChanges() {
+        val sampleManifestJson = """
+            {
+              "schemaVersion": 1,
+              "baseUrl": "https://phaindcrd.github.io/PresenceForge-assets/assets/",
+              "updatedAt": "2026-12-22T22:00:00Z",
+              "assets": [
+                {
+                  "id": "gif_anime_sakura_owner",
+                  "path": "gif/anime/sakura_owner.gif",
+                  "originalFilename": "sakura_loop.gif",
+                  "format": "gif",
+                  "animated": true,
+                  "frameCount": 24,
+                  "width": 512,
+                  "height": 512,
+                  "sizeBytes": 420000,
+                  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "categories": ["anime"],
+                  "presetIds": ["anime_sakura_blade"],
+                  "attribution": "Owner Personal Archive",
+                  "permission": "owner-authorized-public"
+                }
+              ]
+            }
+        """.trimIndent()
+
+        try {
+            val manifest = ArtworkManifestCatalog.parseAndValidate(sampleManifestJson).getOrThrow()
+            val synced = ArtworkManifestCatalog.syncToResolver(manifest)
+            assertEquals(1, synced)
+
+            val tpl = BuiltInTemplates.all.first { it.id == "anime_sakura_blade" }
+            val resolvedEntry = ArtworkManifestCatalog.resolveAnimatedAssetForTemplate(tpl, manifest)
+            assertNotNull(resolvedEntry)
+            assertEquals("gif_anime_sakura_owner", resolvedEntry!!.id)
+
+            // ActivityModel keeps compact manifest key while preview and Discord payload resolve to HTTPS GIF URL
+            val act = tpl.activityWithManifestArtwork(DecorationLevel.MEDIUM, manifest)
+            assertEquals("gif_anime_sakura_owner", act.largeImage)
+            assertTrue(ActivityValidator.validate(act).isValid)
+
+            val expectedUrl = "https://phaindcrd.github.io/PresenceForge-assets/assets/gif/anime/sakura_owner.gif"
+            assertEquals(expectedUrl, DiscordAssetSanitizer.sanitizeForDiscordPayload(act.largeImage))
+
+            val preview = PresencePreviewFormatter.format(act)
+            assertEquals(expectedUrl, preview.largeImageSource)
+            assertFalse(preview.hasLocalOnlyArtwork)
+
+            // Search and animated filter find the manifest-linked template
+            assertTrue(BuiltInTemplates.filter(query = "sakura_loop.gif", manifest = manifest).any { it.id == tpl.id })
+            assertTrue(BuiltInTemplates.filter(animatedOnly = true, manifest = manifest).any { it.id == tpl.id })
+
+            // Round-trips cleanly through PresetTransfer without schema change
+            val encoded = PresetTransfer.encodeSingle(json, ExportedPreset(tpl.title, tpl.folder, tpl.tags, act))
+            val decoded = PresetTransfer.decodeBundle(json, encoded).getOrThrow()
+            assertEquals(act, decoded.first().activity)
+        } finally {
+            BuiltInArtworkUrlResolver.clearDynamicEntries()
+        }
+    }
+
+    @Test
+    fun malformedDuplicateStaticOrOversizedManifestsAreRejectedSafely() {
+        val baseEntry = """
+            {
+              "id": "gif_test_1",
+              "path": "gif/anime/test_1.gif",
+              "format": "gif",
+              "animated": true,
+              "frameCount": 8,
+              "width": 512,
+              "height": 512,
+              "sizeBytes": 120000,
+              "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "attribution": "Owner",
+              "permission": "owner-authorized-public"
+            }
+        """.trimIndent()
+
+        // Unsupported schemaVersion
+        assertTrue(ArtworkManifestCatalog.parseAndValidate("""{"schemaVersion":99,"baseUrl":"${BuiltInArtworkUrlResolver.BASE_URL}","assets":[$baseEntry]}""").isFailure)
+
+        // Wrong host baseUrl
+        assertTrue(ArtworkManifestCatalog.parseAndValidate("""{"schemaVersion":1,"baseUrl":"https://evil.example.com/assets/","assets":[$baseEntry]}""").isFailure)
+
+        // Duplicate IDs
+        assertTrue(ArtworkManifestCatalog.parseAndValidate("""{"schemaVersion":1,"baseUrl":"${BuiltInArtworkUrlResolver.BASE_URL}","assets":[$baseEntry,$baseEntry]}""").isFailure)
+
+        // Static GIF pretending to be animated (frameCount = 1)
+        val fakeAnimated = baseEntry.replace("\"frameCount\": 8", "\"frameCount\": 1")
+        assertTrue(ArtworkManifestCatalog.parseAndValidate("""{"schemaVersion":1,"baseUrl":"${BuiltInArtworkUrlResolver.BASE_URL}","assets":[$fakeAnimated]}""").isFailure)
+
+        // Path traversal
+        val traversal = baseEntry.replace("gif/anime/test_1.gif", "gif/anime/../../evil.gif")
+        assertTrue(ArtworkManifestCatalog.parseAndValidate("""{"schemaVersion":1,"baseUrl":"${BuiltInArtworkUrlResolver.BASE_URL}","assets":[$traversal]}""").isFailure)
+
+        // Exceeds 8 MiB budget
+        val oversized = baseEntry.replace("120000", "9000000")
+        assertTrue(ArtworkManifestCatalog.parseAndValidate("""{"schemaVersion":1,"baseUrl":"${BuiltInArtworkUrlResolver.BASE_URL}","assets":[$oversized]}""").isFailure)
+
+        // Missing attribution
+        val noAttr = baseEntry.replace("\"Owner\"", "\"\"")
+        assertTrue(ArtworkManifestCatalog.parseAndValidate("""{"schemaVersion":1,"baseUrl":"${BuiltInArtworkUrlResolver.BASE_URL}","assets":[$noAttr]}""").isFailure)
+    }
+}

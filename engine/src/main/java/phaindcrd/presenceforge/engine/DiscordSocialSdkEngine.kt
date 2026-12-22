@@ -10,34 +10,83 @@ import kotlinx.coroutines.withContext
 import java.util.Locale
 
 object DiscordAssetSanitizer {
+    private const val DISCORD_ASSET_MAX_LEN = 300
+
     /**
      * Validates and normalizes an image reference before sending it to the Discord Social SDK.
-     * - Local Android URIs (`file://`, `content://`, `android.resource://`) or filesystem paths
-     *   are NEVER sent to Discord as fake asset keys.
-     * - Public `https://` / `http://` URLs are preserved case-sensitively.
-     * - The 46 built-in PresenceForge `tpl_*` artwork keys are mapped to their public GitHub Pages
-     *   PNG URLs (supported by `discordpp::ActivityAssets::SetLargeImage`, `SetSmallImage`, and
-     *   `SetInviteCoverImage`).
+     * - Local Android URIs (`file:`, `content:`, `android.resource:`, `asset://`, `jar:`) or
+     *   filesystem paths (`/data/`, `/storage/`, `/sdcard/`, `/mnt/`) are NEVER sent to Discord.
+     * - Public `https://` URLs (without credentials, whitespace/control chars, private/loopback
+     *   hosts, or length > 300) are preserved case-sensitively (including GIF, WebP, and AVIF).
+     * - Cleartext `http://` URLs and malformed external URLs are dropped rather than sent.
+     * - Known built-in `tpl_*` keys and validated dynamic manifest keys are mapped to their public
+     *   GitHub Pages HTTPS URLs (supported by `discordpp::ActivityAssets::SetLargeImage`,
+     *   `SetSmallImage`, and `SetInviteCoverImage`).
      * - Other Discord Developer Portal asset keys (including unknown `tpl_*` strings) are lowercased
      *   per official Discord rules without fabricating URLs.
      */
     fun isLocalAndroidPath(raw: String): Boolean {
         val v = raw.trim().lowercase(Locale.ROOT)
-        return v.startsWith("file://") ||
-            v.startsWith("content://") ||
-            v.startsWith("android.resource://") ||
+        return v.startsWith("file:") ||
+            v.startsWith("content:") ||
+            v.startsWith("android.resource:") ||
+            v.startsWith("asset://") ||
+            v.startsWith("jar:") ||
             v.startsWith("/data/") ||
-            v.startsWith("/storage/")
+            v.startsWith("/storage/") ||
+            v.startsWith("/sdcard/") ||
+            v.startsWith("/mnt/")
+    }
+
+    fun isSafeExternalHttpsUrl(raw: String): Boolean {
+        val trimmed = raw.trim()
+        if (!trimmed.startsWith("https://", ignoreCase = true)) return false
+        if (trimmed.length > DISCORD_ASSET_MAX_LEN) return false
+        if (trimmed.any { it.isWhitespace() || it.isISOControl() } || trimmed.contains('\\')) return false
+        val uri = runCatching { java.net.URI(trimmed) }.getOrNull() ?: return false
+        if (!uri.scheme.equals("https", ignoreCase = true)) return false
+        if (!uri.rawUserInfo.isNullOrEmpty()) return false
+        if (uri.port != -1 && uri.port != 443) return false
+        val host = uri.host?.lowercase(Locale.ROOT)?.trimEnd('.') ?: return false
+        if (host.isBlank() || !host.contains('.') && !host.startsWith("[")) return false
+        if (host == "localhost" || host.endsWith(".localhost") || host.endsWith(".local")) return false
+        if (isPrivateOrLoopbackLiteral(host)) return false
+        return true
+    }
+
+    private fun isPrivateOrLoopbackLiteral(host: String): Boolean {
+        val bare = host.removePrefix("[").removeSuffix("]")
+        if (bare == "::1" || bare == "::" || bare.startsWith("fc") || bare.startsWith("fd") || bare.startsWith("fe80")) {
+            return true
+        }
+        val parts = bare.split('.')
+        if (parts.size == 4 && parts.all { p -> p.toIntOrNull()?.let { it in 0..255 } == true }) {
+            val b0 = parts[0].toInt()
+            val b1 = parts[1].toInt()
+            return b0 == 0 ||
+                b0 == 10 ||
+                b0 == 127 ||
+                (b0 == 100 && b1 in 64..127) ||
+                (b0 == 169 && b1 == 254) ||
+                (b0 == 172 && b1 in 16..31) ||
+                (b0 == 192 && b1 == 168) ||
+                b0 >= 224
+        }
+        return false
     }
 
     fun sanitizeForDiscordPayload(raw: String): String {
         val trimmed = raw.trim()
         if (trimmed.isEmpty() || isLocalAndroidPath(trimmed)) return ""
         if (trimmed.startsWith("https://", ignoreCase = true) || trimmed.startsWith("http://", ignoreCase = true)) {
-            return trimmed
+            return if (isSafeExternalHttpsUrl(trimmed)) trimmed else ""
         }
         BuiltInArtworkUrlResolver.resolvePublicUrl(trimmed)?.let { return it }
-        return trimmed.lowercase(Locale.ROOT)
+        val normalized = trimmed.lowercase(Locale.ROOT)
+        if (normalized.length > DISCORD_ASSET_MAX_LEN || normalized.any { it.isWhitespace() || it.isISOControl() }) {
+            return ""
+        }
+        return normalized
     }
 }
 

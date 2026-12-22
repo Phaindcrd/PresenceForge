@@ -493,4 +493,14 @@
     <string name="lib_tpl_attribution">Arte: %1$s</string>
     <string name="lib_tpl_animated_note">La vista previa GIF respeta la reducción de movimiento. Discord muestra la imagen HTTPS pública asignada o tu URL HTTPS GIF/WebP.</string>
     <string name="style_curated_symbols_title">Símbolos Unicode seleccionados (toca para copiar)</string>
+    <string name="lib_badge_discord_gif">GIF Discord</string>
+    <string name="lib_tpl_discord_asset_target">Imagen enviada a Discord: %1$s</string>
+    <string name="deco_style_override_label">Estilo de decoración</string>
+    <string name="deco_style_default">Predeterminado del preset</string>
+    <string name="deco_plain_fallback_toggle">Texto plano alternativo (sin símbolos especiales)</string>
+    <string name="lib_public_catalog_title">Catálogo público de arte</string>
+    <string name="lib_public_catalog_subtitle">Imágenes HTTPS y GIF personales alojados en PresenceForge-assets</string>
+    <string name="lib_public_catalog_gif_pending">Aún no hay GIF personales en el manifiesto — mostrando 46 PNG integrados</string>
+    <string name="lib_public_catalog_synced">%1$d recurso(s) público(s) sincronizado(s) (%2$d GIF animado)</string>
+    <string name="lib_public_catalog_offline">Modo sin conexión: 46 PNG integrados disponibles</string>
 </resources>

@@ -139,6 +139,7 @@ class LocalizationConsistencyTest {
             "diag_badge_error",
             "diag_share_title",
             "health_no",
+            "lib_badge_discord_gif",
             "lib_badge_gif",
             "lib_img_badge_url",
             "lib_tab_images",

@@ -15,6 +15,7 @@ on:
       - '.gitignore'
       - 'README.md'
       - 'docs/**'
+      - 'tools/**'
       - '.github/workflows/build-apk.yml'
       - 'CHANGELOG.md'
       - 'CODE_OF_CONDUCT.md'
@@ -37,6 +38,7 @@ on:
       - '.gitignore'
       - 'README.md'
       - 'docs/**'
+      - 'tools/**'
       - '.github/workflows/build-apk.yml'
       - 'CHANGELOG.md'
       - 'CODE_OF_CONDUCT.md'
@@ -130,6 +132,7 @@ jobs:
           test -s engine/libs/discord_partner_sdk.aar
           grep -Fq 'include(":discord_sdk")' settings.gradle.kts
           test -f discord_sdk/build.gradle.kts
+          python3 tools/assets-pipeline/validate_assets_manifest.py --manifest tools/assets-pipeline/baseline-manifest.json
 
       - name: Run unit tests and lint
         run: gradle testDebugUnitTest lintDebug --no-daemon

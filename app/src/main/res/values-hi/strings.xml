@@ -493,4 +493,14 @@
     <string name="lib_tpl_attribution">आर्टवर्क: %1$s</string>
     <string name="lib_tpl_animated_note">ऐप में GIF प्रीव्यू कम-मोशन सेटिंग का पालन करता है। Discord सार्वजनिक HTTPS आर्टवर्क या आपका कस्टम HTTPS GIF/WebP URL दिखाता है।</string>
     <string name="style_curated_symbols_title">चयनित यूनिकोड चिह्न (कॉपी करने के लिए टैप करें)</string>
+    <string name="lib_badge_discord_gif">Discord GIF</string>
+    <string name="lib_tpl_discord_asset_target">Discord छवि पेलोड: %1$s</string>
+    <string name="deco_style_override_label">सजावट शैली</string>
+    <string name="deco_style_default">प्रीसेट डिफ़ॉल्ट</string>
+    <string name="deco_plain_fallback_toggle">सादा टेक्स्ट फ़ॉलबैक (बिना विशेष चिह्नों के)</string>
+    <string name="lib_public_catalog_title">सार्वजनिक आर्टवर्क कैटलॉग</string>
+    <string name="lib_public_catalog_subtitle">PresenceForge-assets पर होस्ट की गई HTTPS छवियां और व्यक्तिगत GIF</string>
+    <string name="lib_public_catalog_gif_pending">मैनिफेस्ट में अभी कोई व्यक्तिगत GIF प्रकाशित नहीं — 46 बिल्ट-इन PNG दिखाए जा रहे हैं</string>
+    <string name="lib_public_catalog_synced">%1$d सार्वजनिक एसेट सिंक किए गए (%2$d एनिमेटेड GIF)</string>
+    <string name="lib_public_catalog_offline">ऑफ़लाइन फ़ॉलबैक: 46 बिल्ट-इन PNG उपलब्ध हैं</string>
 </resources>

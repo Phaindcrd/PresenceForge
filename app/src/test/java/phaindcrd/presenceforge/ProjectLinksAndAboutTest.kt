@@ -97,5 +97,49 @@ class ProjectLinksAndAboutTest {
             val cleanPath = rawTarget.substringBefore('#').substringBefore('?')
             assertTrue("Broken relative README target: $rawTarget", File(repoRoot, cleanPath).exists())
         }
+
+        // Verify all in-document anchor links (#section-slug) match real Markdown headings
+        val headingSlugs = readme.lines()
+            .filter { it.startsWith("#") }
+            .map { line ->
+                line.trimStart('#').trim()
+                    .lowercase()
+                    .replace(Regex("""[^a-z0-9\s-]"""), "")
+                    .replace(" ", "-")
+            }
+            .toSet()
+
+        for (rawTarget in targets.filter { it.startsWith("#") }) {
+            val slug = rawTarget.removePrefix("#")
+            assertTrue("Broken README anchor link: $rawTarget (known headings: $headingSlugs)", slug in headingSlugs)
+        }
+
+        // Never claim unverified GitHub Releases via release download badges before a release exists
+        assertFalse("README must not include fabricated shields.io release badge", readme.contains("img.shields.io/github/v/release"))
+        assertFalse("README must not link nonexistent releases/latest/download", readme.contains("releases/latest/download"))
+    }
+
+    @Test
+    fun aboutSectionSurfacesAllDocumentationAndLegalProjectLinks() {
+        val repoRoot = locateRepoRoot()
+        val aboutSource = File(
+            repoRoot,
+            "app/src/main/java/phaindcrd/presenceforge/ui/settings/AboutSection.kt"
+        ).readText(Charsets.UTF_8)
+
+        val expectedConstants = listOf(
+            "ProjectLinks.REPOSITORY",
+            "ProjectLinks.ISSUES",
+            "ProjectLinks.CHANGELOG",
+            "ProjectLinks.PRIVACY_POLICY",
+            "ProjectLinks.SECURITY_POLICY",
+            "ProjectLinks.SUPPORT",
+            "ProjectLinks.CONTRIBUTING",
+            "ProjectLinks.LICENSE_FILE",
+            "ProjectLinks.THIRD_PARTY_LICENSES"
+        )
+        for (constant in expectedConstants) {
+            assertTrue("AboutSection.kt should reference $constant", aboutSource.contains(constant))
+        }
     }
 }

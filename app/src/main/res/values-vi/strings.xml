@@ -192,15 +192,22 @@
     <string name="about_sdk_not_bundled">Chưa tích hợp</string>
     <string name="about_android_label">Android</string>
     <string name="about_license_label">Giấy phép</string>
-    <string name="about_links_title">Dự án &amp; pháp lý</string>
+    <string name="about_links_title">Dự án &amp; tài liệu</string>
     <string name="about_link_repo">Mã nguồn trên GitHub</string>
     <string name="about_link_changelog">Nhật ký thay đổi</string>
     <string name="about_link_privacy">Chính sách quyền riêng tư</string>
-    <string name="about_link_support">Hỗ trợ &amp; báo lỗi</string>
+    <string name="about_link_support">Hỗ trợ &amp; khắc phục sự cố</string>
     <string name="about_link_contributing">Hướng dẫn đóng góp</string>
     <string name="about_link_licenses">Giấy phép &amp; thông báo</string>
     <string name="about_open_link_cd">Mở %1$s</string>
     <string name="about_open_link_failed">Không tìm thấy trình duyệt để mở liên kết này.</string>
+    <string name="about_hl_diagnostics">Chẩn đoán</string>
+    <string name="about_link_issues">Báo lỗi trên GitHub</string>
+    <string name="about_link_security">Chính sách bảo mật</string>
+    <string name="about_link_license_mit">Giấy phép MIT</string>
+    <string name="about_legal_title">Giấy phép &amp; thông báo bên thứ ba</string>
+    <string name="about_build_info_copied_msg">Đã sao chép thông tin bản dựng vào bộ nhớ tạm.</string>
+    <string name="about_unknown_value">Không rõ</string>
     <string name="about_footer_disclaimer">PresenceForge là dự án mã nguồn mở độc lập và không liên kết hay được bảo trợ bởi Discord Inc.</string>
 
     <!-- Bổ sung Phase 1-4 -->

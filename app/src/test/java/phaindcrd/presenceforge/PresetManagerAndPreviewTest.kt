@@ -409,11 +409,18 @@ class PresetManagerAndPreviewTest {
     @Test
     fun safeImageHttpClientDnsAndSocketFactoryBlockNonPublicAddressesAndBadRequests() {
         // 1. PublicAddressValidatingDns blocks private/loopback/mixed DNS responses and allows public ones
-        val publicOnlyDns = PublicAddressValidatingDns(Dns { listOf(InetAddress.getByName("93.184.216.34")) })
+        val publicOnlyDns = PublicAddressValidatingDns(
+            object : Dns {
+                override fun lookup(hostname: String): List<InetAddress> = listOf(InetAddress.getByName("93.184.216.34"))
+            }
+        )
         assertEquals(1, publicOnlyDns.lookup("example.com").size)
 
         val mixedDns = PublicAddressValidatingDns(
-            Dns { listOf(InetAddress.getByName("93.184.216.34"), InetAddress.getByName("127.0.0.1")) }
+            object : Dns {
+                override fun lookup(hostname: String): List<InetAddress> =
+                    listOf(InetAddress.getByName("93.184.216.34"), InetAddress.getByName("127.0.0.1"))
+            }
         )
         var blockedMixed = false
         try {

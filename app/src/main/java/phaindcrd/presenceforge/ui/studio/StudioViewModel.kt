@@ -109,6 +109,41 @@ class StudioViewModel @Inject constructor(
                 }
             }
         }
+        viewModelScope.launch {
+            presetDao.observeAll().collect { presets ->
+                _uiState.update { cur ->
+                    val selId = cur.activePresetId ?: return@update cur
+                    val match = presets.firstOrNull { it.id == selId }
+                    if (match == null) {
+                        cur.copy(activePresetId = null, activePresetTitle = null)
+                    } else if (match.title != cur.activePresetTitle) {
+                        cur.copy(activePresetTitle = match.title)
+                    } else {
+                        cur
+                    }
+                }
+            }
+        }
+    }
+
+    private fun buildStudioPublishSource(cur: StudioUiState, activity: ActivityModel = cur.activity): PublishedPresenceSource = when {
+        cur.activePresetId != null -> PublishedPresenceSource(
+            kind = PublishedSourceKind.PRESET,
+            profileName = cur.activePresetTitle.orEmpty().ifBlank { activity.name },
+            presetId = cur.activePresetId
+        ).sanitized()
+        !cur.activeTemplateId.isNullOrBlank() -> PublishedPresenceSource(
+            kind = PublishedSourceKind.TEMPLATE,
+            profileName = activity.name.ifBlank { cur.activeTemplateId }
+        ).sanitized()
+        else -> PublishedPresenceSource(
+            kind = PublishedSourceKind.MANUAL_DRAFT,
+            profileName = activity.name
+        ).sanitized()
+    }
+
+    fun refreshConnectedAccount() {
+        PresenceKeeperService.sendAction(context, PresenceKeeperService.ACTION_REFRESH_ACCOUNT)
     }
 
     private fun refreshPortalAssetPreviews(appId: Long) = viewModelScope.launch {
@@ -141,9 +176,16 @@ class StudioViewModel @Inject constructor(
         applyEdited(upd, clearActiveMarkers = clearActiveMarkers)
 
         if (autoPublishTypeSwitch && cur.type != upd.type && _uiState.value.keeper.status == KeeperPublishStatus.LIVE) {
-            val v = ActivityValidator.validate(upd, _uiState.value.portalAssetUrls.keys)
-            if (v.isValid && AppIdValidator.isConfigured(_uiState.value.userPrefs.appId)) {
-                PresenceKeeperService.startPublish(context, json.encodeToString(upd), coalesceMs = 180L)
+            val latest = _uiState.value
+            val v = ActivityValidator.validate(upd, latest.portalAssetUrls.keys)
+            if (v.isValid && AppIdValidator.isConfigured(latest.userPrefs.appId)) {
+                val src = buildStudioPublishSource(latest, upd)
+                PresenceKeeperService.startPublish(
+                    context,
+                    json.encodeToString(upd),
+                    coalesceMs = 180L,
+                    publishedSourceJson = json.encodeToString(src)
+                )
             }
         }
     }
@@ -214,7 +256,12 @@ class StudioViewModel @Inject constructor(
         if (automationCoordinator.config.value.enabled) {
             automationCoordinator.activateManualOverride(reason = overrideReason)
         }
-        val started = PresenceKeeperService.startPublish(context, json.encodeToString(cur.activity))
+        val src = buildStudioPublishSource(cur)
+        val started = PresenceKeeperService.startPublish(
+            context,
+            json.encodeToString(cur.activity),
+            publishedSourceJson = json.encodeToString(src)
+        )
         if (!started) {
             _uiState.update {
                 it.copy(
@@ -295,7 +342,13 @@ class StudioViewModel @Inject constructor(
             if (applyImmediately && automationCoordinator.config.value.enabled) {
                 automationCoordinator.activateManualOverride(reason = "Applied template: $templateId")
             }
-            val started = PresenceKeeperService.startPublish(context, json.encodeToString(snap.activity), coalesceMs = 150L)
+            val src = buildStudioPublishSource(snap)
+            val started = PresenceKeeperService.startPublish(
+                context,
+                json.encodeToString(snap.activity),
+                coalesceMs = 150L,
+                publishedSourceJson = json.encodeToString(src)
+            )
             if (!started) {
                 _uiState.update { it.copy(statusBanner = "Unable to start Presence service right now.") }
             } else {

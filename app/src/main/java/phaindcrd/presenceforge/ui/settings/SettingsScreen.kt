@@ -6,7 +6,12 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -161,13 +166,16 @@ fun SettingsScreen(
                 )
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = { viewModel.saveAppId(appIdInput) }, shape = MaterialTheme.shapes.small, modifier = Modifier.weight(1f).height(44.dp)) {
-                        Text(stringResource(R.string.settings_save_app_id), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
-                    OutlinedButton(
-                        onClick = { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(DISCORD_DEV_PORTAL_URL))) } },
-                        shape = MaterialTheme.shapes.small, modifier = Modifier.height(44.dp)
-                    ) { Text(stringResource(R.string.settings_open_portal), maxLines = 1) }
+                    PresencePrimaryButton(
+                        text = stringResource(R.string.settings_save_app_id),
+                        onClick = { viewModel.saveAppId(appIdInput) },
+                        compact = true,
+                        modifier = Modifier.weight(1f)
+                    )
+                    PresenceOutlinedButton(
+                        text = stringResource(R.string.settings_open_portal),
+                        onClick = { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(DISCORD_DEV_PORTAL_URL))) } }
+                    )
                 }
                 Spacer(Modifier.height(4.dp))
                 TextButton(onClick = { showGuide = !showGuide }, contentPadding = PaddingValues(0.dp)) {
@@ -175,7 +183,7 @@ fun SettingsScreen(
                     Spacer(Modifier.width(6.dp))
                     Text(stringResource(R.string.settings_appid_guide_toggle))
                 }
-                AnimatedVisibility(visible = showGuide) {
+                MotionAwareAnimatedVisibility(visible = showGuide) {
                     val guideRaw = stringResource(R.string.settings_appid_guide_steps)
                     val portalAnchor = "Discord Developer Portal"
                     val primaryColor = MaterialTheme.colorScheme.primary
@@ -265,7 +273,7 @@ fun SettingsScreen(
                         Icon(if (colorExpanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, contentDescription = stringResource(R.string.settings_color_theme_label), tint = semantic.mutedText)
                     }
                 }
-                AnimatedVisibility(visible = colorExpanded) {
+                MotionAwareAnimatedVisibility(visible = colorExpanded) {
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -313,7 +321,7 @@ fun SettingsScreen(
                         Icon(if (fontExpanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, contentDescription = stringResource(R.string.settings_font_label), tint = semantic.mutedText)
                     }
                 }
-                AnimatedVisibility(visible = fontExpanded) {
+                MotionAwareAnimatedVisibility(visible = fontExpanded) {
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 8.dp)) {
                         AppFontFamily.entries.forEach { font ->
                             val isSelected = font == selectedFont
@@ -387,7 +395,7 @@ fun SettingsScreen(
                         Icon(if (customizationExpanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, contentDescription = stringResource(R.string.cust_section_title), tint = semantic.mutedText)
                     }
                 }
-                AnimatedVisibility(visible = customizationExpanded) {
+                MotionAwareAnimatedVisibility(visible = customizationExpanded) {
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 4.dp)) {
                         val scalePct = draftUiScale.roundToInt()
                         Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
@@ -752,17 +760,19 @@ fun SettingsScreen(
 @Composable
 private fun SaveStateBadge(saveState: AppIdSaveState) {
     val semantic = LocalPresenceColors.current
-    AnimatedContent(targetState = saveState, label = "saveStateBadge") { st ->
+    val reduced = LocalReducedMotion.current
+    AnimatedContent(
+        targetState = saveState,
+        transitionSpec = {
+            if (reduced) EnterTransition.None togetherWith ExitTransition.None
+            else fadeIn(tween(150)) togetherWith fadeOut(tween(120))
+        },
+        label = "saveStateBadge"
+    ) { st ->
         when (st) {
-            AppIdSaveState.SAVED -> Row(
-                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp),
-                modifier = Modifier.background(semantic.success.copy(alpha = 0.16f), MaterialTheme.shapes.extraSmall).padding(horizontal = 8.dp, vertical = 3.dp)
-            ) {
-                Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = semantic.success, modifier = Modifier.size(14.dp))
-                Text(stringResource(R.string.state_saved), color = semantic.success, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
-            }
-            AppIdSaveState.UNSAVED -> Text(stringResource(R.string.state_unsaved), color = semantic.warning, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
-            AppIdSaveState.ERROR -> Text(stringResource(R.string.state_save_error), color = semantic.error, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+            AppIdSaveState.SAVED -> PresenceStatusBadge(label = stringResource(R.string.state_saved), color = semantic.success, showDot = true)
+            AppIdSaveState.UNSAVED -> PresenceStatusBadge(label = stringResource(R.string.state_unsaved), color = semantic.warning)
+            AppIdSaveState.ERROR -> PresenceStatusBadge(label = stringResource(R.string.state_save_error), color = semantic.error)
             AppIdSaveState.LOADING, AppIdSaveState.IDLE -> Spacer(Modifier.size(1.dp))
         }
     }

@@ -85,6 +85,7 @@ data class UserPrefs(
     val showRichPresence: Boolean = false,
     val restoreOnBoot: Boolean = false,
     val lastActivityJson: String = "",
+    val lastPublishedSourceJson: String = "",
     val languageTag: String = "en",
     val themeModeKey: String = ThemeMode.SYSTEM.name,
     val colorThemeKey: String = AppColorTheme.AMOLED_BLACK.name,
@@ -102,6 +103,7 @@ class AppPreferences(private val context: Context) {
     private val keyShowRichPresence = booleanPreferencesKey("show_rich_presence")
     private val keyRestoreOnBoot = booleanPreferencesKey("restore_on_boot")
     private val keyLastActivity = stringPreferencesKey("last_activity_json")
+    private val keyLastPublishedSource = stringPreferencesKey("last_published_source_json")
     private val keyLanguage = stringPreferencesKey("language_tag")
     private val keyThemeMode = stringPreferencesKey("theme_mode")
     private val keyColorTheme = stringPreferencesKey("color_theme")
@@ -137,6 +139,7 @@ class AppPreferences(private val context: Context) {
                 showRichPresence = d[keyShowRichPresence] ?: false,
                 restoreOnBoot = d[keyRestoreOnBoot] ?: false,
                 lastActivityJson = d[keyLastActivity].orEmpty(),
+                lastPublishedSourceJson = d[keyLastPublishedSource].orEmpty(),
                 languageTag = d[keyLanguage] ?: "en",
                 themeModeKey = d[keyThemeMode] ?: ThemeMode.SYSTEM.name,
                 colorThemeKey = d[keyColorTheme] ?: AppColorTheme.AMOLED_BLACK.name,
@@ -169,6 +172,11 @@ class AppPreferences(private val context: Context) {
     suspend fun setLastActivityJson(raw: String) {
         if (raw.length <= MAX_LAST_ACTIVITY_CHARS) {
             context.dataStore.edit { it[keyLastActivity] = raw }
+        }
+    }
+    suspend fun setLastPublishedSourceJson(raw: String) {
+        if (raw.length <= 2_048) {
+            context.dataStore.edit { it[keyLastPublishedSource] = raw }
         }
     }
     suspend fun setLanguageTag(tag: String) { context.dataStore.edit { it[keyLanguage] = tag } }

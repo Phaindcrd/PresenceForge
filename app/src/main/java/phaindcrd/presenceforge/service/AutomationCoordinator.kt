@@ -255,10 +255,12 @@ class AutomationCoordinator @Inject constructor(
         when (result.action) {
             AutoActionKind.PUBLISH_ACTIVITY -> {
                 val target = result.targetActivity ?: return@withContext result
+                val source = ActivePresenceStateResolver.fromAutomationDecision(result)
                 val started = PresenceKeeperService.startPublish(
                     context,
                     json.encodeToString(target),
-                    force = false
+                    force = false,
+                    publishedSourceJson = json.encodeToString(source)
                 )
                 if (started) {
                     lastAppliedPayloadSig = result.payloadSignature

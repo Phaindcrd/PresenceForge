@@ -10,9 +10,12 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import org.junit.Assert.*
 import org.junit.Test
+import phaindcrd.presenceforge.domain.PublishedPresenceSource
+import phaindcrd.presenceforge.domain.PublishedSourceKind
 import phaindcrd.presenceforge.engine.*
 import phaindcrd.presenceforge.service.PresencePhase
 import phaindcrd.presenceforge.service.PresenceSessionController
+import phaindcrd.presenceforge.service.UserLookupState
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class PresenceSessionControllerTest {
@@ -230,5 +233,74 @@ class PresenceSessionControllerTest {
         advanceUntilIdle()
         assertEquals(PresencePhase.DISABLED, controller.state.value.phase)
         assertFalse(controller.state.value.requestedEnabled)
+        assertNull(controller.state.value.publishedSource)
+    }
+
+    @Test
+    fun tracksPublishedSourceAndKeepsVerifiedUserSteadyAcrossRapidUpdates() = runTest {
+        val engine = ControlledFakeEngine().apply {
+            connectedUser = ConnectedDiscordUser(displayName = "Phai", username = "phaindcrd")
+        }
+        val observedUsersDuringPublishing = mutableListOf<ConnectedDiscordUser?>()
+        val controller = PresenceSessionController(
+            scope = this,
+            json = json,
+            engineProvider = { engine to true },
+            appIdProvider = { validAppId },
+            isDiscordInstalled = { true },
+            onStateChanged = { st ->
+                if (st.phase == PresencePhase.PUBLISHING) {
+                    observedUsersDuringPublishing += st.connectedUser
+                }
+            },
+            nowMsProvider = { 10_000L }
+        )
+
+        val presetSource = PublishedPresenceSource(PublishedSourceKind.PRESET, "Coding", presetId = 42L)
+        controller.requestPublish(ActivityModel(name = "Coding"), source = presetSource)
+        advanceUntilIdle()
+        assertEquals(PresencePhase.PUBLISHED, controller.state.value.phase)
+        assertEquals(presetSource, controller.state.value.publishedSource)
+        assertEquals("Phai (@phaindcrd)", controller.state.value.connectedUser?.formattedLabel)
+        assertEquals(UserLookupState.LOADED, controller.state.value.userLookupState)
+
+        // Rapid second publish keeps verified user attached during PUBLISHING (no flicker)
+        val ruleSource = PublishedPresenceSource(PublishedSourceKind.AUTOMATION_RULE, "Music", presetId = 7L, ruleId = 3L, ruleTitle = "Headphones")
+        controller.requestPublish(ActivityModel(name = "Music"), source = ruleSource)
+        advanceUntilIdle()
+        assertEquals(ruleSource, controller.state.value.publishedSource)
+        assertEquals("Phai (@phaindcrd)", observedUsersDuringPublishing.last()?.formattedLabel)
+
+        controller.requestPause()
+        advanceUntilIdle()
+        assertEquals(PresencePhase.PAUSED, controller.state.value.phase)
+        assertNull(controller.state.value.publishedSource)
+    }
+
+    @Test
+    fun refreshConnectedUserRecoversFromUnavailableWithoutClearingPresence() = runTest {
+        val engine = ControlledFakeEngine().apply { connectedUser = null }
+        val controller = PresenceSessionController(
+            scope = this,
+            json = json,
+            engineProvider = { engine to true },
+            appIdProvider = { validAppId },
+            isDiscordInstalled = { true }
+        )
+
+        controller.requestPublish(ActivityModel(name = "Gaming"))
+        advanceUntilIdle()
+        assertEquals(PresencePhase.PUBLISHED, controller.state.value.phase)
+        assertEquals(UserLookupState.UNAVAILABLE, controller.state.value.userLookupState)
+        assertNull(controller.state.value.connectedUser)
+
+        // Discord IPC becomes ready later; refresh recovers identity without re-publishing
+        engine.connectedUser = ConnectedDiscordUser(displayName = "Recovered", username = "rec")
+        controller.refreshConnectedUser()
+        advanceUntilIdle()
+        assertEquals(PresencePhase.PUBLISHED, controller.state.value.phase)
+        assertEquals(1, engine.publishCount)
+        assertEquals(UserLookupState.LOADED, controller.state.value.userLookupState)
+        assertEquals("Recovered (@rec)", controller.state.value.connectedUser?.formattedLabel)
     }
 }

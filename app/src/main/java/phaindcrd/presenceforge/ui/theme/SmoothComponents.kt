@@ -1,18 +1,35 @@
 package phaindcrd.presenceforge.ui.theme
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
@@ -26,6 +43,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -33,6 +51,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 object PresenceDesignTokens {
     val CornerSmall: Dp = 10.dp
@@ -41,6 +60,12 @@ object PresenceDesignTokens {
     val SpaceSm: Dp = 6.dp
     val SpaceMd: Dp = 10.dp
     val SpaceLg: Dp = 14.dp
+    val ButtonHeight: Dp = 46.dp
+    val ButtonHeightCompact: Dp = 40.dp
+    val IconSizeSm: Dp = 16.dp
+    val IconSizeMd: Dp = 18.dp
+    const val MotionExpandMs: Int = 185
+    const val MotionCollapseMs: Int = 145
 }
 
 /**
@@ -83,6 +108,234 @@ fun Modifier.clippedClickable(
             role = role,
             onClick = onClick
         )
+}
+
+@Composable
+fun MotionAwareAnimatedVisibility(
+    visible: Boolean,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit
+) {
+    val reduced = LocalReducedMotion.current
+    val enter = if (reduced) {
+        EnterTransition.None
+    } else {
+        fadeIn(tween(PresenceDesignTokens.MotionExpandMs, easing = FastOutSlowInEasing)) +
+            expandVertically(tween(PresenceDesignTokens.MotionExpandMs, easing = FastOutSlowInEasing))
+    }
+    val exit = if (reduced) {
+        ExitTransition.None
+    } else {
+        fadeOut(tween(PresenceDesignTokens.MotionCollapseMs, easing = FastOutSlowInEasing)) +
+            shrinkVertically(tween(PresenceDesignTokens.MotionCollapseMs, easing = FastOutSlowInEasing))
+    }
+    AnimatedVisibility(
+        visible = visible,
+        modifier = modifier,
+        enter = enter,
+        exit = exit
+    ) {
+        content()
+    }
+}
+
+@Composable
+fun PresencePrimaryButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    loading: Boolean = false,
+    isDestructive: Boolean = false,
+    compact: Boolean = false,
+    leadingIcon: ImageVector? = null
+) {
+    val semantic = LocalPresenceColors.current
+    val interaction = remember { MutableInteractionSource() }
+    val container = if (isDestructive) semantic.error else MaterialTheme.colorScheme.primary
+    val content = if (isDestructive) MaterialTheme.colorScheme.onError else MaterialTheme.colorScheme.onPrimary
+    val height = if (compact) PresenceDesignTokens.ButtonHeightCompact else PresenceDesignTokens.ButtonHeight
+    val shape = if (compact) MaterialTheme.shapes.small else MaterialTheme.shapes.medium
+    Button(
+        onClick = onClick,
+        enabled = enabled && !loading,
+        interactionSource = interaction,
+        shape = shape,
+        contentPadding = PaddingValues(horizontal = if (compact) 12.dp else 16.dp, vertical = 0.dp),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = container,
+            contentColor = content,
+            disabledContainerColor = semantic.elevatedSurface,
+            disabledContentColor = semantic.mutedText.copy(alpha = 0.7f)
+        ),
+        modifier = modifier
+            .heightIn(min = height)
+            .smoothPressScale(interaction)
+    ) {
+        if (loading) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(15.dp),
+                strokeWidth = 2.dp,
+                color = if (enabled) content else semantic.mutedText
+            )
+            Spacer(Modifier.width(8.dp))
+        } else if (leadingIcon != null) {
+            Icon(
+                imageVector = leadingIcon,
+                contentDescription = null,
+                modifier = Modifier.size(PresenceDesignTokens.IconSizeMd)
+            )
+            Spacer(Modifier.width(6.dp))
+        }
+        Text(
+            text = text,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+@Composable
+fun PresenceSecondaryButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    loading: Boolean = false,
+    compact: Boolean = true,
+    leadingIcon: ImageVector? = null
+) {
+    val semantic = LocalPresenceColors.current
+    val interaction = remember { MutableInteractionSource() }
+    val height = if (compact) PresenceDesignTokens.ButtonHeightCompact else PresenceDesignTokens.ButtonHeight
+    FilledTonalButton(
+        onClick = onClick,
+        enabled = enabled && !loading,
+        interactionSource = interaction,
+        shape = MaterialTheme.shapes.small,
+        contentPadding = PaddingValues(horizontal = if (compact) 12.dp else 16.dp, vertical = 0.dp),
+        colors = ButtonDefaults.filledTonalButtonColors(
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            disabledContainerColor = semantic.elevatedSurface,
+            disabledContentColor = semantic.mutedText.copy(alpha = 0.7f)
+        ),
+        modifier = modifier
+            .heightIn(min = height)
+            .smoothPressScale(interaction)
+    ) {
+        if (loading) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(14.dp),
+                strokeWidth = 2.dp,
+                color = MaterialTheme.colorScheme.onPrimaryContainer
+            )
+            Spacer(Modifier.width(6.dp))
+        } else if (leadingIcon != null) {
+            Icon(
+                imageVector = leadingIcon,
+                contentDescription = null,
+                modifier = Modifier.size(PresenceDesignTokens.IconSizeSm)
+            )
+            Spacer(Modifier.width(6.dp))
+        }
+        Text(
+            text = text,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+@Composable
+fun PresenceOutlinedButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    loading: Boolean = false,
+    isDestructive: Boolean = false,
+    compact: Boolean = true,
+    leadingIcon: ImageVector? = null
+) {
+    val semantic = LocalPresenceColors.current
+    val interaction = remember { MutableInteractionSource() }
+    val height = if (compact) PresenceDesignTokens.ButtonHeightCompact else PresenceDesignTokens.ButtonHeight
+    val fg = if (isDestructive) semantic.error else MaterialTheme.colorScheme.onSurface
+    val borderColor = when {
+        !enabled -> semantic.border.copy(alpha = 0.45f)
+        isDestructive -> semantic.error.copy(alpha = 0.55f)
+        else -> semantic.border
+    }
+    OutlinedButton(
+        onClick = onClick,
+        enabled = enabled && !loading,
+        interactionSource = interaction,
+        shape = MaterialTheme.shapes.small,
+        border = BorderStroke(1.dp, borderColor),
+        contentPadding = PaddingValues(horizontal = if (compact) 11.dp else 14.dp, vertical = 0.dp),
+        colors = ButtonDefaults.outlinedButtonColors(
+            contentColor = fg,
+            disabledContentColor = semantic.mutedText.copy(alpha = 0.65f)
+        ),
+        modifier = modifier
+            .heightIn(min = height)
+            .smoothPressScale(interaction)
+    ) {
+        if (loading) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(14.dp),
+                strokeWidth = 2.dp,
+                color = fg
+            )
+            Spacer(Modifier.width(6.dp))
+        } else if (leadingIcon != null) {
+            Icon(
+                imageVector = leadingIcon,
+                contentDescription = null,
+                modifier = Modifier.size(PresenceDesignTokens.IconSizeSm)
+            )
+            Spacer(Modifier.width(5.dp))
+        }
+        Text(
+            text = text,
+            fontWeight = FontWeight.Medium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+@Composable
+fun PresenceStatusBadge(
+    label: String,
+    color: Color,
+    modifier: Modifier = Modifier,
+    showDot: Boolean = false
+) {
+    val shape = MaterialTheme.shapes.extraSmall
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier
+            .background(color.copy(alpha = 0.14f), shape)
+            .border(0.75.dp, color.copy(alpha = 0.30f), shape)
+            .padding(horizontal = 7.dp, vertical = 2.dp)
+    ) {
+        if (showDot) {
+            Box(Modifier.size(6.dp).background(color, CircleShape))
+            Spacer(Modifier.width(4.dp))
+        }
+        Text(
+            text = label,
+            color = color,
+            fontSize = 10.sp,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
 }
 
 @Composable

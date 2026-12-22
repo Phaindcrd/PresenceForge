@@ -100,6 +100,8 @@ data class AutoEvaluationDecision(
     val shouldApply: Boolean = false,
     val winningRuleId: Long? = null,
     val winningRuleTitle: String? = null,
+    val winningPresetId: Long? = null,
+    val winningPresetTitle: String? = null,
     val reasonCode: String = "",
     val summary: String = "",
     val ruleDiagnostics: List<RuleDiagnostic> = emptyList(),
@@ -261,6 +263,7 @@ object AutoPresenceRuleEngine {
 
         if (winningRule != null && winningActivity != null) {
             val sig = computePayloadSignature(winningActivity)
+            val winningPreset = presetsById[winningRule.presetId]
             return AutoEvaluationDecision(
                 status = AutoEngineStatus.ACTIVE_RULE,
                 action = AutoActionKind.PUBLISH_ACTIVITY,
@@ -269,6 +272,8 @@ object AutoPresenceRuleEngine {
                 shouldApply = sig != lastAppliedSignature,
                 winningRuleId = winningRule.id,
                 winningRuleTitle = winningRule.title,
+                winningPresetId = winningPreset?.id ?: winningRule.presetId,
+                winningPresetTitle = winningPreset?.title,
                 reasonCode = "RULE_MATCHED_${winningRule.triggerType}",
                 summary = "Active rule: ${winningRule.title} (P${winningRule.priority})",
                 ruleDiagnostics = diagnostics,
@@ -319,6 +324,8 @@ object AutoPresenceRuleEngine {
                 targetActivity = resolved,
                 payloadSignature = sig,
                 shouldApply = sig != lastAppliedSignature,
+                winningPresetId = preset.id,
+                winningPresetTitle = preset.title,
                 reasonCode = "ROTATION_ACTIVE",
                 summary = "Rotating: ${preset.title}",
                 ruleDiagnostics = diagnostics,
@@ -384,6 +391,8 @@ object AutoPresenceRuleEngine {
                         targetActivity = resolved,
                         payloadSignature = sig,
                         shouldApply = sig != lastAppliedSignature,
+                        winningPresetId = fbPreset.id,
+                        winningPresetTitle = fbPreset.title,
                         reasonCode = "FALLBACK_DEFAULT_PRESET",
                         summary = "Fallback preset: ${fbPreset.title}",
                         ruleDiagnostics = diagnostics,

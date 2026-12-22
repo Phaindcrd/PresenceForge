@@ -9,7 +9,6 @@ import android.os.PowerManager
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
@@ -178,20 +177,14 @@ fun HealthCheckSection(
                     color = semantic.mutedText
                 )
             }
-            OutlinedButton(
+            PresenceOutlinedButton(
+                text = stringResource(if (diagCheckRunning) R.string.diag_running else R.string.diag_run_checks),
                 onClick = {
                     refreshRuntimeChecks()
                     onRunDiagnostics()
                 },
-                enabled = !diagCheckRunning,
-                shape = MaterialTheme.shapes.small
-            ) {
-                if (diagCheckRunning) {
-                    CircularProgressIndicator(modifier = Modifier.size(14.dp), strokeWidth = 2.dp)
-                    Spacer(Modifier.width(6.dp))
-                }
-                Text(stringResource(if (diagCheckRunning) R.string.diag_running else R.string.diag_run_checks), maxLines = 1)
-            }
+                loading = diagCheckRunning
+            )
         }
         Spacer(Modifier.height(8.dp))
 
@@ -282,7 +275,7 @@ fun HealthCheckSection(
             }
         }
 
-        AnimatedVisibility(visible = logsExpanded) {
+        MotionAwareAnimatedVisibility(visible = logsExpanded) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -343,25 +336,17 @@ private fun DiagnosticCheckRow(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(item.title, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-            Text(
-                text = badgeText,
-                style = MaterialTheme.typography.labelSmall,
-                fontWeight = FontWeight.Bold,
-                color = tone,
-                modifier = Modifier
-                    .background(tone.copy(alpha = 0.14f), MaterialTheme.shapes.extraSmall)
-                    .padding(horizontal = 8.dp, vertical = 2.dp)
-            )
+            PresenceStatusBadge(label = badgeText, color = tone)
         }
         Text(item.summary, style = MaterialTheme.typography.labelSmall, color = semantic.mutedText)
         item.verifiedCause?.let {
-            Text("Verified: $it", style = MaterialTheme.typography.labelSmall, color = tone)
+            Text(stringResource(R.string.diag_verified_prefix, it), style = MaterialTheme.typography.labelSmall, color = tone)
         }
         item.likelyCause?.let {
-            Text("Possible: $it", style = MaterialTheme.typography.labelSmall, color = semantic.mutedText)
+            Text(stringResource(R.string.diag_possible_prefix, it), style = MaterialTheme.typography.labelSmall, color = semantic.mutedText)
         }
         item.actionHint?.let {
-            Text("Next step: $it", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+            Text(stringResource(R.string.diag_next_step_prefix, it), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
         }
         if (item.actionKind != DiagActionKind.NONE) {
             val btnLabel = when (item.actionKind) {

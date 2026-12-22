@@ -67,18 +67,20 @@
     <rect x="438" y="0" width="150" height="32" rx="16" fill="#1C2233" stroke="#313C56"/>
     <text x="513" y="21" text-anchor="middle" fill="#D8E2F3">Diagnostics &amp; SAF</text>
 
-    <rect x="600" y="0" width="114" height="32" rx="16" fill="#1C2233" stroke="#313C56"/>
-    <text x="657" y="21" text-anchor="middle" fill="#D8E2F3">13 Locales</text>
+    <rect x="600" y="0" width="156" height="32" rx="16" fill="#1C2233" stroke="#313C56"/>
+    <text x="678" y="21" text-anchor="middle" fill="#D8E2F3">20 Themes · 13 Locales</text>
   </g>
 
   <!-- Tech subtitle -->
-  <text x="56" y="264" fill="#6F7A90" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13">Kotlin · Jetpack Compose · Room · DataStore · C++17 JNI · Discord Social SDK 1.11.24259</text>
+  <text x="56" y="264" fill="#6F7A90" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13">Kotlin 2.1 · Jetpack Compose · Room · DataStore · C++17 JNI · Discord Social SDK 1.11.24259</text>
 
   <!-- Right conceptual Rich Presence preview motif -->
-  <g transform="translate(838, 62)">
-    <rect x="0" y="0" width="306" height="196" rx="16" fill="#12151F" stroke="#2D3549" stroke-width="1.5"/>
+  <g transform="translate(838, 56)">
+    <rect x="0" y="0" width="306" height="208" rx="16" fill="#12151F" stroke="#2D3549" stroke-width="1.5"/>
     <circle cx="24" cy="24" r="5" fill="#4CC38A"/>
-    <text x="38" y="28" fill="#A5B0C4" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="11.5" font-weight="700" letter-spacing="0.8">RICH PRESENCE PREVIEW</text>
+    <text x="38" y="28" fill="#A5B0C4" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="11" font-weight="700" letter-spacing="0.7">CONCEPTUAL RP PREVIEW</text>
+    <rect x="224" y="14" width="64" height="20" rx="10" fill="#152C24" stroke="#285845"/>
+    <text x="256" y="27.5" text-anchor="middle" fill="#4CC38A" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="10" font-weight="700">PUBLISHED</text>
     <line x1="18" y1="44" x2="288" y2="44" stroke="#22293A" stroke-width="1"/>
 
     <!-- Artwork placeholder -->
@@ -95,7 +97,7 @@
     <text x="112" y="135" fill="#4CC38A" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5">00:42 elapsed</text>
 
     <!-- Action pill -->
-    <rect x="20" y="152" width="266" height="28" rx="8" fill="#1D2334" stroke="#313B55"/>
-    <text x="153" y="170" text-anchor="middle" fill="#D7E0F1" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="12" font-weight="600">Open Studio · Apply Preset</text>
+    <rect x="20" y="156" width="266" height="32" rx="9" fill="#1D2334" stroke="#313B55"/>
+    <text x="153" y="176" text-anchor="middle" fill="#D7E0F1" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="12" font-weight="600">Studio · Presets · Automation</text>
   </g>
 </svg>

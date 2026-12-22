@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import phaindcrd.presenceforge.MainActivity
 import phaindcrd.presenceforge.R
@@ -26,6 +27,8 @@ import phaindcrd.presenceforge.data.db.PresetDao
 import phaindcrd.presenceforge.data.prefs.AppPreferences
 import phaindcrd.presenceforge.di.FakeEngine
 import phaindcrd.presenceforge.di.RealEngine
+import phaindcrd.presenceforge.domain.PublishedPresenceSource
+import phaindcrd.presenceforge.domain.PublishedSourceKind
 import phaindcrd.presenceforge.engine.*
 import phaindcrd.presenceforge.widget.PresenceGlanceWidget
 import javax.inject.Inject
@@ -42,6 +45,7 @@ data class KeeperSnapshot(
     val statusMessage: String = "",
     val errorKind: EngineErrorKind = EngineErrorKind.NONE,
     val publishedActivity: ActivityModel? = null,
+    val publishedSource: PublishedPresenceSource? = null,
     val connectedUser: ConnectedDiscordUser? = null,
     val userLookupState: UserLookupState = UserLookupState.IDLE,
     val isSimulatedMode: Boolean = false
@@ -59,6 +63,7 @@ class PresenceKeeperService : Service() {
     @Volatile private var heartbeatJob: Job? = null
     @Volatile private var lastActivity: ActivityModel? = null
     @Volatile private var anchoredActivity: ActivityModel? = null
+    @Volatile private var lastSource: PublishedPresenceSource? = null
     @Volatile private var currentPresetIndex = 0
     private lateinit var controller: PresenceSessionController
 
@@ -96,11 +101,13 @@ class PresenceKeeperService : Service() {
                 scope.launch {
                     val prefs = runCatching { appPreferences.prefs.first() }.getOrNull()
                     val act = if (prefs?.showRichPresence == true) loadSavedLastActivity() else null
+                    val savedSource = if (prefs?.showRichPresence == true) loadSavedPublishedSource() else null
                     if (act != null) {
                         val anchored = anchorSessionTimestamps(act)
                         lastActivity = act
                         anchoredActivity = anchored
-                        controller.requestPublish(anchored, force = true)
+                        lastSource = savedSource
+                        controller.requestPublish(anchored, force = true, source = savedSource)
                         startHeartbeat()
                     } else {
                         stopForegroundAndSelf()
@@ -109,15 +116,25 @@ class PresenceKeeperService : Service() {
             }
             ACTION_PUBLISH -> {
                 val raw = intent.getStringExtra(EXTRA_ACTIVITY_JSON)
+                val rawSource = intent.getStringExtra(EXTRA_PUBLISHED_SOURCE_JSON)
                 val coalesceMs = intent.getLongExtra(EXTRA_COALESCE_MS, 0L)
                 val force = intent.getBooleanExtra(EXTRA_FORCE_PUBLISH, true)
                 val model = raw?.let { runCatching { json.decodeFromString<ActivityModel>(it) }.getOrNull() }
+                val source = rawSource?.let { runCatching { json.decodeFromString<PublishedPresenceSource>(it).sanitized() }.getOrNull() }
                 if (model != null) {
                     val anchored = anchorSessionTimestamps(model)
+                    val resolvedSource = source ?: PublishedPresenceSource(
+                        kind = PublishedSourceKind.MANUAL_DRAFT,
+                        profileName = model.name
+                    ).sanitized()
                     lastActivity = model
                     anchoredActivity = anchored
-                    scope.launch { appPreferences.setLastActivityJson(raw) }
-                    controller.requestPublish(anchored, force = force, coalesceDelayMs = coalesceMs)
+                    lastSource = resolvedSource
+                    scope.launch {
+                        appPreferences.setLastActivityJson(raw)
+                        runCatching { appPreferences.setLastPublishedSourceJson(json.encodeToString(resolvedSource)) }
+                    }
+                    controller.requestPublish(anchored, force = force, coalesceDelayMs = coalesceMs, source = resolvedSource)
                     startHeartbeat()
                 } else if (!_snapshot.value.running) {
                     stopForegroundAndSelf()
@@ -130,11 +147,13 @@ class PresenceKeeperService : Service() {
             ACTION_RESUME -> {
                 scope.launch {
                     val act = lastActivity ?: loadSavedLastActivity()
+                    val src = lastSource ?: loadSavedPublishedSource()
                     if (act != null) {
                         val anchored = anchorSessionTimestamps(act)
                         lastActivity = act
                         anchoredActivity = anchored
-                        controller.requestPublish(anchored, force = true)
+                        lastSource = src
+                        controller.requestPublish(anchored, force = true, source = src)
                         startHeartbeat()
                     } else {
                         controller.requestClear()
@@ -144,6 +163,7 @@ class PresenceKeeperService : Service() {
             ACTION_CLEAR -> {
                 lastActivity = null
                 anchoredActivity = null
+                lastSource = null
                 heartbeatJob?.cancel()
                 controller.requestClear()
             }
@@ -156,10 +176,17 @@ class PresenceKeeperService : Service() {
                         val decoded = runCatching { json.decodeFromString<ActivityModel>(next.activityJson) }.getOrNull()
                         if (decoded != null) {
                             val anchored = anchorSessionTimestamps(decoded)
+                            val src = PublishedPresenceSource(
+                                kind = PublishedSourceKind.PRESET,
+                                profileName = next.title,
+                                presetId = next.id
+                            ).sanitized()
                             lastActivity = decoded
                             anchoredActivity = anchored
+                            lastSource = src
                             appPreferences.setLastActivityJson(next.activityJson)
-                            controller.requestPublish(anchored, force = true)
+                            runCatching { appPreferences.setLastPublishedSourceJson(json.encodeToString(src)) }
+                            controller.requestPublish(anchored, force = true, source = src)
                             startHeartbeat()
                             return@launch
                         }
@@ -170,6 +197,13 @@ class PresenceKeeperService : Service() {
             ACTION_FOREGROUND_SYNC -> {
                 if (lastActivity != null) {
                     controller.syncIfNeeded()
+                } else if (!_snapshot.value.running) {
+                    stopForegroundAndSelf()
+                }
+            }
+            ACTION_REFRESH_ACCOUNT -> {
+                if (_snapshot.value.status == KeeperPublishStatus.LIVE) {
+                    controller.refreshConnectedUser()
                 } else if (!_snapshot.value.running) {
                     stopForegroundAndSelf()
                 }
@@ -200,7 +234,7 @@ class PresenceKeeperService : Service() {
                 DiagnosticsLogger.clearError()
                 DiagnosticsLogger.markPublished()
                 val modeLabel = if (session.isSimulatedMode) "simulated" else "sdk"
-                DiagnosticsLogger.info("FGS", "Presence published ($modeLabel, type=${session.activeActivity?.type?.name})", code = "PUBLISHED")
+                DiagnosticsLogger.info("FGS", "Presence published ($modeLabel, type=${session.activeActivity?.type?.name}, source=${session.publishedSource?.kind?.name})", code = "PUBLISHED")
             }
             PresencePhase.ERROR -> {
                 DiagnosticsLogger.error("FGS", "${session.errorKind}: ${session.statusMessage}", code = session.errorKind.name)
@@ -223,12 +257,15 @@ class PresenceKeeperService : Service() {
                 KeeperPublishStatus.PUBLISHING -> getString(R.string.status_publishing)
                 KeeperPublishStatus.CLEARING -> getString(R.string.status_clearing)
                 KeeperPublishStatus.ERROR -> getString(R.string.notif_status_error)
-                KeeperPublishStatus.LIVE -> session.activeActivity?.name?.ifBlank { session.activeActivity.type.label } ?: getString(R.string.preview_badge_live)
+                KeeperPublishStatus.LIVE -> session.publishedSource?.profileName?.ifBlank { null }
+                    ?: session.activeActivity?.name?.ifBlank { session.activeActivity.type.label }
+                    ?: getString(R.string.preview_badge_live)
             },
             activeDetails = if (status == KeeperPublishStatus.LIVE) session.activeActivity?.details.orEmpty() else session.statusMessage,
             statusMessage = session.statusMessage,
             errorKind = session.errorKind,
             publishedActivity = session.activeActivity,
+            publishedSource = session.publishedSource,
             connectedUser = session.connectedUser,
             userLookupState = session.userLookupState,
             isSimulatedMode = session.isSimulatedMode
@@ -259,6 +296,11 @@ class PresenceKeeperService : Service() {
         return if (raw.isBlank()) null else runCatching { json.decodeFromString<ActivityModel>(raw) }.getOrNull()
     }
 
+    private suspend fun loadSavedPublishedSource(): PublishedPresenceSource? {
+        val raw = runCatching { appPreferences.prefs.first().lastPublishedSourceJson }.getOrDefault("")
+        return if (raw.isBlank()) null else runCatching { json.decodeFromString<PublishedPresenceSource>(raw).sanitized() }.getOrNull()
+    }
+
     private fun startHeartbeat() {
         heartbeatJob?.cancel()
         heartbeatJob = scope.launch {
@@ -273,7 +315,7 @@ class PresenceKeeperService : Service() {
                 val snap = _snapshot.value
                 val currentAct = anchoredActivity ?: lastActivity
                 if (!snap.paused && snap.requestedEnabled && snap.status == KeeperPublishStatus.LIVE && currentAct != null) {
-                    controller.requestPublish(currentAct, force = true)
+                    controller.requestPublish(currentAct, force = true, source = lastSource)
                 }
             }
         }
@@ -338,7 +380,9 @@ class PresenceKeeperService : Service() {
         const val ACTION_CLEAR = "phaindcrd.presenceforge.action.CLEAR"
         const val ACTION_NEXT_PRESET = "phaindcrd.presenceforge.action.NEXT_PRESET"
         const val ACTION_FOREGROUND_SYNC = "phaindcrd.presenceforge.action.FOREGROUND_SYNC"
+        const val ACTION_REFRESH_ACCOUNT = "phaindcrd.presenceforge.action.REFRESH_ACCOUNT"
         const val EXTRA_ACTIVITY_JSON = "extra_activity_json"
+        const val EXTRA_PUBLISHED_SOURCE_JSON = "extra_published_source_json"
         const val EXTRA_COALESCE_MS = "extra_coalesce_ms"
         const val EXTRA_FORCE_PUBLISH = "extra_force_publish"
 
@@ -360,13 +404,19 @@ class PresenceKeeperService : Service() {
             context: Context,
             activityJson: String,
             coalesceMs: Long = 0L,
-            force: Boolean = true
+            force: Boolean = true,
+            publishedSourceJson: String? = null
         ): Boolean {
             val i = Intent(context, PresenceKeeperService::class.java)
                 .setAction(ACTION_PUBLISH)
                 .putExtra(EXTRA_ACTIVITY_JSON, activityJson)
                 .putExtra(EXTRA_COALESCE_MS, coalesceMs)
                 .putExtra(EXTRA_FORCE_PUBLISH, force)
+                .apply {
+                    if (!publishedSourceJson.isNullOrBlank()) {
+                        putExtra(EXTRA_PUBLISHED_SOURCE_JSON, publishedSourceJson)
+                    }
+                }
             return runCatching {
                 ContextCompat.startForegroundService(context, i)
                 true

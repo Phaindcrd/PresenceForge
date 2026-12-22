@@ -57,6 +57,9 @@ import phaindcrd.presenceforge.ui.components.ImageSourceClassifier
 import phaindcrd.presenceforge.ui.components.ImageSourceKind
 import phaindcrd.presenceforge.ui.components.ManagedAsyncImage
 import phaindcrd.presenceforge.ui.preview.LivePreviewCard
+import phaindcrd.presenceforge.domain.ActivePresenceStateResolver
+import phaindcrd.presenceforge.domain.PresetStatusBadge
+import phaindcrd.presenceforge.service.PresenceKeeperService
 import phaindcrd.presenceforge.ui.preview.previewFontFamilyOverride
 import phaindcrd.presenceforge.ui.preview.previewFontStyle
 import phaindcrd.presenceforge.ui.preview.previewFontWeight
@@ -82,6 +85,7 @@ fun LibraryScreen(
     val presets by viewModel.presets.collectAsStateWithLifecycle()
     val images by viewModel.imageAssets.collectAsStateWithLifecycle()
     val qrPreview by viewModel.qrPreview.collectAsStateWithLifecycle()
+    val keeper by PresenceKeeperService.snapshot.collectAsStateWithLifecycle()
     val clipboard = LocalClipboardManager.current
 
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
@@ -154,29 +158,62 @@ fun LibraryScreen(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 verticalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
-                                Button(onClick = { showCreatePreset = true }, shape = MaterialTheme.shapes.small) {
-                                    Text(stringResource(R.string.lib_new_preset), maxLines = 1)
-                                }
+                                PresencePrimaryButton(
+                                    text = stringResource(R.string.lib_new_preset),
+                                    onClick = { showCreatePreset = true },
+                                    compact = true,
+                                    leadingIcon = Icons.Rounded.Add
+                                )
                                 FilterChip(selected = ui.favoritesOnly, onClick = viewModel::onToggleFavoritesOnly, label = { Text(stringResource(R.string.lib_favorites), maxLines = 1) })
-                                OutlinedButton(onClick = { clipboard.setText(AnnotatedString(viewModel.exportAllJson())) }, shape = MaterialTheme.shapes.small) { Text(stringResource(R.string.lib_export_json), maxLines = 1) }
-                                OutlinedButton(onClick = { showImport = true }, shape = MaterialTheme.shapes.small) { Text(stringResource(R.string.lib_import_json), maxLines = 1) }
+                                PresenceOutlinedButton(
+                                    text = stringResource(R.string.lib_export_json),
+                                    onClick = { clipboard.setText(AnnotatedString(viewModel.exportAllJson())) }
+                                )
+                                PresenceOutlinedButton(
+                                    text = stringResource(R.string.lib_import_json),
+                                    onClick = { showImport = true }
+                                )
                             }
                         }
                         item(key = "preset_folders") {
+                            val allLabel = stringResource(R.string.lib_filter_all)
                             LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                items(folders, key = { "folder_$it" }) { f -> FilterChip(selected = ui.selectedFolder == f, onClick = { viewModel.onFolderSelected(f) }, label = { Text(f) }) }
+                                items(folders, key = { "folder_$it" }) { f ->
+                                    FilterChip(
+                                        selected = ui.selectedFolder == f,
+                                        onClick = { viewModel.onFolderSelected(f) },
+                                        label = { Text(if (f == "All") allLabel else f) }
+                                    )
+                                }
                             }
                         }
                         if (filtered.isEmpty()) {
                             item(key = "preset_empty") { Text(stringResource(R.string.lib_empty_presets), color = semantic.mutedText, style = MaterialTheme.typography.bodySmall) }
                         }
                         items(filtered, key = { it.id }) { p ->
-                            val isActive = activePresetId != null && activePresetId == p.id
+                            val badge = ActivePresenceStateResolver.resolvePresetBadge(
+                                presetId = p.id,
+                                selectedPresetId = activePresetId,
+                                keeper = keeper
+                            )
+                            val isPublished = badge == PresetStatusBadge.PUBLISHED
+                            val isSelected = badge == PresetStatusBadge.SELECTED
                             val decoded = remember(p.activityJson) { viewModel.decodeActivity(p) }
                             Surface(
-                                color = if (isActive) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.22f) else semantic.cardSurface,
+                                color = when {
+                                    isPublished -> semantic.success.copy(alpha = 0.08f)
+                                    isSelected -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.22f)
+                                    else -> semantic.cardSurface
+                                },
                                 shape = MaterialTheme.shapes.medium,
-                                border = BorderStroke(if (isActive) 1.5.dp else 1.dp, if (isActive) MaterialTheme.colorScheme.primary else semantic.border),
+                                border = BorderStroke(
+                                    width = if (isPublished || isSelected) 1.5.dp else 1.dp,
+                                    color = when {
+                                        isPublished -> semantic.success
+                                        isSelected -> MaterialTheme.colorScheme.primary
+                                        else -> semantic.border
+                                    }
+                                ),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -184,13 +221,17 @@ fun LibraryScreen(
                                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                                 Text(p.title, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-                                                if (isActive) {
-                                                    Text(
-                                                        text = stringResource(R.string.lib_preset_active_badge),
-                                                        style = MaterialTheme.typography.labelSmall,
+                                                when (badge) {
+                                                    PresetStatusBadge.PUBLISHED -> PresenceStatusBadge(
+                                                        label = stringResource(R.string.lib_preset_published_badge),
                                                         color = semantic.success,
-                                                        fontWeight = FontWeight.Bold
+                                                        showDot = true
                                                     )
+                                                    PresetStatusBadge.SELECTED -> PresenceStatusBadge(
+                                                        label = stringResource(R.string.lib_preset_selected_badge),
+                                                        color = MaterialTheme.colorScheme.primary
+                                                    )
+                                                    PresetStatusBadge.NONE -> Unit
                                                 }
                                             }
                                             val subtitle = buildString {
@@ -211,15 +252,19 @@ fun LibraryScreen(
                                         }
                                     }
                                     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                        Button(onClick = { onApplyPreset(p) }, shape = MaterialTheme.shapes.small, contentPadding = PaddingValues(horizontal = 12.dp)) {
-                                            Text(stringResource(R.string.lib_apply), maxLines = 1)
-                                        }
-                                        FilledTonalButton(onClick = { onLoadPreset(p) }, shape = MaterialTheme.shapes.small, contentPadding = PaddingValues(horizontal = 12.dp)) {
-                                            Text(stringResource(R.string.lib_load), maxLines = 1)
-                                        }
-                                        OutlinedButton(onClick = { previewingPreset = p }, shape = MaterialTheme.shapes.small, contentPadding = PaddingValues(horizontal = 10.dp)) {
-                                            Text(stringResource(R.string.lib_preview_btn), maxLines = 1)
-                                        }
+                                        PresencePrimaryButton(
+                                            text = stringResource(R.string.lib_apply),
+                                            onClick = { onApplyPreset(p) },
+                                            compact = true
+                                        )
+                                        PresenceSecondaryButton(
+                                            text = stringResource(R.string.lib_load),
+                                            onClick = { onLoadPreset(p) }
+                                        )
+                                        PresenceOutlinedButton(
+                                            text = stringResource(R.string.lib_preview_btn),
+                                            onClick = { previewingPreset = p }
+                                        )
                                         IconButton(onClick = { editingPreset = p }) {
                                             Icon(Icons.Rounded.Edit, contentDescription = stringResource(R.string.lib_edit_preset))
                                         }
@@ -269,9 +314,14 @@ fun LibraryScreen(
                             }
                         }
                         item(key = "tpl_cats") {
+                            val allLabel = stringResource(R.string.lib_filter_all)
                             LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 items(cats, key = { it }) { c ->
-                                    FilterChip(selected = templateCategory == c, onClick = { templateCategory = c }, label = { Text(c) })
+                                    FilterChip(
+                                        selected = templateCategory == c,
+                                        onClick = { templateCategory = c },
+                                        label = { Text(if (c == "All") allLabel else c) }
+                                    )
                                 }
                             }
                         }
@@ -403,7 +453,7 @@ fun LibraryScreen(
                             isPresetPreview = true
                         )
                     } else {
-                        Text("Preset activity JSON could not be parsed.", color = semantic.error, style = MaterialTheme.typography.bodySmall)
+                        Text(stringResource(R.string.lib_preset_parse_error), color = semantic.error, style = MaterialTheme.typography.bodySmall)
                     }
                 }
             },

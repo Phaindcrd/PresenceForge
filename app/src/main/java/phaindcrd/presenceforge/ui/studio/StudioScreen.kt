@@ -1,12 +1,10 @@
 package phaindcrd.presenceforge.ui.studio
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -28,12 +26,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import phaindcrd.presenceforge.R
+import phaindcrd.presenceforge.domain.AccountIdentityStatus
+import phaindcrd.presenceforge.domain.ActivePresenceStateResolver
 import phaindcrd.presenceforge.domain.DiscordLimits
+import phaindcrd.presenceforge.domain.PublishedSourceKind
 import phaindcrd.presenceforge.domain.TimerRangeError
 import phaindcrd.presenceforge.domain.TimerScheduleHelper
 import phaindcrd.presenceforge.engine.*
 import phaindcrd.presenceforge.service.KeeperPublishStatus
-import phaindcrd.presenceforge.service.UserLookupState
 import phaindcrd.presenceforge.ui.preview.LivePreviewCard
 import phaindcrd.presenceforge.ui.theme.*
 
@@ -70,6 +70,9 @@ fun StudioScreen(
         else TimerScheduleHelper.validateRange(null, null)
     }
 
+    val accountIdentity = remember(keeper) { ActivePresenceStateResolver.resolveAccountIdentity(keeper) }
+    val publishedSource = remember(keeper) { ActivePresenceStateResolver.resolvePublishedSource(keeper) }
+
     val livePulse = remember { Animatable(1f) }
     var prevStatus by remember { mutableStateOf(keeper.status) }
     LaunchedEffect(keeper.status) {
@@ -81,13 +84,13 @@ fun StudioScreen(
     }
 
     Column(modifier = Modifier.fillMaxSize().imePadding().padding(horizontal = 14.dp)) {
-        // 1. Compact Connection + Discord Username + Always-Responsive Toggle
+        // 1. Compact Connection + Honest Discord Account + Published vs Selected Profile Status
         ThemedCard(
             modifier = Modifier.padding(top = 6.dp, bottom = 6.dp).graphicsLayer { scaleX = livePulse.value; scaleY = livePulse.value }
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(stringResource(R.string.toggle_show_presence), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                         val (statusText, dotColor) = when (keeper.status) {
                             KeeperPublishStatus.LIVE -> (
@@ -113,24 +116,107 @@ fun StudioScreen(
                     Switch(checked = state.isRichPresenceOn, onCheckedChange = viewModel::onToggleRichPresence)
                 }
 
-                if (keeper.status == KeeperPublishStatus.LIVE && !keeper.isSimulatedMode) {
-                    val fallbackUsername = stringResource(R.string.fallback_username)
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        if (keeper.userLookupState == UserLookupState.LOADING) {
-                            CircularProgressIndicator(modifier = Modifier.size(11.dp), strokeWidth = 1.5.dp, color = MaterialTheme.colorScheme.primary)
-                            Text(stringResource(R.string.connected_account_loading), style = MaterialTheme.typography.labelSmall, color = semantic.mutedText)
-                        } else {
-                            val user = keeper.connectedUser
-                            val accountLabel = user?.formattedLabel?.ifBlank { fallbackUsername } ?: fallbackUsername
+                // Explicit Discord account identity (verified via SDK IPC only — never fabricated)
+                when (accountIdentity.status) {
+                    AccountIdentityStatus.VERIFIED -> {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Icon(Icons.Rounded.VerifiedUser, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(14.dp))
                             Text(
-                                text = stringResource(R.string.connected_account_label, accountLabel),
+                                text = stringResource(R.string.connected_account_label, accountIdentity.displayLabel),
                                 style = MaterialTheme.typography.labelSmall,
-                                color = if (user != null) MaterialTheme.colorScheme.primary else semantic.mutedText,
+                                color = MaterialTheme.colorScheme.primary,
+                                fontWeight = FontWeight.Medium,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                    }
+                    AccountIdentityStatus.LOADING -> {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            CircularProgressIndicator(modifier = Modifier.size(11.dp), strokeWidth = 1.5.dp, color = MaterialTheme.colorScheme.primary)
+                            Text(
+                                text = stringResource(R.string.connected_account_loading),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = semantic.mutedText,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
                         }
                     }
+                    AccountIdentityStatus.UNAVAILABLE -> {
+                        if (keeper.status == KeeperPublishStatus.LIVE) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Icon(Icons.Rounded.PersonOff, contentDescription = null, tint = semantic.mutedText, modifier = Modifier.size(14.dp))
+                                Text(
+                                    text = stringResource(R.string.connected_account_unavailable),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = semantic.mutedText,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                IconButton(
+                                    onClick = viewModel::refreshConnectedAccount,
+                                    modifier = Modifier.size(32.dp)
+                                ) {
+                                    Icon(
+                                        Icons.Rounded.Refresh,
+                                        contentDescription = stringResource(R.string.connected_account_refresh_cd),
+                                        tint = semantic.mutedText,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                }
+                            }
+                        }
+                    }
+                    AccountIdentityStatus.SIMULATED -> {
+                        Text(
+                            text = stringResource(R.string.connected_account_simulated),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = semantic.warning,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                    AccountIdentityStatus.DISCONNECTED -> Unit
+                }
+
+                // Explicit Currently Published RP Profile vs Selected Editor Preset
+                val draftFallback = stringResource(R.string.rp_published_draft_fallback)
+                if (publishedSource != null) {
+                    val profileName = publishedSource.profileName.ifBlank { draftFallback }
+                    val publishedText = when (publishedSource.kind) {
+                        PublishedSourceKind.AUTOMATION_RULE -> {
+                            val ruleName = publishedSource.ruleTitle.ifBlank { profileName }
+                            stringResource(R.string.rp_published_by_rule_label, profileName, ruleName)
+                        }
+                        PublishedSourceKind.AUTOMATION_NOW_PLAYING ->
+                            stringResource(R.string.rp_published_now_playing_label, profileName)
+                        PublishedSourceKind.AUTOMATION_ROTATION ->
+                            stringResource(R.string.rp_published_rotation_label, profileName)
+                        PublishedSourceKind.AUTOMATION_FALLBACK ->
+                            stringResource(R.string.rp_published_fallback_label, profileName)
+                        else -> stringResource(R.string.rp_published_profile_label, profileName)
+                    }
+                    Text(
+                        text = publishedText,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = semantic.success,
+                        fontWeight = FontWeight.Medium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+                val editingTitle = state.activePresetTitle?.takeIf { it.isNotBlank() }
+                if (editingTitle != null && (publishedSource == null || publishedSource.presetId != state.activePresetId || state.hasUnpublishedEdits)) {
+                    Text(
+                        text = stringResource(R.string.rp_editing_profile_label, editingTitle),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = semantic.mutedText,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
             }
         }
@@ -159,12 +245,15 @@ fun StudioScreen(
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                FilledTonalButton(onClick = { showSaveDialog = true }, shape = MaterialTheme.shapes.small, contentPadding = PaddingValues(horizontal = 10.dp)) {
-                    Text(stringResource(R.string.action_save_preset), maxLines = 1)
-                }
-                OutlinedButton(onClick = { showResetDialog = true }, shape = MaterialTheme.shapes.small, contentPadding = PaddingValues(horizontal = 10.dp)) {
-                    Text(stringResource(R.string.action_reset), maxLines = 1)
-                }
+                PresenceSecondaryButton(
+                    text = stringResource(R.string.action_save_preset),
+                    onClick = { showSaveDialog = true },
+                    leadingIcon = Icons.Rounded.BookmarkAdd
+                )
+                PresenceOutlinedButton(
+                    text = stringResource(R.string.action_reset),
+                    onClick = { showResetDialog = true }
+                )
             }
         }
 
@@ -199,7 +288,7 @@ fun StudioScreen(
                         }
                         Switch(checked = showExperimentalTypes, onCheckedChange = { showExperimentalTypes = it })
                     }
-                    AnimatedVisibility(visible = showExperimentalInfo) {
+                    MotionAwareAnimatedVisibility(visible = showExperimentalInfo) {
                         Surface(
                             color = semantic.warning.copy(alpha = 0.12f),
                             shape = MaterialTheme.shapes.small,
@@ -213,7 +302,7 @@ fun StudioScreen(
                             )
                         }
                     }
-                    AnimatedVisibility(visible = showExperimentalTypes) {
+                    MotionAwareAnimatedVisibility(visible = showExperimentalTypes) {
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             ActivityType.entries.filter { it.experimental }.forEach { t ->
                                 FilterChip(selected = a.type == t, onClick = { viewModel.updateActivity { it.copy(type = t) } }, label = { Text("${t.label} (exp)") })
@@ -367,7 +456,6 @@ fun StudioScreen(
         }
 
         // 5. Sticky Primary CTA
-        val ctaInteraction = remember { MutableInteractionSource() }
         val btnText = when {
             state.isBusy -> stringResource(R.string.action_applying)
             keeper.status == KeeperPublishStatus.ERROR -> stringResource(R.string.action_retry)
@@ -375,14 +463,19 @@ fun StudioScreen(
             keeper.status == KeeperPublishStatus.LIVE -> stringResource(R.string.action_resend_live)
             else -> stringResource(R.string.action_apply)
         }
-        Button(
+        PresencePrimaryButton(
+            text = btnText,
             onClick = viewModel::applyPresence,
-            enabled = !state.isBusy && state.validation.isValid && timerValidation.isValid,
-            interactionSource = ctaInteraction,
-            shape = MaterialTheme.shapes.medium,
-            colors = ButtonDefaults.buttonColors(containerColor = if (keeper.status == KeeperPublishStatus.ERROR) semantic.error else MaterialTheme.colorScheme.primary),
-            modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp).height(46.dp).smoothPressScale(ctaInteraction)
-        ) { Text(btnText, fontWeight = FontWeight.Bold) }
+            enabled = state.validation.isValid && timerValidation.isValid,
+            loading = state.isBusy,
+            isDestructive = keeper.status == KeeperPublishStatus.ERROR,
+            leadingIcon = when {
+                keeper.status == KeeperPublishStatus.ERROR -> Icons.Rounded.Refresh
+                keeper.status == KeeperPublishStatus.LIVE -> Icons.Rounded.Sync
+                else -> Icons.Rounded.PlayArrow
+            },
+            modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp)
+        )
     }
 
     val isPickingStart = pickingForStart
@@ -431,13 +524,18 @@ fun StudioScreen(
             title = { Text(stringResource(R.string.missing_appid_title)) },
             text = { Text(stringResource(R.string.missing_appid_body)) },
             confirmButton = {
-                Button(onClick = { viewModel.dismissMissingAppIdDialog(); onNavigateToSettings() }) { Text(stringResource(R.string.action_go_to_settings)) }
+                PresencePrimaryButton(
+                    text = stringResource(R.string.action_go_to_settings),
+                    onClick = { viewModel.dismissMissingAppIdDialog(); onNavigateToSettings() },
+                    compact = true
+                )
             },
             dismissButton = { TextButton(onClick = viewModel::dismissMissingAppIdDialog) { Text(stringResource(R.string.action_cancel)) } }
         )
     }
     if (showSaveDialog) {
-        var title by rememberSaveable { mutableStateOf(a.name.ifBlank { "My Preset" }) }
+        val defaultName = stringResource(R.string.studio_default_preset_name)
+        var title by rememberSaveable { mutableStateOf(a.name.ifBlank { defaultName }) }
         var folder by rememberSaveable { mutableStateOf("General") }
         AlertDialog(
             onDismissRequest = { showSaveDialog = false },
@@ -457,7 +555,7 @@ fun StudioScreen(
             onDismissRequest = { showResetDialog = false },
             title = { Text(stringResource(R.string.reset_dialog_title)) },
             text = { Text(stringResource(R.string.reset_dialog_body)) },
-            confirmButton = { TextButton(onClick = { viewModel.resetActivity(); showResetDialog = false }) { Text(stringResource(R.string.action_reset)) } },
+            confirmButton = { TextButton(onClick = { viewModel.resetActivity(); showResetDialog = false }) { Text(stringResource(R.string.action_reset), color = semantic.error) } },
             dismissButton = { TextButton(onClick = { showResetDialog = false }) { Text(stringResource(R.string.action_cancel)) } }
         )
     }
@@ -466,12 +564,12 @@ fun StudioScreen(
 @Composable
 private fun CollapsibleSection(title: String, initiallyExpanded: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
     val reduced = LocalReducedMotion.current
-    var expanded by remember { mutableStateOf(initiallyExpanded) }
+    var expanded by rememberSaveable(title) { mutableStateOf(initiallyExpanded) }
     ThemedCard(modifier = if (reduced) Modifier else Modifier.animateContentSize(spring(stiffness = Spring.StiffnessMediumLow))) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = 44.dp)
+                .heightIn(min = 48.dp)
                 .clippedClickable(shape = MaterialTheme.shapes.small, role = Role.Button) { expanded = !expanded }
                 .padding(horizontal = 4.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -480,7 +578,7 @@ private fun CollapsibleSection(title: String, initiallyExpanded: Boolean = false
             Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
             Icon(if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, contentDescription = title)
         }
-        AnimatedVisibility(visible = expanded) {
+        MotionAwareAnimatedVisibility(visible = expanded) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 6.dp), content = content)
         }
     }

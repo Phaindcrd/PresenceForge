@@ -1,6 +1,5 @@
 package phaindcrd.presenceforge.ui.preview
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -137,7 +136,7 @@ fun LivePreviewCard(
             )
         }
 
-        AnimatedVisibility(visible = expanded) {
+        MotionAwareAnimatedVisibility(visible = expanded) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp, bottom = 2.dp)) {
                 Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
                     Text(
@@ -165,6 +164,7 @@ fun LivePreviewCard(
                     onSelect = { styleIdx = it }
                 )
 
+                val onlinePrefix = stringResource(R.string.preview_online_prefix)
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -196,7 +196,7 @@ fun LivePreviewCard(
                             data = baseData,
                             userLabel = previewUserName,
                             textStyle = textStyle,
-                            prefix = "Online · ",
+                            prefix = onlinePrefix,
                             bg = discordInnerBg,
                             tp = discordTextPrimary,
                             ts = discordTextSecondary
@@ -204,28 +204,16 @@ fun LivePreviewCard(
                     }
                 }
 
-                // Transparent preview notices (tooltips, local-only artwork, experimental types)
-                val notes = remember(baseData) {
-                    buildList {
-                        if (baseData.largeTooltip.isNotEmpty() || baseData.smallTooltip.isNotEmpty()) {
-                            val parts = listOfNotNull(
-                                baseData.largeTooltip.takeIf { it.isNotEmpty() }?.let { "Large: $it" },
-                                baseData.smallTooltip.takeIf { it.isNotEmpty() }?.let { "Small: $it" }
-                            )
-                            add("Tooltips · ${parts.joinToString(" · ")}")
-                        }
-                        if (baseData.hasInviteCover) {
-                            add("Invite cover configured (shown on Discord invites, not profile popout)")
-                        }
-                        if (baseData.hasLocalOnlyArtwork) {
-                            add("Local image shown in app preview only; upload to https:// or Discord Portal for Discord.")
-                        }
-                        if (baseData.hasCleartextImageUrl) {
-                            add("http:// artwork URLs are blocked in app preview; prefer https://.")
-                        }
-                        baseData.experimentalNote?.let { add(it) }
-                    }
-                }
+                // Transparent preview notices (localized tooltips, local-only artwork, experimental types)
+                val largeNote = baseData.largeTooltip.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.preview_note_large, it) }
+                val smallNote = baseData.smallTooltip.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.preview_note_small, it) }
+                val tooltipLine = listOfNotNull(largeNote, smallNote)
+                    .takeIf { it.isNotEmpty() }
+                    ?.let { stringResource(R.string.preview_note_tooltips, it.joinToString(" · ")) }
+                val inviteCoverNote = if (baseData.hasInviteCover) stringResource(R.string.preview_note_invite_cover) else null
+                val localArtNote = if (baseData.hasLocalOnlyArtwork) stringResource(R.string.preview_note_local_artwork) else null
+                val cleartextNote = if (baseData.hasCleartextImageUrl) stringResource(R.string.preview_note_cleartext_url) else null
+                val notes = listOfNotNull(tooltipLine, inviteCoverNote, localArtNote, cleartextNote, baseData.experimentalNote)
                 if (notes.isNotEmpty()) {
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         notes.forEach { note ->
@@ -261,18 +249,11 @@ private fun StatusPill(isLive: Boolean, hasUnpublishedEdits: Boolean, isPresetPr
         isLive -> semantic.success
         else -> semantic.mutedText
     }
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .background(color.copy(alpha = 0.16f), MaterialTheme.shapes.extraSmall)
-            .padding(horizontal = 6.dp, vertical = 2.dp)
-    ) {
-        if (!isPresetPreview && isLive && !hasUnpublishedEdits) {
-            Box(Modifier.size(6.dp).background(color, CircleShape))
-            Spacer(Modifier.width(4.dp))
-        }
-        Text(label, color = color, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-    }
+    PresenceStatusBadge(
+        label = label,
+        color = color,
+        showDot = !isPresetPreview && isLive && !hasUnpublishedEdits
+    )
 }
 
 @Composable
@@ -413,10 +394,11 @@ private fun CompactRowPreview(
         horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Box(Modifier.size(36.dp)) {
+            val onlineColor = LocalPresenceColors.current.success
             Box(Modifier.fillMaxSize().clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
                 Icon(Icons.Rounded.Person, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
             }
-            Box(Modifier.size(11.dp).align(Alignment.BottomEnd).clip(CircleShape).background(Color(0xFF23A55A)).border(2.dp, bg, CircleShape))
+            Box(Modifier.size(11.dp).align(Alignment.BottomEnd).clip(CircleShape).background(onlineColor).border(2.dp, bg, CircleShape))
         }
         Column(Modifier.weight(1f)) {
             Text(userLabel, color = tp, fontWeight = FontWeight.SemiBold, fontSize = 13.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)

@@ -33,13 +33,34 @@ import phaindcrd.presenceforge.R
 import phaindcrd.presenceforge.data.db.AutomationRuleEntity
 import phaindcrd.presenceforge.data.db.PresetEntity
 import phaindcrd.presenceforge.data.db.TriggerType
+import phaindcrd.presenceforge.domain.ActivePresenceStateResolver
 import phaindcrd.presenceforge.domain.AutoEngineStatus
 import phaindcrd.presenceforge.domain.AutoPresenceRuleEngine
 import phaindcrd.presenceforge.domain.FallbackPolicy
+import phaindcrd.presenceforge.domain.RuleStatusBadge
 import phaindcrd.presenceforge.service.AutomationCoordinator
+import phaindcrd.presenceforge.service.PresenceKeeperService
 import phaindcrd.presenceforge.ui.theme.LocalPresenceColors
+import phaindcrd.presenceforge.ui.theme.PresenceOutlinedButton
+import phaindcrd.presenceforge.ui.theme.PresencePrimaryButton
+import phaindcrd.presenceforge.ui.theme.PresenceSecondaryButton
+import phaindcrd.presenceforge.ui.theme.PresenceStatusBadge
 import phaindcrd.presenceforge.ui.theme.ThemedCard
 import kotlin.math.roundToLong
+
+private fun autoEngineStatusRes(status: AutoEngineStatus): Int = when (status) {
+    AutoEngineStatus.DISABLED -> R.string.auto_engine_status_disabled
+    AutoEngineStatus.PAUSED_MANUAL_OVERRIDE -> R.string.auto_engine_status_paused_override
+    AutoEngineStatus.ACTIVE_RULE -> R.string.auto_engine_status_active_rule
+    AutoEngineStatus.ACTIVE_NOW_PLAYING -> R.string.auto_engine_status_now_playing
+    AutoEngineStatus.ACTIVE_ROTATION -> R.string.auto_engine_status_rotation
+    AutoEngineStatus.FALLBACK_APPLIED -> R.string.auto_engine_status_fallback_applied
+    AutoEngineStatus.FALLBACK_CLEARED -> R.string.auto_engine_status_fallback_cleared
+    AutoEngineStatus.WAITING_FOR_DATA -> R.string.auto_engine_status_waiting
+    AutoEngineStatus.MISSING_PERMISSION -> R.string.auto_engine_status_missing_perm
+    AutoEngineStatus.NO_MATCH_KEPT -> R.string.auto_engine_status_no_match
+    AutoEngineStatus.INVALID_RULES_ONLY -> R.string.auto_engine_status_invalid_rules
+}
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -55,6 +76,7 @@ fun AutoScreen(viewModel: AutoViewModel = hiltViewModel()) {
     val presets by viewModel.presets.collectAsStateWithLifecycle()
     val vars by viewModel.liveVars.collectAsStateWithLifecycle()
     val ruleMessage by viewModel.ruleMessage.collectAsStateWithLifecycle()
+    val keeper by PresenceKeeperService.snapshot.collectAsStateWithLifecycle()
 
     var showAdd by rememberSaveable { mutableStateOf(false) }
     var editingRule by remember { mutableStateOf<AutomationRuleEntity?>(null) }
@@ -105,7 +127,7 @@ fun AutoScreen(viewModel: AutoViewModel = hiltViewModel()) {
                             AutoEngineStatus.FALLBACK_CLEARED -> semantic.mutedText
                         }
                         Text(
-                            text = stringResource(R.string.auto_status_label, decision.status.name),
+                            text = stringResource(R.string.auto_status_label, stringResource(autoEngineStatusRes(decision.status))),
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.SemiBold,
                             color = statusColor
@@ -132,16 +154,18 @@ fun AutoScreen(viewModel: AutoViewModel = hiltViewModel()) {
                                     Text(manualOverride.reason, style = MaterialTheme.typography.labelSmall, color = semantic.mutedText)
                                 }
                             }
-                            Button(onClick = viewModel::resumeAutomation, shape = MaterialTheme.shapes.small) {
-                                Text(stringResource(R.string.auto_override_resume), maxLines = 1)
-                            }
+                            PresencePrimaryButton(
+                                text = stringResource(R.string.auto_override_resume),
+                                onClick = viewModel::resumeAutomation,
+                                compact = true
+                            )
                         }
                     }
                 }
                 Spacer(Modifier.height(8.dp))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    OutlinedButton(onClick = viewModel::runNow, shape = MaterialTheme.shapes.small) { Text(stringResource(R.string.auto_evaluate_now)) }
-                    OutlinedButton(onClick = viewModel::refreshVariables, shape = MaterialTheme.shapes.small) { Text(stringResource(R.string.auto_refresh_vars)) }
+                    PresenceOutlinedButton(text = stringResource(R.string.auto_evaluate_now), onClick = viewModel::runNow)
+                    PresenceOutlinedButton(text = stringResource(R.string.auto_refresh_vars), onClick = viewModel::refreshVariables)
                 }
                 Spacer(Modifier.height(6.dp))
                 Text(stringResource(R.string.auto_live_vars, vars), style = MaterialTheme.typography.labelSmall, color = semantic.mutedText)
@@ -204,18 +228,14 @@ fun AutoScreen(viewModel: AutoViewModel = hiltViewModel()) {
                 OutlinedTextField(value = cfg.nowPlayingDefaultImage, onValueChange = viewModel::setNowPlayingDefaultImage, label = { Text(stringResource(R.string.auto_fallback_image)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 Spacer(Modifier.height(8.dp))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    OutlinedButton(
-                        onClick = { runCatching { context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) } },
-                        shape = MaterialTheme.shapes.small
-                    ) {
-                        Text(stringResource(if (hasMediaAccess) R.string.auto_media_on else R.string.auto_grant_media))
-                    }
-                    OutlinedButton(
-                        onClick = { runCatching { context.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) } },
-                        shape = MaterialTheme.shapes.small
-                    ) {
-                        Text(stringResource(if (hasUsageAccess) R.string.auto_usage_on else R.string.auto_grant_usage))
-                    }
+                    PresenceOutlinedButton(
+                        text = stringResource(if (hasMediaAccess) R.string.auto_media_on else R.string.auto_grant_media),
+                        onClick = { runCatching { context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) } }
+                    )
+                    PresenceOutlinedButton(
+                        text = stringResource(if (hasUsageAccess) R.string.auto_usage_on else R.string.auto_grant_usage),
+                        onClick = { runCatching { context.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) } }
+                    )
                 }
             }
         }
@@ -238,18 +258,33 @@ fun AutoScreen(viewModel: AutoViewModel = hiltViewModel()) {
         item(key = "auto_rules_header") {
             Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
                 Text(stringResource(R.string.auto_rules_title, rules.size), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                FilledTonalButton(onClick = { showAdd = true }, enabled = presets.isNotEmpty(), shape = MaterialTheme.shapes.small) { Text(stringResource(R.string.auto_add_rule)) }
+                PresenceSecondaryButton(
+                    text = stringResource(R.string.auto_add_rule),
+                    onClick = { showAdd = true },
+                    enabled = presets.isNotEmpty()
+                )
             }
         }
 
         items(rules, key = { it.id }) { r ->
             val targetPreset = presetById[r.presetId]
             val diag = diagnosticByRuleId[r.id]
-            val isWinner = decision.winningRuleId == r.id && decision.status == AutoEngineStatus.ACTIVE_RULE
+            val ruleBadge = ActivePresenceStateResolver.resolveRuleBadge(r.id, decision, keeper)
+            val isHighlighted = ruleBadge == RuleStatusBadge.PUBLISHED || ruleBadge == RuleStatusBadge.MATCHED_NOT_PUBLISHED
+            val borderColor = when (ruleBadge) {
+                RuleStatusBadge.PUBLISHED -> semantic.success
+                RuleStatusBadge.MATCHED_NOT_PUBLISHED -> MaterialTheme.colorScheme.primary
+                RuleStatusBadge.PAUSED_OVERRIDE -> semantic.warning
+                RuleStatusBadge.NONE -> semantic.border
+            }
             Surface(
-                color = if (isWinner) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.22f) else semantic.cardSurface,
+                color = when (ruleBadge) {
+                    RuleStatusBadge.PUBLISHED -> semantic.success.copy(alpha = 0.08f)
+                    RuleStatusBadge.MATCHED_NOT_PUBLISHED -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.22f)
+                    else -> semantic.cardSurface
+                },
                 shape = MaterialTheme.shapes.medium,
-                border = BorderStroke(if (isWinner) 1.5.dp else 1.dp, if (isWinner) MaterialTheme.colorScheme.primary else semantic.border),
+                border = BorderStroke(if (isHighlighted) 1.5.dp else 1.dp, borderColor),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -257,14 +292,21 @@ fun AutoScreen(viewModel: AutoViewModel = hiltViewModel()) {
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Text("${r.title} (P${r.priority})", fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-                                if (isWinner) {
-                                    Text(
-                                        text = "ACTIVE",
-                                        style = MaterialTheme.typography.labelSmall,
+                                when (ruleBadge) {
+                                    RuleStatusBadge.PUBLISHED -> PresenceStatusBadge(
+                                        label = stringResource(R.string.auto_rule_published_badge),
                                         color = semantic.success,
-                                        fontWeight = FontWeight.Bold,
-                                        modifier = Modifier.background(semantic.success.copy(alpha = 0.14f), MaterialTheme.shapes.extraSmall).padding(horizontal = 6.dp, vertical = 1.dp)
+                                        showDot = true
                                     )
+                                    RuleStatusBadge.MATCHED_NOT_PUBLISHED -> PresenceStatusBadge(
+                                        label = stringResource(R.string.auto_rule_matched_badge),
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                    RuleStatusBadge.PAUSED_OVERRIDE -> PresenceStatusBadge(
+                                        label = stringResource(R.string.auto_rule_paused_badge),
+                                        color = semantic.warning
+                                    )
+                                    RuleStatusBadge.NONE -> Unit
                                 }
                             }
                             Text("${r.triggerType} ${r.triggerParam}".trim(), style = MaterialTheme.typography.labelSmall, color = semantic.mutedText)

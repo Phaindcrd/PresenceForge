@@ -494,4 +494,14 @@
     <string name="lib_tpl_attribution">アートワーク: %1$s</string>
     <string name="lib_tpl_animated_note">アプリ内の GIF プレビューはモーション軽減設定を尊重します。Discord には公開 HTTPS 画像または指定の HTTPS GIF/WebP URL が表示されます。</string>
     <string name="style_curated_symbols_title">厳選 Unicode 記号（タップでコピー）</string>
+    <string name="lib_badge_discord_gif">Discord GIF</string>
+    <string name="lib_tpl_discord_asset_target">Discord送信画像: %1$s</string>
+    <string name="deco_style_override_label">装飾スタイル</string>
+    <string name="deco_style_default">プリセット標準</string>
+    <string name="deco_plain_fallback_toggle">プレーンテキスト代替（特殊記号なし）</string>
+    <string name="lib_public_catalog_title">公開アートワークカタログ</string>
+    <string name="lib_public_catalog_subtitle">PresenceForge-assets 上の HTTPS 画像と個人 GIF</string>
+    <string name="lib_public_catalog_gif_pending">マニフェストに個人 GIF は未公開です — 内蔵 PNG 46種を表示中</string>
+    <string name="lib_public_catalog_synced">%1$d 件の公開アセットを同期しました（アニメーション GIF %2$d 件）</string>
+    <string name="lib_public_catalog_offline">オフライン代替: 内蔵 PNG 46種を利用可能</string>
 </resources>

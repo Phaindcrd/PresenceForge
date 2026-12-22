@@ -34,7 +34,8 @@ data class LibraryUiState(
     val configuredAppId: Long = 0L,
     val portalAssetsState: PortalAssetsResult = PortalAssetsResult.Idle,
     val portalAssetUrls: Map<String, String> = emptyMap(),
-    val favoriteTemplateIds: Set<String> = emptySet()
+    val favoriteTemplateIds: Set<String> = emptySet(),
+    val publicArtworkState: PublicArtworkCatalogState = PublicArtworkCatalogState.Idle
 )
 
 data class QrPreviewState(
@@ -59,6 +60,7 @@ class LibraryViewModel @Inject constructor(
     val imageAssets: StateFlow<List<ImageAssetEntity>> = imageAssetDao.observeAll().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     init {
+        refreshPublicArtworkCatalog()
         viewModelScope.launch {
             appPreferences.prefs.collect { p ->
                 val prevAppId = _uiState.value.configuredAppId
@@ -75,6 +77,12 @@ class LibraryViewModel @Inject constructor(
                 }
             }
         }
+    }
+
+    fun refreshPublicArtworkCatalog() = viewModelScope.launch {
+        _uiState.update { it.copy(publicArtworkState = PublicArtworkCatalogState.Loading) }
+        val loaded = ArtworkManifestCatalog.fetchAndSync()
+        _uiState.update { it.copy(publicArtworkState = loaded) }
     }
 
     fun toggleFavoriteTemplate(templateId: String) = viewModelScope.launch {
@@ -208,7 +216,8 @@ class LibraryViewModel @Inject constructor(
 
     fun saveTemplateToLibrary(
         t: AestheticTemplate,
-        decorationLevel: DecorationLevel = DecorationLevel.CLEAN
+        decorationLevel: DecorationLevel = DecorationLevel.CLEAN,
+        activityOverride: ActivityModel? = null
     ) = viewModelScope.launch {
         val existingTitles = presetDao.observeAll().first().map { it.title }
         val uniqueTitle = PresetTransfer.deduplicateTitle(t.title, existingTitles)
@@ -218,7 +227,7 @@ class LibraryViewModel @Inject constructor(
                 title = uniqueTitle,
                 folder = PresetTransfer.normalizeFolder(t.folder),
                 tagsJson = json.encodeToString(t.tags),
-                activityJson = json.encodeToString(t.decoratedActivity(decorationLevel)),
+                activityJson = json.encodeToString(activityOverride ?: t.decoratedActivity(decorationLevel)),
                 createdAt = now,
                 updatedAt = now
             )

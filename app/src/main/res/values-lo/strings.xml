@@ -493,4 +493,14 @@
     <string name="lib_tpl_attribution">ຮູບພາບ: %1$s</string>
     <string name="lib_tpl_animated_note">ຕົວຢ່າງ GIF ໃນແອັບເຄົາລົບໂໝດຫຼຸດການເຄື່ອນໄຫວ. Discord ຈະສະແດງຮູບ HTTPS ສາທາລະນະ ຫຼື URL GIF/WebP HTTPS ຂອງທ່ານ.</string>
     <string name="style_curated_symbols_title">ສັນຍາລັກ Unicode ຄັດສັນ (ແຕະເພື່ອຄັດລອກ)</string>
+    <string name="lib_badge_discord_gif">Discord GIF</string>
+    <string name="lib_tpl_discord_asset_target">ຮູບທີ່ສົ່ງໄປ Discord: %1$s</string>
+    <string name="deco_style_override_label">ຮູບແບບການຕົກແຕ່ງ</string>
+    <string name="deco_style_default">ຄ່າເລີ່ມຕົ້ນຂອງພຣີເຊັດ</string>
+    <string name="deco_plain_fallback_toggle">ຂໍ້ຄວາມທຳມະດາສຳຮອງ (ບໍ່ມີສັນຍາລັກພິເສດ)</string>
+    <string name="lib_public_catalog_title">ລາຍການຮູບພາບສາທາລະນະ</string>
+    <string name="lib_public_catalog_subtitle">ຮູບ HTTPS ແລະ GIF ສ່ວນຕົວເທິງ PresenceForge-assets</string>
+    <string name="lib_public_catalog_gif_pending">ຍັງບໍ່ມີ GIF ສ່ວນຕົວໃນ manifest — ກຳລັງສະແດງ PNG ພື້ນຖານ 46 ຮູບ</string>
+    <string name="lib_public_catalog_synced">ຊິງຄ໌ຊັບສິນສາທາລະນະແລ້ວ %1$d ລາຍການ (GIF ເຄື່ອນໄຫວ %2$d)</string>
+    <string name="lib_public_catalog_offline">ໂໝດອອບໄລນ໌: ມີ PNG ພື້ນຖານ 46 ຮູບ</string>
 </resources>

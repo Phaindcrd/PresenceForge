@@ -522,4 +522,14 @@ Bởi sự hiện diện chưa bao giờ chỉ là vài dòng chữ vô tri. Đ�
     <string name="lib_tpl_attribution">Ảnh minh họa: %1$s</string>
     <string name="lib_tpl_animated_note">Bản xem trước GIF trong ứng dụng tôn trọng chế độ giảm chuyển động. Discord sẽ hiển thị ảnh HTTPS công khai hoặc URL GIF/WebP HTTPS do bạn nhập.</string>
     <string name="style_curated_symbols_title">Ký tự Unicode tuyển chọn (chạm để chép)</string>
+    <string name="lib_badge_discord_gif">GIF Discord</string>
+    <string name="lib_tpl_discord_asset_target">Ảnh gửi lên Discord: %1$s</string>
+    <string name="deco_style_override_label">Phong cách trang trí</string>
+    <string name="deco_style_default">Mặc định của mẫu</string>
+    <string name="deco_plain_fallback_toggle">Văn bản thuần dự phòng (bỏ ký tự đặc biệt)</string>
+    <string name="lib_public_catalog_title">Danh mục ảnh công khai</string>
+    <string name="lib_public_catalog_subtitle">Ảnh HTTPS &amp; GIF cá nhân lưu trên PresenceForge-assets</string>
+    <string name="lib_public_catalog_gif_pending">Chưa có GIF cá nhân nào trong manifest — đang hiển thị 46 ảnh PNG sẵn có</string>
+    <string name="lib_public_catalog_synced">Đã đồng bộ %1$d ảnh công khai (%2$d GIF động)</string>
+    <string name="lib_public_catalog_offline">Chế độ ngoại tuyến: sẵn có 46 ảnh PNG mặc định</string>
 </resources>

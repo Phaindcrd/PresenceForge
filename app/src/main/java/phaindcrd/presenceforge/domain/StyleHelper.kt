@@ -7,10 +7,12 @@ import java.util.Locale
 enum class UnicodeFontStyle(val label: String) {
     BOLD("Bold"),
     ITALIC("Italic"),
+    BOLD_ITALIC("Bold Italic"),
     MONOSPACE("Monospace"),
     FULLWIDTH("Aesthetic Wide"),
     SMALL_CAPS("Small Caps"),
-    DOUBLE_STRUCK("Double-Struck")
+    DOUBLE_STRUCK("Double-Struck"),
+    FRAKTUR("Gothic Fraktur")
 }
 
 /**
@@ -49,7 +51,7 @@ enum class PresenceTextStyle(
 }
 
 object StyleHelper {
-    val separators = listOf("•", "│", "—", "·", "/", "|", "»", ":")
+    val separators = listOf("•", "│", "—", "·", "/", "|", "»", ":", "✦", "⋆", "†", "⌁", "//")
 
     private val smallCaps = mapOf(
         'a' to 'ᴀ', 'b' to 'ʙ', 'c' to 'ᴄ', 'd' to 'ᴅ', 'e' to 'ᴇ', 'f' to 'ғ', 'g' to 'ɢ', 'h' to 'ʜ',
@@ -62,8 +64,10 @@ object StyleHelper {
             when (style) {
                 UnicodeFontStyle.BOLD -> append(String(Character.toChars(shift(ch, 0x1D5D4, 0x1D5EE, 0x1D7EC))))
                 UnicodeFontStyle.ITALIC -> append(String(Character.toChars(shift(ch, 0x1D608, 0x1D622, null))))
+                UnicodeFontStyle.BOLD_ITALIC -> append(String(Character.toChars(shift(ch, 0x1D63C, 0x1D656, 0x1D7EC))))
                 UnicodeFontStyle.MONOSPACE -> append(String(Character.toChars(shift(ch, 0x1D670, 0x1D68A, 0x1D7F6))))
                 UnicodeFontStyle.DOUBLE_STRUCK -> append(String(Character.toChars(shiftDouble(ch))))
+                UnicodeFontStyle.FRAKTUR -> append(String(Character.toChars(shiftFraktur(ch))))
                 UnicodeFontStyle.FULLWIDTH -> append(if (ch == ' ') '　' else if (ch.code in 0x21..0x7E) (ch.code + 0xFEE0).toChar() else ch)
                 UnicodeFontStyle.SMALL_CAPS -> append(smallCaps[ch.lowercaseChar()] ?: ch)
             }
@@ -114,5 +118,10 @@ object StyleHelper {
     private fun shiftDouble(ch: Char): Int = when (ch) {
         'C' -> 0x2102; 'H' -> 0x210D; 'N' -> 0x2115; 'P' -> 0x2119; 'Q' -> 0x211A; 'R' -> 0x211D; 'Z' -> 0x2124
         else -> shift(ch, 0x1D538, 0x1D552, 0x1D7D8)
+    }
+
+    private fun shiftFraktur(ch: Char): Int = when (ch) {
+        'C' -> 0x212D; 'H' -> 0x210C; 'I' -> 0x2111; 'R' -> 0x211C; 'Z' -> 0x2128
+        else -> shift(ch, 0x1D504, 0x1D51E, null)
     }
 }

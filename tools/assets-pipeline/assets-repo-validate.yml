@@ -1,0 +1,36 @@
+name: Validate PresenceForge Assets
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'assets/**'
+      - 'manifest.json'
+      - 'scripts/validate_assets_manifest.py'
+      - '.github/workflows/validate-assets.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'assets/**'
+      - 'manifest.json'
+      - 'scripts/validate_assets_manifest.py'
+      - '.github/workflows/validate-assets.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout assets repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Validate manifest, binary formats, animation frames, and size budgets
+        run: python3 scripts/validate_assets_manifest.py --manifest manifest.json --repo-root .

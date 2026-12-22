@@ -494,4 +494,14 @@
     <string name="lib_tpl_attribution">아트워크: %1$s</string>
     <string name="lib_tpl_animated_note">앱 내 GIF 미리보기는 동작 줄이기 설정을 따릅니다. Discord에는 공개 HTTPS 이미지 또는 직접 입력한 HTTPS GIF/WebP URL이 표시됩니다.</string>
     <string name="style_curated_symbols_title">엄선된 유니코드 기호(탭하여 복사)</string>
+    <string name="lib_badge_discord_gif">Discord GIF</string>
+    <string name="lib_tpl_discord_asset_target">Discord 전송 이미지: %1$s</string>
+    <string name="deco_style_override_label">장식 스타일</string>
+    <string name="deco_style_default">프리셋 기본값</string>
+    <string name="deco_plain_fallback_toggle">일반 텍스트 대체 (특수 기호 제거)</string>
+    <string name="lib_public_catalog_title">공개 아트워크 카탈로그</string>
+    <string name="lib_public_catalog_subtitle">PresenceForge-assets에 호스팅된 HTTPS 이미지 및 개인 GIF</string>
+    <string name="lib_public_catalog_gif_pending">매니페스트에 게시된 개인 GIF 없음 — 내장 PNG 46개 표시 중</string>
+    <string name="lib_public_catalog_synced">공개 에셋 %1$d개 동기화됨 (애니메이션 GIF %2$d개)</string>
+    <string name="lib_public_catalog_offline">오프라인 대체: 내장 PNG 46개 사용 가능</string>
 </resources>

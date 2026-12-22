@@ -493,4 +493,14 @@
     <string name="lib_tpl_attribution">រូបភាព: %1$s</string>
     <string name="lib_tpl_animated_note">ការមើល GIF ក្នុងកម្មវិធីគោរពការកាត់បន្ថយចលនា។ Discord បង្ហាញរូបភាព HTTPS សាធារណៈ ឬ URL GIF/WebP HTTPS របស់អ្នក។</string>
     <string name="style_curated_symbols_title">និមិត្តសញ្ញា Unicode ជ្រើសរើស (ចុចដើម្បីចម្លង)</string>
+    <string name="lib_badge_discord_gif">Discord GIF</string>
+    <string name="lib_tpl_discord_asset_target">រូបភាពផ្ញើទៅ Discord៖ %1$s</string>
+    <string name="deco_style_override_label">រចនាប័ទ្មតុបតែង</string>
+    <string name="deco_style_default">លំនាំដើមនៃព្រីសេត</string>
+    <string name="deco_plain_fallback_toggle">អក្សរធម្មតាជំនួស (គ្មាននិមិត្តសញ្ញាពិសេស)</string>
+    <string name="lib_public_catalog_title">បញ្ជីរូបភាពសាធារណៈ</string>
+    <string name="lib_public_catalog_subtitle">រូបភាព HTTPS និង GIF ផ្ទាល់ខ្លួននៅលើ PresenceForge-assets</string>
+    <string name="lib_public_catalog_gif_pending">មិនទាន់មាន GIF ផ្ទាល់ខ្លួនក្នុង manifest ទេ — កំពុងបង្ហាញ PNG ភ្ជាប់មកជាមួយ 46</string>
+    <string name="lib_public_catalog_synced">បានធ្វើសមកាលកម្មរូបភាពសាធារណៈ %1$d (GIF មានចលនា %2$d)</string>
+    <string name="lib_public_catalog_offline">របៀបគ្មានអ៊ីនធឺណិត៖ មាន PNG ភ្ជាប់មកជាមួយ 46</string>
 </resources>

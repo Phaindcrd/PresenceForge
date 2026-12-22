@@ -494,4 +494,14 @@
     <string name="lib_tpl_attribution">图像来源：%1$s</string>
     <string name="lib_tpl_animated_note">应用内 GIF 动图预览遵循减弱动态效果设置。Discord 客户端将显示对应的公开 HTTPS 图片或你自定义的 HTTPS GIF/WebP 链接。</string>
     <string name="style_curated_symbols_title">精选 Unicode 装饰符号（点击复制）</string>
+    <string name="lib_badge_discord_gif">Discord GIF</string>
+    <string name="lib_tpl_discord_asset_target">Discord 图片负载：%1$s</string>
+    <string name="deco_style_override_label">装饰风格</string>
+    <string name="deco_style_default">预设默认</string>
+    <string name="deco_plain_fallback_toggle">纯文本回退（移除特殊符号）</string>
+    <string name="lib_public_catalog_title">公共图库目录</string>
+    <string name="lib_public_catalog_subtitle">托管于 PresenceForge-assets 的 HTTPS 图片与个人 GIF</string>
+    <string name="lib_public_catalog_gif_pending">清单中暂未发布个人 GIF — 当前显示 46 张内置 PNG</string>
+    <string name="lib_public_catalog_synced">已同步 %1$d 个公共资源（%2$d 个动态 GIF）</string>
+    <string name="lib_public_catalog_offline">离线回退：46 张内置 PNG 可用</string>
 </resources>

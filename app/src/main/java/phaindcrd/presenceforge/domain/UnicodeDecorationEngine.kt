@@ -12,7 +12,11 @@ enum class DecorationLevel(@StringRes val labelRes: Int) {
     EXPRESSIVE(R.string.deco_level_expressive);
 
     companion object {
-        fun fromKey(key: String): DecorationLevel = entries.firstOrNull { it.name == key } ?: CLEAN
+        fun fromKey(key: String): DecorationLevel = when (key.trim().uppercase(Locale.ROOT)) {
+            "STYLED", "MEDIUM" -> MEDIUM
+            "MAXIMALIST", "EXPRESSIVE" -> EXPRESSIVE
+            else -> CLEAN
+        }
     }
 }
 
@@ -22,29 +26,39 @@ enum class AestheticDecorationStyle(
     val frameLeft: String,
     val frameRight: String,
     val separator: String,
-    val expressiveFont: UnicodeFontStyle?
+    val expressiveFont: UnicodeFontStyle?,
+    val displayLabel: String
 ) {
-    NONE("", "", "", "", " · ", null),
-    GOTHIC("†", "†", "† ", " †", " 𖤐 ", UnicodeFontStyle.BOLD),
-    Y2K("⋆", "⋆", "✧ ", " ✧", " ✦ ", UnicodeFontStyle.SMALL_CAPS),
-    CYBER("⌁", "⌁", "⟨ ", " ⟩", " // ", UnicodeFontStyle.MONOSPACE),
-    ANIME("✦", "✦", "「", "」", " ✧ ", null),
-    SOFT("♡", "♡", "☾ ", " ☽", " ⋆ ", UnicodeFontStyle.ITALIC),
-    GAMING("▸", "◂", "【", "】", " · ", UnicodeFontStyle.BOLD),
-    MINIMAL("·", "·", "", "", " · ", null)
+    NONE("", "", "", "", " · ", null, "Plain"),
+    GOTHIC("†", "†", "† ", " †", " 𖤐 ", UnicodeFontStyle.BOLD, "Gothic †"),
+    Y2K("⋆", "⋆", "✧ ", " ✧", " ✦ ", UnicodeFontStyle.SMALL_CAPS, "Y2K ✧"),
+    CYBER("⌁", "⌁", "⟨ ", " ⟩", " // ", UnicodeFontStyle.MONOSPACE, "Cyber ⌁"),
+    ANIME("✦", "✦", "「", "」", " ✧ ", null, "Anime 「」"),
+    SOFT("♡", "♡", "☾ ", " ☽", " ⋆ ", UnicodeFontStyle.ITALIC, "Soft ☾"),
+    GAMING("▸", "◂", "【", "】", " · ", UnicodeFontStyle.BOLD, "Gaming 【】"),
+    MINIMAL("·", "·", "", "", " · ", null, "Minimal ·"),
+    DARK_ACADEMIA("❦", "❦", "† ", " †", " · ", UnicodeFontStyle.ITALIC, "Academia ❦"),
+    COQUETTE("୨୧", "୨୧", "୨୧ ", " ୨୧", " ♡ ", UnicodeFontStyle.BOLD_ITALIC, "Coquette ୨୧"),
+    ROYAL_ORNATE("༒", "༒", "꧁ ", " ꧂", " ⛧ ", UnicodeFontStyle.FRAKTUR, "Ornate ꧁꧂"),
+    RETRO_PIXEL("▸", "◂", "『", "』", " // ", UnicodeFontStyle.MONOSPACE, "Retro 『』"),
+    LOFI_NIGHT("☾", "⋆", "☾ ", " ☽", " · ", UnicodeFontStyle.SMALL_CAPS, "Lo-Fi ☾")
 }
 
 /**
  * Tasteful Unicode decoration, variation, sanitization, and surrogate/grapheme-safe truncation engine.
  *
  * Guarantees:
- * - Never injects or retains zero-width characters or BiDi override/isolate controls.
+ * - Never injects or retains zero-width characters, invisible fillers, Unicode tag chars, or BiDi controls.
  * - Never splits UTF-16 surrogate pairs (e.g. mathematical alphanumeric symbols or emoji) or grapheme clusters.
+ * - Never silently trims meaningful user text merely to make decorative framing or surrogate fonts fit.
  * - Always respects [DiscordLimits] across decorated fields and provides a deterministic plain-text fallback.
  */
 object UnicodeDecorationEngine {
 
-    val curatedSymbols: List<String> = listOf("†", "𖤐", "✦", "✧", "♡", "☾", "⌁", "⋆", "「」", "『』", "⟨⟩", "【】")
+    val curatedSymbols: List<String> = listOf(
+        "†", "𖤐", "✦", "✧", "♡", "☾", "⌁", "⋆",
+        "༒", "⛧", "୨୧", "꧁꧂", "❦", "「」", "『』", "⟨⟩", "【】"
+    )
 
     private val reverseSmallCaps: Map<Char, Char> = mapOf(
         'ᴀ' to 'a', 'ʙ' to 'b', 'ᴄ' to 'c', 'ᴅ' to 'd', 'ᴇ' to 'e', 'ғ' to 'f', 'ɢ' to 'g', 'ʜ' to 'h',
@@ -53,12 +67,15 @@ object UnicodeDecorationEngine {
     )
 
     private val decorativeTrimChars: Set<Char> = setOf(
-        '†', '✦', '✧', '♡', '☾', '☽', '⌁', '⋆', '▸', '◂', '·', '•', '「', '」', '『', '』', '⟨', '⟩', '【', '】'
+        '†', '✦', '✧', '♡', '☾', '☽', '⌁', '⋆', '▸', '◂', '·', '•',
+        '「', '」', '『', '』', '⟨', '⟩', '【', '】',
+        '༒', '⛧', '୨', '୧', '꧁', '꧂', '❦'
     )
 
     /**
-     * Strips zero-width formatting characters, soft hyphens, and Unicode BiDi override/isolate controls
-     * so presets cannot contain invisible tricks or deceptive directional spoofing.
+     * Strips zero-width formatting characters, invisible joiners/fillers, Unicode tag characters,
+     * soft hyphens, and BiDi override/isolate controls so presets cannot contain invisible tricks
+     * or deceptive directional spoofing.
      */
     fun stripUnsafeControls(input: String): String {
         if (input.isEmpty()) return ""
@@ -67,11 +84,15 @@ object UnicodeDecorationEngine {
         while (i < input.length) {
             val cp = Character.codePointAt(input, i)
             val charCount = Character.charCount(cp)
-            val isUnsafe = cp in 0x200B..0x200F || // ZWSP, ZWNJ, ZWJ, LRM, RLM
+            val isUnsafe = cp == 0x00AD || // Soft hyphen
+                cp == 0x034F || // Combining Grapheme Joiner
+                cp == 0x061C || // Arabic Letter Mark
+                cp == 0x180E || // Mongolian Vowel Separator
+                cp in 0x200B..0x200F || // ZWSP, ZWNJ, ZWJ, LRM, RLM
                 cp in 0x202A..0x202E || // BiDi embeddings & overrides
-                cp in 0x2060..0x2069 || // Word joiner, invisible ops, BiDi isolates
+                cp in 0x2060..0x206F || // Word joiner, invisible ops, BiDi isolates, deprecated format chars
                 cp == 0xFEFF || // BOM / ZWNBSP
-                cp == 0x00AD || // Soft hyphen
+                cp in 0xE0000..0xE007F || // Unicode Tag characters
                 (cp < 0x20 && cp != 0x09 && cp != 0x0A)
             if (!isUnsafe) {
                 sb.appendCodePoint(cp)
@@ -97,7 +118,6 @@ object UnicodeDecorationEngine {
             boundary = iterator.next()
         }
         if (lastSafeEnd == 0) {
-            // Fallback guard against single giant grapheme while still never splitting surrogate pair
             var end = maxUtf16Length.coerceAtMost(input.length)
             if (end > 0 && Character.isHighSurrogate(input[end - 1])) {
                 end -= 1
@@ -137,7 +157,19 @@ object UnicodeDecorationEngine {
     }
 
     /**
-     * Applies [level] decoration using [style] to an [ActivityModel] while strictly enforcing [DiscordLimits].
+     * Returns a plain-text fallback copy of [activity] suitable for devices/fonts that show tofu boxes.
+     */
+    fun toPlainActivity(activity: ActivityModel): ActivityModel = activity.copy(
+        name = truncateSafely(toPlainFallback(activity.name), DiscordLimits.NAME_MAX),
+        details = truncateSafely(toPlainFallback(activity.details), DiscordLimits.DETAILS_MAX),
+        state = truncateSafely(toPlainFallback(activity.state), DiscordLimits.STATE_MAX),
+        largeText = truncateSafely(toPlainFallback(activity.largeText), DiscordLimits.ASSET_TEXT_MAX),
+        smallText = truncateSafely(toPlainFallback(activity.smallText), DiscordLimits.ASSET_TEXT_MAX)
+    )
+
+    /**
+     * Applies [level] decoration using [style] to an [ActivityModel] while strictly enforcing
+     * [DiscordLimits] and NEVER removing meaningful user text solely to make ornaments fit.
      */
     fun decorateActivity(
         activity: ActivityModel,
@@ -161,49 +193,62 @@ object UnicodeDecorationEngine {
         }
 
         val decoratedName = when (level) {
-            DecorationLevel.CLEAN -> safeName
-            DecorationLevel.MEDIUM -> frameText(safeName, style.frameLeft, style.frameRight, DiscordLimits.NAME_MAX)
+            DecorationLevel.CLEAN -> truncateSafely(safeName, DiscordLimits.NAME_MAX)
+            DecorationLevel.MEDIUM -> framePreservingText(safeName, style.frameLeft, style.frameRight, DiscordLimits.NAME_MAX)
             DecorationLevel.EXPRESSIVE -> {
-                val styled = if (style.expressiveFont != null && safeName.all { it.code < 0x3000 }) {
-                    StyleHelper.transform(safeName, style.expressiveFont)
+                val baseName = truncateSafely(safeName, DiscordLimits.NAME_MAX)
+                val styled = if (style.expressiveFont != null && baseName.all { it.code < 0x3000 }) {
+                    StyleHelper.transform(baseName, style.expressiveFont)
                 } else {
-                    safeName
+                    baseName
                 }
-                val framed = if (style.leftSymbol.isNotEmpty() && style.frameLeft.isNotEmpty()) {
-                    "${style.frameLeft}$styled${style.frameRight}"
+                val (left, right) = if (style.frameLeft.isNotEmpty() || style.frameRight.isNotEmpty()) {
+                    style.frameLeft to style.frameRight
+                } else if (style.leftSymbol.isNotEmpty()) {
+                    "${style.leftSymbol} " to " ${style.rightSymbol}"
                 } else {
-                    frameText(styled, "${style.leftSymbol} ", " ${style.rightSymbol}", DiscordLimits.NAME_MAX)
+                    "" to ""
                 }
-                truncateSafely(framed, DiscordLimits.NAME_MAX)
+                val fullCandidate = "$left$styled$right"
+                when {
+                    fullCandidate.length <= DiscordLimits.NAME_MAX -> fullCandidate
+                    styled.length <= DiscordLimits.NAME_MAX -> styled
+                    else -> framePreservingText(baseName, left, right, DiscordLimits.NAME_MAX)
+                }
             }
         }
 
         val decoratedDetails = if (safeDetails.isEmpty()) "" else when (level) {
-            DecorationLevel.CLEAN -> safeDetails
+            DecorationLevel.CLEAN -> truncateSafely(safeDetails, DiscordLimits.DETAILS_MAX)
             DecorationLevel.MEDIUM -> truncateSafely(safeDetails, DiscordLimits.DETAILS_MAX)
             DecorationLevel.EXPRESSIVE -> {
-                val decorated = if (style.leftSymbol.isNotEmpty()) {
-                    "${style.leftSymbol} $safeDetails ${style.rightSymbol}"
+                val baseDetails = truncateSafely(safeDetails, DiscordLimits.DETAILS_MAX)
+                if (style.leftSymbol.isNotEmpty()) {
+                    framePreservingText(baseDetails, "${style.leftSymbol} ", " ${style.rightSymbol}", DiscordLimits.DETAILS_MAX)
                 } else {
-                    safeDetails
+                    baseDetails
                 }
-                truncateSafely(decorated, DiscordLimits.DETAILS_MAX)
             }
         }
 
         val decoratedState = if (safeState.isEmpty()) "" else when (level) {
-            DecorationLevel.CLEAN -> safeState
+            DecorationLevel.CLEAN -> truncateSafely(safeState, DiscordLimits.STATE_MAX)
             DecorationLevel.MEDIUM -> {
-                val decorated = if (style.leftSymbol.isNotEmpty()) "${style.leftSymbol} $safeState" else safeState
-                truncateSafely(decorated, DiscordLimits.STATE_MAX)
+                val baseState = truncateSafely(safeState, DiscordLimits.STATE_MAX)
+                if (style.leftSymbol.isNotEmpty()) {
+                    framePreservingText(baseState, "${style.leftSymbol} ", "", DiscordLimits.STATE_MAX)
+                } else {
+                    baseState
+                }
             }
             DecorationLevel.EXPRESSIVE -> {
-                val styled = if (style.expressiveFont != null && safeState.all { it.code < 0x3000 }) {
-                    StyleHelper.transform(safeState, style.expressiveFont)
+                val baseState = truncateSafely(safeState, DiscordLimits.STATE_MAX)
+                val styled = if (style.expressiveFont != null && baseState.all { it.code < 0x3000 }) {
+                    StyleHelper.transform(baseState, style.expressiveFont)
                 } else {
-                    safeState
+                    baseState
                 }
-                truncateSafely(styled, DiscordLimits.STATE_MAX)
+                if (styled.length <= DiscordLimits.STATE_MAX) styled else baseState
             }
         }
 
@@ -216,21 +261,30 @@ object UnicodeDecorationEngine {
         )
     }
 
-    private fun frameText(raw: String, left: String, right: String, maxLen: Int): String {
+    /**
+     * Frames [raw] with [left] and [right] only when doing so fits within [maxLen] without
+     * cutting off any part of [raw]. If [raw] itself exceeds [maxLen], returns a safe truncation
+     * of [raw] without spending character budget on ornaments.
+     */
+    private fun framePreservingText(raw: String, left: String, right: String, maxLen: Int): String {
         if (raw.isEmpty()) return ""
-        if (left.isEmpty() && right.isEmpty()) return truncateSafely(raw, maxLen)
+        if (raw.length > maxLen) return truncateSafely(raw, maxLen)
+        if (left.isEmpty() && right.isEmpty()) return raw
         val combined = "$left$raw$right"
-        if (combined.length <= maxLen) return combined
-        val budget = (maxLen - left.length - right.length).coerceAtLeast(1)
-        return "$left${truncateSafely(raw, budget)}$right"
+        return if (combined.length <= maxLen) combined else raw
     }
 
     private fun mapMathOrFullwidthToAscii(cp: Int): Char? = when (cp) {
+        in 0x1D504..0x1D51D -> ('A'.code + (cp - 0x1D504)).toChar() // Fraktur Upper
+        in 0x1D51E..0x1D537 -> ('a'.code + (cp - 0x1D51E)).toChar() // Fraktur Lower
+        0x212D -> 'C'; 0x210C -> 'H'; 0x2111 -> 'I'; 0x211C -> 'R'; 0x2128 -> 'Z'
         in 0x1D5D4..0x1D5ED -> ('A'.code + (cp - 0x1D5D4)).toChar() // Sans-Serif Bold Upper
         in 0x1D5EE..0x1D607 -> ('a'.code + (cp - 0x1D5EE)).toChar() // Sans-Serif Bold Lower
         in 0x1D7EC..0x1D7F5 -> ('0'.code + (cp - 0x1D7EC)).toChar() // Sans-Serif Bold Digits
         in 0x1D608..0x1D621 -> ('A'.code + (cp - 0x1D608)).toChar() // Sans-Serif Italic Upper
         in 0x1D622..0x1D63B -> ('a'.code + (cp - 0x1D622)).toChar() // Sans-Serif Italic Lower
+        in 0x1D63C..0x1D655 -> ('A'.code + (cp - 0x1D63C)).toChar() // Sans-Serif Bold Italic Upper
+        in 0x1D656..0x1D66F -> ('a'.code + (cp - 0x1D656)).toChar() // Sans-Serif Bold Italic Lower
         in 0x1D670..0x1D689 -> ('A'.code + (cp - 0x1D670)).toChar() // Monospace Upper
         in 0x1D68A..0x1D6A3 -> ('a'.code + (cp - 0x1D68A)).toChar() // Monospace Lower
         in 0x1D7F6..0x1D7FF -> ('0'.code + (cp - 0x1D7F6)).toChar() // Monospace Digits

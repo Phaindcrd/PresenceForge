@@ -1,0 +1,835 @@
+{
+  "schemaVersion": 1,
+  "baseUrl": "https://phaindcrd.github.io/PresenceForge-assets/assets/",
+  "updatedAt": "2026-12-22T22:51:23Z",
+  "assets": [
+    {
+      "id": "tpl_afk_short",
+      "path": "tpl_afk_short.png",
+      "originalFilename": "tpl_afk_short.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 256,
+      "height": 256,
+      "sizeBytes": 2717,
+      "sha256": "0c290d9dc302480f27bbff2e681745fb4a8a5f7f1398306b7712df35766a2e2e",
+      "categories": [
+        "built-in"
+      ],
+      "presetIds": [],
+      "attribution": "PresenceForge Original (MIT)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "tpl_anime_binge",
+      "path": "tpl_anime_binge.png",
+      "originalFilename": "tpl_anime_binge.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 256,
+      "height": 256,
+      "sizeBytes": 3227,
+      "sha256": "903c0b51ebcd688295f39e19527e33d4bb31610e98f5dc722d3961d6fca3b18f",
+      "categories": [
+        "built-in"
+      ],
+      "presetIds": [],
+      "attribution": "PresenceForge Original (MIT)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "tpl_badge_audio",
+      "path": "tpl_badge_audio.png",
+      "originalFilename": "tpl_badge_audio.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 256,
+      "height": 256,
+      "sizeBytes": 3082,
+      "sha256": "08a2f5af4569ea1da0270050ee16dcd4968ecc41a46aae7fe97fd87ad0743385",
+      "categories": [
+        "built-in"
+      ],
+      "presetIds": [],
+      "attribution": "PresenceForge Original (MIT)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "tpl_badge_code",
+      "path": "tpl_badge_code.png",
+      "originalFilename": "tpl_badge_code.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 256,
+      "height": 256,
+      "sizeBytes": 4143,
+      "sha256": "0ef67c67156feaa8e667c10037b14f474f6b098944380e2cb6ce50df71913e36",
+      "categories": [
+        "built-in"
+      ],
+      "presetIds": [],
+      "attribution": "PresenceForge Original (MIT)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "tpl_badge_party",
+      "path": "tpl_badge_party.png",
+      "originalFilename": "tpl_badge_party.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 256,
+      "height": 256,
+      "sizeBytes": 3807,
+      "sha256": "069d8d3fe68ba528a41bc08ec444f7f237c5d01ed2ee1d7eb059b0059d03d190",
+      "categories": [
+        "built-in"
+      ],
+      "presetIds": [],
+      "attribution": "PresenceForge Original (MIT)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "tpl_badge_timer",
+      "path": "tpl_badge_timer.png",
+      "originalFilename": "tpl_badge_timer.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 256,
+      "height": 256,
+      "sizeBytes": 3704,
+      "sha256": "a5ec22e92c4105d90c180c55c3ba31ac8524cd590bbddb9a953613953838bc77",
+      "categories": [
+        "built-in"
+      ],
+      "presetIds": [],
+      "attribution": "PresenceForge Original (MIT)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "tpl_chill",
+      "path": "tpl_chill.png",
+      "originalFilename": "tpl_chill.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 256,
+      "height": 256,
+      "sizeBytes": 3687,
+      "sha256": "2971a33c5aa12c0ca1f5e2c7f593c80f6b1590199d9c2264152e99835112ba05",
+      "categories": [
+        "built-in"
+      ],
+      "presetIds": [],
+      "attribution": "PresenceForge Original (MIT)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "tpl_chill_tea",
+      "path": "tpl_chill_tea.png",
+      "originalFilename": "tpl_chill_tea.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 256,
+      "height": 256,
+      "sizeBytes": 2228,
+      "sha256": "427a3f3e0abd15b5879d421e0f0db5e4233b29edfdc7a659f724a19e78b9d118",
+      "categories": [
+        "built-in"
+      ],
+      "presetIds": [],
+      "attribution": "PresenceForge Original (MIT)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "tpl_cinema",
+      "path": "tpl_cinema.png",
+      "originalFilename": "tpl_cinema.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 256,
+      "height": 256,
+      "sizeBytes": 2978,
+      "sha256": "ee3244d897cdccbc45c743265d3047350f194f311253f9ef1f4abd94a9007567",
+      "categories": [
+        "built-in"
+      ],
+      "presetIds": [],
+      "attribution": "PresenceForge Original (MIT)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "tpl_coding",
+      "path": "tpl_coding.png",
+      "originalFilename": "tpl_coding.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 256,
+      "height": 256,
+      "sizeBytes": 4098,
+      "sha256": "eaa0e52ebd5c6562d22be1794a4163eaa3fc79fd149a1ae8907d6f0b60ae9c83",
+      "categories": [
+        "built-in"
+      ],
+      "presetIds": [],
+      "attribution": "PresenceForge Original (MIT)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "tpl_coding_debug",
+      "path": "tpl_coding_debug.png",
+      "originalFilename": "tpl_coding_debug.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 256,
+      "height": 256,
+      "sizeBytes": 4462,
+      "sha256": "c2a192150fa983b43fa8b8a68a70da3abee1c3f167b082dd4f5c09f0999c8b3d",
+      "categories": [
+        "built-in"
+      ],
+      "presetIds": [],
+      "attribution": "PresenceForge Original (MIT)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "tpl_coding_ship",
+      "path": "tpl_coding_ship.png",
+      "originalFilename": "tpl_coding_ship.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 256,
+      "height": 256,
+      "sizeBytes": 3113,
+      "sha256": "b20f743e3b97771ebc231605811f0c431277e6f17f209942f904fd46b4f6cc86",
+      "categories": [
+        "built-in"
+      ],
+      "presetIds": [],
+      "attribution": "PresenceForge Original (MIT)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "tpl_coffee",
+      "path": "tpl_coffee.png",
+      "originalFilename": "tpl_coffee.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 256,
+      "height": 256,
+      "sizeBytes": 2801,
+      "sha256": "b6d1e715604d886fd5b7e0c6b93696dc4587eeacaff2a274dda037ade7abf23c",
+      "categories": [
+        "built-in"
+      ],
+      "presetIds": [],
+      "attribution": "PresenceForge Original (MIT)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "tpl_comp_scrims",
+      "path": "tpl_comp_scrims.png",
+      "originalFilename": "tpl_comp_scrims.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 256,
+      "height": 256,
+      "sizeBytes": 2231,
+      "sha256": "a238b6ee40e0dffc1012df527f8dae614406720da1009779c148e2ebd67218cf",
+      "categories": [
+        "built-in"
+      ],
+      "presetIds": [],
+      "attribution": "PresenceForge Original (MIT)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "tpl_comp_speedrun",
+      "path": "tpl_comp_speedrun.png",
+      "originalFilename": "tpl_comp_speedrun.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 256,
+      "height": 256,
+      "sizeBytes": 2205,
+      "sha256": "5848d3cc04b80e1aa98145de8ae18e6d0436a7cf5e0005eb7354ef8a8880bb17",
+      "categories": [
+        "built-in"
+      ],
+      "presetIds": [],
+      "attribution": "PresenceForge Original (MIT)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "tpl_cooking",
+      "path": "tpl_cooking.png",
+      "originalFilename": "tpl_cooking.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 256,
+      "height": 256,
+      "sizeBytes": 3299,
+      "sha256": "2653fc8830e84d62a58ce912031c04223f539675a7c1d89e277332c4efb63f9a",
+      "categories": [
+        "built-in"
+      ],
+      "presetIds": [],
+      "attribution": "PresenceForge Original (MIT)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "tpl_cozy",
+      "path": "tpl_cozy.png",
+      "originalFilename": "tpl_cozy.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 256,
+      "height": 256,
+      "sizeBytes": 2850,
+      "sha256": "4b4acd3547fd024610d21086cae260b84604edfd767dadf93ef9917bbdaccdc6",
+      "categories": [
+        "built-in"
+      ],
+      "presetIds": [],
+      "attribution": "PresenceForge Original (MIT)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "tpl_creative_3d",
+      "path": "tpl_creative_3d.png",
+      "originalFilename": "tpl_creative_3d.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 256,
+      "height": 256,
+      "sizeBytes": 2234,
+      "sha256": "476c121c7d6d1d6c4dbd716ed7b8faf289ef82cbbaddb2638c7f296a2970c3d9",
+      "categories": [
+        "built-in"
+      ],
+      "presetIds": [],
+      "attribution": "PresenceForge Original (MIT)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "tpl_creative_art",
+      "path": "tpl_creative_art.png",
+      "originalFilename": "tpl_creative_art.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 256,
+      "height": 256,
+      "sizeBytes": 2214,
+      "sha256": "dcc854c63190a913cf40dfdab67a4db97a5595f575c9bc0945835c674b15decd",
+      "categories": [
+        "built-in"
+      ],
+      "presetIds": [],
+      "attribution": "PresenceForge Original (MIT)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "tpl_creative_beats",
+      "path": "tpl_creative_beats.png",
+      "originalFilename": "tpl_creative_beats.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 256,
+      "height": 256,
+      "sizeBytes": 2227,
+      "sha256": "c3368950568c705c8a2b3c3f18fb4df8990452f3e66bcbd29771d4043e1178fd",
+      "categories": [
+        "built-in"
+      ],
+      "presetIds": [],
+      "attribution": "PresenceForge Original (MIT)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "tpl_creative_video",
+      "path": "tpl_creative_video.png",
+      "originalFilename": "tpl_creative_video.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 256,
+      "height": 256,
+      "sizeBytes": 2202,
+      "sha256": "cdb76466b675ded129a4a0b09d5d4cac46b2c57559613baf9dd2ff02a6f2f08e",
+      "categories": [
+        "built-in"
+      ],
+      "presetIds": [],
+      "attribution": "PresenceForge Original (MIT)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "tpl_cyberpunk",
+      "path": "tpl_cyberpunk.png",
+      "originalFilename": "tpl_cyberpunk.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 256,
+      "height": 256,
+      "sizeBytes": 3820,
+      "sha256": "51f280a7850f4d0f8e216f42f91c068d42918002b3fb2ee82f47307b53ca98ab",
+      "categories": [
+        "built-in"
+      ],
+      "presetIds": [],
+      "attribution": "PresenceForge Original (MIT)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "tpl_design",
+      "path": "tpl_design.png",
+      "originalFilename": "tpl_design.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 256,
+      "height": 256,
+      "sizeBytes": 3544,
+      "sha256": "64671584cefaac29597de3c9b837d9038dea9a1476422664683f720dbb7861f0",
+      "categories": [
+        "built-in"
+      ],
+      "presetIds": [],
+      "attribution": "PresenceForge Original (MIT)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "tpl_drive",
+      "path": "tpl_drive.png",
+      "originalFilename": "tpl_drive.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 256,
+      "height": 256,
+      "sizeBytes": 2688,
+      "sha256": "9763a035b2bf94aea796e90f7fada0fa4778bc2fc4c7729fb09fdac1b4236035",
+      "categories": [
+        "built-in"
+      ],
+      "presetIds": [],
+      "attribution": "PresenceForge Original (MIT)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "tpl_exam_prep",
+      "path": "tpl_exam_prep.png",
+      "originalFilename": "tpl_exam_prep.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 256,
+      "height": 256,
+      "sizeBytes": 2957,
+      "sha256": "4ec1ef0733302b06936e48a2440ca5fe9eac6a5418f206887a9930ef948b2bce",
+      "categories": [
+        "built-in"
+      ],
+      "presetIds": [],
+      "attribution": "PresenceForge Original (MIT)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "tpl_gaming_chill_rpg",
+      "path": "tpl_gaming_chill_rpg.png",
+      "originalFilename": "tpl_gaming_chill_rpg.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 256,
+      "height": 256,
+      "sizeBytes": 3921,
+      "sha256": "b700a7b0113d10e4257eb59fb22cdadca15cee160e9324ae3180dfa2a22cc584",
+      "categories": [
+        "built-in"
+      ],
+      "presetIds": [],
+      "attribution": "PresenceForge Original (MIT)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "tpl_gaming_coop",
+      "path": "tpl_gaming_coop.png",
+      "originalFilename": "tpl_gaming_coop.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 256,
+      "height": 256,
+      "sizeBytes": 3897,
+      "sha256": "e6ec9c5ef3d7584016dba2bd05e107a35fe97336234a7b4f8892a223d80606c9",
+      "categories": [
+        "built-in"
+      ],
+      "presetIds": [],
+      "attribution": "PresenceForge Original (MIT)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "tpl_gaming_ranked",
+      "path": "tpl_gaming_ranked.png",
+      "originalFilename": "tpl_gaming_ranked.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 256,
+      "height": 256,
+      "sizeBytes": 3755,
+      "sha256": "f8e9a42a2f9c463040d717f05e762fb4bff657076233cc484b919a4389c025bc",
+      "categories": [
+        "built-in"
+      ],
+      "presetIds": [],
+      "attribution": "PresenceForge Original (MIT)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "tpl_gaming_tournament",
+      "path": "tpl_gaming_tournament.png",
+      "originalFilename": "tpl_gaming_tournament.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 256,
+      "height": 256,
+      "sizeBytes": 2954,
+      "sha256": "636eb6e9fb3c8f7d30fe4ba95f31d3be60e44599edf7926985f8296129b45e5d",
+      "categories": [
+        "built-in"
+      ],
+      "presetIds": [],
+      "attribution": "PresenceForge Original (MIT)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "tpl_lofi_beats",
+      "path": "tpl_lofi_beats.png",
+      "originalFilename": "tpl_lofi_beats.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 256,
+      "height": 256,
+      "sizeBytes": 3114,
+      "sha256": "a11d8329adad43db00165ce69c9cb4b27b5d82ece44be0d6182292cb86fd124e",
+      "categories": [
+        "built-in"
+      ],
+      "presetIds": [],
+      "attribution": "PresenceForge Original (MIT)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "tpl_minimal",
+      "path": "tpl_minimal.png",
+      "originalFilename": "tpl_minimal.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 256,
+      "height": 256,
+      "sizeBytes": 3600,
+      "sha256": "3ee5ffc21b02b568c9c55361165222dfe99d03c4e27080a6a88de678e6a772f1",
+      "categories": [
+        "built-in"
+      ],
+      "presetIds": [],
+      "attribution": "PresenceForge Original (MIT)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "tpl_minimal_dnd",
+      "path": "tpl_minimal_dnd.png",
+      "originalFilename": "tpl_minimal_dnd.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 256,
+      "height": 256,
+      "sizeBytes": 2197,
+      "sha256": "1d059f69d4db05e1eee6109e6e0c6d3204ed396c6eeab12be74f1ff2bf1542fe",
+      "categories": [
+        "built-in"
+      ],
+      "presetIds": [],
+      "attribution": "PresenceForge Original (MIT)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "tpl_minimal_silent",
+      "path": "tpl_minimal_silent.png",
+      "originalFilename": "tpl_minimal_silent.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 256,
+      "height": 256,
+      "sizeBytes": 2199,
+      "sha256": "af3af4b72010b6a6dc9e9819dcec1eacfb908415b5474b90eb75764b357d382c",
+      "categories": [
+        "built-in"
+      ],
+      "presetIds": [],
+      "attribution": "PresenceForge Original (MIT)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "tpl_music",
+      "path": "tpl_music.png",
+      "originalFilename": "tpl_music.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 256,
+      "height": 256,
+      "sizeBytes": 4434,
+      "sha256": "792eb2c475aab74d2ea0d1cc72b28e7049f7d06828026f3571efc4c1f789666c",
+      "categories": [
+        "built-in"
+      ],
+      "presetIds": [],
+      "attribution": "PresenceForge Original (MIT)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "tpl_night_owl",
+      "path": "tpl_night_owl.png",
+      "originalFilename": "tpl_night_owl.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 256,
+      "height": 256,
+      "sizeBytes": 3190,
+      "sha256": "7729593b27546f9f30ff2b15b36a16c62d4a3d1f6a73bf6fcaf3d715cd494222",
+      "categories": [
+        "built-in"
+      ],
+      "presetIds": [],
+      "attribution": "PresenceForge Original (MIT)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "tpl_podcast",
+      "path": "tpl_podcast.png",
+      "originalFilename": "tpl_podcast.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 256,
+      "height": 256,
+      "sizeBytes": 3112,
+      "sha256": "60df4894fa5c38694300dfd8c7e04b61ea09644b0972ff409703402e636237e0",
+      "categories": [
+        "built-in"
+      ],
+      "presetIds": [],
+      "attribution": "PresenceForge Original (MIT)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "tpl_pomodoro",
+      "path": "tpl_pomodoro.png",
+      "originalFilename": "tpl_pomodoro.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 256,
+      "height": 256,
+      "sizeBytes": 3621,
+      "sha256": "8451cadf8b11dc49e5fcd7e970d8482bf2ee1db59151448235faf63a13ebff25",
+      "categories": [
+        "built-in"
+      ],
+      "presetIds": [],
+      "attribution": "PresenceForge Original (MIT)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "tpl_rain",
+      "path": "tpl_rain.png",
+      "originalFilename": "tpl_rain.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 256,
+      "height": 256,
+      "sizeBytes": 3104,
+      "sha256": "1809f1ba75a8531f80d7929d2c662dc941e915226d4af2654bb45381aa762693",
+      "categories": [
+        "built-in"
+      ],
+      "presetIds": [],
+      "attribution": "PresenceForge Original (MIT)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "tpl_reading",
+      "path": "tpl_reading.png",
+      "originalFilename": "tpl_reading.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 256,
+      "height": 256,
+      "sizeBytes": 2802,
+      "sha256": "bb12ef922f15d77c47370d3104295442c34e5ee45b4e5e454af992c0938a2232",
+      "categories": [
+        "built-in"
+      ],
+      "presetIds": [],
+      "attribution": "PresenceForge Original (MIT)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "tpl_stargaze",
+      "path": "tpl_stargaze.png",
+      "originalFilename": "tpl_stargaze.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 256,
+      "height": 256,
+      "sizeBytes": 3168,
+      "sha256": "0aa90da086fb23f53f55d89b99e61ef08ff0e3c3cdf542f09802ab22612844dd",
+      "categories": [
+        "built-in"
+      ],
+      "presetIds": [],
+      "attribution": "PresenceForge Original (MIT)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "tpl_study",
+      "path": "tpl_study.png",
+      "originalFilename": "tpl_study.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 256,
+      "height": 256,
+      "sizeBytes": 2855,
+      "sha256": "562f4758e3932d701d75de793e2ab6b43874810e02906990f1a34d0b0067c40a",
+      "categories": [
+        "built-in"
+      ],
+      "presetIds": [],
+      "attribution": "PresenceForge Original (MIT)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "tpl_travel",
+      "path": "tpl_travel.png",
+      "originalFilename": "tpl_travel.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 256,
+      "height": 256,
+      "sizeBytes": 4324,
+      "sha256": "1819dcd9c88528e5bc5170b0d1b58867de2f1d1bb9c76374fe0e4d3e4e77033d",
+      "categories": [
+        "built-in"
+      ],
+      "presetIds": [],
+      "attribution": "PresenceForge Original (MIT)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "tpl_work_focus",
+      "path": "tpl_work_focus.png",
+      "originalFilename": "tpl_work_focus.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 256,
+      "height": 256,
+      "sizeBytes": 2971,
+      "sha256": "a6d1d5abc514078a672db74b7f39fa5ecc4ad9f698b7260e2ef0b0a333a7db01",
+      "categories": [
+        "built-in"
+      ],
+      "presetIds": [],
+      "attribution": "PresenceForge Original (MIT)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "tpl_work_meeting",
+      "path": "tpl_work_meeting.png",
+      "originalFilename": "tpl_work_meeting.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 256,
+      "height": 256,
+      "sizeBytes": 2820,
+      "sha256": "2e59b37360c1507ad1e94a1ebc674e9e1fd1e57589a4ff7f8b4492d2203fb0f7",
+      "categories": [
+        "built-in"
+      ],
+      "presetIds": [],
+      "attribution": "PresenceForge Original (MIT)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "tpl_work_writing",
+      "path": "tpl_work_writing.png",
+      "originalFilename": "tpl_work_writing.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 256,
+      "height": 256,
+      "sizeBytes": 2818,
+      "sha256": "20c255401384acd91a460aa8a29575da4b83ba51556465d70538c8cc406431d7",
+      "categories": [
+        "built-in"
+      ],
+      "presetIds": [],
+      "attribution": "PresenceForge Original (MIT)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "tpl_workout",
+      "path": "tpl_workout.png",
+      "originalFilename": "tpl_workout.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 256,
+      "height": 256,
+      "sizeBytes": 3325,
+      "sha256": "7e3c6c09d88190e3f8d75553adadf9d15fa8bc4296e40c2408df30ad5184ccc7",
+      "categories": [
+        "built-in"
+      ],
+      "presetIds": [],
+      "attribution": "PresenceForge Original (MIT)",
+      "permission": "owner-authorized-public"
+    }
+  ]
+}

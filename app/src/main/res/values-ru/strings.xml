@@ -493,4 +493,14 @@
     <string name="lib_tpl_attribution">Арт: %1$s</string>
     <string name="lib_tpl_animated_note">Анимированный GIF-предпросмотр в приложении учитывает снижение движения. В Discord отправляется публичный HTTPS-арт или ваш HTTPS GIF/WebP URL.</string>
     <string name="style_curated_symbols_title">Подборка символов Unicode (нажмите для копирования)</string>
+    <string name="lib_badge_discord_gif">Discord GIF</string>
+    <string name="lib_tpl_discord_asset_target">Изображение для Discord: %1$s</string>
+    <string name="deco_style_override_label">Стиль оформления</string>
+    <string name="deco_style_default">По умолчанию для пресета</string>
+    <string name="deco_plain_fallback_toggle">Обычный текст (без спецсимволов)</string>
+    <string name="lib_public_catalog_title">Публичный каталог изображений</string>
+    <string name="lib_public_catalog_subtitle">HTTPS-изображения и личные GIF из PresenceForge-assets</string>
+    <string name="lib_public_catalog_gif_pending">Личные GIF ещё не добавлены в манифест — показаны 46 встроенных PNG</string>
+    <string name="lib_public_catalog_synced">Синхронизировано %1$d публ. ресурс(ов) (%2$d аним. GIF)</string>
+    <string name="lib_public_catalog_offline">Офлайн-режим: доступно 46 встроенных PNG</string>
 </resources>

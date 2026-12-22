@@ -146,9 +146,9 @@ object ActivityValidator {
             return
         }
         val isUrl = lower.startsWith("https://") || lower.startsWith("http://")
-        val isBuiltInPublicArtwork = !isUrl && BuiltInArtworkUrlResolver.isBuiltInArtworkKey(lower)
-        if (isBuiltInPublicArtwork) {
-            // Built-in template artwork keys are mapped to public GitHub Pages HTTPS URLs at SDK publish time.
+        val isKnownPublicArtwork = !isUrl && BuiltInArtworkUrlResolver.isKnownPublicArtworkKey(lower)
+        if (isKnownPublicArtwork) {
+            // Built-in template PNG keys and validated manifest artwork keys map to public GitHub Pages HTTPS URLs at SDK publish time.
             return
         }
         if (!isUrl && TemplateArtworkResolver.isBundledTemplateKey(lower) && lower !in normalizedPortalKeys) {
@@ -162,6 +162,8 @@ object ActivityValidator {
         }
         if (isUrl && (trimmed.any { it.isWhitespace() || it.isISOControl() } || trimmed.substringAfter("://").isBlank())) {
             errors += "$label URL is malformed."
+        } else if (lower.startsWith("https://") && !DiscordAssetSanitizer.isSafeExternalHttpsUrl(trimmed)) {
+            errors += "$label URL must be a valid public https:// URL without credentials or local addresses."
         }
     }
 

@@ -100,7 +100,6 @@ fun SettingsScreen(
     val activity = context as? Activity
     val deviceRates = remember(activity) { activity?.let { DisplayRefreshHelper.getSupportedRefreshRates(it) } ?: listOf(60) }
     val maxDeviceRate = deviceRates.maxOrNull() ?: 60
-    val isVi = prefs.languageTag.startsWith("vi")
     val cust = prefs.customization
 
     var appIdInput by rememberSaveable { mutableStateOf("") }
@@ -256,7 +255,7 @@ fun SettingsScreen(
                     color = semantic.elevatedSurface,
                     shape = MaterialTheme.shapes.small,
                     border = BorderStroke(1.dp, if (colorExpanded) MaterialTheme.colorScheme.primary else semantic.border),
-                    modifier = Modifier.fillMaxWidth().clippedClickable(shape = MaterialTheme.shapes.small, role = Role.Button) { colorExpanded = !colorExpanded }
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).clippedClickable(shape = MaterialTheme.shapes.small, role = Role.Button) { colorExpanded = !colorExpanded }
                 ) {
                     Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 9.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
@@ -288,7 +287,7 @@ fun SettingsScreen(
                                 color = pal.cardSurface,
                                 shape = tileShape,
                                 border = BorderStroke(if (isSelected) 1.8.dp else 1.dp, if (isSelected) pal.primary else pal.border),
-                                modifier = Modifier.weight(1f).semantics { selected = isSelected }.clippedClickable(shape = tileShape, role = Role.RadioButton) {
+                                modifier = Modifier.weight(1f).heightIn(min = 44.dp).semantics { selected = isSelected }.clippedClickable(shape = tileShape, role = Role.RadioButton) {
                                     viewModel.setColorTheme(theme)
                                     colorExpanded = false
                                 }
@@ -311,12 +310,12 @@ fun SettingsScreen(
                     color = semantic.elevatedSurface,
                     shape = MaterialTheme.shapes.small,
                     border = BorderStroke(1.dp, if (fontExpanded) MaterialTheme.colorScheme.primary else semantic.border),
-                    modifier = Modifier.fillMaxWidth().clippedClickable(shape = MaterialTheme.shapes.small, role = Role.Button) { fontExpanded = !fontExpanded }
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).clippedClickable(shape = MaterialTheme.shapes.small, role = Role.Button) { fontExpanded = !fontExpanded }
                 ) {
                     Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 9.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text(stringResource(R.string.settings_font_label), style = MaterialTheme.typography.labelSmall, color = semantic.mutedText)
-                            Text(selectedFont.localizedName(isVi), fontFamily = currentFontFamily, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                            Text(stringResource(selectedFont.nameRes), fontFamily = currentFontFamily, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
                         }
                         Icon(if (fontExpanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, contentDescription = stringResource(R.string.settings_font_label), tint = semantic.mutedText)
                     }
@@ -331,15 +330,15 @@ fun SettingsScreen(
                                 color = if (isSelected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f) else semantic.cardSurface,
                                 shape = rowShape,
                                 border = BorderStroke(if (isSelected) 1.5.dp else 1.dp, if (isSelected) MaterialTheme.colorScheme.primary else semantic.border),
-                                modifier = Modifier.fillMaxWidth().semantics { selected = isSelected }.clippedClickable(shape = rowShape, role = Role.RadioButton) {
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).semantics { selected = isSelected }.clippedClickable(shape = rowShape, role = Role.RadioButton) {
                                     viewModel.setFontFamily(font)
                                     fontExpanded = false
                                 }
                             ) {
                                 Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                                     Column(Modifier.weight(1f)) {
-                                        Text(font.localizedName(isVi), fontFamily = composeFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
-                                        Text(font.previewSample(isVi), fontFamily = composeFamily, style = MaterialTheme.typography.labelSmall, color = semantic.mutedText, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        Text(stringResource(font.nameRes), fontFamily = composeFamily, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
+                                        Text(stringResource(font.sampleRes), fontFamily = composeFamily, style = MaterialTheme.typography.labelSmall, color = semantic.mutedText, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     }
                                     if (isSelected) Icon(Icons.Rounded.CheckCircle, contentDescription = stringResource(R.string.state_saved), tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
                                 }
@@ -349,21 +348,23 @@ fun SettingsScreen(
                 }
 
                 Spacer(Modifier.height(10.dp))
-                val languages = listOf(
-                    "en" to "English",
-                    "fr" to "Français",
-                    "es" to "Español",
-                    "it" to "Italiano",
-                    "pt" to "Português",
-                    "ru" to "Русский",
-                    "hi" to "हिन्दी",
-                    "lo" to "ລາວ",
-                    "km" to "ខ្មែរ",
-                    "vi" to "Tiếng Việt",
-                    "ja" to "日本語",
-                    "ko" to "한국어",
-                    "zh-CN" to "简体中文"
-                )
+                val languages = remember {
+                    listOf(
+                        "en" to "English",
+                        "fr" to "Français",
+                        "es" to "Español",
+                        "it" to "Italiano",
+                        "pt" to "Português",
+                        "ru" to "Русский",
+                        "hi" to "हिन्दी",
+                        "lo" to "ລາວ",
+                        "km" to "ខ្មែរ",
+                        "vi" to "Tiếng Việt",
+                        "ja" to "日本語",
+                        "ko" to "한국어",
+                        "zh-CN" to "简体中文"
+                    )
+                }
                 val selectedLangLabel = languages.firstOrNull { it.first == prefs.languageTag }?.second ?: "English"
                 CompactSettingDropdown(stringResource(R.string.settings_language_label), selectedLangLabel, languages) { (tag, _) -> viewModel.setLanguage(tag) }
 
@@ -385,7 +386,7 @@ fun SettingsScreen(
         item(key = "settings_customization") {
             ThemedCard {
                 Row(
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 42.dp).clippedClickable(shape = MaterialTheme.shapes.small, role = Role.Button) { customizationExpanded = !customizationExpanded }.padding(horizontal = 4.dp),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).clippedClickable(shape = MaterialTheme.shapes.small, role = Role.Button) { customizationExpanded = !customizationExpanded }.padding(horizontal = 4.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {

@@ -164,22 +164,39 @@ class QuestTimerService : Service() {
         val pausePi = PendingIntent.getService(this, 11, Intent(this, QuestTimerService::class.java).setAction(ACTION_TOGGLE_PAUSE), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val stopPi = PendingIntent.getService(this, 12, Intent(this, QuestTimerService::class.java).setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val rem = (t.targetSec - t.elapsedSec).coerceAtLeast(0L)
+        val sessionTitle = t.title.ifBlank { getString(phaindcrd.presenceforge.R.string.quest_notif_session_fallback) }
+        val statusBody = when {
+            rem == 0L -> getString(phaindcrd.presenceforge.R.string.quest_notif_goal_reached)
+            t.paused -> getString(phaindcrd.presenceforge.R.string.quest_notif_time_left_paused, (rem / 60).toInt(), (rem % 60).toInt())
+            else -> getString(phaindcrd.presenceforge.R.string.quest_notif_time_left, (rem / 60).toInt(), (rem % 60).toInt())
+        }
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
-            .setContentTitle("Quest Timer · ${t.title.ifBlank { "Session" }}")
-            .setContentText(if (rem == 0L) "Goal reached!" else "${rem / 60}m ${rem % 60}s left" + if (t.paused) " (Paused)" else "")
+            .setContentTitle(getString(phaindcrd.presenceforge.R.string.quest_notif_title, sessionTitle))
+            .setContentText(statusBody)
             .setOngoing(true)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .setContentIntent(open)
-            .addAction(0, if (t.paused) "Resume" else "Pause", pausePi)
-            .addAction(0, "Stop", stopPi)
+            .addAction(
+                0,
+                getString(
+                    if (t.paused) phaindcrd.presenceforge.R.string.quest_notif_action_resume
+                    else phaindcrd.presenceforge.R.string.quest_notif_action_pause
+                ),
+                pausePi
+            )
+            .addAction(0, getString(phaindcrd.presenceforge.R.string.quest_notif_action_stop), stopPi)
             .build()
     }
 
     private fun ensureChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             getSystemService(NotificationManager::class.java)?.createNotificationChannel(
-                NotificationChannel(CHANNEL_ID, "Quest Session Timer", NotificationManager.IMPORTANCE_LOW)
+                NotificationChannel(
+                    CHANNEL_ID,
+                    getString(phaindcrd.presenceforge.R.string.quest_notif_channel_name),
+                    NotificationManager.IMPORTANCE_LOW
+                )
             )
         }
     }

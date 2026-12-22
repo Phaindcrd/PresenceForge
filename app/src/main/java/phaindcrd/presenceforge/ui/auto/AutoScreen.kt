@@ -135,17 +135,16 @@ fun AutoScreen(viewModel: AutoViewModel = hiltViewModel()) {
                     }
                     Switch(checked = cfg.enabled, onCheckedChange = viewModel::setAutomationEnabled)
                 }
-                if (cfg.enabled && manualOverride.active) {
-                    Spacer(Modifier.height(8.dp))
+                phaindcrd.presenceforge.ui.theme.MotionAwareAnimatedVisibility(visible = cfg.enabled && manualOverride.active) {
                     Surface(
                         color = semantic.warning.copy(alpha = 0.14f),
                         shape = MaterialTheme.shapes.small,
                         border = BorderStroke(1.dp, semantic.warning.copy(alpha = 0.45f)),
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
                     ) {
                         Row(
                             modifier = Modifier.padding(10.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Column(Modifier.weight(1f)) {

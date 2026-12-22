@@ -81,9 +81,7 @@ fun LivePreviewCard(
         )
     }
 
-    ThemedCard(
-        modifier = modifier.then(if (reduced) Modifier else Modifier.animateContentSize(spring(stiffness = Spring.StiffnessMediumLow)))
-    ) {
+    ThemedCard(modifier = modifier) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -213,18 +211,26 @@ fun LivePreviewCard(
                 val inviteCoverNote = if (baseData.hasInviteCover) stringResource(R.string.preview_note_invite_cover) else null
                 val localArtNote = if (baseData.hasLocalOnlyArtwork) stringResource(R.string.preview_note_local_artwork) else null
                 val cleartextNote = if (baseData.hasCleartextImageUrl) stringResource(R.string.preview_note_cleartext_url) else null
-                val notes = listOfNotNull(tooltipLine, inviteCoverNote, localArtNote, cleartextNote, baseData.experimentalNote)
+                val localizedExperimentalNote = when (activity.type) {
+                    ActivityType.STREAMING -> stringResource(R.string.preview_note_exp_streaming)
+                    ActivityType.CUSTOM_STATUS -> stringResource(R.string.preview_note_exp_custom)
+                    ActivityType.HANG_STATUS -> stringResource(R.string.preview_note_exp_hang)
+                    else -> null
+                }
+                val notes = listOfNotNull(
+                    tooltipLine?.let { it to false },
+                    inviteCoverNote?.let { it to false },
+                    localArtNote?.let { it to true },
+                    cleartextNote?.let { it to true },
+                    localizedExperimentalNote?.let { it to true }
+                )
                 if (notes.isNotEmpty()) {
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        notes.forEach { note ->
+                        notes.forEach { (note, isWarning) ->
                             Text(
                                 text = "• $note",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = if (baseData.hasLocalOnlyArtwork || baseData.hasCleartextImageUrl || baseData.experimentalNote != null) {
-                                    semantic.warning
-                                } else {
-                                    semantic.mutedText
-                                }
+                                color = if (isWarning) semantic.warning else semantic.mutedText
                             )
                         }
                     }

@@ -156,9 +156,9 @@ class SettingsViewModel @Inject constructor(
             val payload = withContext(Dispatchers.IO) { backupManager.exportAll() }
             val shared = PresetTransfer.shareText(context, "PresenceForge Backup", payload)
             _backupMessage.value = if (shared) {
-                "Opened share sheet for backup (schema v${FullBackupManager.CURRENT_SCHEMA_VERSION})."
+                context.getString(phaindcrd.presenceforge.R.string.vm_backup_shared_msg, FullBackupManager.CURRENT_SCHEMA_VERSION)
             } else {
-                "No share app available. Use Export .json file instead."
+                context.getString(phaindcrd.presenceforge.R.string.vm_err_no_share_app_backup)
             }
         } catch (ce: CancellationException) {
             throw ce
@@ -179,7 +179,7 @@ class SettingsViewModel @Inject constructor(
                 val payload = backupManager.exportAll()
                 val encoded = payload.toByteArray(Charsets.UTF_8)
                 val out = context.contentResolver.openOutputStream(uri, "wt")
-                    ?: throw IllegalStateException("Could not open destination file for writing.")
+                    ?: throw IllegalStateException(context.getString(phaindcrd.presenceforge.R.string.vm_err_open_dest_file))
                 out.use { stream ->
                     stream.write(encoded)
                     stream.flush()
@@ -191,7 +191,7 @@ class SettingsViewModel @Inject constructor(
         } catch (ce: CancellationException) {
             throw ce
         } catch (t: Throwable) {
-            _backupMessage.value = "Export failed: ${t.message ?: "unable to write file"}"
+            _backupMessage.value = "Export failed: ${t.message ?: context.getString(phaindcrd.presenceforge.R.string.vm_err_open_dest_file)}"
             DiagnosticsLogger.error("BACKUP", "File export failed: ${t.message}", code = "BACKUP_EXPORT_ERR")
         } finally {
             _isBackupBusy.value = false
@@ -205,7 +205,7 @@ class SettingsViewModel @Inject constructor(
         try {
             val validatedResult = withContext(Dispatchers.IO) {
                 val stream = context.contentResolver.openInputStream(uri)
-                    ?: throw IllegalStateException("Could not open selected file.")
+                    ?: throw IllegalStateException(context.getString(phaindcrd.presenceforge.R.string.vm_err_open_src_file))
                 val raw = stream.use { input ->
                     val out = ByteArrayOutputStream()
                     val buf = ByteArray(8 * 1024)
@@ -215,7 +215,7 @@ class SettingsViewModel @Inject constructor(
                         if (read <= 0) break
                         total += read
                         if (total > FullBackupManager.MAX_BACKUP_BYTES) {
-                            throw IllegalArgumentException("Selected file exceeds 2 MB backup limit.")
+                            throw IllegalArgumentException(context.getString(phaindcrd.presenceforge.R.string.vm_err_backup_too_large))
                         }
                         out.write(buf, 0, read)
                     }
@@ -293,7 +293,7 @@ class SettingsViewModel @Inject constructor(
     fun retryPresenceSync() {
         val p = prefs.value
         if (!AppIdValidator.isConfigured(p.appId)) {
-            _message.value = "Configure a valid Discord Application ID before retrying."
+            _message.value = context.getString(phaindcrd.presenceforge.R.string.vm_err_config_app_id_retry)
             return
         }
         val snap = PresenceKeeperService.snapshot.value
@@ -301,9 +301,9 @@ class SettingsViewModel @Inject constructor(
             PresenceKeeperService.sendAction(context, PresenceKeeperService.ACTION_FOREGROUND_SYNC)
         } else if (p.lastActivityJson.isNotBlank()) {
             val started = PresenceKeeperService.startPublish(context, p.lastActivityJson)
-            if (!started) _message.value = "Could not start Presence service right now."
+            if (!started) _message.value = context.getString(phaindcrd.presenceforge.R.string.vm_err_service_start)
         } else {
-            _message.value = "Open Studio and tap Apply Presence first."
+            _message.value = context.getString(phaindcrd.presenceforge.R.string.vm_err_open_studio_first)
         }
     }
 
@@ -342,9 +342,9 @@ class SettingsViewModel @Inject constructor(
                         }
                     val art = activeActivity?.largeImage?.trim().orEmpty()
                     val artCheck: Pair<DiagCheckStatus, String> = when {
-                        art.isEmpty() -> DiagCheckStatus.UNKNOWN to "No active large image configured"
+                        art.isEmpty() -> DiagCheckStatus.UNKNOWN to context.getString(phaindcrd.presenceforge.R.string.vm_diag_no_large_image)
                         DiscordAssetSanitizer.isLocalAndroidPath(art) ->
-                            DiagCheckStatus.WARNING to "Local device file (in-app preview only)"
+                            DiagCheckStatus.WARNING to context.getString(phaindcrd.presenceforge.R.string.vm_diag_local_image_only)
                         BuiltInArtworkUrlResolver.isBuiltInArtworkKey(art) ->
                             DiagCheckStatus.OK to "Built-in template artwork ($art)"
                         art.startsWith("http://", ignoreCase = true) ->
@@ -361,7 +361,7 @@ class SettingsViewModel @Inject constructor(
                 }
             }
             if (completed == null) {
-                _artworkCheck.value = DiagCheckStatus.WARNING to "Check timed out after 10s"
+                _artworkCheck.value = DiagCheckStatus.WARNING to context.getString(phaindcrd.presenceforge.R.string.vm_diag_check_timeout)
                 DiagnosticsLogger.warn("DIAG", "On-demand diagnostics check timed out", code = "DIAG_TIMEOUT")
             }
         } catch (ce: CancellationException) {

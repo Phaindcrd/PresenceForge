@@ -231,48 +231,44 @@ fun HealthCheckSection(
             Switch(checked = restoreOnBoot, onCheckedChange = onToggleRestoreOnBoot)
         }
         Spacer(Modifier.height(6.dp))
+        val shareDiagTitle = stringResource(R.string.diag_share_title)
+        val noShareAppMsg = stringResource(R.string.diag_no_share_app)
+        val logsClearedMsg = stringResource(R.string.diag_logs_cleared)
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                OutlinedButton(onClick = { notifPerm.launch(Manifest.permission.POST_NOTIFICATIONS) }, shape = MaterialTheme.shapes.small) {
-                    Text(stringResource(R.string.health_btn_notifs), maxLines = 1)
-                }
+                PresenceOutlinedButton(
+                    text = stringResource(R.string.health_btn_notifs),
+                    onClick = { notifPerm.launch(Manifest.permission.POST_NOTIFICATIONS) }
+                )
             }
-            OutlinedButton(
-                onClick = { runCatching { context.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) } },
-                shape = MaterialTheme.shapes.small
-            ) {
-                Text(stringResource(R.string.health_btn_battery), maxLines = 1)
-            }
-            OutlinedButton(
-                onClick = { logsExpanded = !logsExpanded },
-                shape = MaterialTheme.shapes.small
-            ) {
-                Text(stringResource(R.string.diag_view_logs, logEntries.size), maxLines = 1)
-            }
-            OutlinedButton(
+            PresenceOutlinedButton(
+                text = stringResource(R.string.health_btn_battery),
+                onClick = { runCatching { context.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) } }
+            )
+            PresenceOutlinedButton(
+                text = stringResource(R.string.diag_view_logs, logEntries.size),
+                onClick = { logsExpanded = !logsExpanded }
+            )
+            PresenceOutlinedButton(
+                text = stringResource(R.string.diag_copy_logs),
                 onClick = {
                     val report = DiagnosticsLogger.exportText(buildSafeDiagnosticsHeader())
                     clipboard.setText(AnnotatedString(report))
-                    diagBanner = "Copied diagnostics (${logEntries.size} log lines)."
-                },
-                shape = MaterialTheme.shapes.small
-            ) {
-                Text(stringResource(R.string.diag_copy_logs), maxLines = 1)
-            }
-            OutlinedButton(
+                    diagBanner = context.getString(R.string.diag_copied_banner, logEntries.size)
+                }
+            )
+            PresenceOutlinedButton(
+                text = stringResource(R.string.health_btn_logs),
                 onClick = {
                     val report = DiagnosticsLogger.exportText(buildSafeDiagnosticsHeader())
-                    if (!PresetTransfer.shareText(context, "Diagnostics", report)) {
-                        diagBanner = "No share app available. Use Copy diagnostics instead."
+                    if (!PresetTransfer.shareText(context, shareDiagTitle, report)) {
+                        diagBanner = noShareAppMsg
                     }
-                },
-                shape = MaterialTheme.shapes.small
-            ) {
-                Text(stringResource(R.string.health_btn_logs), maxLines = 1)
-            }
+                }
+            )
         }
 
         MotionAwareAnimatedVisibility(visible = logsExpanded) {
@@ -288,7 +284,7 @@ fun HealthCheckSection(
                     Text(stringResource(R.string.diag_view_logs, logEntries.size), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
                     TextButton(onClick = {
                         DiagnosticsLogger.clearLogs()
-                        diagBanner = "Cleared local event log."
+                        diagBanner = logsClearedMsg
                     }) {
                         Text(stringResource(R.string.diag_clear_logs))
                     }
@@ -321,10 +317,10 @@ private fun DiagnosticCheckRow(
 ) {
     val semantic = LocalPresenceColors.current
     val (badgeText, tone) = when (item.status) {
-        DiagCheckStatus.OK -> "OK" to semantic.success
-        DiagCheckStatus.WARNING -> "WARN" to semantic.warning
-        DiagCheckStatus.ERROR -> "ERROR" to semantic.error
-        DiagCheckStatus.UNKNOWN -> "UNKNOWN" to semantic.mutedText
+        DiagCheckStatus.OK -> stringResource(R.string.diag_badge_ok) to semantic.success
+        DiagCheckStatus.WARNING -> stringResource(R.string.diag_badge_warn) to semantic.warning
+        DiagCheckStatus.ERROR -> stringResource(R.string.diag_badge_error) to semantic.error
+        DiagCheckStatus.UNKNOWN -> stringResource(R.string.diag_badge_unknown) to semantic.mutedText
     }
     Column(
         modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
@@ -335,7 +331,7 @@ private fun DiagnosticCheckRow(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(item.title, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+            Text(item.title, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f).padding(end = 8.dp))
             PresenceStatusBadge(label = badgeText, color = tone)
         }
         Text(item.summary, style = MaterialTheme.typography.labelSmall, color = semantic.mutedText)
@@ -358,13 +354,12 @@ private fun DiagnosticCheckRow(
                 DiagActionKind.NONE -> ""
             }
             if (btnLabel.isNotEmpty()) {
-                TextButton(
+                Spacer(Modifier.height(2.dp))
+                PresenceOutlinedButton(
+                    text = btnLabel,
                     onClick = { onAction(item.actionKind) },
-                    contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp),
-                    modifier = Modifier.heightIn(min = 36.dp)
-                ) {
-                    Text(btnLabel, style = MaterialTheme.typography.labelSmall)
-                }
+                    compact = true
+                )
             }
         }
     }

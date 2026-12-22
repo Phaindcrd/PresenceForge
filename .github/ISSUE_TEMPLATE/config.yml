@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Support & Troubleshooting
+    url: https://github.com/Phaindcrd/PresenceForge/blob/main/SUPPORT.md
+    about: Check Discord Activity Privacy, Application ID, and permission troubleshooting steps before filing a bug.
+  - name: Security Vulnerability Policy
+    url: https://github.com/Phaindcrd/PresenceForge/blob/main/SECURITY.md
+    about: Please report security issues privately following SECURITY.md instead of opening a public issue.

@@ -158,13 +158,13 @@ fun StudioScreen(
                                 )
                                 IconButton(
                                     onClick = viewModel::refreshConnectedAccount,
-                                    modifier = Modifier.size(32.dp)
+                                    modifier = Modifier.size(48.dp)
                                 ) {
                                     Icon(
                                         Icons.Rounded.Refresh,
                                         contentDescription = stringResource(R.string.connected_account_refresh_cd),
                                         tint = semantic.mutedText,
-                                        modifier = Modifier.size(16.dp)
+                                        modifier = Modifier.size(18.dp)
                                     )
                                 }
                             }
@@ -175,7 +175,7 @@ fun StudioScreen(
                             text = stringResource(R.string.connected_account_simulated),
                             style = MaterialTheme.typography.labelSmall,
                             color = semantic.warning,
-                            maxLines = 1,
+                            maxLines = 2,
                             overflow = TextOverflow.Ellipsis
                         )
                     }
@@ -204,7 +204,7 @@ fun StudioScreen(
                         style = MaterialTheme.typography.labelSmall,
                         color = semantic.success,
                         fontWeight = FontWeight.Medium,
-                        maxLines = 1,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
@@ -214,7 +214,7 @@ fun StudioScreen(
                         text = stringResource(R.string.rp_editing_profile_label, editingTitle),
                         style = MaterialTheme.typography.labelSmall,
                         color = semantic.mutedText,
-                        maxLines = 1,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
                 }

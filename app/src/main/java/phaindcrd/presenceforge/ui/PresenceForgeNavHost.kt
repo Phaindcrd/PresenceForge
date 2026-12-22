@@ -67,6 +67,16 @@ fun PresenceForgeNavHost(studioViewModel: StudioViewModel = hiltViewModel()) {
     val currentRoute = backStack?.destination?.route ?: CoreTab.STUDIO.route
     val reducedMotion = LocalReducedMotion.current
 
+    val navigateToTab: (CoreTab) -> Unit = remember(navController) {
+        { tab ->
+            navController.navigate(tab.route) {
+                popUpTo(CoreTab.STUDIO.route) { saveState = true }
+                launchSingleTop = true
+                restoreState = true
+            }
+        }
+    }
+
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
@@ -80,15 +90,17 @@ fun PresenceForgeNavHost(studioViewModel: StudioViewModel = hiltViewModel()) {
                             if (tab == CoreTab.SETTINGS && (currentRoute == "auto" || currentRoute == "quests")) {
                                 navController.popBackStack(CoreTab.SETTINGS.route, inclusive = false)
                             } else if (currentRoute != tab.route) {
-                                navController.navigate(tab.route) {
-                                    popUpTo(CoreTab.STUDIO.route) { saveState = true }
-                                    launchSingleTop = true
-                                    restoreState = true
-                                }
+                                navigateToTab(tab)
                             }
                         },
                         icon = { Icon(tab.icon, contentDescription = stringResource(tab.labelRes)) },
-                        label = { Text(stringResource(tab.labelRes)) }
+                        label = {
+                            Text(
+                                text = stringResource(tab.labelRes),
+                                maxLines = 1,
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                            )
+                        }
                     )
                 }
             }
@@ -148,58 +160,32 @@ fun PresenceForgeNavHost(studioViewModel: StudioViewModel = hiltViewModel()) {
             composable(CoreTab.STUDIO.route) {
                 StudioScreen(
                     viewModel = studioViewModel,
-                    onNavigateToSettings = {
-                        navController.navigate(CoreTab.SETTINGS.route) {
-                            popUpTo(CoreTab.STUDIO.route) { saveState = true }
-                            launchSingleTop = true
-                            restoreState = true
-                        }
-                    }
+                    onNavigateToSettings = { navigateToTab(CoreTab.SETTINGS) }
                 )
             }
             composable(CoreTab.LIBRARY.route) {
                 LibraryScreen(
                     onLoadPreset = { e ->
                         studioViewModel.loadPreset(e)
-                        navController.navigate(CoreTab.STUDIO.route) {
-                            popUpTo(CoreTab.STUDIO.route) { saveState = true }
-                            launchSingleTop = true
-                            restoreState = true
-                        }
+                        navigateToTab(CoreTab.STUDIO)
                     },
                     onApplyPreset = { e ->
                         studioViewModel.applyPreset(e)
-                        navController.navigate(CoreTab.STUDIO.route) {
-                            popUpTo(CoreTab.STUDIO.route) { saveState = true }
-                            launchSingleTop = true
-                            restoreState = true
-                        }
+                        navigateToTab(CoreTab.STUDIO)
                     },
                     onLoadTemplate = { id, a, apply ->
                         studioViewModel.loadTemplate(id, a, apply)
-                        navController.navigate(CoreTab.STUDIO.route) {
-                            popUpTo(CoreTab.STUDIO.route) { saveState = true }
-                            launchSingleTop = true
-                            restoreState = true
-                        }
+                        navigateToTab(CoreTab.STUDIO)
                     },
                     activeTemplateId = activeMarkers.first,
                     activePresetId = activeMarkers.second,
                     onApplyImageToStudio = { v, large ->
                         studioViewModel.updateActivity { if (large) it.copy(largeImage = v) else it.copy(smallImage = v) }
-                        navController.navigate(CoreTab.STUDIO.route) {
-                            popUpTo(CoreTab.STUDIO.route) { saveState = true }
-                            launchSingleTop = true
-                            restoreState = true
-                        }
+                        navigateToTab(CoreTab.STUDIO)
                     },
                     onApplyStyledTextToStudio = { styledText ->
                         studioViewModel.updateActivity { it.copy(name = styledText) }
-                        navController.navigate(CoreTab.STUDIO.route) {
-                            popUpTo(CoreTab.STUDIO.route) { saveState = true }
-                            launchSingleTop = true
-                            restoreState = true
-                        }
+                        navigateToTab(CoreTab.STUDIO)
                     }
                 )
             }

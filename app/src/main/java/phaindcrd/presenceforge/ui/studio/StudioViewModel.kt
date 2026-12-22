@@ -266,7 +266,7 @@ class StudioViewModel @Inject constructor(
             _uiState.update {
                 it.copy(
                     requestedEnabled = false,
-                    statusBanner = "Unable to start Presence service right now. Keep app in foreground and retry."
+                    statusBanner = context.getString(phaindcrd.presenceforge.R.string.vm_err_service_start_fg)
                 )
             }
             return false
@@ -281,7 +281,7 @@ class StudioViewModel @Inject constructor(
     }
 
     fun saveAsPreset(title: String, folder: String = "General") {
-        val fallbackTitle = _uiState.value.activity.name.ifBlank { "Untitled Preset" }
+        val fallbackTitle = _uiState.value.activity.name.ifBlank { context.getString(phaindcrd.presenceforge.R.string.vm_untitled_preset) }
         val normalizedFolder = PresetTransfer.normalizeFolder(folder)
         viewModelScope.launch {
             val existingTitles = presetDao.observeAll().first().map { it.title }
@@ -350,7 +350,7 @@ class StudioViewModel @Inject constructor(
                 publishedSourceJson = json.encodeToString(src)
             )
             if (!started) {
-                _uiState.update { it.copy(statusBanner = "Unable to start Presence service right now.") }
+                _uiState.update { it.copy(statusBanner = context.getString(phaindcrd.presenceforge.R.string.vm_err_service_start)) }
             } else {
                 _uiState.update { it.copy(statusBanner = null) }
             }

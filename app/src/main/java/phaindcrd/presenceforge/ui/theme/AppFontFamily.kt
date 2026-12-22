@@ -1,5 +1,6 @@
 package phaindcrd.presenceforge.ui.theme
 
+import androidx.annotation.StringRes
 import androidx.compose.material3.Typography
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.text.TextStyle
@@ -11,23 +12,18 @@ import phaindcrd.presenceforge.R
 
 @Immutable
 enum class AppFontFamily(
-    val displayNameEn: String,
-    val displayNameVi: String,
-    val previewSampleEn: String,
-    val previewSampleVi: String
+    @StringRes val nameRes: Int,
+    @StringRes val sampleRes: Int
 ) {
-    INTER("Inter (Sans)", "Inter (Hiện đại)", "Clean modern UI typography", "Chữ giao diện hiện đại, rõ dấu"),
-    INTER_DISPLAY("Inter Display (Futuristic)", "Inter Display (Tiêu đề)", "Sharp geometric display style", "Nét tiêu đề sắc nét, hiện đại"),
-    SYSTEM_DEFAULT("System (Roboto)", "Hệ thống (Roboto)", "Native Android system typeface", "Phông chữ mặc định của Android"),
-    CARLITO("Carlito (Friendly Sans)", "Carlito (Mềm mại)", "Friendly humanist sans-serif", "Nét chữ thân thiện, dễ đọc lâu"),
-    LIBERATION_SANS("Liberation Sans", "Liberation Sans (Gọn)", "Crisp balanced grotesk", "Nét chữ cân đối, sắc nét"),
-    DEJAVU_CONDENSED("DejaVu Condensed (Compact)", "DejaVu Condensed (Gọn hẹp)", "Compact high-density sans", "Kiểu chữ thu gọn, hiển thị nhiều"),
-    LIBERATION_SERIF("Liberation Serif", "Liberation Serif (Cổ điển)", "Editorial serif contrast", "Phong cách trang nhã, có chân"),
-    DEJAVU_SERIF("DejaVu Serif (Warm)", "DejaVu Serif (Ấm áp)", "Readable classic serif", "Chữ có chân cổ điển, dễ đọc"),
-    LIBERATION_MONO("Liberation Mono (Dev)", "Liberation Mono (Lập trình)", "Fixed-width developer style", "Phông đơn cách cho lập trình");
-
-    fun localizedName(isVi: Boolean): String = if (isVi) displayNameVi else displayNameEn
-    fun previewSample(isVi: Boolean): String = if (isVi) previewSampleVi else previewSampleEn
+    INTER(R.string.font_inter_name, R.string.font_inter_sample),
+    INTER_DISPLAY(R.string.font_inter_display_name, R.string.font_inter_display_sample),
+    SYSTEM_DEFAULT(R.string.font_system_name, R.string.font_system_sample),
+    CARLITO(R.string.font_carlito_name, R.string.font_carlito_sample),
+    LIBERATION_SANS(R.string.font_liberation_sans_name, R.string.font_liberation_sans_sample),
+    DEJAVU_CONDENSED(R.string.font_dejavu_condensed_name, R.string.font_dejavu_condensed_sample),
+    LIBERATION_SERIF(R.string.font_liberation_serif_name, R.string.font_liberation_serif_sample),
+    DEJAVU_SERIF(R.string.font_dejavu_serif_name, R.string.font_dejavu_serif_sample),
+    LIBERATION_MONO(R.string.font_liberation_mono_name, R.string.font_liberation_mono_sample);
 
     fun toComposeFontFamily(): FontFamily = when (this) {
         SYSTEM_DEFAULT -> FontFamily.Default

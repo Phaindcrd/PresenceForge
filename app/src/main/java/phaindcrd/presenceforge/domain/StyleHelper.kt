@@ -1,5 +1,7 @@
 package phaindcrd.presenceforge.domain
 
+import androidx.annotation.StringRes
+import phaindcrd.presenceforge.R
 import java.util.Locale
 
 enum class UnicodeFontStyle(val label: String) {
@@ -19,24 +21,25 @@ enum class UnicodeFontStyle(val label: String) {
 enum class PresenceTextStyle(
     val labelEn: String,
     val labelVi: String,
-    val isDiscordPublishable: Boolean
+    val isDiscordPublishable: Boolean,
+    @StringRes val labelRes: Int
 ) {
-    REGULAR("Regular", "Thường", false),
-    LIGHT("Light", "Mảnh", false),
-    MEDIUM("Medium", "Trung bình", false),
-    SEMIBOLD("Semibold", "Hơi đậm", false),
-    BOLD("Bold", "Đậm", false),
-    ITALIC("Italic", "Nghiêng", false),
-    MONOSPACE("Monospace", "Đơn cách", false),
-    COMPACT("Compact", "Thu gọn", false),
-    SPACED("Spaced Lettering", "Giãn chữ", false),
-    UPPERCASE("Uppercase", "CHỮ IN HOA", true),
-    LOWERCASE("Lowercase", "chữ thường", true),
-    TITLE_CASE("Title Case", "Viết Hoa Đầu Từ", true),
-    SMALL_CAPS("Small Caps", "Chữ Hoa Nhỏ", true),
-    UNICODE_BOLD("Discord Bold (Unicode)", "Đậm Discord (Unicode)", true),
-    UNICODE_ITALIC("Discord Italic (Unicode)", "Nghiêng Discord (Unicode)", true),
-    UNICODE_MONOSPACE("Discord Mono (Unicode)", "Đơn cách Discord (Unicode)", true);
+    REGULAR("Regular", "Thường", false, R.string.text_style_regular),
+    LIGHT("Light", "Mảnh", false, R.string.text_style_light),
+    MEDIUM("Medium", "Trung bình", false, R.string.text_style_medium),
+    SEMIBOLD("Semibold", "Hơi đậm", false, R.string.text_style_semibold),
+    BOLD("Bold", "Đậm", false, R.string.text_style_bold),
+    ITALIC("Italic", "Nghiêng", false, R.string.text_style_italic),
+    MONOSPACE("Monospace", "Đơn cách", false, R.string.text_style_monospace),
+    COMPACT("Compact", "Thu gọn", false, R.string.text_style_compact),
+    SPACED("Spaced Lettering", "Giãn chữ", false, R.string.text_style_spaced),
+    UPPERCASE("Uppercase", "CHỮ IN HOA", true, R.string.text_style_uppercase),
+    LOWERCASE("Lowercase", "chữ thường", true, R.string.text_style_lowercase),
+    TITLE_CASE("Title Case", "Viết Hoa Đầu Từ", true, R.string.text_style_title_case),
+    SMALL_CAPS("Small Caps", "Chữ Hoa Nhỏ", true, R.string.text_style_small_caps),
+    UNICODE_BOLD("Discord Bold (Unicode)", "Đậm Discord (Unicode)", true, R.string.text_style_unicode_bold),
+    UNICODE_ITALIC("Discord Italic (Unicode)", "Nghiêng Discord (Unicode)", true, R.string.text_style_unicode_italic),
+    UNICODE_MONOSPACE("Discord Mono (Unicode)", "Đơn cách Discord (Unicode)", true, R.string.text_style_unicode_mono);
 
     fun localizedLabel(isVi: Boolean): String = if (isVi) labelVi else labelEn
 

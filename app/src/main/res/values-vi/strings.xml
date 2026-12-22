@@ -77,8 +77,6 @@
     <string name="field_btn2_label">Nhãn nút 2 (1–32 ký tự)</string>
     <string name="field_btn2_url">URL nút 2 (https://)</string>
     <string name="field_duration_min">Thời lượng (phút)</string>
-    <string name="field_start_epoch">Mốc bắt đầu Unix Epoch (giây)</string>
-    <string name="field_end_epoch">Mốc kết thúc Unix Epoch (giây)</string>
     <string name="field_party_cur">Hiện tại</string>
     <string name="field_party_max">Tối đa</string>
 
@@ -100,7 +98,6 @@
     <string name="lib_empty_presets">Chưa có preset nào. Hãy lưu từ Studio hoặc chọn từ Mẫu sẵn.</string>
     <string name="lib_load">Tải lên</string>
     <string name="lib_share">Chia sẻ</string>
-    <string name="lib_use">Dùng mẫu</string>
     <string name="lib_qr_title">Mã QR Preset</string>
     <string name="lib_import_title">Nhập Preset từ JSON</string>
     <string name="lib_import_hint">Dán chuỗi JSON đã xuất</string>
@@ -138,44 +135,26 @@
     <string name="settings_open_auto">Tự động hóa</string>
     <string name="settings_open_quests">Theo dõi Quest ngoại tuyến</string>
     <string name="settings_data_section">Dữ liệu &amp; Quyền riêng tư</string>
-    <string name="settings_backup_json">Sao lưu JSON</string>
     <string name="settings_restore_json">Khôi phục JSON</string>
     <string name="settings_privacy_btn">Chính sách riêng tư trên thiết bị</string>
     <string name="settings_restore_title">Khôi phục bản sao lưu JSON</string>
     <string name="settings_privacy_title">Cam kết quyền riêng tư</string>
     <string name="settings_privacy_body">• Lưu trữ cục bộ trên thiết bị, không có máy chủ riêng hay phân tích theo dõi.\n• Xuất bản qua Discord Social SDK chính thức bằng Application ID của bạn; các tính năng tùy chọn dùng HTTPS cho GitHub Releases, tài sản Discord và URL ảnh.\n• Không bao giờ yêu cầu, lưu trữ hay ghi log token hoặc mật khẩu Discord.</string>
-    <string name="settings_app_id_saved">Đã lưu Application ID</string>
 
     <!-- Kiểm tra hệ thống & Giới thiệu -->
     <string name="health_title">Kiểm tra hệ thống &amp; Tương thích</string>
-    <string name="health_discord_app">Ứng dụng Discord (com.discord)</string>
-    <string name="health_sdk_aar">Thư viện Discord Social SDK AAR</string>
-    <string name="health_sdk_attached">Gắn Activity cho SDK</string>
-    <string name="health_app_id">Application ID</string>
-    <string name="health_keeper">Trạng thái dịch vụ nền</string>
-    <string name="health_battery">Tối ưu hóa pin</string>
-    <string name="health_installed">Đã cài (%1$s)</string>
-    <string name="health_missing">Chưa cài</string>
-    <string name="health_bundled">Đã tích hợp</string>
-    <string name="health_fake_mode">Chưa có (Mô phỏng)</string>
     <string name="health_yes">Có</string>
     <string name="health_no">Chưa</string>
-    <string name="health_not_set">Chưa thiết lập</string>
-    <string name="health_unrestricted">Không hạn chế</string>
-    <string name="health_optimized">Đang tối ưu hóa</string>
     <string name="health_account_guide">Nếu một tài khoản Discord hoạt động còn tài khoản khác không hiện:\n1. Mở Discord → Cài đặt → Quyền riêng tư hoạt động → bật \"Chia sẻ hoạt động của tôi\".\n2. Đảm bảo trạng thái Discord là Online/Idle/DND (Ẩn/Invisible sẽ ẩn Rich Presence).\n3. Cập nhật ứng dụng Discord Android và đăng nhập đúng tài khoản.\n4. Nút bấm chỉ hiển thị với người khác – kiểm tra bằng tài khoản thứ hai.</string>
     <string name="health_restore_boot">Khôi phục trạng thái khi khởi động máy</string>
     <string name="health_btn_notifs">Thông báo</string>
     <string name="health_btn_battery">Pin</string>
     <string name="health_btn_logs">Xuất Log</string>
 
-    <string name="about_title">Giới thiệu PresenceForge</string>
     <string name="about_desc">PresenceForge giúp bạn thiết kế, xem trước và phát Discord Rich Presence tùy chỉnh ngay trên Android thông qua giao thức RPC cục bộ chính thức của Discord Social SDK.</string>
-    <string name="about_app_label">Ứng dụng</string>
     <string name="about_version_label">Phiên bản</string>
     <string name="about_package_label">Mã gói (Package ID)</string>
     <string name="about_author_label">Tác giả</string>
-    <string name="about_open_repo_cd">Mở kho mã nguồn GitHub</string>
     <string name="about_tagline">Studio tạo Discord Rich Presence tùy chỉnh trên Android</string>
     <string name="about_highlights_title">Tính năng chính</string>
     <string name="about_hl_studio">Studio &amp; Xem trước</string>
@@ -219,7 +198,7 @@
     <string name="state_unsaved">Chưa lưu</string>
     <string name="state_save_error">ID không hợp lệ</string>
     <string name="settings_app_id_invalid">Vui lòng nhập Discord Application ID hợp lệ (17–20 chữ số).</string>
-    <string name="settings_open_portal">Dev Portal</string>
+    <string name="settings_open_portal">Cổng Dev</string>
     <string name="settings_appid_guide_toggle">Hướng dẫn lấy Discord Application ID</string>
     <string name="settings_appid_guide_steps">1. Mở Discord Developer Portal.\n2. Chọn ứng dụng của bạn hoặc tạo ứng dụng mới.\n3. Sao chép Application ID trong phần cài đặt ứng dụng.</string>
     <string name="field_party_id">Party ID (tùy chọn, mặc định pf_party)</string>
@@ -233,7 +212,7 @@
     <string name="easter_egg_title">⚡ Lõi Forge Đã Ép Xung</string>
     <string name="easter_egg_body">Chế tác bởi Phaindcrd. Cảm ơn bạn đã khám phá PresenceForge!</string>
 
-    <string name="fallback_username">your username</string>
+    <string name="fallback_username">tên người dùng của bạn</string>
     <string name="status_publishing">Đang phát…</string>
     <string name="status_clearing">Đang tắt…</string>
     <string name="settings_font_label">Phông chữ ứng dụng</string>
@@ -353,9 +332,6 @@ Bởi sự hiện diện chưa bao giờ chỉ là vài dòng chữ vô tri. Đ�
     <string name="lib_preview_btn">Xem trước</string>
     <string name="lib_apply_now_btn">Áp dụng</string>
     <string name="lib_template_active_badge">Đang dùng</string>
-    <string name="health_battery_exempt">Đã tắt</string>
-    <string name="health_battery_enabled">Đang bật</string>
-    <string name="health_battery_unknown">Không rõ</string>
     <string name="cust_scale_hint">Điều chỉnh chữ, khoảng cách và thành phần trên toàn ứng dụng (100% = mặc định gọn gàng).</string>
     <string name="cust_scale_zero_hint" formatted="false">Mức 0% giữ kích thước hiển thị tối thiểu an toàn để bạn luôn đọc và khôi phục được cài đặt.</string>
     <string name="cust_corner_hint">0dp cho giao diện vuông góc; kéo cao hơn để bo tròn thẻ, nút và hộp thoại.</string>
@@ -367,7 +343,7 @@ Bởi sự hiện diện chưa bao giờ chỉ là vài dòng chữ vô tri. Đ�
     <string name="update_egg_no_browser">Không tìm thấy trình duyệt hoặc ứng dụng YouTube để mở liên kết.</string>
 
     <!-- Phases 3-5: Preset Manager, Diagnostics, Backup/Restore, Auto Rules -->
-    <string name="preview_badge_preset">PRESET</string>
+    <string name="preview_badge_preset">MẪU LƯU</string>
     <string name="save_dialog_folder_hint">Thư mục (tùy chọn)</string>
     <string name="lib_new_preset">Tạo preset</string>
     <string name="lib_edit_preset">Sửa preset</string>
@@ -375,7 +351,6 @@ Bởi sự hiện diện chưa bao giờ chỉ là vài dòng chữ vô tri. Đ�
     <string name="lib_apply">Áp dụng</string>
     <string name="lib_delete_preset_confirm">Xóa preset \"%1$s\"? Thao tác này không thể hoàn tác.</string>
     <string name="lib_delete_image_confirm">Xóa ảnh đã lưu \"%1$s\"?</string>
-    <string name="lib_preset_active_badge">Đang dùng</string>
     <string name="diag_run_checks">Kiểm tra</string>
     <string name="diag_running">Đang kiểm tra…</string>
     <string name="diag_view_logs">Nhật ký sự kiện (%1$d)</string>
@@ -448,4 +423,79 @@ Bởi sự hiện diện chưa bao giờ chỉ là vài dòng chữ vô tri. Đ�
     <string name="diag_verified_prefix">Đã xác minh: %1$s</string>
     <string name="diag_possible_prefix">Khả năng: %1$s</string>
     <string name="diag_next_step_prefix">Bước tiếp theo: %1$s</string>
+    <string name="font_inter_name">Inter (Hiện đại)</string>
+    <string name="font_inter_sample">Chữ giao diện hiện đại, rõ dấu</string>
+    <string name="font_inter_display_name">Inter Display (Tiêu đề)</string>
+    <string name="font_inter_display_sample">Nét tiêu đề sắc nét, hiện đại</string>
+    <string name="font_system_name">Hệ thống (Roboto)</string>
+    <string name="font_system_sample">Phông chữ mặc định của Android</string>
+    <string name="font_carlito_name">Carlito (Mềm mại)</string>
+    <string name="font_carlito_sample">Nét chữ thân thiện, dễ đọc lâu</string>
+    <string name="font_liberation_sans_name">Liberation Sans (Gọn)</string>
+    <string name="font_liberation_sans_sample">Nét chữ cân đối, sắc nét</string>
+    <string name="font_dejavu_condensed_name">DejaVu Condensed (Gọn hẹp)</string>
+    <string name="font_dejavu_condensed_sample">Kiểu chữ thu gọn, hiển thị nhiều</string>
+    <string name="font_liberation_serif_name">Liberation Serif (Cổ điển)</string>
+    <string name="font_liberation_serif_sample">Phong cách trang nhã, có chân</string>
+    <string name="font_dejavu_serif_name">DejaVu Serif (Ấm áp)</string>
+    <string name="font_dejavu_serif_sample">Chữ có chân cổ điển, dễ đọc</string>
+    <string name="font_liberation_mono_name">Liberation Mono (Lập trình)</string>
+    <string name="font_liberation_mono_sample">Phông đơn cách cho lập trình</string>
+    <string name="text_style_regular">Thường</string>
+    <string name="text_style_light">Mảnh</string>
+    <string name="text_style_medium">Trung bình</string>
+    <string name="text_style_semibold">Hơi đậm</string>
+    <string name="text_style_bold">Đậm</string>
+    <string name="text_style_italic">Nghiêng</string>
+    <string name="text_style_monospace">Đơn cách</string>
+    <string name="text_style_compact">Thu gọn</string>
+    <string name="text_style_spaced">Giãn chữ</string>
+    <string name="text_style_uppercase">CHỮ IN HOA</string>
+    <string name="text_style_lowercase">chữ thường</string>
+    <string name="text_style_title_case">Viết Hoa Đầu Từ</string>
+    <string name="text_style_small_caps">Chữ Hoa Nhỏ</string>
+    <string name="text_style_unicode_bold">Đậm Discord (Unicode)</string>
+    <string name="text_style_unicode_italic">Nghiêng Discord (Unicode)</string>
+    <string name="text_style_unicode_mono">Đơn cách Discord (Unicode)</string>
+    <string name="quest_notif_title">Hẹn giờ nhiệm vụ · %1$s</string>
+    <string name="quest_notif_session_fallback">Phiên</string>
+    <string name="quest_notif_goal_reached">Đã đạt mục tiêu!</string>
+    <string name="quest_notif_time_left">Còn %1$dp %2$ds</string>
+    <string name="quest_notif_time_left_paused">Còn %1$dp %2$ds (Tạm dừng)</string>
+    <string name="quest_notif_action_resume">Tiếp tục</string>
+    <string name="quest_notif_action_pause">Tạm dừng</string>
+    <string name="quest_notif_action_stop">Dừng</string>
+    <string name="quest_notif_channel_name">Bộ hẹn giờ nhiệm vụ</string>
+    <string name="diag_badge_ok">TỐT</string>
+    <string name="diag_badge_warn">CẢNH BÁO</string>
+    <string name="diag_badge_error">LỖI</string>
+    <string name="diag_badge_unknown">CHƯA RÕ</string>
+    <string name="diag_copied_banner">Đã sao chép chẩn đoán (%1$d dòng nhật ký).</string>
+    <string name="diag_share_title">Chẩn đoán</string>
+    <string name="diag_no_share_app">Không tìm thấy ứng dụng chia sẻ. Hãy dùng Sao chép chẩn đoán.</string>
+    <string name="diag_logs_cleared">Đã xóa nhật ký sự kiện cục bộ.</string>
+    <string name="preview_note_exp_streaming">Chế độ Streaming không hỗ trợ stream_url trong Social SDK; Discord có thể ẩn huy hiệu tím.</string>
+    <string name="preview_note_exp_custom">CustomStatus qua RPC có thể bị Discord bỏ qua hoặc hiển thị như hoạt động thường.</string>
+    <string name="preview_note_exp_hang">HangStatus qua RPC có thể bị Discord chuyển đổi hoặc bỏ qua.</string>
+    <string name="vm_err_service_start_fg">Không thể khởi chạy dịch vụ Presence lúc này. Giữ ứng dụng ở nền trước và thử lại.</string>
+    <string name="vm_err_service_start">Không thể khởi chạy dịch vụ Presence lúc này.</string>
+    <string name="vm_untitled_preset">Mẫu chưa đặt tên</string>
+    <string name="vm_err_set_app_id_first">Hãy thiết lập Application ID hợp lệ trong Cài đặt trước.</string>
+    <string name="vm_err_load_portal_assets">Không thể tải tài nguyên từ Portal</string>
+    <string name="vm_msg_preset_deleted">Đã xóa mẫu</string>
+    <string name="vm_err_qr_too_large">Mẫu quá lớn để tạo mã QR. Hãy dùng Chia sẻ hoặc Xuất JSON.</string>
+    <string name="vm_err_no_share_app_preset">Không có ứng dụng để chia sẻ văn bản mẫu.</string>
+    <string name="vm_default_image_asset">Tài nguyên ảnh</string>
+    <string name="vm_msg_image_saved">Đã lưu tài nguyên ảnh</string>
+    <string name="vm_msg_image_deleted">Đã xóa tài nguyên ảnh</string>
+    <string name="vm_err_no_share_app_backup">Không có ứng dụng chia sẻ. Hãy dùng Xuất tệp .json.</string>
+    <string name="vm_err_open_dest_file">Không thể mở tệp đích để ghi.</string>
+    <string name="vm_err_open_src_file">Không thể mở tệp đã chọn.</string>
+    <string name="vm_err_backup_too_large">Tệp đã chọn vượt quá giới hạn sao lưu 2 MB.</string>
+    <string name="vm_err_config_app_id_retry">Hãy cấu hình Discord Application ID hợp lệ trước khi thử lại.</string>
+    <string name="vm_err_open_studio_first">Hãy mở Studio và nhấn Áp dụng Presence trước.</string>
+    <string name="vm_diag_no_large_image">Chưa cấu hình ảnh lớn đang hoạt động</string>
+    <string name="vm_diag_local_image_only">Tệp cục bộ trên máy (chỉ xem trước trong ứng dụng)</string>
+    <string name="vm_diag_check_timeout">Hết thời gian kiểm tra sau 10 giây</string>
+    <string name="vm_backup_shared_msg">Đã mở bảng chia sẻ sao lưu (lược đồ v%1$d).</string>
 </resources>

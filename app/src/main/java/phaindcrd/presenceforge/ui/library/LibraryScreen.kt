@@ -846,8 +846,7 @@ private fun StyleHelperPane(
 ) {
     val semantic = LocalPresenceColors.current
     val clipboard = LocalClipboardManager.current
-    val isVi = LocalContext.current.resources.configuration.locales[0]?.language == "vi"
-    var sample by remember { mutableStateOf("PresenceForge – Custom Status") }
+    var sample by rememberSaveable { mutableStateOf("PresenceForge – Custom Status") }
 
     val previewOnlyStyles = remember { PresenceTextStyle.entries.filter { !it.isDiscordPublishable } }
     val discordTextStyles = remember { PresenceTextStyle.entries.filter { it.isDiscordPublishable } }
@@ -873,7 +872,7 @@ private fun StyleHelperPane(
             ) {
                 Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(style.localizedLabel(isVi), style = MaterialTheme.typography.labelSmall, color = if (isSelected) MaterialTheme.colorScheme.primary else semantic.mutedText, fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium)
+                        Text(stringResource(style.labelRes), style = MaterialTheme.typography.labelSmall, color = if (isSelected) MaterialTheme.colorScheme.primary else semantic.mutedText, fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium)
                         Text(
                             text = sample.ifBlank { "PresenceForge" },
                             style = MaterialTheme.typography.bodyLarge,
@@ -908,13 +907,13 @@ private fun StyleHelperPane(
             ) {
                 Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-                        Text(style.localizedLabel(isVi), style = MaterialTheme.typography.labelSmall, color = if (isSelected) MaterialTheme.colorScheme.primary else semantic.mutedText, fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium)
+                        Text(stringResource(style.labelRes), style = MaterialTheme.typography.labelSmall, color = if (isSelected) MaterialTheme.colorScheme.primary else semantic.mutedText, fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium)
                         if (isSelected) Text(stringResource(R.string.style_active_badge), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
                     }
                     Text(out, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        OutlinedButton(onClick = { clipboard.setText(AnnotatedString(out)) }, shape = MaterialTheme.shapes.small) { Text(stringResource(R.string.lib_copy), maxLines = 1) }
-                        FilledTonalButton(onClick = { onApplyToStudio(out) }, shape = MaterialTheme.shapes.small) { Text(stringResource(R.string.style_use_in_studio), maxLines = 1) }
+                        PresenceOutlinedButton(text = stringResource(R.string.lib_copy), onClick = { clipboard.setText(AnnotatedString(out)) })
+                        PresenceSecondaryButton(text = stringResource(R.string.style_use_in_studio), onClick = { onApplyToStudio(out) })
                     }
                 }
             }

@@ -116,4 +116,88 @@ class LocalizationConsistencyTest {
             }
         }
     }
+
+    @Test
+    fun nonEnglishLocalesDoNotLeaveUntranslatedEnglishProse() {
+        val resDir = locateResDir()
+        val base = parseStringsXml(File(resDir, "values/strings.xml")).entries
+
+        // Properly documented keys that legitimately remain identical to English across one or more locales
+        // (proper nouns, acronyms, brand names, technical standards, or true cross-language cognates).
+        val intentionallySharedKeys = setOf(
+            "app_name",
+            "about_android_label",
+            "about_sdk_label",
+            "about_version_label",
+            "about_hl_diagnostics",
+            "action_ok",
+            "diag_badge_ok",
+            "diag_badge_error",
+            "diag_share_title",
+            "health_no",
+            "lib_img_badge_url",
+            "lib_tab_images",
+            "lib_tab_presets",
+            "lib_tab_style",
+            "nav_studio",
+            "notif_action_pause",
+            "notif_status_error",
+            "quest_notif_session_fallback",
+            "settings_app_id",
+            "settings_refresh_auto",
+            "settings_refresh_hz",
+            "settings_sdk_section",
+            "status_error_prefix",
+            "text_style_compact",
+            "theme_cyberpunk_neon",
+            "theme_discord_blurple",
+            "theme_monochrome",
+            "theme_sakura_pastel",
+            "theme_synthwave",
+            "theme_vaporwave"
+        )
+
+        val localeFiles = resDir.listFiles()
+            ?.filter { it.isDirectory && it.name.startsWith("values-") }
+            ?.map { File(it, "strings.xml") }
+            ?.filter { it.isFile }
+            ?.sortedBy { it.parentFile.name }
+            .orEmpty()
+
+        val suspicious = mutableListOf<String>()
+        for (file in localeFiles) {
+            val localeDir = file.parentFile.name
+            val entries = parseStringsXml(file).entries
+            for ((key, enVal) in base) {
+                if (key in intentionallySharedKeys) continue
+                val locVal = entries[key] ?: continue
+                if (locVal == enVal && enVal.any { it.isLetter() }) {
+                    suspicious += "$localeDir/$key = \"$enVal\""
+                }
+            }
+        }
+        assertTrue(
+            "Found untranslated English strings in non-English locales (${suspicious.size}):\n${suspicious.take(25).joinToString("\n")}",
+            suspicious.isEmpty()
+        )
+    }
+
+    @Test
+    fun defaultStringsXmlContainsNoUnusedKeys() {
+        val resDir = locateResDir()
+        val mainDir = resDir.parentFile ?: error("Cannot locate app/src/main")
+        val baseKeys = parseStringsXml(File(resDir, "values/strings.xml")).entries.keys
+
+        val sourceCorpus = buildString {
+            mainDir.walkTopDown()
+                .filter { it.isFile && (it.extension == "kt" || it.extension == "xml") }
+                .filterNot { it.parentFile?.name?.startsWith("values") == true }
+                .forEach { append(it.readText(Charsets.UTF_8)).append('\n') }
+        }
+
+        val unused = baseKeys.filter { key ->
+            !sourceCorpus.contains("R.string.$key") && !sourceCorpus.contains("@string/$key")
+        }
+        assertTrue("Unused string keys found in values/strings.xml: $unused", unused.isEmpty())
+    }
 }

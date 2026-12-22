@@ -78,7 +78,7 @@ class LibraryViewModel @Inject constructor(
     fun loadPortalAssets(forceRefresh: Boolean = true) = viewModelScope.launch {
         val appId = _uiState.value.configuredAppId
         if (!AppIdValidator.isConfigured(appId)) {
-            _uiState.update { it.copy(portalAssetsState = PortalAssetsResult.Error("Set a valid Application ID in Settings first.")) }
+            _uiState.update { it.copy(portalAssetsState = PortalAssetsResult.Error(context.getString(phaindcrd.presenceforge.R.string.vm_err_set_app_id_first))) }
             return@launch
         }
         _uiState.update { it.copy(portalAssetsState = PortalAssetsResult.Loading) }
@@ -91,7 +91,7 @@ class LibraryViewModel @Inject constructor(
                     )
                 }
             }
-            .onFailure { err -> _uiState.update { it.copy(portalAssetsState = PortalAssetsResult.Error(err.message ?: "Failed to load Portal assets")) } }
+            .onFailure { err -> _uiState.update { it.copy(portalAssetsState = PortalAssetsResult.Error(err.message ?: context.getString(phaindcrd.presenceforge.R.string.vm_err_load_portal_assets))) } }
     }
 
     fun onSearchChanged(q: String) = _uiState.update { it.copy(searchQuery = q) }
@@ -117,7 +117,7 @@ class LibraryViewModel @Inject constructor(
                 )
             )
         }
-        _uiState.update { it.copy(statusMessage = "Deleted preset") }
+        _uiState.update { it.copy(statusMessage = context.getString(phaindcrd.presenceforge.R.string.vm_msg_preset_deleted)) }
     }
 
     fun decodeActivity(entity: PresetEntity): ActivityModel? =
@@ -132,7 +132,7 @@ class LibraryViewModel @Inject constructor(
         viewModelScope.launch {
             val existingTitles = presetDao.observeAll().first().map { it.title }
             val uniqueTitle = PresetTransfer.deduplicateTitle(
-                desired = title.ifBlank { activity.name.ifBlank { "Untitled Preset" } },
+                desired = title.ifBlank { activity.name.ifBlank { context.getString(phaindcrd.presenceforge.R.string.vm_untitled_preset) } },
                 existingTitles = existingTitles
             )
             val cleanFolder = PresetTransfer.normalizeFolder(folder)
@@ -246,7 +246,7 @@ class LibraryViewModel @Inject constructor(
         if (bmp != null) {
             _qrPreview.value = QrPreviewState(e.title, bmp)
         } else {
-            _uiState.update { it.copy(statusMessage = "Preset is too large for a QR code. Use Share or Export JSON instead.") }
+            _uiState.update { it.copy(statusMessage = context.getString(phaindcrd.presenceforge.R.string.vm_err_qr_too_large)) }
         }
     }
 
@@ -284,7 +284,7 @@ class LibraryViewModel @Inject constructor(
     fun sharePreset(e: PresetEntity) {
         val ok = PresetTransfer.shareText(context, e.title, exportSingleJson(e))
         if (!ok) {
-            _uiState.update { it.copy(statusMessage = "No app available to share preset text.") }
+            _uiState.update { it.copy(statusMessage = context.getString(phaindcrd.presenceforge.R.string.vm_err_no_share_app_preset)) }
         }
     }
 
@@ -302,13 +302,13 @@ class LibraryViewModel @Inject constructor(
             val isUrl = resolved.startsWith("https://", ignoreCase = true) || resolved.startsWith("http://", ignoreCase = true)
             imageAssetDao.upsert(
                 ImageAssetEntity(
-                    label = label.trim().ifEmpty { resolved.substringAfterLast('/').take(24).ifBlank { "Image Asset" } },
+                    label = label.trim().ifEmpty { resolved.substringAfterLast('/').take(24).ifBlank { context.getString(phaindcrd.presenceforge.R.string.vm_default_image_asset) } },
                     value = resolved,
                     isExternalUrl = isUrl,
                     mimeType = mime
                 )
             )
-            _uiState.update { it.copy(statusMessage = "Saved image asset", urlCheckResult = null) }
+            _uiState.update { it.copy(statusMessage = context.getString(phaindcrd.presenceforge.R.string.vm_msg_image_saved), urlCheckResult = null) }
         }
     }
 
@@ -317,7 +317,7 @@ class LibraryViewModel @Inject constructor(
             LocalImageStorage.deleteIfOwnedLocalFile(context, asset.value)
         }
         imageAssetDao.deleteById(asset.id)
-        _uiState.update { it.copy(statusMessage = "Deleted image asset") }
+        _uiState.update { it.copy(statusMessage = context.getString(phaindcrd.presenceforge.R.string.vm_msg_image_deleted)) }
     }
 
     fun cropGalleryImage(uri: Uri, zoom: Float) = viewModelScope.launch {

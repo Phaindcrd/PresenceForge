@@ -51,10 +51,12 @@ class DiscordSocialSdkEngine : PresenceEngine {
     override suspend fun init(appId: Long) = withContext(Dispatchers.IO) {
         publishMutex.withLock {
             if (appId <= 0L) {
+                currentAppId = 0L
                 _state.value = EngineState.Error("Enter a valid numeric Discord Application ID.", EngineErrorKind.INVALID_APP_ID)
                 return@withLock
             }
             if (!BuildConfig.HAS_DISCORD_SDK || !NativeDiscordBridge.isLoaded) {
+                currentAppId = 0L
                 _state.value = EngineState.Error(
                     "discord_partner_sdk.aar is not bundled in engine/libs/. Copy lib/release/discord_partner_sdk.aar and rebuild.",
                     EngineErrorKind.SDK_NOT_BUNDLED
@@ -66,6 +68,7 @@ class DiscordSocialSdkEngine : PresenceEngine {
                 currentAppId = appId
                 _state.value = EngineState.Ready(appId)
             } else {
+                currentAppId = 0L
                 _state.value = EngineState.Error(raw, EngineErrorKind.SDK_ERROR)
             }
         }
@@ -82,15 +85,7 @@ class DiscordSocialSdkEngine : PresenceEngine {
             _state.value = EngineState.Publishing(currentAppId)
 
             val nowSec = System.currentTimeMillis() / 1000L
-            val (startSec, endSec) = when (a.timeMode) {
-                TimeMode.NONE -> 0L to 0L
-                TimeMode.COUNT_UP_NOW -> nowSec to 0L
-                TimeMode.COUNT_UP_PAST -> (a.startEpoch ?: nowSec) to 0L
-                TimeMode.COUNTDOWN_DURATION -> 0L to (nowSec + (a.durationSec ?: 600L))
-                TimeMode.COUNTDOWN_EXACT -> 0L to (a.endEpoch ?: (nowSec + 600L))
-                TimeMode.LOOPING -> nowSec to (nowSec + (a.durationSec ?: 600L))
-                TimeMode.START_AND_END -> (a.startEpoch ?: nowSec) to (a.endEpoch ?: (nowSec + (a.durationSec ?: 180L)))
-            }
+            val (startSec, endSec) = resolveTimestamps(a, nowSec)
             val b1 = a.buttons.getOrNull(0)
             val b2 = a.buttons.getOrNull(1)
             val raw = NativeDiscordBridge.nativePublish(
@@ -103,7 +98,7 @@ class DiscordSocialSdkEngine : PresenceEngine {
                 b1?.label.orEmpty(), b1?.url.orEmpty(), b2?.label.orEmpty(), b2?.url.orEmpty(),
                 a.partyId.trim().ifEmpty { "pf_party" }, a.partyCur ?: 0, a.partyMax ?: 0, a.partyPrivacy.sdkOrdinal
             )
-            val parsed = parse(raw)
+            val parsed = parseNativeResult(raw)
             when (parsed) {
                 is EngineResult.Success -> _state.value = EngineState.Live(currentAppId, a)
                 is EngineResult.Failure -> _state.value = EngineState.Error(parsed.message, parsed.kind, parsed.retryable)
@@ -122,16 +117,7 @@ class DiscordSocialSdkEngine : PresenceEngine {
             if (appId <= 0L || !BuildConfig.HAS_DISCORD_SDK || !NativeDiscordBridge.isLoaded) {
                 return@withLock null
             }
-            val raw = NativeDiscordBridge.nativeGetConnectedUser(appId)
-            if (!raw.startsWith("USER|")) return@withLock null
-            val parts = raw.split("|", limit = 3)
-            if (parts.size == 3) {
-                val display = parts[1].trim()
-                val username = parts[2].trim()
-                if (display.isNotEmpty() || username.isNotEmpty()) {
-                    ConnectedDiscordUser(displayName = display, username = username)
-                } else null
-            } else null
+            parseConnectedUser(NativeDiscordBridge.nativeGetConnectedUser(appId))
         }
     }
 
@@ -141,7 +127,7 @@ class DiscordSocialSdkEngine : PresenceEngine {
                 _state.value = EngineState.Uninitialized
                 return@withLock EngineResult.Success("Cleared (SDK not bundled)")
             }
-            val parsed = parse(NativeDiscordBridge.nativeClear())
+            val parsed = parseNativeResult(NativeDiscordBridge.nativeClear())
             if (parsed is EngineResult.Success && currentAppId > 0L) {
                 _state.value = EngineState.Ready(currentAppId)
             }
@@ -149,23 +135,53 @@ class DiscordSocialSdkEngine : PresenceEngine {
         }
     }
 
-    private fun parse(raw: String): EngineResult {
-        if (raw.startsWith("OK|")) return EngineResult.Success(raw.removePrefix("OK|"))
-        val p = raw.split("|", limit = 6)
-        if (p.size == 6 && p[0] == "ERR") {
-            val code = p[1].toIntOrNull() ?: 0
-            val errType = p[2].toIntOrNull() ?: 0
-            val retryable = p[3] == "1"
-            val retryAfter = p[4].toFloatOrNull() ?: 0f
-            val msg = p[5]
-            val kind = when {
-                retryAfter > 0f && retryable -> EngineErrorKind.RATE_LIMITED
-                errType == 6 -> EngineErrorKind.VALIDATION_ERROR
-                errType == 9 || code == -2 -> EngineErrorKind.RPC_TIMEOUT_OR_DISCONNECTED
-                else -> EngineErrorKind.SDK_ERROR
+    companion object {
+        internal fun resolveTimestamps(a: ActivityModel, nowSec: Long): Pair<Long, Long> {
+            val safeDuration = (a.durationSec ?: 600L).coerceAtLeast(1L)
+            return when (a.timeMode) {
+                TimeMode.NONE -> 0L to 0L
+                TimeMode.COUNT_UP_NOW -> (a.startEpoch?.takeIf { it > 0L } ?: nowSec) to 0L
+                TimeMode.COUNT_UP_PAST -> (a.startEpoch?.takeIf { it > 0L } ?: nowSec) to 0L
+                TimeMode.COUNTDOWN_DURATION -> 0L to (a.endEpoch?.takeIf { it > 0L } ?: (nowSec + safeDuration))
+                TimeMode.COUNTDOWN_EXACT -> 0L to (a.endEpoch?.takeIf { it > 0L } ?: (nowSec + safeDuration))
+                TimeMode.LOOPING -> nowSec to (nowSec + safeDuration)
+                TimeMode.START_AND_END -> {
+                    val start = a.startEpoch?.takeIf { it > 0L } ?: nowSec
+                    val end = a.endEpoch?.takeIf { it > start } ?: (start + (a.durationSec ?: 180L).coerceAtLeast(1L))
+                    start to end
+                }
             }
-            return EngineResult.Failure(msg, code, kind, retryable, retryAfter)
         }
-        return EngineResult.Failure(raw)
+
+        internal fun parseNativeResult(raw: String): EngineResult {
+            if (raw.startsWith("OK|")) return EngineResult.Success(raw.removePrefix("OK|"))
+            val p = raw.split("|", limit = 6)
+            if (p.size == 6 && p[0] == "ERR") {
+                val code = p[1].toIntOrNull() ?: 0
+                val errType = p[2].toIntOrNull() ?: 0
+                val retryable = p[3] == "1"
+                val retryAfter = p[4].toFloatOrNull() ?: 0f
+                val msg = p[5]
+                val kind = when {
+                    errType == 9 || code == -2 -> EngineErrorKind.RPC_TIMEOUT_OR_DISCONNECTED
+                    errType == 6 -> EngineErrorKind.VALIDATION_ERROR
+                    retryAfter > 0f && retryable -> EngineErrorKind.RATE_LIMITED
+                    else -> EngineErrorKind.SDK_ERROR
+                }
+                return EngineResult.Failure(msg, code, kind, retryable, retryAfter)
+            }
+            return EngineResult.Failure(raw)
+        }
+
+        internal fun parseConnectedUser(raw: String): ConnectedDiscordUser? {
+            if (!raw.startsWith("USER|")) return null
+            val parts = raw.split("|", limit = 3)
+            if (parts.size != 3) return null
+            val display = parts[1].trim()
+            val username = parts[2].trim()
+            return if (display.isNotEmpty() || username.isNotEmpty()) {
+                ConnectedDiscordUser(displayName = display, username = username)
+            } else null
+        }
     }
 }

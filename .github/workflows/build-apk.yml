@@ -2,6 +2,27 @@ name: PresenceForge CI
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'app/**'
+      - 'engine/**'
+      - 'discord_sdk/**'
+      - 'gradle/**'
+      - '*.gradle.kts'
+      - 'gradle.properties'
+      - '.gitignore'
+      - 'README.md'
+      - '.github/workflows/build-apk.yml'
+      - 'CHANGELOG.md'
+      - 'CODE_OF_CONDUCT.md'
+      - 'CONTRIBUTING.md'
+      - 'LICENSE'
+      - 'PRIVACY.md'
+      - 'SECURITY.md'
+      - 'SUPPORT.md'
+      - 'THIRD_PARTY_LICENSES.md'
   push:
     branches:
       - main
@@ -119,11 +140,15 @@ jobs:
           path: |
             app/build/reports/tests/testDebugUnitTest/
             app/build/test-results/testDebugUnitTest/
+            app/build/reports/lint-results-debug.html
+            app/build/reports/lint-results-debug.xml
+            engine/build/reports/tests/testDebugUnitTest/
+            engine/build/test-results/testDebugUnitTest/
           if-no-files-found: warn
           retention-days: 7
 
       - name: Verify release configuration
-        run: gradle testReleaseUnitTest lintRelease licenseeAndroidRelease --no-daemon
+        run: gradle testReleaseUnitTest lintRelease licenseeAndroidRelease assembleRelease --no-daemon
 
       - name: Build debug APK
         run: gradle assembleDebug --no-daemon

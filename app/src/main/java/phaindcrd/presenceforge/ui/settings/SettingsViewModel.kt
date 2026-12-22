@@ -1,22 +1,35 @@
 package phaindcrd.presenceforge.ui.settings
 
 import android.content.Context
+import android.net.Uri
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.serialization.json.Json
 import phaindcrd.presenceforge.BuildConfig
+import phaindcrd.presenceforge.data.db.AutomationRuleDao
+import phaindcrd.presenceforge.data.db.PresetDao
 import phaindcrd.presenceforge.data.prefs.*
 import phaindcrd.presenceforge.domain.*
+import phaindcrd.presenceforge.engine.ActivityModel
+import phaindcrd.presenceforge.engine.BuiltInArtworkUrlResolver
+import phaindcrd.presenceforge.engine.DiscordAssetSanitizer
+import phaindcrd.presenceforge.service.DiagnosticsLogger
 import phaindcrd.presenceforge.service.KeeperPublishStatus
 import phaindcrd.presenceforge.service.PresenceKeeperService
 import phaindcrd.presenceforge.ui.theme.AppColorTheme
 import phaindcrd.presenceforge.ui.theme.AppFontFamily
 import phaindcrd.presenceforge.ui.theme.ThemeMode
+import java.io.ByteArrayOutputStream
 import javax.inject.Inject
 
 enum class AppIdSaveState { LOADING, IDLE, SAVED, UNSAVED, ERROR }
@@ -25,7 +38,10 @@ enum class AppIdSaveState { LOADING, IDLE, SAVED, UNSAVED, ERROR }
 class SettingsViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val appPreferences: AppPreferences,
-    private val backupManager: FullBackupManager
+    private val backupManager: FullBackupManager,
+    private val presetDao: PresetDao,
+    private val ruleDao: AutomationRuleDao,
+    private val json: Json
 ) : ViewModel() {
     val prefs: StateFlow<UserPrefs> = appPreferences.prefs.stateIn(viewModelScope, SharingStarted.Eagerly, UserPrefs())
 
@@ -40,6 +56,24 @@ class SettingsViewModel @Inject constructor(
 
     private val _message = MutableStateFlow<String?>(null)
     val message: StateFlow<String?> = _message.asStateFlow()
+
+    private val _backupMessage = MutableStateFlow<String?>(null)
+    val backupMessage: StateFlow<String?> = _backupMessage.asStateFlow()
+
+    private val _isBackupBusy = MutableStateFlow(false)
+    val isBackupBusy: StateFlow<Boolean> = _isBackupBusy.asStateFlow()
+
+    private val _pendingRestore = MutableStateFlow<ValidatedBackup?>(null)
+    val pendingRestore: StateFlow<ValidatedBackup?> = _pendingRestore.asStateFlow()
+
+    private val _diagCheckRunning = MutableStateFlow(false)
+    val diagCheckRunning: StateFlow<Boolean> = _diagCheckRunning.asStateFlow()
+
+    private val _localConfigCheck = MutableStateFlow<Pair<Boolean?, String?>>(null to null)
+    val localConfigCheck: StateFlow<Pair<Boolean?, String?>> = _localConfigCheck.asStateFlow()
+
+    private val _artworkCheck = MutableStateFlow<Pair<DiagCheckStatus, String?>>(DiagCheckStatus.UNKNOWN to null)
+    val artworkCheck: StateFlow<Pair<DiagCheckStatus, String?>> = _artworkCheck.asStateFlow()
 
     init {
         viewModelScope.launch {
@@ -115,11 +149,225 @@ class SettingsViewModel @Inject constructor(
         appPreferences.resetCustomization()
     }
 
-    fun exportFullBackup() = viewModelScope.launch { PresetTransfer.shareText(context, "Full Backup", backupManager.exportAll()) }
+    fun exportFullBackup() = viewModelScope.launch {
+        if (_isBackupBusy.value) return@launch
+        _isBackupBusy.value = true
+        try {
+            val payload = withContext(Dispatchers.IO) { backupManager.exportAll() }
+            val shared = PresetTransfer.shareText(context, "PresenceForge Backup", payload)
+            _backupMessage.value = if (shared) {
+                "Opened share sheet for backup (schema v${FullBackupManager.CURRENT_SCHEMA_VERSION})."
+            } else {
+                "No share app available. Use Export .json file instead."
+            }
+        } catch (ce: CancellationException) {
+            throw ce
+        } catch (t: Throwable) {
+            _backupMessage.value = "Backup export failed: ${t.message ?: t.javaClass.simpleName}"
+            DiagnosticsLogger.error("BACKUP", "Export share failed: ${t.message}", code = "BACKUP_EXPORT_ERR")
+        } finally {
+            _isBackupBusy.value = false
+        }
+    }
 
-    fun restoreFullBackup(raw: String) = viewModelScope.launch {
-        backupManager.restoreAll(raw)
-            .onSuccess { _message.value = it }
-            .onFailure { _message.value = "Restore failed: ${it.message}" }
+    fun exportBackupToUri(uri: Uri) = viewModelScope.launch {
+        if (_isBackupBusy.value) return@launch
+        _isBackupBusy.value = true
+        _backupMessage.value = null
+        try {
+            val bytes = withContext(Dispatchers.IO) {
+                val payload = backupManager.exportAll()
+                val encoded = payload.toByteArray(Charsets.UTF_8)
+                val out = context.contentResolver.openOutputStream(uri, "wt")
+                    ?: throw IllegalStateException("Could not open destination file for writing.")
+                out.use { stream ->
+                    stream.write(encoded)
+                    stream.flush()
+                }
+                encoded.size
+            }
+            _backupMessage.value = "Backup exported to file (${(bytes / 1024).coerceAtLeast(1)} KB, schema v${FullBackupManager.CURRENT_SCHEMA_VERSION})."
+            DiagnosticsLogger.info("BACKUP", "Exported backup file ($bytes bytes)", code = "BACKUP_EXPORT_OK")
+        } catch (ce: CancellationException) {
+            throw ce
+        } catch (t: Throwable) {
+            _backupMessage.value = "Export failed: ${t.message ?: "unable to write file"}"
+            DiagnosticsLogger.error("BACKUP", "File export failed: ${t.message}", code = "BACKUP_EXPORT_ERR")
+        } finally {
+            _isBackupBusy.value = false
+        }
+    }
+
+    fun inspectBackupUri(uri: Uri) = viewModelScope.launch {
+        if (_isBackupBusy.value) return@launch
+        _isBackupBusy.value = true
+        _backupMessage.value = null
+        try {
+            val validatedResult = withContext(Dispatchers.IO) {
+                val stream = context.contentResolver.openInputStream(uri)
+                    ?: throw IllegalStateException("Could not open selected file.")
+                val raw = stream.use { input ->
+                    val out = ByteArrayOutputStream()
+                    val buf = ByteArray(8 * 1024)
+                    var total = 0
+                    while (true) {
+                        val read = input.read(buf)
+                        if (read <= 0) break
+                        total += read
+                        if (total > FullBackupManager.MAX_BACKUP_BYTES) {
+                            throw IllegalArgumentException("Selected file exceeds 2 MB backup limit.")
+                        }
+                        out.write(buf, 0, read)
+                    }
+                    out.toString(Charsets.UTF_8.name())
+                }
+                backupManager.parseAndValidate(raw)
+            }
+            validatedResult
+                .onSuccess { validated -> _pendingRestore.value = validated }
+                .onFailure { err -> _backupMessage.value = "Backup validation failed: ${err.message}" }
+        } catch (ce: CancellationException) {
+            throw ce
+        } catch (t: Throwable) {
+            _backupMessage.value = "Unable to read backup file: ${t.message ?: t.javaClass.simpleName}"
+            DiagnosticsLogger.error("BACKUP", "File import read failed: ${t.message}", code = "BACKUP_READ_ERR")
+        } finally {
+            _isBackupBusy.value = false
+        }
+    }
+
+    fun inspectBackupJson(raw: String) = viewModelScope.launch {
+        if (_isBackupBusy.value) return@launch
+        _isBackupBusy.value = true
+        _backupMessage.value = null
+        try {
+            val validatedResult = withContext(Dispatchers.Default) {
+                backupManager.parseAndValidate(raw)
+            }
+            validatedResult
+                .onSuccess { validated -> _pendingRestore.value = validated }
+                .onFailure { err -> _backupMessage.value = "Backup validation failed: ${err.message}" }
+        } catch (ce: CancellationException) {
+            throw ce
+        } finally {
+            _isBackupBusy.value = false
+        }
+    }
+
+    fun dismissPendingRestore() {
+        _pendingRestore.value = null
+    }
+
+    fun confirmRestore(strategy: RestoreConflictStrategy) = viewModelScope.launch {
+        if (_isBackupBusy.value) return@launch
+        val validated = _pendingRestore.value ?: return@launch
+        _pendingRestore.value = null
+        _isBackupBusy.value = true
+        try {
+            val result = withContext(Dispatchers.IO) {
+                backupManager.restoreValidated(validated, strategy)
+            }
+            result.onSuccess { outcome ->
+                if (outcome.settingsRestored) {
+                    validated.payload.settings?.languageTag?.let { rawTag ->
+                        val safeTag = AppPreferences.sanitizeLanguageTag(rawTag)
+                        AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(safeTag))
+                    }
+                }
+                val summary = outcome.formatSummary()
+                _backupMessage.value = summary
+                DiagnosticsLogger.info("BACKUP", summary, code = "BACKUP_RESTORE_OK")
+            }.onFailure { err ->
+                _backupMessage.value = "Restore failed (existing data unchanged): ${err.message}"
+                DiagnosticsLogger.error("BACKUP", "Restore failed: ${err.message}", code = "BACKUP_RESTORE_ERR")
+            }
+        } catch (ce: CancellationException) {
+            throw ce
+        } finally {
+            _isBackupBusy.value = false
+        }
+    }
+
+    fun restoreFullBackup(raw: String) = inspectBackupJson(raw)
+
+    fun retryPresenceSync() {
+        val p = prefs.value
+        if (!AppIdValidator.isConfigured(p.appId)) {
+            _message.value = "Configure a valid Discord Application ID before retrying."
+            return
+        }
+        val snap = PresenceKeeperService.snapshot.value
+        if (snap.running) {
+            PresenceKeeperService.sendAction(context, PresenceKeeperService.ACTION_FOREGROUND_SYNC)
+        } else if (p.lastActivityJson.isNotBlank()) {
+            val started = PresenceKeeperService.startPublish(context, p.lastActivityJson)
+            if (!started) _message.value = "Could not start Presence service right now."
+        } else {
+            _message.value = "Open Studio and tap Apply Presence first."
+        }
+    }
+
+    fun runOnDemandDiagnostics() = viewModelScope.launch {
+        if (_diagCheckRunning.value) return@launch
+        _diagCheckRunning.value = true
+        try {
+            val completed = withTimeoutOrNull(10_000L) {
+                withContext(Dispatchers.IO) {
+                    // 1. Verify Room readability & last activity config integrity
+                    val configResult = runCatching {
+                        val presetCount = presetDao.observeAll().first().size
+                        val ruleCount = ruleDao.observeAll().first().size
+                        val savedJson = prefs.value.lastActivityJson
+                        val activeActivity = PresenceKeeperService.snapshot.value.publishedActivity
+                            ?: savedJson.takeIf { it.isNotBlank() }?.let { json.decodeFromString<ActivityModel>(it) }
+                        if (activeActivity != null) {
+                            val v = ActivityValidator.validate(activeActivity)
+                            if (!v.isValid) {
+                                false to "Saved activity invalid: ${v.errors.first()}"
+                            } else {
+                                true to "Room OK ($presetCount presets, $ruleCount rules) · Draft valid"
+                            }
+                        } else {
+                            true to "Room OK ($presetCount presets, $ruleCount rules)"
+                        }
+                    }.getOrElse { err ->
+                        false to "Storage check error: ${err.message ?: err.javaClass.simpleName}"
+                    }
+                    _localConfigCheck.value = configResult
+
+                    // 2. Verify active artwork source (if any) without looping network traffic
+                    val activeActivity = PresenceKeeperService.snapshot.value.publishedActivity
+                        ?: prefs.value.lastActivityJson.takeIf { it.isNotBlank() }?.let {
+                            runCatching { json.decodeFromString<ActivityModel>(it) }.getOrNull()
+                        }
+                    val art = activeActivity?.largeImage?.trim().orEmpty()
+                    val artCheck: Pair<DiagCheckStatus, String> = when {
+                        art.isEmpty() -> DiagCheckStatus.UNKNOWN to "No active large image configured"
+                        DiscordAssetSanitizer.isLocalAndroidPath(art) ->
+                            DiagCheckStatus.WARNING to "Local device file (in-app preview only)"
+                        BuiltInArtworkUrlResolver.isBuiltInArtworkKey(art) ->
+                            DiagCheckStatus.OK to "Built-in template artwork ($art)"
+                        art.startsWith("http://", ignoreCase = true) ->
+                            DiagCheckStatus.WARNING to "Uses http://; prefer https:// for Discord media proxy"
+                        art.startsWith("https://", ignoreCase = true) -> {
+                            val res = ImageUrlValidator.validate(art)
+                            if (res.ok) DiagCheckStatus.OK to res.message
+                            else DiagCheckStatus.ERROR to res.message
+                        }
+                        else -> DiagCheckStatus.UNKNOWN to "Discord Portal asset key \"$art\" (not checked remotely)"
+                    }
+                    _artworkCheck.value = artCheck
+                    DiagnosticsLogger.info("DIAG", "Checks done: ${configResult.second} | ${artCheck.second}", code = "DIAG_RUN_OK")
+                }
+            }
+            if (completed == null) {
+                _artworkCheck.value = DiagCheckStatus.WARNING to "Check timed out after 10s"
+                DiagnosticsLogger.warn("DIAG", "On-demand diagnostics check timed out", code = "DIAG_TIMEOUT")
+            }
+        } catch (ce: CancellationException) {
+            throw ce
+        } finally {
+            _diagCheckRunning.value = false
+        }
     }
 }

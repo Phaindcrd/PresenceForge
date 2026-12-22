@@ -18,6 +18,7 @@ import androidx.compose.material.icons.rounded.VolumeOff
 import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -112,6 +113,22 @@ class EasterEggTapCounter(
 }
 
 /**
+ * Lifecycle state guard for one-shot [AudioTrack.MODE_STATIC] players.
+ * In static mode, [AudioTrack.getState] is [AudioTrack.STATE_NO_STATIC_DATA] right after build()
+ * and transitions to [AudioTrack.STATE_INITIALIZED] only after [AudioTrack.write] succeeds.
+ */
+internal object StaticAudioTrackGuard {
+    fun canWriteStaticData(stateBeforeWrite: Int): Boolean =
+        stateBeforeWrite == AudioTrack.STATE_NO_STATIC_DATA ||
+            stateBeforeWrite == AudioTrack.STATE_INITIALIZED
+
+    fun canStartPlayback(stateAfterWrite: Int, writtenSamples: Int, expectedSamples: Int): Boolean =
+        expectedSamples > 0 &&
+            writtenSamples == expectedSamples &&
+            stateAfterWrite == AudioTrack.STATE_INITIALIZED
+}
+
+/**
  * Original synthesized playful pop/chime SFX (pure PCM via AudioTrack, 100% original & royalty-free).
  * Auto-plays when UpdateEasterEggDialog opens, respects mute toggle, and releases cleanly on close.
  */
@@ -165,9 +182,9 @@ private object UpdateEasterEggSfxPlayer {
 
         var started = false
         try {
-            if (track.state != AudioTrack.STATE_INITIALIZED) return@withContext
+            if (!StaticAudioTrackGuard.canWriteStaticData(track.state)) return@withContext
             val writtenSamples = track.write(pcm, 0, pcm.size)
-            if (writtenSamples < 0 || writtenSamples != pcm.size) return@withContext
+            if (!StaticAudioTrackGuard.canStartPlayback(track.state, writtenSamples, pcm.size)) return@withContext
             track.play()
             started = true
             val waitMs = ((totalSamples.toDouble() / SAMPLE_RATE) * 1000.0).toLong()
@@ -190,13 +207,15 @@ fun UpdateEasterEggDialog(onDismiss: () -> Unit) {
     val context = LocalContext.current
     val primary = MaterialTheme.colorScheme.primary
 
-    var isMuted by remember { mutableStateOf(false) }
-    var playNonce by remember { mutableIntStateOf(1) }
-    var linkError by remember { mutableStateOf(false) }
-    var lastOpenMs by remember { mutableLongStateOf(0L) }
+    var isMuted by rememberSaveable { mutableStateOf(false) }
+    var playNonce by rememberSaveable { mutableIntStateOf(1) }
+    var lastPlayedNonce by rememberSaveable { mutableIntStateOf(0) }
+    var linkError by rememberSaveable { mutableStateOf(false) }
+    var lastOpenMs by rememberSaveable { mutableLongStateOf(0L) }
 
     LaunchedEffect(isMuted, playNonce) {
-        if (!isMuted && playNonce > 0) {
+        if (!isMuted && playNonce > lastPlayedNonce) {
+            lastPlayedNonce = playNonce
             UpdateEasterEggSfxPlayer.playPlayfulChime()
         }
     }
@@ -223,9 +242,19 @@ fun UpdateEasterEggDialog(onDismiss: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(
+                        modifier = Modifier.weight(1f),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
                         Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = primary, modifier = Modifier.size(18.dp))
-                        Text(stringResource(R.string.update_egg_title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                        Text(
+                            text = stringResource(R.string.update_egg_title),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                        )
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         IconButton(onClick = { isMuted = !isMuted; if (!isMuted) playNonce++ }) {

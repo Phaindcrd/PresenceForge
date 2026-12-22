@@ -22,6 +22,9 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import phaindcrd.presenceforge.data.prefs.CustomizationPrefs
 
 @Immutable
@@ -51,7 +54,7 @@ private val DefaultDarkSemantic = PresenceSemanticColors(
     pillActiveFg = Color(0xFF101318)
 )
 
-val LocalPresenceColors = staticCompositionLocalOf { DefaultDarkSemantic }
+val LocalPresenceColors = compositionLocalOf { DefaultDarkSemantic }
 val LocalReducedMotion = staticCompositionLocalOf { false }
 val LocalCornerRadiusDp = staticCompositionLocalOf { CustomizationPrefs.DEFAULT_CORNER_DP }
 
@@ -66,14 +69,25 @@ fun buildPresenceShapes(cornerDp: Int): Shapes {
     )
 }
 
+private fun readReducedMotionSetting(context: android.content.Context): Boolean = runCatching {
+    Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+}.getOrDefault(false)
+
 @Composable
 fun rememberReducedMotion(): Boolean {
     val context = LocalContext.current
-    return remember(context) {
-        runCatching {
-            Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
-        }.getOrDefault(false)
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var reduced by remember(context) { mutableStateOf(readReducedMotionSetting(context)) }
+    DisposableEffect(lifecycleOwner, context) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                reduced = readReducedMotionSetting(context)
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
+    return reduced
 }
 
 @Composable

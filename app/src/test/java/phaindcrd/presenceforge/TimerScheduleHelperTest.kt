@@ -46,4 +46,25 @@ class TimerScheduleHelperTest {
         assertFalse(res.isValid)
         assertEquals(TimerRangeError.NEGATIVE_TIMESTAMP, res.error)
     }
+
+    @Test
+    fun toUtcDatePickerMillisPreservesLocalDayInPositiveAndNegativeTimeZones() {
+        // 2026-12-22 01:30 in UTC+7 is still 2026-12-21 in UTC
+        val vnTz = TimeZone.getTimeZone("Asia/Ho_Chi_Minh")
+        val vnLocal = Calendar.getInstance(vnTz).apply {
+            clear(); set(2026, Calendar.DECEMBER, 22, 1, 30, 0)
+        }.timeInMillis / 1000L
+        val utcPickerMillis = TimerScheduleHelper.toUtcDatePickerMillis(vnLocal, vnTz)
+        val recombined = TimerScheduleHelper.combineDateAndTime(utcPickerMillis, 1, 30, vnTz)
+        assertEquals(vnLocal, recombined)
+
+        // 2026-12-21 22:30 in UTC-8 is already 2026-12-22 in UTC
+        val laTz = TimeZone.getTimeZone("America/Los_Angeles")
+        val laLocal = Calendar.getInstance(laTz).apply {
+            clear(); set(2026, Calendar.DECEMBER, 21, 22, 30, 0)
+        }.timeInMillis / 1000L
+        val laPickerMillis = TimerScheduleHelper.toUtcDatePickerMillis(laLocal, laTz)
+        val laRecombined = TimerScheduleHelper.combineDateAndTime(laPickerMillis, 22, 30, laTz)
+        assertEquals(laLocal, laRecombined)
+    }
 }

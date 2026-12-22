@@ -87,5 +87,6 @@ class NextPresetAction : ActionCallback {
 class ClearPresenceAction : ActionCallback {
     override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
         PresenceKeeperService.sendAction(context, PresenceKeeperService.ACTION_CLEAR)
+        runCatching { PresenceGlanceWidget().update(context, glanceId) }
     }
 }

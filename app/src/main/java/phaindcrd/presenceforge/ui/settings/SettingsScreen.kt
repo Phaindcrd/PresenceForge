@@ -3,19 +3,29 @@ package phaindcrd.presenceforge.ui.settings
 import android.app.Activity
 import android.content.Intent
 import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -41,10 +51,15 @@ import phaindcrd.presenceforge.BuildConfig
 import phaindcrd.presenceforge.R
 import phaindcrd.presenceforge.data.prefs.CustomizationPrefs
 import phaindcrd.presenceforge.domain.AppIdValidator
+import phaindcrd.presenceforge.domain.ProjectLinks
+import phaindcrd.presenceforge.domain.RestoreConflictStrategy
 import phaindcrd.presenceforge.domain.UpdateCheckState
 import phaindcrd.presenceforge.engine.DiscordSdkAndroidBridge
 import phaindcrd.presenceforge.ui.theme.*
 import phaindcrd.presenceforge.ui.util.DisplayRefreshHelper
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import kotlin.math.roundToInt
 
 private const val DISCORD_DEV_PORTAL_URL = "https://discord.com/developers/applications"
@@ -64,6 +79,23 @@ fun SettingsScreen(
     val saveState by viewModel.saveState.collectAsStateWithLifecycle()
     val updateState by viewModel.updateState.collectAsStateWithLifecycle()
     val message by viewModel.message.collectAsStateWithLifecycle()
+    val backupMessage by viewModel.backupMessage.collectAsStateWithLifecycle()
+    val isBackupBusy by viewModel.isBackupBusy.collectAsStateWithLifecycle()
+    val pendingRestore by viewModel.pendingRestore.collectAsStateWithLifecycle()
+    val diagCheckRunning by viewModel.diagCheckRunning.collectAsStateWithLifecycle()
+    val localConfigCheck by viewModel.localConfigCheck.collectAsStateWithLifecycle()
+    val artworkCheck by viewModel.artworkCheck.collectAsStateWithLifecycle()
+
+    val exportDocLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/json")
+    ) { uri ->
+        if (uri != null) viewModel.exportBackupToUri(uri)
+    }
+    val importDocLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) viewModel.inspectBackupUri(uri)
+    }
 
     val activity = context as? Activity
     val deviceRates = remember(activity) { activity?.let { DisplayRefreshHelper.getSupportedRefreshRates(it) } ?: listOf(60) }
@@ -71,17 +103,24 @@ fun SettingsScreen(
     val isVi = prefs.languageTag.startsWith("vi")
     val cust = prefs.customization
 
-    var appIdInput by remember(prefsLoaded, prefs.appId) { mutableStateOf(if (prefs.appId > 0L) prefs.appId.toString() else "") }
-    var showGuide by remember(prefsLoaded) { mutableStateOf(prefsLoaded && prefs.appId <= 0L) }
-    var colorExpanded by remember { mutableStateOf(false) }
-    var fontExpanded by remember { mutableStateOf(false) }
-    var customizationExpanded by remember { mutableStateOf(true) }
-    var showRestore by remember { mutableStateOf(false) }
-    var showPrivacy by remember { mutableStateOf(false) }
-    var showResetCust by remember { mutableStateOf(false) }
+    var appIdInput by rememberSaveable { mutableStateOf("") }
+    var appIdInitialized by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(prefsLoaded, prefs.appId) {
+        if (prefsLoaded && (!appIdInitialized || saveState == AppIdSaveState.SAVED || saveState == AppIdSaveState.IDLE)) {
+            appIdInitialized = true
+            appIdInput = if (prefs.appId > 0L) prefs.appId.toString() else ""
+        }
+    }
+    var showGuide by rememberSaveable(prefsLoaded) { mutableStateOf(prefsLoaded && prefs.appId <= 0L) }
+    var colorExpanded by rememberSaveable { mutableStateOf(false) }
+    var fontExpanded by rememberSaveable { mutableStateOf(false) }
+    var customizationExpanded by rememberSaveable { mutableStateOf(true) }
+    var showRestore by rememberSaveable { mutableStateOf(false) }
+    var showPrivacy by rememberSaveable { mutableStateOf(false) }
+    var showResetCust by rememberSaveable { mutableStateOf(false) }
     val updateEggController = remember { UpdateEasterEggController(easterEggThreshold = 4, resetTimeoutMs = 15_000L) }
-    var updateEggStage by remember { mutableIntStateOf(0) }
-    var showUpdateEasterEgg by remember { mutableStateOf(false) }
+    var updateEggStage by rememberSaveable { mutableIntStateOf(0) }
+    var showUpdateEasterEgg by rememberSaveable { mutableStateOf(false) }
 
     var draftUiScale by remember(cust.clampedUiScalePct) { mutableFloatStateOf(cust.clampedUiScalePct.toFloat()) }
     var draftCorner by remember(cust.clampedCornerDp) { mutableFloatStateOf(cust.clampedCornerDp.toFloat()) }
@@ -127,13 +166,16 @@ fun SettingsScreen(
                 )
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = { viewModel.saveAppId(appIdInput) }, shape = MaterialTheme.shapes.small, modifier = Modifier.weight(1f).height(44.dp)) {
-                        Text(stringResource(R.string.settings_save_app_id), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
-                    OutlinedButton(
-                        onClick = { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(DISCORD_DEV_PORTAL_URL))) } },
-                        shape = MaterialTheme.shapes.small, modifier = Modifier.height(44.dp)
-                    ) { Text(stringResource(R.string.settings_open_portal), maxLines = 1) }
+                    PresencePrimaryButton(
+                        text = stringResource(R.string.settings_save_app_id),
+                        onClick = { viewModel.saveAppId(appIdInput) },
+                        compact = true,
+                        modifier = Modifier.weight(1f)
+                    )
+                    PresenceOutlinedButton(
+                        text = stringResource(R.string.settings_open_portal),
+                        onClick = { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(DISCORD_DEV_PORTAL_URL))) } }
+                    )
                 }
                 Spacer(Modifier.height(4.dp))
                 TextButton(onClick = { showGuide = !showGuide }, contentPadding = PaddingValues(0.dp)) {
@@ -141,7 +183,7 @@ fun SettingsScreen(
                     Spacer(Modifier.width(6.dp))
                     Text(stringResource(R.string.settings_appid_guide_toggle))
                 }
-                AnimatedVisibility(visible = showGuide) {
+                MotionAwareAnimatedVisibility(visible = showGuide) {
                     val guideRaw = stringResource(R.string.settings_appid_guide_steps)
                     val portalAnchor = "Discord Developer Portal"
                     val primaryColor = MaterialTheme.colorScheme.primary
@@ -231,7 +273,7 @@ fun SettingsScreen(
                         Icon(if (colorExpanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, contentDescription = stringResource(R.string.settings_color_theme_label), tint = semantic.mutedText)
                     }
                 }
-                AnimatedVisibility(visible = colorExpanded) {
+                MotionAwareAnimatedVisibility(visible = colorExpanded) {
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -279,7 +321,7 @@ fun SettingsScreen(
                         Icon(if (fontExpanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, contentDescription = stringResource(R.string.settings_font_label), tint = semantic.mutedText)
                     }
                 }
-                AnimatedVisibility(visible = fontExpanded) {
+                MotionAwareAnimatedVisibility(visible = fontExpanded) {
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 8.dp)) {
                         AppFontFamily.entries.forEach { font ->
                             val isSelected = font == selectedFont
@@ -353,7 +395,7 @@ fun SettingsScreen(
                         Icon(if (customizationExpanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, contentDescription = stringResource(R.string.cust_section_title), tint = semantic.mutedText)
                     }
                 }
-                AnimatedVisibility(visible = customizationExpanded) {
+                MotionAwareAnimatedVisibility(visible = customizationExpanded) {
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 4.dp)) {
                         val scalePct = draftUiScale.roundToInt()
                         Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
@@ -518,16 +560,76 @@ fun SettingsScreen(
         item(key = "settings_data") {
             ThemedCard {
                 Text(stringResource(R.string.settings_data_section), fontWeight = FontWeight.SemiBold)
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = stringResource(R.string.backup_privacy_note),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = semantic.mutedText
+                )
                 Spacer(Modifier.height(8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = viewModel::exportFullBackup, shape = MaterialTheme.shapes.small, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.settings_backup_json), maxLines = 1, overflow = TextOverflow.Ellipsis) }
-                    OutlinedButton(onClick = { showRestore = true }, shape = MaterialTheme.shapes.small, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.settings_restore_json), maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Button(
+                        onClick = {
+                            val dateStamp = SimpleDateFormat("yyyyMMdd", Locale.US).format(Date())
+                            exportDocLauncher.launch("presenceforge-backup-$dateStamp.json")
+                        },
+                        enabled = !isBackupBusy,
+                        shape = MaterialTheme.shapes.small
+                    ) { Text(stringResource(R.string.backup_export_file), maxLines = 1) }
+                    FilledTonalButton(
+                        onClick = { importDocLauncher.launch(arrayOf("application/json", "text/plain", "*/*")) },
+                        enabled = !isBackupBusy,
+                        shape = MaterialTheme.shapes.small
+                    ) { Text(stringResource(R.string.backup_import_file), maxLines = 1) }
+                    OutlinedButton(
+                        onClick = viewModel::exportFullBackup,
+                        enabled = !isBackupBusy,
+                        shape = MaterialTheme.shapes.small
+                    ) { Text(stringResource(R.string.backup_share_json), maxLines = 1) }
+                    OutlinedButton(
+                        onClick = { showRestore = true },
+                        enabled = !isBackupBusy,
+                        shape = MaterialTheme.shapes.small
+                    ) { Text(stringResource(R.string.backup_paste_json), maxLines = 1) }
+                }
+                if (isBackupBusy) {
+                    Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        CircularProgressIndicator(modifier = Modifier.size(14.dp), strokeWidth = 2.dp)
+                        Text(stringResource(R.string.diag_running), style = MaterialTheme.typography.labelSmall, color = semantic.mutedText)
+                    }
+                }
+                backupMessage?.let { msg ->
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        text = msg,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (msg.contains("failed", ignoreCase = true) || msg.contains("invalid", ignoreCase = true) || msg.contains("unable", ignoreCase = true)) {
+                            semantic.error
+                        } else {
+                            semantic.success
+                        }
+                    )
                 }
                 TextButton(onClick = { showPrivacy = true }) { Text(stringResource(R.string.settings_privacy_btn)) }
             }
         }
 
-        item(key = "settings_health") { HealthCheckSection(prefs.appId, prefs.restoreOnBoot, viewModel::setRestoreOnBoot) }
+        item(key = "settings_health") {
+            HealthCheckSection(
+                appId = prefs.appId,
+                restoreOnBoot = prefs.restoreOnBoot,
+                onToggleRestoreOnBoot = viewModel::setRestoreOnBoot,
+                useRealSdk = prefs.useRealSdk,
+                diagCheckRunning = diagCheckRunning,
+                localConfigCheck = localConfigCheck,
+                artworkCheck = artworkCheck,
+                onRunDiagnostics = viewModel::runOnDemandDiagnostics,
+                onRetrySync = viewModel::retryPresenceSync
+            )
+        }
         item(key = "settings_about") { AboutSection() }
     }
 
@@ -536,17 +638,105 @@ fun SettingsScreen(
         AlertDialog(
             onDismissRequest = { showRestore = false },
             title = { Text(stringResource(R.string.settings_restore_title)) },
-            text = { OutlinedTextField(value = input, onValueChange = { input = it }, minLines = 4, maxLines = 8) },
-            confirmButton = { TextButton(onClick = { viewModel.restoreFullBackup(input); showRestore = false }) { Text(stringResource(R.string.settings_restore_json)) } },
+            text = { OutlinedTextField(value = input, onValueChange = { input = it }, minLines = 4, maxLines = 8, modifier = Modifier.fillMaxWidth()) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        viewModel.inspectBackupJson(input)
+                        showRestore = false
+                    },
+                    enabled = input.isNotBlank()
+                ) { Text(stringResource(R.string.settings_restore_json)) }
+            },
             dismissButton = { TextButton(onClick = { showRestore = false }) { Text(stringResource(R.string.action_cancel)) } }
         )
     }
+
+    pendingRestore?.let { validated ->
+        val summary = validated.summary
+        var strategy by remember(validated) { mutableStateOf(RestoreConflictStrategy.MERGE) }
+        AlertDialog(
+            onDismissRequest = viewModel::dismissPendingRestore,
+            title = { Text(stringResource(R.string.backup_preview_title)) },
+            text = {
+                Column(
+                    modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = "Schema v${summary.schemaVersion}${summary.sourceAppVersion?.let { " · App v$it" }.orEmpty()}",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Text(
+                        text = "• Presets: ${summary.presetCount}\n• Rules: ${summary.ruleCount}\n• Quests: ${summary.questCount}\n• Orbs ledger: ${summary.orbsCount}\n• Wishlist: ${summary.wishlistCount}" +
+                            if (summary.includesSafeSettings) "\n• UI settings: Included" else "",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    summary.notes.forEach { note ->
+                        Text("• $note", style = MaterialTheme.typography.labelSmall, color = semantic.warning)
+                    }
+                    HorizontalDivider()
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clippedClickable(shape = MaterialTheme.shapes.small, role = Role.RadioButton) { strategy = RestoreConflictStrategy.MERGE }
+                            .padding(vertical = 4.dp),
+                        verticalAlignment = Alignment.Top
+                    ) {
+                        RadioButton(selected = strategy == RestoreConflictStrategy.MERGE, onClick = { strategy = RestoreConflictStrategy.MERGE })
+                        Column(Modifier.weight(1f).padding(top = 6.dp)) {
+                            Text(stringResource(R.string.backup_strategy_merge), fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodySmall)
+                            Text(stringResource(R.string.backup_strategy_merge_desc), style = MaterialTheme.typography.labelSmall, color = semantic.mutedText)
+                        }
+                    }
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clippedClickable(shape = MaterialTheme.shapes.small, role = Role.RadioButton) { strategy = RestoreConflictStrategy.REPLACE }
+                            .padding(vertical = 4.dp),
+                        verticalAlignment = Alignment.Top
+                    ) {
+                        RadioButton(selected = strategy == RestoreConflictStrategy.REPLACE, onClick = { strategy = RestoreConflictStrategy.REPLACE })
+                        Column(Modifier.weight(1f).padding(top = 6.dp)) {
+                            Text(
+                                stringResource(R.string.backup_strategy_replace),
+                                fontWeight = FontWeight.SemiBold,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = if (strategy == RestoreConflictStrategy.REPLACE) semantic.error else MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(stringResource(R.string.backup_strategy_replace_desc), style = MaterialTheme.typography.labelSmall, color = semantic.warning)
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = { viewModel.confirmRestore(strategy) },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = if (strategy == RestoreConflictStrategy.REPLACE) semantic.error else MaterialTheme.colorScheme.primary
+                    )
+                ) { Text(stringResource(R.string.backup_confirm_restore)) }
+            },
+            dismissButton = {
+                TextButton(onClick = viewModel::dismissPendingRestore) { Text(stringResource(R.string.action_cancel)) }
+            }
+        )
+    }
+
     if (showPrivacy) {
         AlertDialog(
             onDismissRequest = { showPrivacy = false },
             title = { Text(stringResource(R.string.settings_privacy_title)) },
             text = { Text(stringResource(R.string.settings_privacy_body)) },
-            confirmButton = { TextButton(onClick = { showPrivacy = false }) { Text(stringResource(R.string.action_ok)) } }
+            confirmButton = { TextButton(onClick = { showPrivacy = false }) { Text(stringResource(R.string.action_ok)) } },
+            dismissButton = {
+                TextButton(onClick = {
+                    showPrivacy = false
+                    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(ProjectLinks.PRIVACY_POLICY))) }
+                }) { Text(stringResource(R.string.about_link_privacy)) }
+            }
         )
     }
     if (showResetCust) {
@@ -570,17 +760,19 @@ fun SettingsScreen(
 @Composable
 private fun SaveStateBadge(saveState: AppIdSaveState) {
     val semantic = LocalPresenceColors.current
-    AnimatedContent(targetState = saveState, label = "saveStateBadge") { st ->
+    val reduced = LocalReducedMotion.current
+    AnimatedContent(
+        targetState = saveState,
+        transitionSpec = {
+            if (reduced) EnterTransition.None togetherWith ExitTransition.None
+            else fadeIn(tween(150)) togetherWith fadeOut(tween(120))
+        },
+        label = "saveStateBadge"
+    ) { st ->
         when (st) {
-            AppIdSaveState.SAVED -> Row(
-                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp),
-                modifier = Modifier.background(semantic.success.copy(alpha = 0.16f), MaterialTheme.shapes.extraSmall).padding(horizontal = 8.dp, vertical = 3.dp)
-            ) {
-                Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = semantic.success, modifier = Modifier.size(14.dp))
-                Text(stringResource(R.string.state_saved), color = semantic.success, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
-            }
-            AppIdSaveState.UNSAVED -> Text(stringResource(R.string.state_unsaved), color = semantic.warning, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
-            AppIdSaveState.ERROR -> Text(stringResource(R.string.state_save_error), color = semantic.error, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+            AppIdSaveState.SAVED -> PresenceStatusBadge(label = stringResource(R.string.state_saved), color = semantic.success, showDot = true)
+            AppIdSaveState.UNSAVED -> PresenceStatusBadge(label = stringResource(R.string.state_unsaved), color = semantic.warning)
+            AppIdSaveState.ERROR -> PresenceStatusBadge(label = stringResource(R.string.state_save_error), color = semantic.error)
             AppIdSaveState.LOADING, AppIdSaveState.IDLE -> Spacer(Modifier.size(1.dp))
         }
     }

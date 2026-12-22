@@ -10,9 +10,9 @@ import kotlinx.coroutines.flow.first
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import phaindcrd.presenceforge.data.db.*
-import phaindcrd.presenceforge.domain.TemplateEngine
-import phaindcrd.presenceforge.domain.VariableContext
-import phaindcrd.presenceforge.engine.ActivityModel
+import phaindcrd.presenceforge.data.prefs.AppPreferences
+import phaindcrd.presenceforge.data.prefs.PersistedAutomationPrefs
+import phaindcrd.presenceforge.domain.*
 import java.util.Calendar
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -22,95 +22,269 @@ data class AutomationConfig(
     val nowPlayingEnabled: Boolean = false,
     val nowPlayingDefaultImage: String = "",
     val rotationPresetIds: List<Long> = emptyList(),
-    val rotationIntervalSec: Long = 60L
-)
+    val rotationIntervalSec: Long = 60L,
+    val fallbackPolicy: FallbackPolicy = FallbackPolicy.KEEP_CURRENT,
+    val fallbackPresetId: Long = 0L
+) {
+    fun toEngineSettings(): AutoEngineSettings = AutoEngineSettings(
+        enabled = enabled,
+        nowPlayingEnabled = nowPlayingEnabled,
+        nowPlayingDefaultImage = nowPlayingDefaultImage,
+        rotationPresetIds = rotationPresetIds,
+        fallbackPolicy = fallbackPolicy,
+        fallbackPresetId = fallbackPresetId
+    )
+
+    fun toPersisted(): PersistedAutomationPrefs = PersistedAutomationPrefs(
+        enabled = enabled,
+        nowPlayingEnabled = nowPlayingEnabled,
+        nowPlayingDefaultImage = nowPlayingDefaultImage,
+        rotationPresetIds = rotationPresetIds,
+        rotationIntervalSec = rotationIntervalSec,
+        fallbackPolicyKey = fallbackPolicy.name,
+        fallbackPresetId = fallbackPresetId
+    )
+
+    companion object {
+        fun fromPersisted(p: PersistedAutomationPrefs): AutomationConfig = AutomationConfig(
+            enabled = p.enabled,
+            nowPlayingEnabled = p.nowPlayingEnabled,
+            nowPlayingDefaultImage = p.nowPlayingDefaultImage,
+            rotationPresetIds = p.rotationPresetIds,
+            rotationIntervalSec = p.rotationIntervalSec.coerceAtLeast(AutomationCoordinator.MIN_ROTATION_SEC),
+            fallbackPolicy = FallbackPolicy.fromKey(p.fallbackPolicyKey),
+            fallbackPresetId = p.fallbackPresetId
+        )
+    }
+}
 
 @Singleton
 class AutomationCoordinator @Inject constructor(
     @ApplicationContext private val context: Context,
     private val ruleDao: AutomationRuleDao,
     private val presetDao: PresetDao,
+    private val appPreferences: AppPreferences,
     private val deviceContext: DeviceContextProvider,
     private val json: Json
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var loopJob: Job? = null
-    private var rotationIdx = 0
+
+    @Volatile private var rotationIdx = 0
+    @Volatile private var lastAppliedPayloadSig: String? = null
 
     private val _config = MutableStateFlow(AutomationConfig())
     val config: StateFlow<AutomationConfig> = _config.asStateFlow()
 
-    private val _activeSummary = MutableStateFlow("Automations off")
+    private val _manualOverride = MutableStateFlow(ManualOverrideState())
+    val manualOverride: StateFlow<ManualOverrideState> = _manualOverride.asStateFlow()
+
+    private val _decision = MutableStateFlow(
+        AutoEvaluationDecision(status = AutoEngineStatus.DISABLED, summary = "Automation disabled")
+    )
+    val decision: StateFlow<AutoEvaluationDecision> = _decision.asStateFlow()
+
+    private val _activeSummary = MutableStateFlow("Automation disabled")
     val activeSummary: StateFlow<String> = _activeSummary.asStateFlow()
 
-    fun updateConfig(transform: (AutomationConfig) -> AutomationConfig) {
-        val next = transform(_config.value).let { it.copy(rotationIntervalSec = it.rotationIntervalSec.coerceAtLeast(MIN_ROTATION_SEC)) }
-        _config.value = next
-        if (next.enabled) {
-            loopJob?.cancel()
-            loopJob = scope.launch {
-                while (isActive && _config.value.enabled) {
-                    evaluateOnce()
-                    delay(_config.value.rotationIntervalSec.coerceAtLeast(MIN_ROTATION_SEC) * 1000L)
+    init {
+        scope.launch {
+            appPreferences.prefs
+                .collect { userPrefs ->
+                    val restored = AutomationConfig.fromPersisted(userPrefs.automation)
+                    val prev = _config.value
+                    if (restored != prev) {
+                        _config.value = restored
+                        if (restored.enabled && loopJob?.isActive != true) {
+                            ensureLoopRunning()
+                        } else if (!restored.enabled && prev.enabled) {
+                            loopJob?.cancel()
+                            loopJob = null
+                            lastAppliedPayloadSig = null
+                            _manualOverride.value = ManualOverrideState()
+                            _decision.value = AutoEvaluationDecision(status = AutoEngineStatus.DISABLED, summary = "Automation disabled")
+                            _activeSummary.value = "Automation disabled"
+                        }
+                    }
                 }
+        }
+    }
+
+    fun updateConfig(transform: (AutomationConfig) -> AutomationConfig) {
+        val prev = _config.value
+        val next = transform(prev).let {
+            it.copy(rotationIntervalSec = it.rotationIntervalSec.coerceIn(MIN_ROTATION_SEC, 600L))
+        }
+        _config.value = next
+        scope.launch {
+            runCatching { appPreferences.setAutomationPrefs(next.toPersisted()) }
+        }
+        if (next.enabled) {
+            if (!prev.enabled) {
+                lastAppliedPayloadSig = null
+                _manualOverride.value = ManualOverrideState()
+            }
+            if (!prev.enabled || loopJob?.isActive != true) {
+                ensureLoopRunning()
             }
         } else {
-            loopJob?.cancel(); loopJob = null; _activeSummary.value = "Automations off"
+            loopJob?.cancel()
+            loopJob = null
+            lastAppliedPayloadSig = null
+            _manualOverride.value = ManualOverrideState()
+            _decision.value = AutoEvaluationDecision(status = AutoEngineStatus.DISABLED, summary = "Automation disabled")
+            _activeSummary.value = "Automation disabled"
+            DiagnosticsLogger.info("AUTO", "Automation stopped", code = "AUTO_DISABLED")
         }
     }
 
-    suspend fun evaluateOnce() {
+    fun activateManualOverride(reason: String = "Manual apply", durationMs: Long? = null) {
+        val now = System.currentTimeMillis()
+        val next = ManualOverrideState(
+            active = true,
+            setAtMs = now,
+            untilEpochMs = durationMs?.let { now + it.coerceAtLeast(60_000L) },
+            reason = reason.trim().take(80)
+        )
+        _manualOverride.value = next
+        if (_config.value.enabled) {
+            val msg = "Paused by manual override (${next.reason.ifBlank { "Manual apply" }})"
+            _activeSummary.value = msg
+            _decision.value = _decision.value.copy(
+                status = AutoEngineStatus.PAUSED_MANUAL_OVERRIDE,
+                action = AutoActionKind.NONE,
+                shouldApply = false,
+                reasonCode = "MANUAL_OVERRIDE_ACTIVE",
+                summary = msg
+            )
+            DiagnosticsLogger.info("AUTO", msg, code = "AUTO_OVERRIDE_ON")
+        }
+    }
+
+    fun resumeFromManualOverride() {
+        _manualOverride.value = ManualOverrideState()
+        lastAppliedPayloadSig = null
+        DiagnosticsLogger.info("AUTO", "Resumed automation from manual override", code = "AUTO_OVERRIDE_OFF")
+        if (_config.value.enabled) {
+            scope.launch {
+                runCatching { evaluateOnce() }
+            }
+        }
+    }
+
+    private fun ensureLoopRunning() {
+        loopJob?.cancel()
+        loopJob = scope.launch {
+            while (isActive && _config.value.enabled) {
+                try {
+                    evaluateOnce()
+                } catch (ce: CancellationException) {
+                    throw ce
+                } catch (t: Throwable) {
+                    DiagnosticsLogger.error("AUTO", "Evaluation error: ${t.message ?: t.javaClass.simpleName}", code = "AUTO_EVAL_ERR")
+                    _activeSummary.value = "Automation error: ${t.message ?: "unexpected error"}"
+                }
+                delay(_config.value.rotationIntervalSec.coerceAtLeast(MIN_ROTATION_SEC) * 1000L)
+            }
+        }
+    }
+
+    suspend fun evaluateOnce(): AutoEvaluationDecision = withContext(Dispatchers.IO) {
         val cfg = _config.value
+        val nowMs = System.currentTimeMillis()
+        val override = _manualOverride.value
+        if (override.active && !override.isEffective(nowMs)) {
+            _manualOverride.value = ManualOverrideState()
+        }
+
         val bat = deviceContext.getBattery()
-        val fgPkg = deviceContext.getForegroundAppPackage()
         val audio = deviceContext.isExternalAudioConnected()
-        val media = MediaMonitorService.refreshSessions(context)
-        val varCtx = VariableContext(bat.percent, bat.isCharging, deviceContext.getAppLabel(fgPkg), media?.title.orEmpty(), media?.artist.orEmpty())
 
-        val matched = ruleDao.observeAll().first().filter { it.enabled }.firstOrNull { matches(it, bat.isCharging, audio, fgPkg, media?.isPlaying == true) }
-        if (matched != null) {
-            val preset = presetDao.getById(matched.presetId)
-            val act = preset?.let { runCatching { json.decodeFromString<ActivityModel>(it.activityJson) }.getOrNull() }
-            if (act != null) {
-                PresenceKeeperService.startPublish(context, json.encodeToString(TemplateEngine.resolveActivity(act, varCtx)))
-                _activeSummary.value = "Rule: ${matched.title}"; return
+        val hasUsage = deviceContext.hasUsageStatsPermission()
+        val fgPair: Pair<TriggerReadState, String?> = if (!hasUsage) {
+            TriggerReadState.PERMISSION_MISSING to null
+        } else {
+            val pkg = deviceContext.getForegroundAppPackage()
+            if (pkg.isNullOrBlank()) TriggerReadState.UNAVAILABLE to null
+            else TriggerReadState.AVAILABLE to pkg
+        }
+
+        val hasMediaAccess = MediaMonitorService.isNotificationAccessGranted(context)
+        val mediaPair: Pair<TriggerReadState, NowPlayingInfo?> = if (!hasMediaAccess) {
+            TriggerReadState.PERMISSION_MISSING to null
+        } else {
+            val media = MediaMonitorService.refreshSessions(context)
+            TriggerReadState.AVAILABLE to media
+        }
+
+        val cal = Calendar.getInstance().apply { timeInMillis = nowMs }
+        val minuteOfDay = cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE)
+        val snapshot = TriggerSnapshot(
+            batteryPct = bat.percent,
+            isCharging = bat.isCharging,
+            externalAudioConnected = audio,
+            foregroundAppState = fgPair.first,
+            foregroundAppPackage = fgPair.second,
+            foregroundAppLabel = deviceContext.getAppLabel(fgPair.second),
+            mediaState = mediaPair.first,
+            mediaInfo = mediaPair.second,
+            currentMinuteOfDay = minuteOfDay
+        )
+
+        val allRules = ruleDao.observeAll().first()
+        val allPresets = presetDao.observeAll().first()
+        val result = AutoPresenceRuleEngine.evaluate(
+            settings = cfg.toEngineSettings(),
+            rules = allRules,
+            presets = allPresets,
+            snapshot = snapshot,
+            manualOverride = _manualOverride.value,
+            lastAppliedSignature = lastAppliedPayloadSig,
+            rotationIndex = rotationIdx,
+            nowMs = nowMs,
+            isPackageInstalled = deviceContext::isPackageInstalled
+        )
+        rotationIdx = result.nextRotationIndex
+        _decision.value = result
+
+        if (!result.shouldApply) {
+            _activeSummary.value = result.summary
+            return@withContext result
+        }
+
+        when (result.action) {
+            AutoActionKind.PUBLISH_ACTIVITY -> {
+                val target = result.targetActivity ?: return@withContext result
+                val source = ActivePresenceStateResolver.fromAutomationDecision(result)
+                val started = PresenceKeeperService.startPublish(
+                    context,
+                    json.encodeToString(target),
+                    force = false,
+                    publishedSourceJson = json.encodeToString(source)
+                )
+                if (started) {
+                    lastAppliedPayloadSig = result.payloadSignature
+                    _activeSummary.value = result.summary
+                    DiagnosticsLogger.info("AUTO", "${result.summary} [${result.reasonCode}]", code = result.reasonCode)
+                } else {
+                    val blockedMsg = "${result.summary} (blocked in background — open app once)"
+                    _activeSummary.value = blockedMsg
+                    DiagnosticsLogger.warn("AUTO", blockedMsg, code = "AUTO_FGS_BLOCKED")
+                }
+            }
+            AutoActionKind.CLEAR_PRESENCE -> {
+                if (PresenceKeeperService.snapshot.value.running) {
+                    PresenceKeeperService.sendAction(context, PresenceKeeperService.ACTION_CLEAR)
+                }
+                lastAppliedPayloadSig = AutoPresenceRuleEngine.CLEARED_SIGNATURE
+                _activeSummary.value = result.summary
+                DiagnosticsLogger.info("AUTO", result.summary, code = result.reasonCode)
+            }
+            AutoActionKind.NONE -> {
+                _activeSummary.value = result.summary
             }
         }
-        if (cfg.nowPlayingEnabled && media != null && media.isPlaying) {
-            PresenceKeeperService.startPublish(context, json.encodeToString(media.toListeningActivity(cfg.nowPlayingDefaultImage)))
-            _activeSummary.value = "Now Playing: ${media.title}"; return
-        }
-        if (cfg.rotationPresetIds.isNotEmpty()) {
-            val preset = presetDao.getById(cfg.rotationPresetIds[rotationIdx++ % cfg.rotationPresetIds.size])
-            val act = preset?.let { runCatching { json.decodeFromString<ActivityModel>(it.activityJson) }.getOrNull() }
-            if (act != null) {
-                PresenceKeeperService.startPublish(context, json.encodeToString(TemplateEngine.resolveActivity(act, varCtx)))
-                _activeSummary.value = "Rotating: ${preset.title}"
-            }
-        }
-    }
-
-    private fun matches(r: AutomationRuleEntity, charging: Boolean, audio: Boolean, fgPkg: String?, media: Boolean): Boolean =
-        when (runCatching { TriggerType.valueOf(r.triggerType) }.getOrNull()) {
-            TriggerType.CHARGING -> charging
-            TriggerType.AUDIO_OUTPUT -> audio
-            TriggerType.FOREGROUND_APP -> !fgPkg.isNullOrBlank() && fgPkg.equals(r.triggerParam.trim(), true)
-            TriggerType.MEDIA_PLAYING -> media
-            TriggerType.TIME_SCHEDULE -> inRange(r.triggerParam)
-            null -> false
-        }
-
-    private fun inRange(param: String): Boolean {
-        val p = param.split("-"); if (p.size != 2) return false
-        val s = hhmm(p[0]) ?: return false; val e = hhmm(p[1]) ?: return false
-        val c = Calendar.getInstance(); val now = c.get(Calendar.HOUR_OF_DAY) * 60 + c.get(Calendar.MINUTE)
-        return if (s <= e) now in s..e else (now >= s || now <= e)
-    }
-
-    private fun hhmm(v: String): Int? {
-        val p = v.trim().split(":"); if (p.size != 2) return null
-        val h = p[0].toIntOrNull() ?: return null; val m = p[1].toIntOrNull() ?: return null
-        return if (h in 0..23 && m in 0..59) h * 60 + m else null
+        result
     }
 
     companion object { const val MIN_ROTATION_SEC = 20L }

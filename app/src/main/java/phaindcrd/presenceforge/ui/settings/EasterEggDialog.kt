@@ -128,9 +128,9 @@ private object ForgeIgnitionSfxPlayer {
 
         var started = false
         try {
-            if (track.state != AudioTrack.STATE_INITIALIZED) return@withContext
+            if (!StaticAudioTrackGuard.canWriteStaticData(track.state)) return@withContext
             val writtenSamples = track.write(pcm, 0, pcm.size)
-            if (writtenSamples < 0 || writtenSamples != pcm.size) return@withContext
+            if (!StaticAudioTrackGuard.canStartPlayback(track.state, writtenSamples, pcm.size)) return@withContext
             track.play()
             started = true
             delay((totalSec * 1000.0).toLong())
@@ -159,13 +159,6 @@ fun EasterEggDialog(onDismiss: () -> Unit) {
     var playNonce by rememberSaveable { mutableIntStateOf(1) }
     var lastPlayedNonce by rememberSaveable { mutableIntStateOf(0) }
     val fireworkProgress = remember { Animatable(0f) }
-
-    // Look up dedicated About Easter Egg GIF `res/raw/easter_egg_forge.gif` cleanly at runtime.
-    // Coil's application-wide ImageLoader (PresenceForgeApp) decodes animated GIFs via
-    // ImageDecoderDecoder (API 28+) / GifDecoder (API 24..27) and releases frames with Compose lifecycle.
-    val forgeGifResId = remember(context) {
-        context.resources.getIdentifier("easter_egg_forge", "raw", context.packageName)
-    }
 
     LaunchedEffect(reduced) {
         if (!reduced) {
@@ -198,25 +191,36 @@ fun EasterEggDialog(onDismiss: () -> Unit) {
                 .heightIn(max = 640.dp)
         ) {
             Box(modifier = Modifier.fillMaxWidth()) {
-                if (!reduced && fireworkProgress.value < 0.99f) {
+                if (!reduced) {
+                    val rayDirections = remember {
+                        Array(14) { i ->
+                            val angle = (2.0 * PI * i) / 14
+                            cos(angle).toFloat() to sin(angle).toFloat()
+                        }
+                    }
                     Canvas(modifier = Modifier.matchParentSize()) {
                         val p = fireworkProgress.value
-                        val bursts = listOf(
+                        if (p >= 0.99f) return@Canvas
+                        val bursts = arrayOf(
                             Triple(Offset(size.width * 0.24f, size.height * 0.18f), 0.0f, primary),
                             Triple(Offset(size.width * 0.78f, size.height * 0.22f), 0.22f, warm),
                             Triple(Offset(size.width * 0.50f, size.height * 0.12f), 0.45f, secondary)
                         )
-                        bursts.forEach { (center, delayT, color) ->
+                        for (b in bursts) {
+                            val center = b.first
+                            val delayT = b.second
+                            val color = b.third
                             val localT = ((p - delayT) / 0.55f).coerceIn(0f, 1f)
                             if (localT in 0.01f..0.99f) {
                                 val alpha = (1f - localT).coerceIn(0f, 1f) * 0.72f
                                 val radius = 12f + localT * 92f
-                                val rays = 14
-                                for (i in 0 until rays) {
-                                    val angle = (2.0 * PI * i) / rays
-                                    val px = center.x + (cos(angle) * radius).toFloat()
-                                    val py = center.y + (sin(angle) * radius).toFloat() + localT * localT * 24f
-                                    drawCircle(color = color.copy(alpha = alpha), radius = 3.5f * (1f - localT * 0.5f), center = Offset(px, py))
+                                val gravityY = localT * localT * 24f
+                                val particleRadius = 3.5f * (1f - localT * 0.5f)
+                                val tint = color.copy(alpha = alpha)
+                                for (dir in rayDirections) {
+                                    val px = center.x + dir.first * radius
+                                    val py = center.y + dir.second * radius + gravityY
+                                    drawCircle(color = tint, radius = particleRadius, center = Offset(px, py))
                                 }
                             }
                         }
@@ -247,45 +251,37 @@ fun EasterEggDialog(onDismiss: () -> Unit) {
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        if (forgeGifResId != 0) {
-                            val gifRequest = remember(context, forgeGifResId) {
-                                ImageRequest.Builder(context)
-                                    .data(forgeGifResId)
-                                    .size(640, 360)
-                                    .crossfade(true)
-                                    .build()
-                            }
-                            Surface(
-                                color = semantic.elevatedSurface,
-                                shape = MaterialTheme.shapes.medium,
-                                border = BorderStroke(1.dp, primary.copy(alpha = 0.25f)),
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                SubcomposeAsyncImage(
-                                    model = gifRequest,
-                                    contentDescription = stringResource(R.string.easter_egg_title),
-                                    contentScale = ContentScale.Fit,
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .heightIn(min = 140.dp, max = 220.dp)
-                                        .clip(MaterialTheme.shapes.medium),
-                                    error = {
-                                        Box(
-                                            modifier = Modifier.fillMaxSize().background(primary.copy(alpha = 0.14f)),
-                                            contentAlignment = Alignment.Center
-                                        ) {
-                                            Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = primary, modifier = Modifier.size(32.dp))
-                                        }
+                        // Reference R.raw.easter_egg_forge directly so R8 resource shrinking retains it in release builds.
+                        val gifRequest = remember(context) {
+                            ImageRequest.Builder(context)
+                                .data(R.raw.easter_egg_forge)
+                                .size(640, 360)
+                                .crossfade(true)
+                                .build()
+                        }
+                        Surface(
+                            color = semantic.elevatedSurface,
+                            shape = MaterialTheme.shapes.medium,
+                            border = BorderStroke(1.dp, primary.copy(alpha = 0.25f)),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            SubcomposeAsyncImage(
+                                model = gifRequest,
+                                contentDescription = stringResource(R.string.easter_egg_title),
+                                contentScale = ContentScale.Fit,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(min = 140.dp, max = 220.dp)
+                                    .clip(MaterialTheme.shapes.medium),
+                                error = {
+                                    Box(
+                                        modifier = Modifier.fillMaxSize().background(primary.copy(alpha = 0.14f)),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = primary, modifier = Modifier.size(32.dp))
                                     }
-                                )
-                            }
-                        } else {
-                            Box(
-                                modifier = Modifier.size(52.dp).background(primary.copy(alpha = 0.16f), MaterialTheme.shapes.medium),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = primary, modifier = Modifier.size(28.dp))
-                            }
+                                }
+                            )
                         }
 
                         Text(

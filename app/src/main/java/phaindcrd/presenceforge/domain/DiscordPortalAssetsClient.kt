@@ -1,9 +1,11 @@
 package phaindcrd.presenceforge.domain
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import phaindcrd.presenceforge.BuildConfig
 import java.net.HttpURLConnection
 import java.net.URL
 import java.util.Locale
@@ -37,6 +39,7 @@ sealed interface PortalAssetsResult {
  */
 object DiscordPortalAssetsClient {
     private const val CACHE_TTL_MS = 5 * 60 * 1000L
+    private const val MAX_RESPONSE_BYTES = 512 * 1024
     private val json = Json { ignoreUnknownKeys = true }
 
     private data class CacheEntry(val assets: List<PortalAssetItem>, val fetchedAtMs: Long)
@@ -50,16 +53,18 @@ object DiscordPortalAssetsClient {
         return dtos.mapNotNull { dto ->
             val id = dto.id.trim()
             val key = dto.name.trim().lowercase(Locale.ROOT)
-            if (id.isEmpty() || key.isEmpty()) null
+            if (id.isEmpty() || id.any { it !in '0'..'9' } || key.isEmpty()) null
             else PortalAssetItem(id = id, key = key, previewUrl = buildCdnUrl(appId, id))
         }
     }
 
-    fun lookupCachedUrl(appId: Long, rawKey: String): String? {
+    fun lookupCachedUrl(appId: Long, rawKey: String, nowMs: Long = System.currentTimeMillis()): String? {
         if (appId <= 0L) return null
         val key = rawKey.trim().lowercase(Locale.ROOT)
         if (key.isEmpty()) return null
-        return cache[appId]?.assets?.firstOrNull { it.key == key }?.previewUrl
+        val entry = cache[appId] ?: return null
+        if (nowMs - entry.fetchedAtMs >= CACHE_TTL_MS) return null
+        return entry.assets.firstOrNull { it.key == key }?.previewUrl
     }
 
     suspend fun fetchAssets(appId: Long, forceRefresh: Boolean = false): Result<List<PortalAssetItem>> =
@@ -72,32 +77,36 @@ object DiscordPortalAssetsClient {
             if (!forceRefresh && cached != null && (now - cached.fetchedAtMs) < CACHE_TTL_MS) {
                 return@withContext Result.success(cached.assets)
             }
-            runCatching {
+            var conn: HttpURLConnection? = null
+            try {
                 val url = URL("https://discord.com/api/v10/oauth2/applications/$appId/assets")
-                val conn = (url.openConnection() as HttpURLConnection).apply {
+                conn = (url.openConnection() as HttpURLConnection).apply {
                     requestMethod = "GET"
                     connectTimeout = 6000
                     readTimeout = 6000
+                    instanceFollowRedirects = false
                     setRequestProperty("Accept", "application/json")
-                    setRequestProperty("User-Agent", "PresenceForge-Android/1.0")
+                    setRequestProperty("User-Agent", "PresenceForge-Android/${BuildConfig.VERSION_NAME}")
                 }
                 val code = conn.responseCode
-                val body = try {
-                    val stream = if (code in 200..299) conn.inputStream else conn.errorStream
-                    stream?.bufferedReader()?.use { it.readText() }.orEmpty()
-                } finally {
-                    conn.disconnect()
-                }
-                when {
+                val result = when {
                     code in 200..299 -> {
+                        val body = UpdateChecker.readBoundedUtf8(conn.inputStream, MAX_RESPONSE_BYTES)
                         val parsed = parseAssetsJson(appId, body)
                         cache[appId] = CacheEntry(parsed, now)
-                        parsed
+                        Result.success(parsed)
                     }
-                    code == 404 -> error("Application not found or assets unavailable (HTTP 404).")
-                    code == 429 -> error("Rate limited by Discord API. Try again shortly.")
-                    else -> error("Discord API returned HTTP $code.")
+                    code == 404 -> Result.failure(IllegalStateException("Application not found or assets unavailable (HTTP 404)."))
+                    code == 429 -> Result.failure(IllegalStateException("Rate limited by Discord API. Try again shortly."))
+                    else -> Result.failure(IllegalStateException("Discord API returned HTTP $code."))
                 }
+                result
+            } catch (ce: CancellationException) {
+                throw ce
+            } catch (t: Throwable) {
+                Result.failure(t)
+            } finally {
+                conn?.disconnect()
             }
         }
 }

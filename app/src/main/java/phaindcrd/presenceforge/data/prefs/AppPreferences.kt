@@ -1,17 +1,24 @@
 package phaindcrd.presenceforge.data.prefs
 
 import android.content.Context
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.*
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import phaindcrd.presenceforge.domain.PresenceTextStyle
 import phaindcrd.presenceforge.engine.DiscordSdkAndroidBridge
 import phaindcrd.presenceforge.ui.theme.AppColorTheme
 import phaindcrd.presenceforge.ui.theme.AppFontFamily
 import phaindcrd.presenceforge.ui.theme.ThemeMode
+import java.io.IOException
 
-private val Context.dataStore by preferencesDataStore(name = "presenceforge_prefs")
+private val Context.dataStore by preferencesDataStore(
+    name = "presenceforge_prefs",
+    corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() }
+)
 
 data class CustomizationPrefs(
     val globalUiScalePct: Int = DEFAULT_UI_SCALE_PCT,      // 0..200%, default 100%
@@ -62,18 +69,30 @@ data class CustomizationPrefs(
     }
 }
 
+data class PersistedAutomationPrefs(
+    val enabled: Boolean = false,
+    val nowPlayingEnabled: Boolean = false,
+    val nowPlayingDefaultImage: String = "",
+    val rotationPresetIds: List<Long> = emptyList(),
+    val rotationIntervalSec: Long = 60L,
+    val fallbackPolicyKey: String = "KEEP_CURRENT",
+    val fallbackPresetId: Long = 0L
+)
+
 data class UserPrefs(
     val appId: Long = DEFAULT_APP_ID,
     val useRealSdk: Boolean = DiscordSdkAndroidBridge.isSdkBundled,
     val showRichPresence: Boolean = false,
     val restoreOnBoot: Boolean = false,
     val lastActivityJson: String = "",
+    val lastPublishedSourceJson: String = "",
     val languageTag: String = "en",
     val themeModeKey: String = ThemeMode.SYSTEM.name,
     val colorThemeKey: String = AppColorTheme.AMOLED_BLACK.name,
     val fontFamilyKey: String = AppFontFamily.INTER.name,
     val refreshRateHz: Int = 0,
-    val customization: CustomizationPrefs = CustomizationPrefs()
+    val customization: CustomizationPrefs = CustomizationPrefs(),
+    val automation: PersistedAutomationPrefs = PersistedAutomationPrefs()
 ) {
     companion object { const val DEFAULT_APP_ID = 0L }
 }
@@ -84,6 +103,7 @@ class AppPreferences(private val context: Context) {
     private val keyShowRichPresence = booleanPreferencesKey("show_rich_presence")
     private val keyRestoreOnBoot = booleanPreferencesKey("restore_on_boot")
     private val keyLastActivity = stringPreferencesKey("last_activity_json")
+    private val keyLastPublishedSource = stringPreferencesKey("last_published_source_json")
     private val keyLanguage = stringPreferencesKey("language_tag")
     private val keyThemeMode = stringPreferencesKey("theme_mode")
     private val keyColorTheme = stringPreferencesKey("color_theme")
@@ -94,38 +114,108 @@ class AppPreferences(private val context: Context) {
     private val keyGlobalCorner = intPreferencesKey("cust_global_corner_dp")
     private val keyPreviewTextStyle = stringPreferencesKey("cust_preview_text_style")
 
-    val prefs: Flow<UserPrefs> = context.dataStore.data.map { d ->
-        UserPrefs(
-            appId = d[keyAppId] ?: UserPrefs.DEFAULT_APP_ID,
-            useRealSdk = d[keyUseRealSdk] ?: DiscordSdkAndroidBridge.isSdkBundled,
-            showRichPresence = d[keyShowRichPresence] ?: false,
-            restoreOnBoot = d[keyRestoreOnBoot] ?: false,
-            lastActivityJson = d[keyLastActivity].orEmpty(),
-            languageTag = d[keyLanguage] ?: "en",
-            themeModeKey = d[keyThemeMode] ?: ThemeMode.SYSTEM.name,
-            colorThemeKey = d[keyColorTheme] ?: AppColorTheme.AMOLED_BLACK.name,
-            fontFamilyKey = d[keyFontFamily] ?: AppFontFamily.INTER.name,
-            refreshRateHz = d[keyRefreshRate] ?: 0,
-            customization = CustomizationPrefs(
-                globalUiScalePct = (d[keyGlobalUiScale] ?: CustomizationPrefs.DEFAULT_UI_SCALE_PCT)
-                    .coerceIn(CustomizationPrefs.MIN_UI_SCALE_PCT, CustomizationPrefs.MAX_UI_SCALE_PCT),
-                globalCornerRadiusDp = (d[keyGlobalCorner] ?: CustomizationPrefs.DEFAULT_CORNER_DP)
-                    .coerceIn(CustomizationPrefs.MIN_CORNER_DP, CustomizationPrefs.MAX_CORNER_DP),
-                previewTextStyleKey = PresenceTextStyle.fromKey(d[keyPreviewTextStyle] ?: PresenceTextStyle.REGULAR.name).name
-            )
-        )
-    }
+    private val keyAutoEnabled = booleanPreferencesKey("auto_enabled")
+    private val keyAutoNowPlaying = booleanPreferencesKey("auto_now_playing")
+    private val keyAutoNowPlayingImg = stringPreferencesKey("auto_now_playing_img")
+    private val keyAutoRotationIds = stringPreferencesKey("auto_rotation_ids")
+    private val keyAutoRotationSec = longPreferencesKey("auto_rotation_sec")
+    private val keyAutoFallbackPolicy = stringPreferencesKey("auto_fallback_policy")
+    private val keyAutoFallbackPresetId = longPreferencesKey("auto_fallback_preset_id")
 
-    suspend fun setAppId(appId: Long) { context.dataStore.edit { it[keyAppId] = appId } }
+    val prefs: Flow<UserPrefs> = context.dataStore.data
+        .catch { e ->
+            if (e is IOException) emit(emptyPreferences()) else throw e
+        }
+        .map { d ->
+            val rotIds = d[keyAutoRotationIds]
+                .orEmpty()
+                .split(',')
+                .mapNotNull { it.trim().toLongOrNull() }
+                .filter { it > 0L }
+                .distinct()
+            UserPrefs(
+                appId = d[keyAppId] ?: UserPrefs.DEFAULT_APP_ID,
+                useRealSdk = d[keyUseRealSdk] ?: DiscordSdkAndroidBridge.isSdkBundled,
+                showRichPresence = d[keyShowRichPresence] ?: false,
+                restoreOnBoot = d[keyRestoreOnBoot] ?: false,
+                lastActivityJson = d[keyLastActivity].orEmpty(),
+                lastPublishedSourceJson = d[keyLastPublishedSource].orEmpty(),
+                languageTag = d[keyLanguage] ?: "en",
+                themeModeKey = d[keyThemeMode] ?: ThemeMode.SYSTEM.name,
+                colorThemeKey = d[keyColorTheme] ?: AppColorTheme.AMOLED_BLACK.name,
+                fontFamilyKey = d[keyFontFamily] ?: AppFontFamily.INTER.name,
+                refreshRateHz = d[keyRefreshRate] ?: 0,
+                customization = CustomizationPrefs(
+                    globalUiScalePct = (d[keyGlobalUiScale] ?: CustomizationPrefs.DEFAULT_UI_SCALE_PCT)
+                        .coerceIn(CustomizationPrefs.MIN_UI_SCALE_PCT, CustomizationPrefs.MAX_UI_SCALE_PCT),
+                    globalCornerRadiusDp = (d[keyGlobalCorner] ?: CustomizationPrefs.DEFAULT_CORNER_DP)
+                        .coerceIn(CustomizationPrefs.MIN_CORNER_DP, CustomizationPrefs.MAX_CORNER_DP),
+                    previewTextStyleKey = PresenceTextStyle.fromKey(d[keyPreviewTextStyle] ?: PresenceTextStyle.REGULAR.name).name
+                ),
+                automation = PersistedAutomationPrefs(
+                    enabled = d[keyAutoEnabled] ?: false,
+                    nowPlayingEnabled = d[keyAutoNowPlaying] ?: false,
+                    nowPlayingDefaultImage = d[keyAutoNowPlayingImg].orEmpty(),
+                    rotationPresetIds = rotIds,
+                    rotationIntervalSec = (d[keyAutoRotationSec] ?: 60L).coerceIn(20L, 600L),
+                    fallbackPolicyKey = d[keyAutoFallbackPolicy] ?: "KEEP_CURRENT",
+                    fallbackPresetId = d[keyAutoFallbackPresetId] ?: 0L
+                )
+            )
+        }
+        .distinctUntilChanged()
+
+    suspend fun setAppId(appId: Long) { context.dataStore.edit { it[keyAppId] = appId.coerceAtLeast(0L) } }
     suspend fun setUseRealSdk(useReal: Boolean) { context.dataStore.edit { it[keyUseRealSdk] = useReal } }
     suspend fun setShowRichPresence(show: Boolean) { context.dataStore.edit { it[keyShowRichPresence] = show } }
     suspend fun setRestoreOnBoot(enabled: Boolean) { context.dataStore.edit { it[keyRestoreOnBoot] = enabled } }
-    suspend fun setLastActivityJson(raw: String) { context.dataStore.edit { it[keyLastActivity] = raw } }
+    suspend fun setLastActivityJson(raw: String) {
+        if (raw.length <= MAX_LAST_ACTIVITY_CHARS) {
+            context.dataStore.edit { it[keyLastActivity] = raw }
+        }
+    }
+    suspend fun setLastPublishedSourceJson(raw: String) {
+        if (raw.length <= 2_048) {
+            context.dataStore.edit { it[keyLastPublishedSource] = raw }
+        }
+    }
     suspend fun setLanguageTag(tag: String) { context.dataStore.edit { it[keyLanguage] = tag } }
     suspend fun setThemeMode(key: String) { context.dataStore.edit { it[keyThemeMode] = key } }
     suspend fun setColorTheme(key: String) { context.dataStore.edit { it[keyColorTheme] = key } }
     suspend fun setFontFamily(key: String) { context.dataStore.edit { it[keyFontFamily] = key } }
-    suspend fun setRefreshRateHz(hz: Int) { context.dataStore.edit { it[keyRefreshRate] = hz } }
+    suspend fun setRefreshRateHz(hz: Int) { context.dataStore.edit { it[keyRefreshRate] = hz.coerceAtLeast(0) } }
+
+    suspend fun setAutomationPrefs(auto: PersistedAutomationPrefs) {
+        context.dataStore.edit { d ->
+            d[keyAutoEnabled] = auto.enabled
+            d[keyAutoNowPlaying] = auto.nowPlayingEnabled
+            d[keyAutoNowPlayingImg] = auto.nowPlayingDefaultImage.trim().take(300)
+            d[keyAutoRotationIds] = auto.rotationPresetIds.filter { it > 0L }.distinct().joinToString(",")
+            d[keyAutoRotationSec] = auto.rotationIntervalSec.coerceIn(20L, 600L)
+            d[keyAutoFallbackPolicy] = auto.fallbackPolicyKey
+            d[keyAutoFallbackPresetId] = auto.fallbackPresetId.coerceAtLeast(0L)
+        }
+    }
+
+    suspend fun applySafeRestoredSettings(
+        themeModeKey: String,
+        colorThemeKey: String,
+        fontFamilyKey: String,
+        languageTag: String,
+        refreshRateHz: Int,
+        customization: CustomizationPrefs
+    ) {
+        context.dataStore.edit { d ->
+            d[keyThemeMode] = ThemeMode.fromKey(themeModeKey).name
+            d[keyColorTheme] = AppColorTheme.fromKey(colorThemeKey).name
+            d[keyFontFamily] = AppFontFamily.fromKey(fontFamilyKey).name
+            d[keyLanguage] = sanitizeLanguageTag(languageTag)
+            d[keyRefreshRate] = refreshRateHz.coerceIn(0, MAX_REFRESH_RATE_HZ)
+            d[keyGlobalUiScale] = customization.globalUiScalePct.coerceIn(CustomizationPrefs.MIN_UI_SCALE_PCT, CustomizationPrefs.MAX_UI_SCALE_PCT)
+            d[keyGlobalCorner] = customization.globalCornerRadiusDp.coerceIn(CustomizationPrefs.MIN_CORNER_DP, CustomizationPrefs.MAX_CORNER_DP)
+            d[keyPreviewTextStyle] = PresenceTextStyle.fromKey(customization.previewTextStyleKey).name
+        }
+    }
 
     suspend fun updateCustomization(transform: (CustomizationPrefs) -> CustomizationPrefs) {
         context.dataStore.edit { d ->
@@ -144,14 +234,27 @@ class AppPreferences(private val context: Context) {
     suspend fun resetCustomization() = updateCustomization { CustomizationPrefs() }
 
     companion object {
+        private val whitespaceRegex = Regex("[\\r\\n\\t]+")
+
+        val SUPPORTED_LANGUAGE_TAGS: Set<String> = setOf(
+            "en", "fr", "es", "it", "pt", "ru", "hi", "lo", "km", "vi", "ja", "ko", "zh-CN"
+        )
+
+        fun sanitizeLanguageTag(raw: String): String {
+            val trimmed = raw.trim()
+            return SUPPORTED_LANGUAGE_TAGS.firstOrNull { it.equals(trimmed, ignoreCase = true) } ?: "en"
+        }
+
         /**
          * Sanitizes a user-provided display name for safe, single-line presentation.
          */
         fun sanitizeDisplayName(raw: String): String =
-            raw.replace(Regex("[\\r\\n\\t]+"), " ")
+            raw.replace(whitespaceRegex, " ")
                 .trim()
                 .take(MAX_DISPLAY_NAME_LEN)
 
         const val MAX_DISPLAY_NAME_LEN = 32
+        const val MAX_REFRESH_RATE_HZ = 240
+        private const val MAX_LAST_ACTIVITY_CHARS = 32_768
     }
 }

@@ -36,22 +36,42 @@ class DeviceContextProvider @Inject constructor(@ApplicationContext private val 
         }
     }
 
-    fun hasUsageStatsPermission(): Boolean {
-        val appOps = context.getSystemService(AppOpsManager::class.java) ?: return false
-        val mode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q)
-            appOps.unsafeCheckOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), context.packageName)
-        else { @Suppress("DEPRECATION") appOps.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), context.packageName) }
-        return mode == AppOpsManager.MODE_ALLOWED
+    fun hasUsageStatsPermission(): Boolean = hasUsageStatsPermission(context)
+
+    fun isPackageInstalled(pkg: String): Boolean {
+        val clean = pkg.trim()
+        if (clean.isEmpty()) return false
+        return runCatching {
+            context.packageManager.getPackageInfo(clean, 0)
+            true
+        }.getOrDefault(false)
     }
 
     fun getForegroundAppPackage(): String? {
         if (!hasUsageStatsPermission()) return null
         val usm = context.getSystemService(UsageStatsManager::class.java) ?: return null
         val end = System.currentTimeMillis()
-        return usm.queryUsageStats(UsageStatsManager.INTERVAL_DAILY, end - 120_000L, end)?.maxByOrNull { it.lastTimeUsed }?.packageName
+        return runCatching {
+            usm.queryUsageStats(UsageStatsManager.INTERVAL_DAILY, end - 120_000L, end)
+                ?.maxByOrNull { it.lastTimeUsed }
+                ?.packageName
+        }.getOrNull()
     }
 
     fun getAppLabel(pkg: String?): String = if (pkg.isNullOrBlank()) "" else runCatching {
         context.packageManager.getApplicationLabel(context.packageManager.getApplicationInfo(pkg, 0)).toString()
     }.getOrDefault(pkg)
+
+    companion object {
+        fun hasUsageStatsPermission(context: Context): Boolean = runCatching {
+            val appOps = context.getSystemService(AppOpsManager::class.java) ?: return false
+            val mode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                appOps.unsafeCheckOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), context.packageName)
+            } else {
+                @Suppress("DEPRECATION")
+                appOps.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), context.packageName)
+            }
+            mode == AppOpsManager.MODE_ALLOWED
+        }.getOrDefault(false)
+    }
 }

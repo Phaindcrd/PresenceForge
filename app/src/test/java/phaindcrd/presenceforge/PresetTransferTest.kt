@@ -29,5 +29,36 @@ class PresetTransferTest {
     @Test fun rejectsInvalidJsonWithoutCrash() {
         assertTrue(PresetTransfer.decodeBundle(json, "{broken").isFailure)
         assertTrue(PresetTransfer.decodeBundle(json, "   ").isFailure)
+        assertTrue(PresetTransfer.decodeBundle(json, """{"schemaVersion":99,"presets":[]}""").isFailure)
+        assertTrue(PresetTransfer.decodeBundle(json, """{"schemaVersion":1,"presets":[]}""").isFailure)
+        assertTrue(PresetTransfer.decodeBundle(json, "[]").isFailure)
+    }
+
+    @Test fun decodesSinglePresetObjectAndSanitizesCompactExport() {
+        val single = ExportedPreset(
+            title = "  Solo\nPreset\t ",
+            folder = "All",
+            tags = listOf("  work ", "work", "", "longtag".repeat(10)),
+            activity = ActivityModel(
+                name = "Coding",
+                largeImage = "file:///data/user/0/phaindcrd.presenceforge/files/local_covers/c.jpg",
+                smallImage = "content://media/external/images/1",
+                inviteCoverImage = "https://cdn.discordapp.com/app-assets/1/2.png"
+            )
+        )
+        val compact = PresetTransfer.encodeSingleCompact(single)
+        assertFalse(compact.contains("/data/user/0"))
+        assertFalse(compact.contains("content://"))
+        assertTrue(compact.contains("https://cdn.discordapp.com/app-assets/1/2.png"))
+
+        val decoded = PresetTransfer.decodeBundle(json, compact).getOrThrow()
+        assertEquals(1, decoded.size)
+        assertEquals("Solo Preset", decoded[0].title)
+        assertEquals("General", decoded[0].folder)
+        assertEquals(2, decoded[0].tags.size)
+        assertEquals("work", decoded[0].tags[0])
+        assertTrue(decoded[0].tags[1].length <= 24)
+        assertEquals("", decoded[0].activity.largeImage)
+        assertEquals("", decoded[0].activity.smallImage)
     }
 }

@@ -19,18 +19,20 @@ import phaindcrd.presenceforge.domain.TemplateArtworkResolver
 import androidx.compose.ui.unit.dp
 import coil.compose.SubcomposeAsyncImage
 import coil.request.ImageRequest
+import kotlinx.coroutines.delay
 import phaindcrd.presenceforge.R
 import phaindcrd.presenceforge.ui.theme.LocalPresenceColors
+import phaindcrd.presenceforge.ui.theme.LocalReducedMotion
 
-enum class ImageSourceKind { EMPTY, REMOTE_HTTPS, LOCAL_URI, DISCORD_ASSET_KEY }
+enum class ImageSourceKind { EMPTY, REMOTE_HTTPS, REMOTE_HTTP_CLEARTEXT, LOCAL_URI, DISCORD_ASSET_KEY }
 
 object ImageSourceClassifier {
     fun classify(raw: String): ImageSourceKind {
         val v = raw.trim()
         return when {
             v.isEmpty() -> ImageSourceKind.EMPTY
-            v.startsWith("https://", ignoreCase = true) || v.startsWith("http://", ignoreCase = true) ->
-                ImageSourceKind.REMOTE_HTTPS
+            v.startsWith("https://", ignoreCase = true) -> ImageSourceKind.REMOTE_HTTPS
+            v.startsWith("http://", ignoreCase = true) -> ImageSourceKind.REMOTE_HTTP_CLEARTEXT
             v.startsWith("file://", ignoreCase = true) || v.startsWith("content://", ignoreCase = true) ->
                 ImageSourceKind.LOCAL_URI
             else -> ImageSourceKind.DISCORD_ASSET_KEY
@@ -46,8 +48,9 @@ object ImageSourceClassifier {
 /**
  * Shared Coil image component with:
  * - Explicit target pixel sizing to prevent decoding full-res images into small thumbnails.
- * - Loading indicator, graceful broken-image fallback, and optional inline Retry action.
- * - Safe handling of `https://`, `file://`, `content://`, and non-URL Discord asset keys.
+ * - Debounced remote HTTPS loading so typing URLs does not trigger continuous network requests.
+ * - Graceful cleartext `http://` rejection aligned with `cleartextTrafficPermitted="false"`.
+ * - Reduced-motion-aware crossfade, loading indicator, and optional inline Retry action.
  */
 @Composable
 fun ManagedAsyncImage(
@@ -56,9 +59,11 @@ fun ManagedAsyncImage(
     modifier: Modifier = Modifier,
     contentScale: ContentScale = ContentScale.Crop,
     targetSizePx: Int = 256,
-    showRetryOnError: Boolean = false
+    showRetryOnError: Boolean = false,
+    remoteDebounceMs: Long = 300L
 ) {
     val semantic = LocalPresenceColors.current
+    val reducedMotion = LocalReducedMotion.current
     val context = LocalContext.current
     val kind = remember(source) { ImageSourceClassifier.classify(source) }
 
@@ -88,13 +93,60 @@ fun ManagedAsyncImage(
         }
         return
     }
+    if (kind == ImageSourceKind.REMOTE_HTTP_CLEARTEXT) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = modifier.background(semantic.elevatedSurface)
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.BrokenImage,
+                contentDescription = stringResource(R.string.lib_img_load_error),
+                tint = semantic.warning,
+                modifier = Modifier.size(20.dp)
+            )
+        }
+        return
+    }
 
-    var retryNonce by remember(source) { mutableIntStateOf(0) }
-    val request = remember(source, targetSizePx, retryNonce, context) {
+    val trimmedSource = source.trim()
+    val blockedSource = remember(trimmedSource, kind, context) {
+        when (kind) {
+            ImageSourceKind.LOCAL_URI ->
+                !phaindcrd.presenceforge.domain.LocalImageStorage.isOwnedLocalImageUri(context, trimmedSource)
+            ImageSourceKind.REMOTE_HTTPS ->
+                phaindcrd.presenceforge.domain.ImageUrlValidator.validateHttpsUrlSyntax(trimmedSource).isFailure
+            else -> false
+        }
+    }
+    if (blockedSource) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = modifier.background(semantic.elevatedSurface)
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.BrokenImage,
+                contentDescription = stringResource(R.string.lib_img_load_error),
+                tint = semantic.warning,
+                modifier = Modifier.size(20.dp)
+            )
+        }
+        return
+    }
+
+    var debouncedSource by remember { mutableStateOf(trimmedSource) }
+    LaunchedEffect(trimmedSource, kind, remoteDebounceMs) {
+        if (kind == ImageSourceKind.REMOTE_HTTPS && remoteDebounceMs > 0L && debouncedSource != trimmedSource) {
+            delay(remoteDebounceMs)
+        }
+        debouncedSource = trimmedSource
+    }
+
+    var retryNonce by remember(debouncedSource) { mutableIntStateOf(0) }
+    val request = remember(debouncedSource, targetSizePx, retryNonce, reducedMotion, context) {
         ImageRequest.Builder(context)
-            .data(source.trim())
+            .data(debouncedSource)
             .size(targetSizePx)
-            .crossfade(true)
+            .crossfade(!reducedMotion)
             .setParameter("retry", retryNonce, memoryCacheKey = null)
             .build()
     }

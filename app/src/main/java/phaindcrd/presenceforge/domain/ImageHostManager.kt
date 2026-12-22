@@ -22,12 +22,15 @@ import java.net.SocketAddress
 import java.net.URI
 import java.net.URL
 import java.net.UnknownHostException
+import java.security.KeyStore
 import java.util.Locale
 import java.util.UUID
 import java.util.concurrent.TimeUnit
 import javax.net.SocketFactory
 import javax.net.ssl.HttpsURLConnection
 import javax.net.ssl.SSLSocketFactory
+import javax.net.ssl.TrustManagerFactory
+import javax.net.ssl.X509TrustManager
 
 data class UrlValidationOutcome(val ok: Boolean, val message: String, val mimeType: String = "", val sizeBytes: Long = -1L)
 
@@ -61,18 +64,35 @@ class GitHubRawHostAdapter : ImageHostAdapter {
 /**
  * Wraps an [SSLSocketFactory] to defend against DNS-rebinding TOCTOU gaps between pre-connect DNS
  * validation and the actual TLS connection:
- * - On Android's OkHttp-backed [HttpsURLConnection], verifies the connected peer [Socket.getInetAddress]
- *   inside [createSocket(Socket, String, int, boolean)] BEFORE any TLS ClientHello or HTTP bytes are sent.
- * - On standard JVM [HttpsURLConnection], connects directly to the already-validated [pinnedAddress]
- *   while layering TLS over the original hostname to preserve SNI and X.509 hostname verification.
+ * - On OkHttp-backed [HttpsURLConnection] and Coil's OkHttpClient, verifies the connected peer
+ *   [Socket.getInetAddress] inside [createSocket(Socket, String, int, boolean)] BEFORE any TLS
+ *   ClientHello or HTTP bytes are sent.
+ * - On standard JVM [HttpsURLConnection] when [pinnedAddress] is supplied, connects directly to
+ *   the already-validated [pinnedAddress] while layering TLS over the original hostname to preserve
+ *   SNI and X.509 hostname verification.
  */
 internal class PublicAddressEnforcingSslSocketFactory(
     private val delegate: SSLSocketFactory,
-    private val pinnedAddress: InetAddress,
+    private val pinnedAddress: InetAddress? = null,
     private val connectTimeoutMs: Int = 6000
 ) : SSLSocketFactory() {
     override fun getDefaultCipherSuites(): Array<String> = delegate.defaultCipherSuites
     override fun getSupportedCipherSuites(): Array<String> = delegate.supportedCipherSuites
+
+    private fun resolveTargetAddress(host: String): InetAddress {
+        val pinned = pinnedAddress
+        if (pinned != null) {
+            if (!ImageUrlValidator.isPublicHostAddress(pinned)) {
+                throw IOException("Blocked connection to non-public IP address")
+            }
+            return pinned
+        }
+        val addrs = InetAddress.getAllByName(host)
+        if (addrs.isEmpty() || addrs.any { !ImageUrlValidator.isPublicHostAddress(it) }) {
+            throw IOException("Blocked connection to non-public IP address")
+        }
+        return addrs.first()
+    }
 
     override fun createSocket(s: Socket, host: String, port: Int, autoClose: Boolean): Socket {
         val remote = s.inetAddress
@@ -84,12 +104,10 @@ internal class PublicAddressEnforcingSslSocketFactory(
     }
 
     override fun createSocket(host: String, port: Int): Socket {
-        if (!ImageUrlValidator.isPublicHostAddress(pinnedAddress)) {
-            throw IOException("Blocked connection to non-public IP address")
-        }
+        val target = resolveTargetAddress(host)
         val raw = Socket()
         try {
-            raw.connect(InetSocketAddress(pinnedAddress, port), connectTimeoutMs)
+            raw.connect(InetSocketAddress(target, port), connectTimeoutMs)
             return delegate.createSocket(raw, host, port, true)
         } catch (t: Throwable) {
             runCatching { raw.close() }
@@ -98,13 +116,11 @@ internal class PublicAddressEnforcingSslSocketFactory(
     }
 
     override fun createSocket(host: String, port: Int, localHost: InetAddress, localPort: Int): Socket {
-        if (!ImageUrlValidator.isPublicHostAddress(pinnedAddress)) {
-            throw IOException("Blocked connection to non-public IP address")
-        }
+        val target = resolveTargetAddress(host)
         val raw = Socket()
         try {
             raw.bind(InetSocketAddress(localHost, localPort))
-            raw.connect(InetSocketAddress(pinnedAddress, port), connectTimeoutMs)
+            raw.connect(InetSocketAddress(target, port), connectTimeoutMs)
             return delegate.createSocket(raw, host, port, true)
         } catch (t: Throwable) {
             runCatching { raw.close() }
@@ -435,12 +451,24 @@ object SafeImageHttpClient {
         }
     }
 
+    private fun defaultX509TrustManager(): X509TrustManager {
+        val tmf = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm())
+        tmf.init(null as KeyStore?)
+        return tmf.trustManagers.filterIsInstance<X509TrustManager>().first()
+    }
+
     fun create(dns: Dns = PublicAddressValidatingDns()): OkHttpClient {
         val guard = HttpsPublicRequestInterceptor()
+        val sslFactory = PublicAddressEnforcingSslSocketFactory(
+            delegate = HttpsURLConnection.getDefaultSSLSocketFactory(),
+            pinnedAddress = null,
+            connectTimeoutMs = 8_000
+        )
         return OkHttpClient.Builder()
             .proxy(Proxy.NO_PROXY)
             .dns(dns)
             .socketFactory(PublicAddressEnforcingSocketFactory())
+            .sslSocketFactory(sslFactory, defaultX509TrustManager())
             .followRedirects(true)
             .followSslRedirects(false)
             .connectTimeout(8, TimeUnit.SECONDS)

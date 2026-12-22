@@ -8,11 +8,16 @@ import phaindcrd.presenceforge.engine.*
 import phaindcrd.presenceforge.ui.components.ImageSourceClassifier
 import phaindcrd.presenceforge.ui.components.ImageSourceKind
 import okhttp3.Dns
+import okhttp3.OkHttpClient
+import okhttp3.Protocol
 import okhttp3.Request
+import okhttp3.Response
+import okhttp3.ResponseBody.Companion.toResponseBody
 import phaindcrd.presenceforge.ui.preview.PresencePreviewFormatter
 import java.io.IOException
 import java.net.InetAddress
 import java.net.InetSocketAddress
+import java.net.Proxy
 import java.net.Socket
 import java.net.UnknownHostException
 import javax.net.ssl.SSLSocketFactory
@@ -430,8 +435,13 @@ class PresetManagerAndPreviewTest {
             assertTrue("SocketFactory must block TCP connect to $privateIp", blocked)
         }
 
-        // 3. SafeImageHttpClient blocks non-HTTPS, credentials, non-443 ports, and private IPs before network I/O
+        // 3. SafeImageHttpClient wires proxy=NO_PROXY, followSslRedirects=false, SocketFactory, and PublicAddressEnforcingSslSocketFactory
         val client = SafeImageHttpClient.create(dns = publicOnlyDns)
+        assertEquals(Proxy.NO_PROXY, client.proxy)
+        assertFalse("HTTPS-to-HTTP downgrade redirects must be disabled", client.followSslRedirects)
+        assertTrue(client.socketFactory is PublicAddressEnforcingSocketFactory)
+        assertTrue(client.sslSocketFactory is PublicAddressEnforcingSslSocketFactory)
+
         for (badUrl in listOf(
             "http://example.com/a.png",
             "https://user:pass@example.com/a.png",
@@ -445,5 +455,95 @@ class PresetManagerAndPreviewTest {
             }
             assertTrue("SafeImageHttpClient must reject $badUrl", blocked)
         }
+
+        // 4. Unpinned PublicAddressEnforcingSslSocketFactory (Coil mode) blocks non-public connected peer sockets before TLS
+        var delegateCalled = false
+        val recordingDelegate = object : SSLSocketFactory() {
+            override fun getDefaultCipherSuites(): Array<String> = emptyArray()
+            override fun getSupportedCipherSuites(): Array<String> = emptyArray()
+            override fun createSocket(s: Socket?, host: String?, port: Int, autoClose: Boolean): Socket {
+                delegateCalled = true
+                return Socket()
+            }
+            override fun createSocket(host: String?, port: Int): Socket { delegateCalled = true; return Socket() }
+            override fun createSocket(host: String?, port: Int, localHost: InetAddress?, localPort: Int): Socket { delegateCalled = true; return Socket() }
+            override fun createSocket(host: InetAddress?, port: Int): Socket { delegateCalled = true; return Socket() }
+            override fun createSocket(address: InetAddress?, port: Int, localAddress: InetAddress?, localPort: Int): Socket { delegateCalled = true; return Socket() }
+        }
+        val coilSslFactory = PublicAddressEnforcingSslSocketFactory(delegate = recordingDelegate, pinnedAddress = null)
+        val loopbackSocket = object : Socket() {
+            override fun getInetAddress(): InetAddress = InetAddress.getByName("127.0.0.1")
+        }
+        var blockedTls = false
+        try {
+            coilSslFactory.createSocket(loopbackSocket, "rebind.example", 443, true)
+        } catch (_: IOException) {
+            blockedTls = true
+        }
+        assertTrue("Coil SSLSocketFactory must block non-public peer socket before TLS", blockedTls)
+        assertFalse("Delegate TLS handshake must never run for non-public peer", delegateCalled)
+    }
+
+    @Test
+    fun httpsPublicRequestInterceptorValidatesRedirectsAndContentLength() {
+        fun executeStub(code: Int, location: String? = null, contentLength: String? = null): Response {
+            val stubClient = OkHttpClient.Builder()
+                .followRedirects(false)
+                .addInterceptor(SafeImageHttpClient.HttpsPublicRequestInterceptor())
+                .addInterceptor { chain ->
+                    val b = Response.Builder()
+                        .request(chain.request())
+                        .protocol(Protocol.HTTP_1_1)
+                        .code(code)
+                        .message("Stub")
+                        .body("ok".toResponseBody())
+                    location?.let { b.header("Location", it) }
+                    contentLength?.let { b.header("Content-Length", it) }
+                    b.build()
+                }
+                .build()
+            return stubClient.newCall(Request.Builder().url("https://cdn.example.com/start.png").build()).execute()
+        }
+
+        // Valid HTTPS redirect on port 443 without credentials passes interceptor (hop then re-validated by DNS + SocketFactory + SSLSocketFactory)
+        executeStub(code = 302, location = "https://cdn2.example.com/final.png").use { resp ->
+            assertEquals(302, resp.code)
+        }
+
+        // Valid 200 under 10 MB passes
+        executeStub(code = 200, contentLength = "1024").use { resp ->
+            assertEquals(200, resp.code)
+        }
+
+        // Blocked redirects: HTTP downgrade, non-443 port, URL credentials, missing Location
+        for (badLoc in listOf(
+            "http://cdn.example.com/downgrade.png",
+            "https://cdn.example.com:8443/port.png",
+            "https://user:pass@cdn.example.com/creds.png",
+            null
+        )) {
+            var blocked = false
+            try {
+                executeStub(code = 302, location = badLoc).close()
+            } catch (_: IOException) {
+                blocked = true
+            }
+            assertTrue("Interceptor must reject 302 redirect to $badLoc", blocked)
+        }
+
+        // Blocked oversized Content-Length (> 10 MB)
+        var blockedOversized = false
+        try {
+            executeStub(code = 200, contentLength = (10L * 1024L * 1024L + 1L).toString()).close()
+        } catch (_: IOException) {
+            blockedOversized = true
+        }
+        assertTrue("Interceptor must reject Content-Length > 10 MB", blockedOversized)
+
+        // Normal bundled artwork and owned local image paths remain supported
+        assertNotNull(TemplateArtworkResolver.resolveDrawableRes("tpl_gaming_ranked"))
+        assertEquals(ImageSourceKind.DISCORD_ASSET_KEY, ImageSourceClassifier.classify("tpl_gaming_ranked"))
+        assertTrue(LocalImageStorage.isPathInsideDirectory("/data/user/0/pkg/files/library_images/a.png", "/data/user/0/pkg/files/library_images"))
+        assertFalse(LocalImageStorage.isPathInsideDirectory("/data/user/0/pkg/files/library_images_evil/a.png", "/data/user/0/pkg/files/library_images"))
     }
 }

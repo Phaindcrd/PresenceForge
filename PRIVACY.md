@@ -26,9 +26,12 @@ The documented workflow does not ask you to enter your Discord password or user 
 
 Depending on the features you use, PresenceForge may connect to:
 
-- **GitHub Releases API:** Checks for the latest published release. The request includes an app-version User-Agent.
-- **Discord application assets API and CDN:** Retrieves application asset metadata or images when those features are used.
-- **User-provided image URLs:** The app may send an HTTP HEAD request to validate a URL, follow redirects, and check the response type before using an image.
+- **GitHub Releases API:** Checks `https://api.github.com/repos/Phaindcrd/PresenceForge/releases/latest` for the latest published release (bounded response size; allows up to 2 redirects strictly within `https://api.github.com` on the default HTTPS port without URL credentials). The request includes an app-version `User-Agent`.
+- **Discord application assets API and CDN:** Retrieves application asset metadata from `https://discord.com/api/v10/oauth2/applications/{appId}/assets` (redirects disabled, bounded response size) and loads asset previews over HTTPS from `https://cdn.discordapp.com/app-assets/...` when those features are used.
+- **Built-in template artwork (`tpl_*` on GitHub Pages):** In-app previews render bundled Android drawable resources locally without network requests. When you publish an activity using a built-in template key to Discord, PresenceForge resolves that key to a public HTTPS PNG URL hosted on GitHub Pages (`https://phaindcrd.github.io/PresenceForge-assets/assets/<key>.png`) so Discord's clients and media proxy can fetch and display the image. Those external requests are governed by GitHub's and Discord's privacy policies.
+- **User-provided image URLs (validation and in-app preview):**
+  - *URL validation:* Sends an HTTPS `HEAD` request with redirects disabled (`instanceFollowRedirects = false`), bypassing local proxies (`Proxy.NO_PROXY`), rejecting non-public IPv4/IPv6 addresses, URL credentials, and non-443 ports, and verifying the connected peer IP before the TLS handshake.
+  - *In-app remote image previews (Coil):* Loads HTTPS images on standard port 443 without URL credentials, bypassing local proxies (`Proxy.NO_PROXY`), enforcing IANA IPv4/IPv6 public-address checks during DNS lookup, TCP socket connect, and pre-TLS socket wrapping, blocking HTTPS-to-HTTP downgrade redirects, re-validating every HTTPS redirect target, and rejecting declared responses larger than 10 MB. Local `file://` rendering is restricted to app-private `library_images` and `local_covers` directories; external `content://` and unowned `file://` URIs are blocked.
 - **External image-search websites:** Image-search actions may open third-party search pages in your browser.
 - **YouTube:** The optional Easter egg can open a YouTube link in an external app or browser. Any subsequent network activity is handled by that app or browser.
 

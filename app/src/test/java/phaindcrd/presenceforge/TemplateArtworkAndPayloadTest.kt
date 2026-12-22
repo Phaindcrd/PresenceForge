@@ -20,7 +20,7 @@ class TemplateArtworkAndPayloadTest {
 
     @Test
     fun allBuiltInTemplatesResolveLocalDrawablesAndPublicGitHubPagesUrlsWithoutMutatingModel() {
-        assertEquals(42, BuiltInTemplates.all.size)
+        assertEquals(89, BuiltInTemplates.all.size)
         BuiltInTemplates.all.forEach { tpl ->
             val originalLarge = tpl.activity.largeImage
             val originalSmall = tpl.activity.smallImage

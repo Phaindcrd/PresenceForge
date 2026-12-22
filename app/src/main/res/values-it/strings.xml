@@ -355,7 +355,7 @@
     <string name="auto_delete_rule_confirm">Eliminare la regola \"%1$s\"?</string>
     <string name="auto_rule_invalid_preset">Il preset collegato è stato eliminato — modifica o elimina questa regola.</string>
     <string name="auto_status_label">Stato: %1$s</string>
-    <!-- Active Presence Identity, Motion & Localized Labels -->
+    <!-- Active Presence Identity, Motion &amp; Localized Labels -->
     <string name="connected_account_simulated">Modalità: Simulata (nessun account Discord)</string>
     <string name="connected_account_refresh_cd">Aggiorna account Discord</string>
     <string name="rp_published_profile_label">Pubblicato: %1$s</string>
@@ -469,4 +469,28 @@
     <string name="vm_diag_local_image_only">File locale del dispositivo (solo anteprima nell\'app)</string>
     <string name="vm_diag_check_timeout">Verifica scaduta dopo 10 s</string>
     <string name="vm_backup_shared_msg">Menu di condivisione aperto per il backup (schema v%1$d).</string>
+    <string name="cat_y2k">Y2K e Alt</string>
+    <string name="cat_emo_grunge">Emo e Academia</string>
+    <string name="cat_cybercore">Cyberpunk</string>
+    <string name="cat_anime_manga">Anime e Manga</string>
+    <string name="cat_dark_fantasy">Dark Fantasy</string>
+    <string name="cat_gaming_esports">Gaming ed Esports</string>
+    <string name="cat_rhythm_indie">Ritmo e Indie</string>
+    <string name="cat_lofi_music">Lo-Fi e Notte</string>
+    <string name="cat_romantic_dreamcore">Soft e Dreamcore</string>
+    <string name="cat_minimalist_clean">Minimale</string>
+    <string name="cat_meme_internet">Meme e Web</string>
+    <string name="cat_seasonal_experimental">Stagionale e Lab</string>
+    <string name="deco_level_title">Stile decorazione Unicode</string>
+    <string name="deco_level_clean">Pulito</string>
+    <string name="deco_level_medium">Medio</string>
+    <string name="deco_level_expressive">Espressivo</string>
+    <string name="lib_tpl_search_hint">Cerca preset, tag, anime, stile…</string>
+    <string name="lib_filter_animated">Animati</string>
+    <string name="lib_tpl_count">%1$d preset</string>
+    <string name="lib_tpl_empty">Nessun preset corrisponde al filtro attuale.</string>
+    <string name="lib_badge_gif">GIF</string>
+    <string name="lib_tpl_attribution">Grafica: %1$s</string>
+    <string name="lib_tpl_animated_note">L\'anteprima GIF rispetta la riduzione del movimento. Discord mostra l\'immagine HTTPS pubblica o il tuo URL HTTPS GIF/WebP.</string>
+    <string name="style_curated_symbols_title">Simboli Unicode selezionati (tocca per copiare)</string>
 </resources>

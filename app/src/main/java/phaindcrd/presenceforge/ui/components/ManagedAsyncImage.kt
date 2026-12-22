@@ -60,17 +60,71 @@ fun ManagedAsyncImage(
     contentScale: ContentScale = ContentScale.Crop,
     targetSizePx: Int = 256,
     showRetryOnError: Boolean = false,
-    remoteDebounceMs: Long = 300L
+    remoteDebounceMs: Long = 300L,
+    @androidx.annotation.DrawableRes fallbackDrawableRes: Int? = null,
+    @androidx.annotation.RawRes animatedPreviewRes: Int? = null
 ) {
     val semantic = LocalPresenceColors.current
     val reducedMotion = LocalReducedMotion.current
     val context = LocalContext.current
     val kind = remember(source) { ImageSourceClassifier.classify(source) }
 
-    val bundledDrawableRes = remember(source, kind) {
-        if (kind == ImageSourceKind.DISCORD_ASSET_KEY) TemplateArtworkResolver.resolveDrawableRes(source) else null
+    val bundledDrawableRes = remember(source, kind, fallbackDrawableRes) {
+        if (kind == ImageSourceKind.DISCORD_ASSET_KEY) {
+            TemplateArtworkResolver.resolveDrawableRes(source) ?: fallbackDrawableRes
+        } else {
+            fallbackDrawableRes
+        }
     }
-    if (bundledDrawableRes != null) {
+
+    // If an explicit in-app animated preview raw GIF resource is supplied and motion is enabled,
+    // render it locally via Coil's ImageDecoderDecoder/GifDecoder (never sent as a local path to Discord).
+    if (animatedPreviewRes != null && !reducedMotion && (kind == ImageSourceKind.EMPTY || kind == ImageSourceKind.DISCORD_ASSET_KEY)) {
+        val rawRequest = remember(animatedPreviewRes, targetSizePx, context) {
+            ImageRequest.Builder(context)
+                .data(animatedPreviewRes)
+                .size(targetSizePx)
+                .crossfade(false)
+                .build()
+        }
+        SubcomposeAsyncImage(
+            model = rawRequest,
+            contentDescription = contentDescription,
+            contentScale = contentScale,
+            modifier = modifier,
+            loading = {
+                if (bundledDrawableRes != null) {
+                    Image(
+                        painter = painterResource(id = bundledDrawableRes),
+                        contentDescription = contentDescription,
+                        contentScale = contentScale,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                } else {
+                    Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize().background(semantic.elevatedSurface)) {
+                        CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.primary)
+                    }
+                }
+            },
+            error = {
+                if (bundledDrawableRes != null) {
+                    Image(
+                        painter = painterResource(id = bundledDrawableRes),
+                        contentDescription = contentDescription,
+                        contentScale = contentScale,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                } else {
+                    Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize().background(semantic.elevatedSurface)) {
+                        Icon(Icons.Rounded.Image, contentDescription = contentDescription, tint = semantic.mutedText, modifier = Modifier.size(20.dp))
+                    }
+                }
+            }
+        )
+        return
+    }
+
+    if (kind == ImageSourceKind.DISCORD_ASSET_KEY && bundledDrawableRes != null) {
         Image(
             painter = painterResource(id = bundledDrawableRes),
             contentDescription = contentDescription,
@@ -80,30 +134,48 @@ fun ManagedAsyncImage(
         return
     }
     if (kind == ImageSourceKind.EMPTY || kind == ImageSourceKind.DISCORD_ASSET_KEY) {
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = modifier.background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f))
-        ) {
-            Icon(
-                imageVector = Icons.Rounded.Image,
+        if (bundledDrawableRes != null) {
+            Image(
+                painter = painterResource(id = bundledDrawableRes),
                 contentDescription = contentDescription,
-                tint = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.75f),
-                modifier = Modifier.size(20.dp)
+                contentScale = contentScale,
+                modifier = modifier
             )
+        } else {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = modifier.background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f))
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Image,
+                    contentDescription = contentDescription,
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.75f),
+                    modifier = Modifier.size(20.dp)
+                )
+            }
         }
         return
     }
     if (kind == ImageSourceKind.REMOTE_HTTP_CLEARTEXT) {
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = modifier.background(semantic.elevatedSurface)
-        ) {
-            Icon(
-                imageVector = Icons.Rounded.BrokenImage,
-                contentDescription = stringResource(R.string.lib_img_load_error),
-                tint = semantic.warning,
-                modifier = Modifier.size(20.dp)
+        if (fallbackDrawableRes != null) {
+            Image(
+                painter = painterResource(id = fallbackDrawableRes),
+                contentDescription = contentDescription,
+                contentScale = contentScale,
+                modifier = modifier
             )
+        } else {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = modifier.background(semantic.elevatedSurface)
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.BrokenImage,
+                    contentDescription = stringResource(R.string.lib_img_load_error),
+                    tint = semantic.warning,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
         }
         return
     }
@@ -119,16 +191,25 @@ fun ManagedAsyncImage(
         }
     }
     if (blockedSource) {
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = modifier.background(semantic.elevatedSurface)
-        ) {
-            Icon(
-                imageVector = Icons.Rounded.BrokenImage,
-                contentDescription = stringResource(R.string.lib_img_load_error),
-                tint = semantic.warning,
-                modifier = Modifier.size(20.dp)
+        if (fallbackDrawableRes != null) {
+            Image(
+                painter = painterResource(id = fallbackDrawableRes),
+                contentDescription = contentDescription,
+                contentScale = contentScale,
+                modifier = modifier
             )
+        } else {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = modifier.background(semantic.elevatedSurface)
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.BrokenImage,
+                    contentDescription = stringResource(R.string.lib_img_load_error),
+                    tint = semantic.warning,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
         }
         return
     }
@@ -157,38 +238,56 @@ fun ManagedAsyncImage(
         contentScale = contentScale,
         modifier = modifier,
         loading = {
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier.fillMaxSize().background(semantic.elevatedSurface)
-            ) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(18.dp),
-                    strokeWidth = 2.dp,
-                    color = MaterialTheme.colorScheme.primary
+            if (fallbackDrawableRes != null) {
+                Image(
+                    painter = painterResource(id = fallbackDrawableRes),
+                    contentDescription = contentDescription,
+                    contentScale = contentScale,
+                    modifier = Modifier.fillMaxSize()
                 )
+            } else {
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier.fillMaxSize().background(semantic.elevatedSurface)
+                ) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(18.dp),
+                        strokeWidth = 2.dp,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
             }
         },
         error = {
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier.fillMaxSize().background(semantic.elevatedSurface)
-            ) {
-                if (showRetryOnError) {
-                    IconButton(onClick = { retryNonce++ }) {
+            if (fallbackDrawableRes != null && !showRetryOnError) {
+                Image(
+                    painter = painterResource(id = fallbackDrawableRes),
+                    contentDescription = contentDescription,
+                    contentScale = contentScale,
+                    modifier = Modifier.fillMaxSize()
+                )
+            } else {
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier.fillMaxSize().background(semantic.elevatedSurface)
+                ) {
+                    if (showRetryOnError) {
+                        IconButton(onClick = { retryNonce++ }) {
+                            Icon(
+                                imageVector = Icons.Rounded.Refresh,
+                                contentDescription = stringResource(R.string.action_retry),
+                                tint = semantic.error,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                    } else {
                         Icon(
-                            imageVector = Icons.Rounded.Refresh,
-                            contentDescription = stringResource(R.string.action_retry),
-                            tint = semantic.error,
+                            imageVector = Icons.Rounded.BrokenImage,
+                            contentDescription = stringResource(R.string.lib_img_load_error),
+                            tint = semantic.error.copy(alpha = 0.85f),
                             modifier = Modifier.size(20.dp)
                         )
                     }
-                } else {
-                    Icon(
-                        imageVector = Icons.Rounded.BrokenImage,
-                        contentDescription = stringResource(R.string.lib_img_load_error),
-                        tint = semantic.error.copy(alpha = 0.85f),
-                        modifier = Modifier.size(20.dp)
-                    )
                 }
             }
         }

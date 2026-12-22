@@ -33,7 +33,8 @@ data class LibraryUiState(
     val customization: CustomizationPrefs = CustomizationPrefs(),
     val configuredAppId: Long = 0L,
     val portalAssetsState: PortalAssetsResult = PortalAssetsResult.Idle,
-    val portalAssetUrls: Map<String, String> = emptyMap()
+    val portalAssetUrls: Map<String, String> = emptyMap(),
+    val favoriteTemplateIds: Set<String> = emptySet()
 )
 
 data class QrPreviewState(
@@ -65,7 +66,8 @@ class LibraryViewModel @Inject constructor(
                     it.copy(
                         selectedPreviewStyleKey = p.customization.previewTextStyleKey,
                         customization = p.customization,
-                        configuredAppId = p.appId
+                        configuredAppId = p.appId,
+                        favoriteTemplateIds = p.favoriteTemplateIds
                     )
                 }
                 if (AppIdValidator.isConfigured(p.appId) && prevAppId != p.appId) {
@@ -73,6 +75,10 @@ class LibraryViewModel @Inject constructor(
                 }
             }
         }
+    }
+
+    fun toggleFavoriteTemplate(templateId: String) = viewModelScope.launch {
+        appPreferences.toggleFavoriteTemplate(templateId)
     }
 
     fun loadPortalAssets(forceRefresh: Boolean = true) = viewModelScope.launch {
@@ -200,7 +206,10 @@ class LibraryViewModel @Inject constructor(
         appPreferences.updateCustomization { it.copy(previewTextStyleKey = style.name) }
     }
 
-    fun saveTemplateToLibrary(t: AestheticTemplate) = viewModelScope.launch {
+    fun saveTemplateToLibrary(
+        t: AestheticTemplate,
+        decorationLevel: DecorationLevel = DecorationLevel.CLEAN
+    ) = viewModelScope.launch {
         val existingTitles = presetDao.observeAll().first().map { it.title }
         val uniqueTitle = PresetTransfer.deduplicateTitle(t.title, existingTitles)
         val now = System.currentTimeMillis()
@@ -209,7 +218,7 @@ class LibraryViewModel @Inject constructor(
                 title = uniqueTitle,
                 folder = PresetTransfer.normalizeFolder(t.folder),
                 tagsJson = json.encodeToString(t.tags),
-                activityJson = json.encodeToString(t.activity),
+                activityJson = json.encodeToString(t.decoratedActivity(decorationLevel)),
                 createdAt = now,
                 updatedAt = now
             )

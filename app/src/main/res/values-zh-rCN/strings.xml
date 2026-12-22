@@ -356,7 +356,7 @@
     <string name="auto_delete_rule_confirm">删除自动化规则“%1$s”？</string>
     <string name="auto_rule_invalid_preset">关联的预设已被删除，请编辑或删除此规则。</string>
     <string name="auto_status_label">状态：%1$s</string>
-    <!-- Active Presence Identity, Motion & Localized Labels -->
+    <!-- Active Presence Identity, Motion &amp; Localized Labels -->
     <string name="connected_account_simulated">模式：模拟（无 Discord 账号）</string>
     <string name="connected_account_refresh_cd">刷新 Discord 账号</string>
     <string name="rp_published_profile_label">已发布：%1$s</string>
@@ -470,4 +470,28 @@
     <string name="vm_diag_local_image_only">本机文件（仅应用内预览）</string>
     <string name="vm_diag_check_timeout">检查在 10 秒后超时</string>
     <string name="vm_backup_shared_msg">已打开备份分享面板（架构 v%1$d）。</string>
+    <string name="cat_y2k">千禧风与亚文化</string>
+    <string name="cat_emo_grunge">情绪与暗黑学院</string>
+    <string name="cat_cybercore">赛博霓虹</string>
+    <string name="cat_anime_manga">动漫与漫画</string>
+    <string name="cat_dark_fantasy">暗黑奇幻</string>
+    <string name="cat_gaming_esports">游戏与电竞</string>
+    <string name="cat_rhythm_indie">音游与独立游戏</string>
+    <string name="cat_lofi_music">Lo-Fi 与夜驾</string>
+    <string name="cat_romantic_dreamcore">柔和与梦核</string>
+    <string name="cat_minimalist_clean">极简与专注</string>
+    <string name="cat_meme_internet">热梗与网络文化</string>
+    <string name="cat_seasonal_experimental">季节与实验风</string>
+    <string name="deco_level_title">Unicode 装饰风格</string>
+    <string name="deco_level_clean">纯净</string>
+    <string name="deco_level_medium">适中</string>
+    <string name="deco_level_expressive">华丽</string>
+    <string name="lib_tpl_search_hint">搜索预设、标签、动漫、氛围…</string>
+    <string name="lib_filter_animated">动图预览</string>
+    <string name="lib_tpl_count">%1$d 个预设</string>
+    <string name="lib_tpl_empty">没有符合当前筛选条件的精选预设。</string>
+    <string name="lib_badge_gif">GIF</string>
+    <string name="lib_tpl_attribution">图像来源：%1$s</string>
+    <string name="lib_tpl_animated_note">应用内 GIF 动图预览遵循减弱动态效果设置。Discord 客户端将显示对应的公开 HTTPS 图片或你自定义的 HTTPS GIF/WebP 链接。</string>
+    <string name="style_curated_symbols_title">精选 Unicode 装饰符号（点击复制）</string>
 </resources>

@@ -355,7 +355,7 @@
     <string name="auto_delete_rule_confirm">លុបច្បាប់ស្វ័យប្រវត្តិ \"%1$s\"?</string>
     <string name="auto_rule_invalid_preset">Preset គោលដៅត្រូវបានលុប — សូមកែឬលុបច្បាប់នេះ។</string>
     <string name="auto_status_label">ស្ថានភាព៖ %1$s</string>
-    <!-- Active Presence Identity, Motion & Localized Labels -->
+    <!-- Active Presence Identity, Motion &amp; Localized Labels -->
     <string name="connected_account_simulated">របៀប៖ សាកល្បង (គ្មានគណនី Discord)</string>
     <string name="connected_account_refresh_cd">ធ្វើឱ្យគណនី Discord ស្រស់</string>
     <string name="rp_published_profile_label">កំពុងផ្សាយ៖ %1$s</string>
@@ -469,4 +469,28 @@
     <string name="vm_diag_local_image_only">ឯកសារក្នុងឧបករណ៍ (សម្រាប់មើលជាមុនក្នុងកម្មវិធីប៉ុណ្ណោះ)</string>
     <string name="vm_diag_check_timeout">ការត្រួតពិនិត្យអស់ពេលក្រោយ 10 វិនាទី</string>
     <string name="vm_backup_shared_msg">បានបើកផ្ទាំងចែករំលែកបម្រុងទុក (គម្រោង v%1$d)។</string>
+    <string name="cat_y2k">Y2K និងអាល់ធើ</string>
+    <string name="cat_emo_grunge">អ៊ីម៉ូ និងអាកាដេមី</string>
+    <string name="cat_cybercore">សាយប័រក័រ</string>
+    <string name="cat_anime_manga">អានីមេ និងម៉ាំងហ្គា</string>
+    <string name="cat_dark_fantasy">ហ្វែនតាស៊ីងងឹត</string>
+    <string name="cat_gaming_esports">ហ្គេម និងអ៊ីស្ព័ត</string>
+    <string name="cat_rhythm_indie">ចង្វាក់ និងអ៊ីនឌី</string>
+    <string name="cat_lofi_music">Lo-Fi និងបើកបរយប់</string>
+    <string name="cat_romantic_dreamcore">ទន់ភ្លន់ និងសុបិន</string>
+    <string name="cat_minimalist_clean">សាមញ្ញ និងផ្តោតអារម្មណ៍</string>
+    <string name="cat_meme_internet">មីម និងវប្បធម៌អ៊ីនធឺណិត</string>
+    <string name="cat_seasonal_experimental">តាមរដូវ និងពិសោធន៍</string>
+    <string name="deco_level_title">កម្រិតតុបតែង Unicode</string>
+    <string name="deco_level_clean">សាមញ្ញ</string>
+    <string name="deco_level_medium">មធ្យម</string>
+    <string name="deco_level_expressive">លេចធ្លោ</string>
+    <string name="lib_tpl_search_hint">ស្វែងរកគំរូ ស្លាក អានីមេ អារម្មណ៍…</string>
+    <string name="lib_filter_animated">មានចលនា</string>
+    <string name="lib_tpl_count">%1$d គំរូ</string>
+    <string name="lib_tpl_empty">មិនមានគំរូណាត្រូវនឹងតម្រងបច្ចុប្បន្នទេ។</string>
+    <string name="lib_badge_gif">GIF</string>
+    <string name="lib_tpl_attribution">រូបភាព: %1$s</string>
+    <string name="lib_tpl_animated_note">ការមើល GIF ក្នុងកម្មវិធីគោរពការកាត់បន្ថយចលនា។ Discord បង្ហាញរូបភាព HTTPS សាធារណៈ ឬ URL GIF/WebP HTTPS របស់អ្នក។</string>
+    <string name="style_curated_symbols_title">និមិត្តសញ្ញា Unicode ជ្រើសរើស (ចុចដើម្បីចម្លង)</string>
 </resources>

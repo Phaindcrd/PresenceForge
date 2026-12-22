@@ -355,7 +355,7 @@
     <string name="auto_delete_rule_confirm">ລຶບກົດອັດຕະໂນມັດ \"%1$s\" ບໍ?</string>
     <string name="auto_rule_invalid_preset">Preset ເປົ້າໝາຍຖືກລຶບແລ້ວ — ກະລຸນາແກ້ໄຂຫຼືລຶບກົດນີ້.</string>
     <string name="auto_status_label">ສະຖານະ: %1$s</string>
-    <!-- Active Presence Identity, Motion & Localized Labels -->
+    <!-- Active Presence Identity, Motion &amp; Localized Labels -->
     <string name="connected_account_simulated">ໂໝດ: ຈຳລອງ (ບໍ່ມີບັນຊີ Discord)</string>
     <string name="connected_account_refresh_cd">ໂຫຼດບັນຊີ Discord ຄືນໃໝ່</string>
     <string name="rp_published_profile_label">ກຳລັງເຜີຍແຜ່: %1$s</string>
@@ -469,4 +469,28 @@
     <string name="vm_diag_local_image_only">ໄຟລ໌ໃນເຄື່ອງ (ສະແດງຕົວຢ່າງໃນແອັບເທົ່ານັ້ນ)</string>
     <string name="vm_diag_check_timeout">ໝົດເວລາກວດສອບຫຼັງ 10 ວິນາທີ</string>
     <string name="vm_backup_shared_msg">ເປີດໜ້າຕ່າງແຊຣ໌ສຳຮອງຂໍ້ມູນແລ້ວ (ໂຄງຮ່າງ v%1$d).</string>
+    <string name="cat_y2k">Y2K ແລະ ອໍລເທີເນທີບ</string>
+    <string name="cat_emo_grunge">ອີໂມ ແລະ ອະຄາເດເມຍ</string>
+    <string name="cat_cybercore">ໄຊເບີຄໍ</string>
+    <string name="cat_anime_manga">ອະນິເມະ ແລະ ມັງງະ</string>
+    <string name="cat_dark_fantasy">ແຟນຕາຊີມືດ</string>
+    <string name="cat_gaming_esports">ເກມ ແລະ ອີສະປອດ</string>
+    <string name="cat_rhythm_indie">ຈັງຫວະ ແລະ ອິນດີ້</string>
+    <string name="cat_lofi_music">Lo-Fi ແລະ ຂັບລົດກາງຄືນ</string>
+    <string name="cat_romantic_dreamcore">ອ່ອນໂຍນ ແລະ ຝັນ</string>
+    <string name="cat_minimalist_clean">ມິນິມໍ ແລະ ໂຟກັສ</string>
+    <string name="cat_meme_internet">ມີມ ແລະ ວັດທະນະທຳເນັດ</string>
+    <string name="cat_seasonal_experimental">ຕາມລະດູ ແລະ ທົດລອງ</string>
+    <string name="deco_level_title">ລະດັບຕົກແຕ່ງ Unicode</string>
+    <string name="deco_level_clean">ລຽບງ່າຍ</string>
+    <string name="deco_level_medium">ປານກາງ</string>
+    <string name="deco_level_expressive">ໂດດເດັ່ນ</string>
+    <string name="lib_tpl_search_hint">ຄົ້ນຫາພຣີເຊັດ, ແທັກ, ອະນິເມະ…</string>
+    <string name="lib_filter_animated">ພາບເຄື່ອນໄຫວ</string>
+    <string name="lib_tpl_count">%1$d ພຣີເຊັດ</string>
+    <string name="lib_tpl_empty">ບໍ່ມີພຣີເຊັດທີ່ກົງກັບຕົວກອງປັດຈຸບັນ.</string>
+    <string name="lib_badge_gif">GIF</string>
+    <string name="lib_tpl_attribution">ຮູບພາບ: %1$s</string>
+    <string name="lib_tpl_animated_note">ຕົວຢ່າງ GIF ໃນແອັບເຄົາລົບໂໝດຫຼຸດການເຄື່ອນໄຫວ. Discord ຈະສະແດງຮູບ HTTPS ສາທາລະນະ ຫຼື URL GIF/WebP HTTPS ຂອງທ່ານ.</string>
+    <string name="style_curated_symbols_title">ສັນຍາລັກ Unicode ຄັດສັນ (ແຕະເພື່ອຄັດລອກ)</string>
 </resources>

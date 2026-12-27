@@ -1,8 +1,5 @@
 package phaindcrd.presenceforge.ui.preview
 
-import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -55,7 +52,6 @@ fun LivePreviewCard(
     modifier: Modifier = Modifier
 ) {
     val semantic = LocalPresenceColors.current
-    val reduced = LocalReducedMotion.current
     var styleIdx by rememberSaveable { mutableIntStateOf(0) }
     var previewDarkOverride by rememberSaveable { mutableStateOf<Boolean?>(null) }
     val previewDark = previewDarkOverride ?: semantic.isDark
@@ -263,6 +259,59 @@ private fun StatusPill(isLive: Boolean, hasUnpublishedEdits: Boolean, isPresetPr
 }
 
 @Composable
+private fun rememberLifecycleTimerEpoch(timeMode: TimeMode, sessionStartSec: Long): State<Long> {
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val nowSec = remember(timeMode, sessionStartSec) {
+        mutableLongStateOf(System.currentTimeMillis() / 1000L)
+    }
+    LaunchedEffect(timeMode, lifecycleOwner) {
+        if (timeMode == TimeMode.NONE) return@LaunchedEffect
+        lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            nowSec.longValue = System.currentTimeMillis() / 1000L
+            while (true) {
+                delay(1000L)
+                nowSec.longValue = System.currentTimeMillis() / 1000L
+            }
+        }
+    }
+    return nowSec
+}
+
+@Composable
+private fun LivePopoutTimerText(
+    activity: ActivityModel,
+    sessionStartSec: Long,
+    color: Color
+) {
+    if (activity.timeMode == TimeMode.NONE) return
+    val nowSec by rememberLifecycleTimerEpoch(activity.timeMode, sessionStartSec)
+    val timer = remember(activity, nowSec, sessionStartSec) {
+        PresencePreviewFormatter.computeTimer(activity, nowSec, sessionStartSec)
+    }
+    if (timer != null) {
+        Text(timer, color = color, fontSize = 11.sp)
+    }
+}
+
+@Composable
+private fun LivePopoutProgressBar(
+    activity: ActivityModel,
+    sessionStartSec: Long
+) {
+    if (activity.timeMode != TimeMode.START_AND_END) return
+    val nowSec by rememberLifecycleTimerEpoch(activity.timeMode, sessionStartSec)
+    val progress = remember(activity, nowSec, sessionStartSec) {
+        PresencePreviewFormatter.computeProgress(activity, nowSec, sessionStartSec)
+    }
+    if (progress != null) {
+        LinearProgressIndicator(
+            progress = { progress },
+            modifier = Modifier.fillMaxWidth().height(4.dp).clip(MaterialTheme.shapes.extraSmall)
+        )
+    }
+}
+
+@Composable
 private fun LivePopoutPreview(
     activity: ActivityModel,
     baseData: PresencePreviewData,
@@ -273,29 +322,6 @@ private fun LivePopoutPreview(
     tp: Color,
     ts: Color
 ) {
-    val lifecycleOwner = LocalLifecycleOwner.current
-    var nowSec by remember(activity.timeMode, sessionStartSec) {
-        mutableLongStateOf(System.currentTimeMillis() / 1000L)
-    }
-
-    LaunchedEffect(activity.timeMode, lifecycleOwner) {
-        if (activity.timeMode == TimeMode.NONE) return@LaunchedEffect
-        lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
-            nowSec = System.currentTimeMillis() / 1000L
-            while (true) {
-                delay(1000L)
-                nowSec = System.currentTimeMillis() / 1000L
-            }
-        }
-    }
-
-    val timer = remember(activity, nowSec, sessionStartSec) {
-        PresencePreviewFormatter.computeTimer(activity, nowSec, sessionStartSec)
-    }
-    val progress = remember(activity, nowSec, sessionStartSec) {
-        PresencePreviewFormatter.computeProgress(activity, nowSec, sessionStartSec)
-    }
-
     Column(
         Modifier.fillMaxWidth().clip(MaterialTheme.shapes.small).background(bg).padding(10.dp),
         verticalArrangement = Arrangement.spacedBy(7.dp)
@@ -367,12 +393,10 @@ private fun LivePopoutPreview(
                         maxLines = 1, overflow = TextOverflow.Ellipsis
                     )
                 }
-                if (timer != null) Text(timer, color = ts, fontSize = 11.sp)
+                LivePopoutTimerText(activity = activity, sessionStartSec = sessionStartSec, color = ts)
             }
         }
-        if (progress != null) {
-            LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth().height(4.dp).clip(MaterialTheme.shapes.extraSmall))
-        }
+        LivePopoutProgressBar(activity = activity, sessionStartSec = sessionStartSec)
         baseData.buttons.forEach { btnLabel ->
             Box(
                 modifier = Modifier.fillMaxWidth().height(32.dp).clip(MaterialTheme.shapes.extraSmall).background(Color(0xFF4E5058).copy(alpha = 0.35f)),

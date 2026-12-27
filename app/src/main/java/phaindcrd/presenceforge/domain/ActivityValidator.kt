@@ -1,5 +1,6 @@
 package phaindcrd.presenceforge.domain
 
+import androidx.compose.runtime.Immutable
 import phaindcrd.presenceforge.engine.ActivityModel
 import phaindcrd.presenceforge.engine.ActivityType
 import phaindcrd.presenceforge.engine.BuiltInArtworkUrlResolver
@@ -30,6 +31,7 @@ object DiscordLimits {
     const val MAX_BUTTONS = 2
 }
 
+@Immutable
 data class ValidationResult(
     val errors: List<String> = emptyList(),
     val warnings: List<String> = emptyList()

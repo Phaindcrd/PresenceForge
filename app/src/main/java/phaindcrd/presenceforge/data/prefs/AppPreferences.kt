@@ -1,6 +1,7 @@
 package phaindcrd.presenceforge.data.prefs
 
 import android.content.Context
+import androidx.compose.runtime.Immutable
 import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.*
 import androidx.datastore.preferences.preferencesDataStore
@@ -20,6 +21,7 @@ private val Context.dataStore by preferencesDataStore(
     corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() }
 )
 
+@Immutable
 data class CustomizationPrefs(
     val globalUiScalePct: Int = DEFAULT_UI_SCALE_PCT,      // 0..200%, default 100%
     val globalCornerRadiusDp: Int = DEFAULT_CORNER_DP,     // 0..28dp, default 14dp
@@ -69,6 +71,7 @@ data class CustomizationPrefs(
     }
 }
 
+@Immutable
 data class PersistedAutomationPrefs(
     val enabled: Boolean = false,
     val nowPlayingEnabled: Boolean = false,
@@ -79,6 +82,7 @@ data class PersistedAutomationPrefs(
     val fallbackPresetId: Long = 0L
 )
 
+@Immutable
 data class UserPrefs(
     val appId: Long = DEFAULT_APP_ID,
     val useRealSdk: Boolean = DiscordSdkAndroidBridge.isSdkBundled,

@@ -4,12 +4,16 @@ import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import phaindcrd.presenceforge.data.prefs.AppPreferences
-import phaindcrd.presenceforge.data.prefs.UserPrefs
+import phaindcrd.presenceforge.data.prefs.CustomizationPrefs
 import phaindcrd.presenceforge.engine.DiscordSdkAndroidBridge
 import phaindcrd.presenceforge.service.KeeperPublishStatus
 import phaindcrd.presenceforge.service.PresenceKeeperService
@@ -20,6 +24,16 @@ import phaindcrd.presenceforge.ui.theme.PresenceForgeTheme
 import phaindcrd.presenceforge.ui.theme.ThemeMode
 import phaindcrd.presenceforge.ui.util.DisplayRefreshHelper
 import javax.inject.Inject
+
+@Immutable
+private data class RootThemeState(
+    val themeModeKey: String = ThemeMode.SYSTEM.name,
+    val colorThemeKey: String = AppColorTheme.AMOLED_BLACK.name,
+    val fontFamilyKey: String = AppFontFamily.INTER.name,
+    val refreshRateHz: Int = 0,
+    val uiScalePct: Int = CustomizationPrefs.DEFAULT_UI_SCALE_PCT,
+    val cornerRadiusDp: Int = CustomizationPrefs.DEFAULT_CORNER_DP
+)
 
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
@@ -32,16 +46,30 @@ class MainActivity : AppCompatActivity() {
         DiscordSdkAndroidBridge.attachActivity(this)
 
         setContent {
-            val prefs by appPreferences.prefs.collectAsStateWithLifecycle(initialValue = UserPrefs())
-            LaunchedEffect(prefs.refreshRateHz) {
-                DisplayRefreshHelper.applyRefreshRate(this@MainActivity, prefs.refreshRateHz)
+            val rootTheme by remember(appPreferences) {
+                appPreferences.prefs
+                    .map { p ->
+                        RootThemeState(
+                            themeModeKey = p.themeModeKey,
+                            colorThemeKey = p.colorThemeKey,
+                            fontFamilyKey = p.fontFamilyKey,
+                            refreshRateHz = p.refreshRateHz,
+                            uiScalePct = p.customization.clampedUiScalePct,
+                            cornerRadiusDp = p.customization.clampedCornerDp
+                        )
+                    }
+                    .distinctUntilChanged()
+            }.collectAsStateWithLifecycle(initialValue = RootThemeState())
+
+            LaunchedEffect(rootTheme.refreshRateHz) {
+                DisplayRefreshHelper.applyRefreshRate(this@MainActivity, rootTheme.refreshRateHz)
             }
             PresenceForgeTheme(
-                themeMode = ThemeMode.fromKey(prefs.themeModeKey),
-                colorTheme = AppColorTheme.fromKey(prefs.colorThemeKey),
-                fontFamily = AppFontFamily.fromKey(prefs.fontFamilyKey),
-                uiScalePct = prefs.customization.clampedUiScalePct,
-                cornerRadiusDp = prefs.customization.clampedCornerDp
+                themeMode = ThemeMode.fromKey(rootTheme.themeModeKey),
+                colorTheme = AppColorTheme.fromKey(rootTheme.colorThemeKey),
+                fontFamily = AppFontFamily.fromKey(rootTheme.fontFamilyKey),
+                uiScalePct = rootTheme.uiScalePct,
+                cornerRadiusDp = rootTheme.cornerRadiusDp
             ) {
                 PresenceForgeNavHost()
             }

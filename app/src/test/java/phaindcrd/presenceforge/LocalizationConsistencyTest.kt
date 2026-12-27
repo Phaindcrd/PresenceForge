@@ -79,7 +79,7 @@ class LocalizationConsistencyTest {
             ?.filter { it.isDirectory && it.name.startsWith("values") }
             ?.map { File(it, "strings.xml") }
             ?.filter { it.isFile }
-            ?.sortedBy { it.parentFile.name }
+            ?.sortedBy { it.parentFile?.name.orEmpty() }
             .orEmpty()
 
         assertEquals("Expected 13 locale strings.xml files (default + 12 translations)", 13, stringFiles.size)
@@ -92,7 +92,7 @@ class LocalizationConsistencyTest {
 
         for (file in stringFiles) {
             if (file.canonicalPath == baseFile.canonicalPath) continue
-            val localeDir = file.parentFile.name
+            val localeDir = file.parentFile?.name.orEmpty()
             val parsed = parseStringsXml(file)
 
             assertTrue("$localeDir has duplicate keys: ${parsed.duplicates}", parsed.duplicates.isEmpty())
@@ -167,12 +167,12 @@ class LocalizationConsistencyTest {
             ?.filter { it.isDirectory && it.name.startsWith("values-") }
             ?.map { File(it, "strings.xml") }
             ?.filter { it.isFile }
-            ?.sortedBy { it.parentFile.name }
+            ?.sortedBy { it.parentFile?.name.orEmpty() }
             .orEmpty()
 
         val suspicious = mutableListOf<String>()
         for (file in localeFiles) {
-            val localeDir = file.parentFile.name
+            val localeDir = file.parentFile?.name.orEmpty()
             val entries = parseStringsXml(file).entries
             for ((key, enVal) in base) {
                 if (key in intentionallySharedKeys) continue

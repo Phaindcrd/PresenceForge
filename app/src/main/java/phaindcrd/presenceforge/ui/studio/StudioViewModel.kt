@@ -78,7 +78,8 @@ class StudioViewModel @Inject constructor(
         viewModelScope.launch {
             appPreferences.prefs.collect { p ->
                 _uiState.update { state ->
-                    val act = if (!restoredOnce) {
+                    val shouldRestore = !restoredOnce
+                    val act = if (shouldRestore) {
                         restoredOnce = true
                         if (p.lastActivityJson.isNotBlank()) {
                             runCatching { json.decodeFromString<ActivityModel>(p.lastActivityJson) }.getOrDefault(state.activity)
@@ -86,11 +87,16 @@ class StudioViewModel @Inject constructor(
                             state.activity
                         }
                     } else state.activity
+                    val nextValidation = if (shouldRestore || act != state.activity) {
+                        ActivityValidator.validate(act, state.portalAssetUrls.keys)
+                    } else {
+                        state.validation
+                    }
                     state.copy(
                         prefsLoaded = true,
                         userPrefs = p,
                         activity = act,
-                        validation = ActivityValidator.validate(act, state.portalAssetUrls.keys)
+                        validation = nextValidation
                     )
                 }
                 if (AppIdValidator.isConfigured(p.appId) && loadedPortalAppId != p.appId) {

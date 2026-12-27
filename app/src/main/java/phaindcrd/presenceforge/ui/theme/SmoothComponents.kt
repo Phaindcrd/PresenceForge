@@ -68,6 +68,20 @@ object PresenceDesignTokens {
     const val MotionCollapseMs: Int = 145
 }
 
+private val SmoothExpandEnter: EnterTransition =
+    fadeIn(tween(PresenceDesignTokens.MotionExpandMs, easing = FastOutSlowInEasing)) +
+        expandVertically(tween(PresenceDesignTokens.MotionExpandMs, easing = FastOutSlowInEasing))
+
+private val SmoothCollapseExit: ExitTransition =
+    fadeOut(tween(PresenceDesignTokens.MotionCollapseMs, easing = FastOutSlowInEasing)) +
+        shrinkVertically(tween(PresenceDesignTokens.MotionCollapseMs, easing = FastOutSlowInEasing))
+
+private val PressScaleSpring = spring<Float>(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMedium)
+private val ButtonPaddingCompact = PaddingValues(horizontal = 12.dp, vertical = 0.dp)
+private val ButtonPaddingRegular = PaddingValues(horizontal = 16.dp, vertical = 0.dp)
+private val OutlinedPaddingCompact = PaddingValues(horizontal = 11.dp, vertical = 0.dp)
+private val OutlinedPaddingRegular = PaddingValues(horizontal = 14.dp, vertical = 0.dp)
+
 /**
  * Observes a shared `MutableInteractionSource` so press-scale actually tracks the control's
  * real pressed state instead of creating an isolated, unused interaction source.
@@ -81,7 +95,7 @@ fun Modifier.smoothPressScale(
     val pressed by interactionSource.collectIsPressedAsState()
     val scale by animateFloatAsState(
         targetValue = if (pressed) pressedScale else 1f,
-        animationSpec = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMedium),
+        animationSpec = PressScaleSpring,
         label = "pressScale"
     )
     this.graphicsLayer { scaleX = scale; scaleY = scale }
@@ -117,23 +131,11 @@ fun MotionAwareAnimatedVisibility(
     content: @Composable () -> Unit
 ) {
     val reduced = LocalReducedMotion.current
-    val enter = if (reduced) {
-        EnterTransition.None
-    } else {
-        fadeIn(tween(PresenceDesignTokens.MotionExpandMs, easing = FastOutSlowInEasing)) +
-            expandVertically(tween(PresenceDesignTokens.MotionExpandMs, easing = FastOutSlowInEasing))
-    }
-    val exit = if (reduced) {
-        ExitTransition.None
-    } else {
-        fadeOut(tween(PresenceDesignTokens.MotionCollapseMs, easing = FastOutSlowInEasing)) +
-            shrinkVertically(tween(PresenceDesignTokens.MotionCollapseMs, easing = FastOutSlowInEasing))
-    }
     AnimatedVisibility(
         visible = visible,
         modifier = modifier,
-        enter = enter,
-        exit = exit
+        enter = if (reduced) EnterTransition.None else SmoothExpandEnter,
+        exit = if (reduced) ExitTransition.None else SmoothCollapseExit
     ) {
         content()
     }
@@ -161,7 +163,7 @@ fun PresencePrimaryButton(
         enabled = enabled && !loading,
         interactionSource = interaction,
         shape = shape,
-        contentPadding = PaddingValues(horizontal = if (compact) 12.dp else 16.dp, vertical = 0.dp),
+        contentPadding = if (compact) ButtonPaddingCompact else ButtonPaddingRegular,
         colors = ButtonDefaults.buttonColors(
             containerColor = container,
             contentColor = content,
@@ -214,7 +216,7 @@ fun PresenceSecondaryButton(
         enabled = enabled && !loading,
         interactionSource = interaction,
         shape = MaterialTheme.shapes.small,
-        contentPadding = PaddingValues(horizontal = if (compact) 12.dp else 16.dp, vertical = 0.dp),
+        contentPadding = if (compact) ButtonPaddingCompact else ButtonPaddingRegular,
         colors = ButtonDefaults.filledTonalButtonColors(
             containerColor = MaterialTheme.colorScheme.primaryContainer,
             contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -269,13 +271,14 @@ fun PresenceOutlinedButton(
         isDestructive -> semantic.error.copy(alpha = 0.55f)
         else -> semantic.border
     }
+    val border = remember(borderColor) { BorderStroke(1.dp, borderColor) }
     OutlinedButton(
         onClick = onClick,
         enabled = enabled && !loading,
         interactionSource = interaction,
         shape = MaterialTheme.shapes.small,
-        border = BorderStroke(1.dp, borderColor),
-        contentPadding = PaddingValues(horizontal = if (compact) 11.dp else 14.dp, vertical = 0.dp),
+        border = border,
+        contentPadding = if (compact) OutlinedPaddingCompact else OutlinedPaddingRegular,
         colors = ButtonDefaults.outlinedButtonColors(
             contentColor = fg,
             disabledContentColor = semantic.mutedText.copy(alpha = 0.65f)
@@ -346,11 +349,13 @@ fun ThemedCard(
     content: @Composable ColumnScope.() -> Unit
 ) {
     val colors = LocalPresenceColors.current
-    val shape = if (cornerDp != null) RoundedCornerShape(cornerDp.dp) else MaterialTheme.shapes.medium
+    val customShape = remember(cornerDp) { cornerDp?.let { RoundedCornerShape(it.dp) } }
+    val shape = customShape ?: MaterialTheme.shapes.medium
+    val border = remember(colors.border) { BorderStroke(1.dp, colors.border) }
     Surface(
         color = containerColor,
         shape = shape,
-        border = BorderStroke(1.dp, colors.border),
+        border = border,
         tonalElevation = 0.dp,
         shadowElevation = if (colors.isDark) 0.dp else 1.dp,
         modifier = modifier.fillMaxWidth()
@@ -369,9 +374,9 @@ fun PillSegmentRow(
     val colors = LocalPresenceColors.current
     val reduced = LocalReducedMotion.current
     val globalCorner = LocalCornerRadiusDp.current
-    val spec = if (reduced) snap<Color>() else spring<Color>(stiffness = Spring.StiffnessMedium)
-    val outerShape = RoundedCornerShape(globalCorner.dp)
-    val itemShape = RoundedCornerShape((globalCorner * 0.78f).dp)
+    val spec = remember(reduced) { if (reduced) snap<Color>() else spring<Color>(stiffness = Spring.StiffnessMedium) }
+    val outerShape = remember(globalCorner) { RoundedCornerShape(globalCorner.dp) }
+    val itemShape = remember(globalCorner) { RoundedCornerShape((globalCorner * 0.78f).dp) }
 
     Row(
         modifier = modifier

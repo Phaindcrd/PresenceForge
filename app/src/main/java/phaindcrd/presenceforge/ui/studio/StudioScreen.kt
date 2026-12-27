@@ -1,6 +1,5 @@
 package phaindcrd.presenceforge.ui.studio
 
-import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -11,6 +10,8 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Redo
+import androidx.compose.material.icons.automirrored.rounded.Undo
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -36,6 +37,9 @@ import phaindcrd.presenceforge.engine.*
 import phaindcrd.presenceforge.service.KeeperPublishStatus
 import phaindcrd.presenceforge.ui.preview.LivePreviewCard
 import phaindcrd.presenceforge.ui.theme.*
+
+private val StandardActivityTypes = ActivityType.entries.filter { !it.experimental }
+private val ExperimentalActivityTypes = ActivityType.entries.filter { it.experimental }
 
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
@@ -238,10 +242,10 @@ fun StudioScreen(
         Row(Modifier.fillMaxWidth().padding(bottom = 4.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
             Row {
                 IconButton(onClick = viewModel::undo, enabled = state.canUndo) {
-                    Icon(Icons.Rounded.Undo, contentDescription = stringResource(R.string.action_undo))
+                    Icon(Icons.AutoMirrored.Rounded.Undo, contentDescription = stringResource(R.string.action_undo))
                 }
                 IconButton(onClick = viewModel::redo, enabled = state.canRedo) {
-                    Icon(Icons.Rounded.Redo, contentDescription = stringResource(R.string.action_redo))
+                    Icon(Icons.AutoMirrored.Rounded.Redo, contentDescription = stringResource(R.string.action_redo))
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -266,11 +270,11 @@ fun StudioScreen(
 
         // 4. Scrollable Editor Form
         LazyColumn(state = listState, modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(bottom = 10.dp)) {
-            item(key = "core_text") {
+            item(key = "core_text", contentType = "section") {
                 CollapsibleSection(stringResource(R.string.section_core), initiallyExpanded = true) {
                     Text(stringResource(R.string.label_supported_types), style = MaterialTheme.typography.labelMedium, color = semantic.mutedText)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        ActivityType.entries.filter { !it.experimental }.forEach { t ->
+                        StandardActivityTypes.forEach { t ->
                             FilterChip(selected = a.type == t, onClick = { viewModel.updateActivity { it.copy(type = t) } }, label = { Text(t.label) })
                         }
                     }
@@ -304,7 +308,7 @@ fun StudioScreen(
                     }
                     MotionAwareAnimatedVisibility(visible = showExperimentalTypes) {
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            ActivityType.entries.filter { it.experimental }.forEach { t ->
+                            ExperimentalActivityTypes.forEach { t ->
                                 FilterChip(selected = a.type == t, onClick = { viewModel.updateActivity { it.copy(type = t) } }, label = { Text("${t.label} (exp)") })
                             }
                         }
@@ -563,9 +567,8 @@ fun StudioScreen(
 
 @Composable
 private fun CollapsibleSection(title: String, initiallyExpanded: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
-    val reduced = LocalReducedMotion.current
     var expanded by rememberSaveable(title) { mutableStateOf(initiallyExpanded) }
-    ThemedCard(modifier = if (reduced) Modifier else Modifier.animateContentSize(spring(stiffness = Spring.StiffnessMediumLow))) {
+    ThemedCard {
         Row(
             modifier = Modifier
                 .fillMaxWidth()

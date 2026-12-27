@@ -3,8 +3,10 @@ package phaindcrd.presenceforge.domain
 import androidx.annotation.DrawableRes
 import androidx.annotation.RawRes
 import androidx.annotation.StringRes
+import androidx.compose.runtime.Immutable
 import phaindcrd.presenceforge.R
 import phaindcrd.presenceforge.engine.*
+import java.util.Locale
 
 enum class TemplateIconCategory {
     GAMING, CODING, STUDYING, MUSIC, WATCHING, WORKING, BREAK, FITNESS, TRAVEL, AESTHETIC
@@ -25,6 +27,7 @@ enum class AestheticCategory(@StringRes val labelRes: Int) {
     SEASONAL_EXPERIMENTAL(R.string.cat_seasonal_experimental)
 }
 
+@Immutable
 data class AestheticTemplate(
     val id: String,
     val title: String,
@@ -42,6 +45,27 @@ data class AestheticTemplate(
 ) {
     val hasAnimatedPreview: Boolean get() = animatedPreviewRes != null
 
+    /**
+     * Pre-lowercased searchable corpus computed lazily once so typing in Library search does
+     * zero per-keystroke String allocations across the 89-preset catalog.
+     */
+    internal val searchBlob: String by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        buildString(192) {
+            append(title).append('\n')
+            append(description).append('\n')
+            append(folder).append('\n')
+            append(aestheticCategory.name).append('\n')
+            append(decorationStyle.displayLabel).append('\n')
+            append(artworkAttribution).append('\n')
+            for (tag in tags) append(tag).append(' ')
+            append('\n')
+            append(activity.name).append('\n')
+            append(activity.details).append('\n')
+            append(activity.state).append('\n')
+            append(activity.largeImage)
+        }.lowercase(Locale.ROOT)
+    }
+
     fun decoratedActivity(
         level: DecorationLevel,
         styleOverride: AestheticDecorationStyle? = null
@@ -55,9 +79,18 @@ data class AestheticTemplate(
         level: DecorationLevel,
         manifest: ArtworkManifest?,
         styleOverride: AestheticDecorationStyle? = null
+    ): ActivityModel = activityWithManifestArtwork(
+        level = level,
+        manifestGif = ArtworkManifestCatalog.resolveAnimatedAssetForTemplate(this, manifest),
+        styleOverride = styleOverride
+    )
+
+    fun activityWithManifestArtwork(
+        level: DecorationLevel,
+        manifestGif: ManifestArtworkEntry?,
+        styleOverride: AestheticDecorationStyle? = null
     ): ActivityModel {
         val base = decoratedActivity(level, styleOverride)
-        val manifestGif = ArtworkManifestCatalog.resolveAnimatedAssetForTemplate(this, manifest)
         return if (manifestGif != null) base.copy(largeImage = manifestGif.id) else base
     }
 }
@@ -1250,27 +1283,19 @@ object BuiltInTemplates {
         favoritesOnly: Boolean = false,
         animatedOnly: Boolean = false,
         favoriteIds: Set<String> = emptySet(),
-        manifest: ArtworkManifest? = null
+        manifest: ArtworkManifest? = null,
+        animatedIndex: AnimatedArtworkIndex? = null
     ): List<AestheticTemplate> {
-        val q = query.trim().lowercase()
+        val q = query.trim().lowercase(Locale.ROOT)
+        val index = animatedIndex ?: ArtworkManifestCatalog.buildAnimatedIndex(manifest)
         return all.filter { tpl ->
-            val manifestGif = ArtworkManifestCatalog.resolveAnimatedAssetForTemplate(tpl, manifest)
             if (category != null && tpl.aestheticCategory != category) return@filter false
             if (favoritesOnly && tpl.id !in favoriteIds) return@filter false
+            val manifestGif = if (animatedOnly || q.isNotEmpty()) index.resolve(tpl) else null
             if (animatedOnly && !tpl.hasAnimatedPreview && manifestGif == null) return@filter false
             if (q.isEmpty()) return@filter true
-            tpl.title.lowercase().contains(q) ||
-                tpl.description.lowercase().contains(q) ||
-                tpl.folder.lowercase().contains(q) ||
-                tpl.aestheticCategory.name.lowercase().contains(q) ||
-                tpl.decorationStyle.displayLabel.lowercase().contains(q) ||
-                tpl.artworkAttribution.lowercase().contains(q) ||
-                tpl.tags.any { it.lowercase().contains(q) } ||
-                tpl.activity.name.lowercase().contains(q) ||
-                tpl.activity.details.lowercase().contains(q) ||
-                tpl.activity.state.lowercase().contains(q) ||
-                tpl.activity.largeImage.lowercase().contains(q) ||
-                (manifestGif != null && (manifestGif.id.lowercase().contains(q) || manifestGif.originalFilename.lowercase().contains(q)))
+            tpl.searchBlob.contains(q) ||
+                (manifestGif != null && (manifestGif.id.lowercase(Locale.ROOT).contains(q) || manifestGif.originalFilename.lowercase(Locale.ROOT).contains(q)))
         }
     }
 }

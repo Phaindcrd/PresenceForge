@@ -140,4 +140,48 @@ class ArtworkManifestPipelineTest {
         val noAttr = baseEntry.replace("\"Owner\"", "\"\"")
         assertTrue(ArtworkManifestCatalog.parseAndValidate("""{"schemaVersion":1,"baseUrl":"${BuiltInArtworkUrlResolver.BASE_URL}","assets":[$noAttr]}""").isFailure)
     }
+
+    @Test
+    fun animatedArtworkIndexPrioritizesPresetIdOverCategoryAndMatchesFilter() {
+        val catEntry = ManifestArtworkEntry(
+            id = "gif_anime_category_default",
+            path = "gif/anime/category_default.gif",
+            originalFilename = "cat_loop.gif",
+            format = "gif",
+            animated = true,
+            frameCount = 12,
+            width = 512,
+            height = 512,
+            sizeBytes = 120_000L,
+            categories = listOf("anime")
+        )
+        val directEntry = ManifestArtworkEntry(
+            id = "gif_anime_sakura_direct",
+            path = "gif/anime/sakura_direct.gif",
+            originalFilename = "direct_sakura.gif",
+            format = "gif",
+            animated = true,
+            frameCount = 16,
+            width = 512,
+            height = 512,
+            sizeBytes = 140_000L,
+            categories = listOf("anime"),
+            presetIds = listOf("anime_sakura_blade")
+        )
+        val manifest = ArtworkManifest(
+            schemaVersion = 1,
+            baseUrl = BuiltInArtworkUrlResolver.BASE_URL,
+            assets = listOf(catEntry, directEntry)
+        )
+        val index = ArtworkManifestCatalog.buildAnimatedIndex(manifest)
+        val sakuraTpl = BuiltInTemplates.all.first { it.id == "anime_sakura_blade" }
+        val otherAnimeTpl = BuiltInTemplates.all.first { it.aestheticCategory == AestheticCategory.ANIME_MANGA && it.id != "anime_sakura_blade" }
+
+        assertEquals(directEntry.id, index.resolve(sakuraTpl)?.id)
+        assertEquals(catEntry.id, index.resolve(otherAnimeTpl)?.id)
+        assertNull(AnimatedArtworkIndex.EMPTY.resolve(sakuraTpl))
+
+        val filteredByIndex = BuiltInTemplates.filter(query = "direct_sakura.gif", animatedIndex = index)
+        assertEquals(listOf(sakuraTpl.id), filteredByIndex.map { it.id })
+    }
 }

@@ -1,5 +1,6 @@
 package phaindcrd.presenceforge.domain
 
+import androidx.compose.runtime.Immutable
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -11,6 +12,7 @@ import phaindcrd.presenceforge.BuildConfig
 import phaindcrd.presenceforge.engine.BuiltInArtworkUrlResolver
 import java.util.Locale
 
+@Immutable
 @Serializable
 data class ArtworkManifest(
     val schemaVersion: Int = 1,
@@ -19,6 +21,7 @@ data class ArtworkManifest(
     val assets: List<ManifestArtworkEntry> = emptyList()
 )
 
+@Immutable
 @Serializable
 data class ManifestArtworkEntry(
     val id: String,
@@ -41,6 +44,25 @@ data class ManifestArtworkEntry(
 
     val isAnimatedGifOrWebp: Boolean
         get() = animated && frameCount >= 2 && format.lowercase(Locale.ROOT) in setOf("gif", "webp", "avif")
+}
+
+@Immutable
+class AnimatedArtworkIndex internal constructor(
+    private val byPresetId: Map<String, ManifestArtworkEntry>,
+    private val byCategorySlug: Map<String, ManifestArtworkEntry>
+) {
+    val isEmpty: Boolean get() = byPresetId.isEmpty() && byCategorySlug.isEmpty()
+
+    fun resolve(template: AestheticTemplate): ManifestArtworkEntry? {
+        if (isEmpty) return null
+        byPresetId[template.id.lowercase(Locale.ROOT)]?.let { return it }
+        val slug = ArtworkManifestCatalog.categorySlugByAesthetic[template.aestheticCategory] ?: return null
+        return byCategorySlug[slug]
+    }
+
+    companion object {
+        val EMPTY = AnimatedArtworkIndex(emptyMap(), emptyMap())
+    }
 }
 
 sealed interface PublicArtworkCatalogState {
@@ -212,6 +234,25 @@ object ArtworkManifestCatalog {
         return BuiltInArtworkUrlResolver.registerDynamicEntries(dynamic)
     }
 
+    fun buildAnimatedIndex(manifest: ArtworkManifest?): AnimatedArtworkIndex {
+        if (manifest == null) return AnimatedArtworkIndex.EMPTY
+        val byPreset = HashMap<String, ManifestArtworkEntry>()
+        val byCategory = HashMap<String, ManifestArtworkEntry>()
+        for (entry in manifest.assets) {
+            if (!entry.isAnimatedGifOrWebp) continue
+            for (pid in entry.presetIds) {
+                val clean = pid.trim().lowercase(Locale.ROOT)
+                if (clean.isNotEmpty() && clean !in byPreset) byPreset[clean] = entry
+            }
+            for (cat in entry.categories) {
+                val clean = cat.trim().lowercase(Locale.ROOT)
+                if (clean.isNotEmpty() && clean !in byCategory) byCategory[clean] = entry
+            }
+        }
+        return if (byPreset.isEmpty() && byCategory.isEmpty()) AnimatedArtworkIndex.EMPTY
+        else AnimatedArtworkIndex(byPreset, byCategory)
+    }
+
     /**
      * Finds the best authorized public animated asset in [manifest] for [template]:
      * 1. Exact `presetIds` binding (highest priority).
@@ -220,20 +261,7 @@ object ArtworkManifestCatalog {
     fun resolveAnimatedAssetForTemplate(
         template: AestheticTemplate,
         manifest: ArtworkManifest?
-    ): ManifestArtworkEntry? {
-        if (manifest == null) return null
-        val animatedAssets = manifest.assets.filter { it.isAnimatedGifOrWebp }
-        if (animatedAssets.isEmpty()) return null
-
-        animatedAssets.firstOrNull { entry ->
-            entry.presetIds.any { it.equals(template.id, ignoreCase = true) }
-        }?.let { return it }
-
-        val slug = categorySlugByAesthetic[template.aestheticCategory] ?: return null
-        return animatedAssets.firstOrNull { entry ->
-            entry.categories.any { it.equals(slug, ignoreCase = true) }
-        }
-    }
+    ): ManifestArtworkEntry? = buildAnimatedIndex(manifest).resolve(template)
 
     /**
      * Fetches `manifest.json` from GitHub Pages over [SafeImageHttpClient] and syncs dynamic
@@ -241,7 +269,7 @@ object ArtworkManifestCatalog {
      * has not been published to `PresenceForge-assets` yet.
      */
     suspend fun fetchAndSync(
-        client: OkHttpClient = SafeImageHttpClient.create(),
+        client: OkHttpClient = SafeImageHttpClient.shared,
         manifestUrl: String = BuiltInArtworkUrlResolver.MANIFEST_URL
     ): PublicArtworkCatalogState.Loaded = withContext(Dispatchers.IO) {
         val parsedUrl = ImageUrlValidator.validateHttpsUrlSyntax(manifestUrl)

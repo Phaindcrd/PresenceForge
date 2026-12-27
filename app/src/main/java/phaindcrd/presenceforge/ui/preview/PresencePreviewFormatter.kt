@@ -1,5 +1,6 @@
 package phaindcrd.presenceforge.ui.preview
 
+import androidx.compose.runtime.Immutable
 import phaindcrd.presenceforge.domain.PresenceTextStyle
 import phaindcrd.presenceforge.domain.StyleHelper
 import phaindcrd.presenceforge.engine.ActivityModel
@@ -9,6 +10,7 @@ import phaindcrd.presenceforge.engine.StatusDisplay
 import phaindcrd.presenceforge.engine.TimeMode
 import java.util.Locale
 
+@Immutable
 data class PresencePreviewData(
     val verb: String,
     val headerLine: String,

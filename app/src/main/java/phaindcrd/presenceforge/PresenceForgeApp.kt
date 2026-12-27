@@ -6,14 +6,28 @@ import coil.ImageLoader
 import coil.ImageLoaderFactory
 import coil.decode.GifDecoder
 import coil.decode.ImageDecoderDecoder
+import coil.disk.DiskCache
+import coil.memory.MemoryCache
 import dagger.hilt.android.HiltAndroidApp
-
 import phaindcrd.presenceforge.domain.SafeImageHttpClient
+import java.io.File
 
 @HiltAndroidApp
 class PresenceForgeApp : Application(), ImageLoaderFactory {
     override fun newImageLoader(): ImageLoader = ImageLoader.Builder(this)
-        .okHttpClient { SafeImageHttpClient.create() }
+        .okHttpClient { SafeImageHttpClient.shared }
+        .memoryCache {
+            MemoryCache.Builder(this)
+                .maxSizePercent(0.18)
+                .build()
+        }
+        .diskCache {
+            DiskCache.Builder()
+                .directory(File(cacheDir, "pf_image_cache"))
+                .maxSizeBytes(24L * 1024L * 1024L)
+                .build()
+        }
+        .respectCacheHeaders(false)
         .components {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) add(ImageDecoderDecoder.Factory())
             else add(GifDecoder.Factory())

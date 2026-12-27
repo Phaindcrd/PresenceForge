@@ -67,6 +67,10 @@ import phaindcrd.presenceforge.ui.preview.previewLetterSpacing
 import phaindcrd.presenceforge.ui.theme.*
 import java.util.Locale
 
+private val PreviewOnlyTextStyles = PresenceTextStyle.entries.filter { !it.isDiscordPublishable }
+private val DiscordPublishableTextStyles = PresenceTextStyle.entries.filter { it.isDiscordPublishable }
+private val SelectableDecorationStyles = AestheticDecorationStyle.entries.filter { it != AestheticDecorationStyle.NONE }
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun LibraryScreen(
@@ -85,7 +89,6 @@ fun LibraryScreen(
     val presets by viewModel.presets.collectAsStateWithLifecycle()
     val images by viewModel.imageAssets.collectAsStateWithLifecycle()
     val qrPreview by viewModel.qrPreview.collectAsStateWithLifecycle()
-    val keeper by PresenceKeeperService.snapshot.collectAsStateWithLifecycle()
     val clipboard = LocalClipboardManager.current
 
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
@@ -133,6 +136,7 @@ fun LibraryScreen(
         ) { tab ->
             when (tab) {
                 0 -> {
+                    val keeper by PresenceKeeperService.snapshot.collectAsStateWithLifecycle()
                     val folders = remember(presets) {
                         listOf("All") + presets.map { PresetTransfer.normalizeFolder(it.folder) }.distinct().sorted()
                     }
@@ -195,7 +199,7 @@ fun LibraryScreen(
                         if (filtered.isEmpty()) {
                             item(key = "preset_empty") { Text(stringResource(R.string.lib_empty_presets), color = semantic.mutedText, style = MaterialTheme.typography.bodySmall) }
                         }
-                        items(filtered, key = { it.id }) { p ->
+                        items(filtered, key = { it.id }, contentType = { "preset" }) { p ->
                             val badge = ActivePresenceStateResolver.resolvePresetBadge(
                                 presetId = p.id,
                                 selectedPresetId = activePresetId,
@@ -293,18 +297,21 @@ fun LibraryScreen(
                 }
                 1 -> {
                     val loadedManifest = (ui.publicArtworkState as? PublicArtworkCatalogState.Loaded)?.manifest
+                    val animatedIndex = remember(loadedManifest) {
+                        ArtworkManifestCatalog.buildAnimatedIndex(loadedManifest)
+                    }
                     val selectedCategory = remember(templateCategoryKey) {
                         AestheticCategory.entries.firstOrNull { it.name == templateCategoryKey }
                     }
                     val decoLevel = remember(decorationLevelKey) { DecorationLevel.fromKey(decorationLevelKey) }
-                    val shown = remember(templateQuery, selectedCategory, templateFavoritesOnly, templateAnimatedOnly, ui.favoriteTemplateIds, loadedManifest) {
+                    val shown = remember(templateQuery, selectedCategory, templateFavoritesOnly, templateAnimatedOnly, ui.favoriteTemplateIds, animatedIndex) {
                         BuiltInTemplates.filter(
                             query = templateQuery,
                             category = selectedCategory,
                             favoritesOnly = templateFavoritesOnly,
                             animatedOnly = templateAnimatedOnly,
                             favoriteIds = ui.favoriteTemplateIds,
-                            manifest = loadedManifest
+                            animatedIndex = animatedIndex
                         )
                     }
                     LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(vertical = 10.dp)) {
@@ -423,14 +430,14 @@ fun LibraryScreen(
                                 }
                             }
                         } else {
-                            items(shown, key = { it.id }) { tpl ->
+                            items(shown, key = { it.id }, contentType = { "template" }) { tpl ->
                                 val isActive = activeTemplateId == tpl.id
                                 val isFav = tpl.id in ui.favoriteTemplateIds
-                                val manifestGif = remember(tpl, loadedManifest) {
-                                    ArtworkManifestCatalog.resolveAnimatedAssetForTemplate(tpl, loadedManifest)
+                                val manifestGif = remember(tpl.id, animatedIndex) {
+                                    animatedIndex.resolve(tpl)
                                 }
-                                val decorated = remember(tpl, decoLevel, loadedManifest) {
-                                    tpl.activityWithManifestArtwork(decoLevel, loadedManifest)
+                                val decorated = remember(tpl, decoLevel, manifestGif) {
+                                    tpl.activityWithManifestArtwork(decoLevel, manifestGif)
                                 }
                                 Surface(
                                     color = if (isActive) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.25f) else semantic.cardSurface,
@@ -649,7 +656,7 @@ fun LibraryScreen(
                                 label = { Text(stringResource(R.string.deco_style_default), maxLines = 1) }
                             )
                         }
-                        items(AestheticDecorationStyle.entries.filter { it != AestheticDecorationStyle.NONE }, key = { it.name }) { st ->
+                        items(SelectableDecorationStyles, key = { it.name }) { st ->
                             FilterChip(
                                 selected = styleOverride == st,
                                 onClick = { styleOverride = st },
@@ -1074,7 +1081,7 @@ private fun ImageManagerPane(
         if (images.isEmpty()) {
             item(key = "img_empty") { Text(stringResource(R.string.lib_img_empty), color = semantic.mutedText, style = MaterialTheme.typography.bodySmall) }
         }
-        items(images, key = { it.id }) { img ->
+        items(images, key = { it.id }, contentType = { "image" }) { img ->
             val kind = remember(img.value) { ImageSourceClassifier.classify(img.value) }
             val kindBadge = when (kind) {
                 ImageSourceKind.REMOTE_HTTPS, ImageSourceKind.REMOTE_HTTP_CLEARTEXT -> stringResource(R.string.lib_img_badge_url)
@@ -1198,9 +1205,6 @@ private fun StyleHelperPane(
     val clipboard = LocalClipboardManager.current
     var sample by rememberSaveable { mutableStateOf("PresenceForge – Custom Status") }
 
-    val previewOnlyStyles = remember { PresenceTextStyle.entries.filter { !it.isDiscordPublishable } }
-    val discordTextStyles = remember { PresenceTextStyle.entries.filter { it.isDiscordPublishable } }
-
     LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(vertical = 10.dp)) {
         item(key = "style_input") {
             OutlinedTextField(value = sample, onValueChange = { sample = it }, label = { Text(stringResource(R.string.lib_style_hint)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
@@ -1211,7 +1215,7 @@ private fun StyleHelperPane(
                 Text(stringResource(R.string.style_group_preview_desc), style = MaterialTheme.typography.bodySmall, color = semantic.mutedText)
             }
         }
-        items(previewOnlyStyles, key = { it.name }) { style ->
+        items(PreviewOnlyTextStyles, key = { it.name }, contentType = { "style_preview" }) { style ->
             val isSelected = selectedStyle == style
             val shape = MaterialTheme.shapes.medium
             Surface(
@@ -1245,7 +1249,7 @@ private fun StyleHelperPane(
                 Text(stringResource(R.string.style_group_discord_desc), style = MaterialTheme.typography.bodySmall, color = semantic.mutedText)
             }
         }
-        items(discordTextStyles, key = { it.name }) { style ->
+        items(DiscordPublishableTextStyles, key = { it.name }, contentType = { "style_discord" }) { style ->
             val out = remember(sample, style) { StyleHelper.transformText(sample.ifBlank { "PresenceForge" }, style) }
             val isSelected = selectedStyle == style
             val shape = MaterialTheme.shapes.medium

@@ -522,6 +522,8 @@ object SafeImageHttpClient {
         return tmf.trustManagers.filterIsInstance<X509TrustManager>().first()
     }
 
+    val shared: OkHttpClient by lazy { create() }
+
     fun create(dns: Dns = PublicAddressValidatingDns()): OkHttpClient {
         val guard = HttpsPublicRequestInterceptor()
         val sslFactory = PublicAddressEnforcingSslSocketFactory(

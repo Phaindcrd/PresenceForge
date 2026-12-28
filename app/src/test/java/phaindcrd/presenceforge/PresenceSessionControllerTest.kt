@@ -318,7 +318,7 @@ class PresenceSessionControllerTest {
             override suspend fun clear(): EngineResult = EngineResult.Success("Cleared")
             override suspend fun fetchConnectedUser(): ConnectedDiscordUser? {
                 lookupCalls++
-                return if (lookupCalls == 1) null else ConnectedDiscordUser("Kaguya", "kaguya", "9999000011112222")
+                return if (lookupCalls == 1) null else ConnectedDiscordUser("Kaguya Hime", "kaguya", "9999000011112222")
             }
         }
         val controller = PresenceSessionController(
@@ -334,7 +334,7 @@ class PresenceSessionControllerTest {
         advanceUntilIdle()
         assertEquals(2, lookupCalls)
         assertEquals(UserLookupState.LOADED, controller.state.value.userLookupState)
-        assertEquals("Kaguya (@kaguya)", controller.state.value.connectedUser?.formattedLabel)
+        assertEquals("Kaguya Hime (@kaguya)", controller.state.value.connectedUser?.formattedLabel)
         assertEquals("ID 9999…2222", controller.state.value.connectedUser?.shortIdLabel)
     }
 

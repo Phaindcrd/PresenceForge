@@ -447,9 +447,6 @@
     <string name="lib_tpl_count">%1$d preset</string>
     <string name="lib_tpl_empty">Nessun preset corrisponde al filtro attuale.</string>
     <string name="lib_badge_gif">GIF</string>
-    <string name="lib_tpl_attribution">Grafica: %1$s</string>
-    <string name="lib_tpl_animated_note">L\'anteprima GIF rispetta la riduzione del movimento. Discord mostra l\'immagine HTTPS pubblica o il tuo URL HTTPS GIF/WebP.</string>
-    <string name="lib_tpl_discord_asset_target">Immagine inviata a Discord: %1$s</string>
     <string name="deco_style_override_label">Stile decorativo</string>
     <string name="deco_style_default">Predefinito del preset</string>
     <string name="deco_plain_fallback_toggle">Testo semplice di riserva (senza simboli speciali)</string>

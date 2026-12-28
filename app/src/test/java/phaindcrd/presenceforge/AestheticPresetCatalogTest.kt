@@ -119,6 +119,14 @@ class AestheticPresetCatalogTest {
             "No template should still use synthetic badge_* smallImage",
             BuiltInTemplates.all.any { it.activity.smallImage.startsWith("badge_") }
         )
+        assertFalse(
+            "No template should duplicate largeImage as smallImage",
+            BuiltInTemplates.all.any { it.activity.largeImage.equals(it.activity.smallImage, ignoreCase = true) }
+        )
+        assertTrue(
+            "Curated small picture catalog should expose at least 24 face-centered anime avatars",
+            BuiltInArtworkUrlResolver.curatedSmallPictureKeys.count { it.startsWith("avatar_") } >= 24
+        )
     }
 
     @Test

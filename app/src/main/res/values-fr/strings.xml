@@ -447,9 +447,6 @@
     <string name="lib_tpl_count">%1$d préréglages</string>
     <string name="lib_tpl_empty">Aucun préréglage ne correspond au filtre actuel.</string>
     <string name="lib_badge_gif">GIF</string>
-    <string name="lib_tpl_attribution">Illustration : %1$s</string>
-    <string name="lib_tpl_animated_note">L\'aperçu GIF respecte la réduction des animations. Discord affiche l\'image HTTPS publique associée ou votre URL HTTPS GIF/WebP.</string>
-    <string name="lib_tpl_discord_asset_target">Image envoyée à Discord : %1$s</string>
     <string name="deco_style_override_label">Style de décoration</string>
     <string name="deco_style_default">Par défaut du préréglage</string>
     <string name="deco_plain_fallback_toggle">Texte brut de secours (sans symboles spéciaux)</string>

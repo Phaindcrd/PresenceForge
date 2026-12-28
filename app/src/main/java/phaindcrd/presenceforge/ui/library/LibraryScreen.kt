@@ -20,6 +20,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
@@ -423,100 +424,160 @@ fun LibraryScreen(
                                     tpl.activityWithManifestArtwork(decoLevel, manifestGif)
                                 }
                                 Surface(
-                                    color = if (isActive) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.25f) else semantic.cardSurface,
+                                    color = if (isActive) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.22f) else semantic.cardSurface,
                                     shape = MaterialTheme.shapes.medium,
                                     border = BorderStroke(if (isActive) 1.5.dp else 1.dp, if (isActive) MaterialTheme.colorScheme.primary else semantic.border),
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
-                                    Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                            Box(modifier = Modifier.size(64.dp)) {
-                                                val isHostedDiscordGif = manifestGif != null || tpl.hasHostedDiscordGif
-                                                ManagedAsyncImage(
-                                                    source = decorated.largeImage,
-                                                    contentDescription = tpl.title,
-                                                    contentScale = ContentScale.Crop,
-                                                    targetSizePx = 128,
-                                                    fallbackDrawableRes = tpl.primaryArtworkRes,
-                                                    animatedPreviewRes = if (isHostedDiscordGif) null else tpl.animatedPreviewRes,
-                                                    modifier = Modifier.fillMaxSize().clip(MaterialTheme.shapes.small)
-                                                )
-                                                if (isHostedDiscordGif || tpl.hasAnimatedPreview) {
-                                                    Text(
-                                                        text = stringResource(R.string.lib_badge_gif),
-                                                        style = MaterialTheme.typography.labelSmall.copy(
-                                                            fontFamily = GifBadgeFontFamily,
-                                                            fontSize = 9.5.sp,
-                                                            lineHeight = 10.sp,
-                                                            letterSpacing = 1.2.sp,
-                                                            fontWeight = FontWeight.Black,
-                                                            shadow = Shadow(
-                                                                color = Color(0xEB000000),
-                                                                offset = Offset(0.8f, 1.2f),
-                                                                blurRadius = 3.5f
-                                                            )
-                                                        ),
-                                                        color = Color.White,
-                                                        maxLines = 1,
-                                                        modifier = Modifier
-                                                            .align(Alignment.TopStart)
-                                                            .padding(start = 4.dp, top = 3.dp)
+                                    Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                        Row(
+                                            Modifier.fillMaxWidth(),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                        ) {
+                                            val hasSmall = decorated.smallImage.isNotBlank() || tpl.secondaryArtworkRes != null
+                                            val isHostedDiscordGif = manifestGif != null || tpl.hasHostedDiscordGif
+                                            Box(modifier = Modifier.size(if (hasSmall) 72.dp else 66.dp)) {
+                                                Box(
+                                                    modifier = Modifier
+                                                        .size(66.dp)
+                                                        .align(Alignment.TopStart)
+                                                        .clip(RoundedCornerShape(12.dp))
+                                                ) {
+                                                    ManagedAsyncImage(
+                                                        source = decorated.largeImage,
+                                                        contentDescription = tpl.title,
+                                                        contentScale = ContentScale.Crop,
+                                                        targetSizePx = 160,
+                                                        fallbackDrawableRes = tpl.primaryArtworkRes,
+                                                        animatedPreviewRes = if (isHostedDiscordGif) null else tpl.animatedPreviewRes,
+                                                        modifier = Modifier.fillMaxSize()
                                                     )
+                                                    if (isHostedDiscordGif || tpl.hasAnimatedPreview) {
+                                                        Text(
+                                                            text = stringResource(R.string.lib_badge_gif),
+                                                            style = MaterialTheme.typography.labelSmall.copy(
+                                                                fontFamily = GifBadgeFontFamily,
+                                                                fontSize = 8.sp,
+                                                                lineHeight = 8.5.sp,
+                                                                letterSpacing = 0.5.sp,
+                                                                fontWeight = FontWeight.Black,
+                                                                shadow = Shadow(
+                                                                    color = Color(0xF5000000),
+                                                                    offset = Offset(0.6f, 1.0f),
+                                                                    blurRadius = 2.6f
+                                                                )
+                                                            ),
+                                                            color = Color.White,
+                                                            maxLines = 1,
+                                                            modifier = Modifier
+                                                                .align(Alignment.TopStart)
+                                                                .padding(start = 4.dp, top = 2.5.dp)
+                                                        )
+                                                    }
                                                 }
-                                                if (decorated.smallImage.isNotBlank() || tpl.secondaryArtworkRes != null) {
+                                                if (hasSmall) {
                                                     ManagedAsyncImage(
                                                         source = decorated.smallImage,
                                                         contentDescription = decorated.smallText.ifBlank { null },
                                                         contentScale = ContentScale.Crop,
-                                                        targetSizePx = 64,
+                                                        targetSizePx = 96,
                                                         fallbackDrawableRes = tpl.secondaryArtworkRes,
                                                         modifier = Modifier
-                                                            .size(22.dp)
+                                                            .size(26.dp)
                                                             .align(Alignment.BottomEnd)
                                                             .clip(CircleShape)
                                                             .background(semantic.cardSurface, CircleShape)
-                                                            .border(2.dp, semantic.cardSurface, CircleShape)
+                                                            .border(2.5.dp, semantic.cardSurface, CircleShape)
                                                     )
                                                 }
                                             }
-                                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                                    Text(tpl.title, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-                                                    PresenceStatusBadge(
-                                                        label = stringResource(tpl.aestheticCategory.labelRes),
-                                                        color = MaterialTheme.colorScheme.primary
+                                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                                Row(
+                                                    modifier = Modifier.fillMaxWidth(),
+                                                    verticalAlignment = Alignment.CenterVertically,
+                                                    horizontalArrangement = Arrangement.SpaceBetween
+                                                ) {
+                                                    Text(
+                                                        text = tpl.title,
+                                                        fontWeight = FontWeight.Bold,
+                                                        style = MaterialTheme.typography.titleSmall,
+                                                        maxLines = 1,
+                                                        overflow = TextOverflow.Ellipsis,
+                                                        modifier = Modifier.weight(1f).padding(end = 4.dp)
+                                                    )
+                                                    IconButton(
+                                                        onClick = { viewModel.toggleFavoriteTemplate(tpl.id) },
+                                                        modifier = Modifier.size(32.dp)
+                                                    ) {
+                                                        Icon(
+                                                            imageVector = if (isFav) Icons.Rounded.Star else Icons.Rounded.StarBorder,
+                                                            contentDescription = stringResource(R.string.lib_favorites),
+                                                            tint = if (isFav) semantic.warning else semantic.mutedText,
+                                                            modifier = Modifier.size(18.dp)
+                                                        )
+                                                    }
+                                                }
+                                                if (decorated.name.isNotBlank()) {
+                                                    Text(
+                                                        text = decorated.name,
+                                                        style = MaterialTheme.typography.bodySmall,
+                                                        fontWeight = FontWeight.Medium,
+                                                        color = MaterialTheme.colorScheme.onSurface,
+                                                        maxLines = 1,
+                                                        overflow = TextOverflow.Ellipsis
                                                     )
                                                 }
-                                                Text(tpl.description, style = MaterialTheme.typography.bodySmall, color = semantic.mutedText, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                                val subLine = listOf(decorated.details, decorated.state)
+                                                    .filter { it.isNotBlank() }
+                                                    .joinToString(" · ")
+                                                    .ifBlank { tpl.description }
                                                 Text(
-                                                    text = listOf(decorated.name, decorated.details, decorated.state).filter { it.isNotBlank() }.joinToString(" · "),
+                                                    text = subLine,
                                                     style = MaterialTheme.typography.labelSmall,
-                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                    maxLines = 2,
+                                                    color = semantic.mutedText,
+                                                    maxLines = 1,
                                                     overflow = TextOverflow.Ellipsis
                                                 )
                                             }
-                                            IconButton(onClick = { viewModel.toggleFavoriteTemplate(tpl.id) }) {
-                                                Icon(
-                                                    imageVector = if (isFav) Icons.Rounded.Star else Icons.Rounded.StarBorder,
-                                                    contentDescription = stringResource(R.string.lib_favorites),
-                                                    tint = if (isFav) semantic.warning else semantic.mutedText
-                                                )
-                                            }
                                         }
-                                        Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-                                            if (isActive) {
-                                                Text(stringResource(R.string.lib_template_active_badge), style = MaterialTheme.typography.labelSmall, color = semantic.success, fontWeight = FontWeight.Bold)
-                                            } else {
-                                                Spacer(Modifier.width(1.dp))
-                                            }
-                                            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                                IconButton(onClick = { viewModel.saveTemplateToLibrary(tpl, decoLevel, decorated) }) {
-                                                    Icon(Icons.Rounded.BookmarkAdd, contentDescription = stringResource(R.string.action_save))
+                                        Row(
+                                            Modifier.fillMaxWidth(),
+                                            Arrangement.SpaceBetween,
+                                            Alignment.CenterVertically
+                                        ) {
+                                            Text(
+                                                text = if (isActive) {
+                                                    stringResource(R.string.lib_template_active_badge)
+                                                } else {
+                                                    stringResource(tpl.aestheticCategory.labelRes)
+                                                },
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = if (isActive) semantic.success else semantic.mutedText,
+                                                fontWeight = if (isActive) FontWeight.Bold else FontWeight.Medium,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                                modifier = Modifier.weight(1f).padding(end = 8.dp)
+                                            )
+                                            Row(
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                            ) {
+                                                IconButton(
+                                                    onClick = { viewModel.saveTemplateToLibrary(tpl, decoLevel, decorated) },
+                                                    modifier = Modifier.size(34.dp)
+                                                ) {
+                                                    Icon(
+                                                        Icons.Rounded.BookmarkAdd,
+                                                        contentDescription = stringResource(R.string.action_save),
+                                                        tint = semantic.mutedText,
+                                                        modifier = Modifier.size(18.dp)
+                                                    )
                                                 }
                                                 PresenceOutlinedButton(
                                                     text = stringResource(R.string.lib_preview_btn),
-                                                    onClick = { previewingTemplate = tpl }
+                                                    onClick = { previewingTemplate = tpl },
+                                                    compact = true
                                                 )
                                                 PresencePrimaryButton(
                                                     text = stringResource(R.string.lib_apply_now_btn),
@@ -600,46 +661,189 @@ fun LibraryScreen(
             val base = tpl.activityWithManifestArtwork(decoLevel, loadedManifest, styleOverride)
             if (plainFallback) UnicodeDecorationEngine.toPlainActivity(base) else base
         }
-        val discordPayloadImage = remember(effectiveActivity.largeImage) {
-            phaindcrd.presenceforge.engine.DiscordAssetSanitizer.sanitizeForDiscordPayload(effectiveActivity.largeImage)
+        val isAnimated = manifestGif != null || tpl.hasHostedDiscordGif || tpl.hasAnimatedPreview
+        val cardBg = if (semantic.isDark) Color(0xFF1E1F22) else Color(0xFFF2F3F5)
+        val innerBg = if (semantic.isDark) Color(0xFF2B2D31) else Color(0xFFFFFFFF)
+        val primaryText = if (semantic.isDark) Color(0xFFF2F3F5) else Color(0xFF060607)
+        val secondaryText = if (semantic.isDark) Color(0xFFB5BAC1) else Color(0xFF4E5058)
+        val hasSmall = effectiveActivity.smallImage.isNotBlank() || tpl.secondaryArtworkRes != null
+        val verbHeader = when (effectiveActivity.type) {
+            ActivityType.LISTENING -> "LISTENING TO"
+            ActivityType.WATCHING -> "WATCHING"
+            ActivityType.COMPETING -> "COMPETING IN"
+            ActivityType.STREAMING -> "STREAMING"
+            else -> "PLAYING"
         }
+
         AlertDialog(
             onDismissRequest = { previewingTemplate = null },
-            title = { Text(tpl.title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-            text = {
-                Column(modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    LivePreviewCard(
-                        activity = effectiveActivity,
-                        isLive = false,
-                        hasUnpublishedEdits = false,
-                        connectedUser = null,
-                        customization = ui.customization,
-                        expanded = true,
-                        onToggleExpanded = {},
-                        portalAssetUrls = ui.portalAssetUrls,
-                        isPresetPreview = true
-                    )
+            title = {
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(tpl.title, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(
-                        text = stringResource(R.string.deco_style_override_label),
+                        text = stringResource(tpl.aestheticCategory.labelRes),
                         style = MaterialTheme.typography.labelSmall,
                         color = semantic.mutedText
                     )
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        item(key = "style_default") {
-                            FilterChip(
-                                selected = styleOverride == null,
-                                onClick = { styleOverride = null },
-                                label = { Text(stringResource(R.string.deco_style_default), maxLines = 1) }
+                }
+            },
+            text = {
+                Column(
+                    modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    // Clean Discord-proportioned Rich Presence Preview Card
+                    Surface(
+                        color = cardBg,
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .padding(10.dp)
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(innerBg)
+                                .padding(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Text(
+                                text = verbHeader,
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Bold,
+                                letterSpacing = 0.6.sp,
+                                color = secondaryText
                             )
-                        }
-                        items(SelectableDecorationStyles, key = { it.name }) { st ->
-                            FilterChip(
-                                selected = styleOverride == st,
-                                onClick = { styleOverride = st },
-                                label = { Text(st.displayLabel, maxLines = 1) }
-                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                Box(modifier = Modifier.size(if (hasSmall) 86.dp else 78.dp)) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(78.dp)
+                                            .align(Alignment.TopStart)
+                                            .clip(RoundedCornerShape(12.dp))
+                                    ) {
+                                        ManagedAsyncImage(
+                                            source = effectiveActivity.largeImage,
+                                            contentDescription = effectiveActivity.largeText.ifBlank { tpl.title },
+                                            contentScale = ContentScale.Crop,
+                                            targetSizePx = 256,
+                                            fallbackDrawableRes = tpl.primaryArtworkRes,
+                                            animatedPreviewRes = if (manifestGif != null || tpl.hasHostedDiscordGif) null else tpl.animatedPreviewRes,
+                                            modifier = Modifier.fillMaxSize()
+                                        )
+                                        if (isAnimated) {
+                                            Text(
+                                                text = stringResource(R.string.lib_badge_gif),
+                                                style = MaterialTheme.typography.labelSmall.copy(
+                                                    fontFamily = GifBadgeFontFamily,
+                                                    fontSize = 8.sp,
+                                                    lineHeight = 8.5.sp,
+                                                    letterSpacing = 0.5.sp,
+                                                    fontWeight = FontWeight.Black,
+                                                    shadow = Shadow(
+                                                        color = Color(0xF5000000),
+                                                        offset = Offset(0.6f, 1.0f),
+                                                        blurRadius = 2.6f
+                                                    )
+                                                ),
+                                                color = Color.White,
+                                                maxLines = 1,
+                                                modifier = Modifier
+                                                    .align(Alignment.TopStart)
+                                                    .padding(start = 4.dp, top = 3.dp)
+                                            )
+                                        }
+                                    }
+                                    if (hasSmall) {
+                                        ManagedAsyncImage(
+                                            source = effectiveActivity.smallImage,
+                                            contentDescription = effectiveActivity.smallText.ifBlank { null },
+                                            contentScale = ContentScale.Crop,
+                                            targetSizePx = 128,
+                                            fallbackDrawableRes = tpl.secondaryArtworkRes,
+                                            modifier = Modifier
+                                                .size(30.dp)
+                                                .align(Alignment.BottomEnd)
+                                                .clip(CircleShape)
+                                                .background(innerBg, CircleShape)
+                                                .border(3.dp, innerBg, CircleShape)
+                                        )
+                                    }
+                                }
+                                Column(
+                                    modifier = Modifier.weight(1f),
+                                    verticalArrangement = Arrangement.spacedBy(3.dp)
+                                ) {
+                                    Text(
+                                        text = effectiveActivity.name.ifBlank { tpl.title },
+                                        color = primaryText,
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 14.sp,
+                                        lineHeight = 18.sp,
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                    if (effectiveActivity.details.isNotBlank()) {
+                                        Text(
+                                            text = effectiveActivity.details,
+                                            color = secondaryText,
+                                            fontSize = 12.sp,
+                                            lineHeight = 16.sp,
+                                            maxLines = 2,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
+                                    if (effectiveActivity.state.isNotBlank()) {
+                                        Text(
+                                            text = effectiveActivity.state,
+                                            color = secondaryText,
+                                            fontSize = 12.sp,
+                                            lineHeight = 16.sp,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
+                                    if (effectiveActivity.timeMode != phaindcrd.presenceforge.engine.TimeMode.NONE) {
+                                        Text(
+                                            text = "00:42 elapsed",
+                                            color = secondaryText.copy(alpha = 0.85f),
+                                            fontSize = 11.sp,
+                                            maxLines = 1
+                                        )
+                                    }
+                                }
+                            }
                         }
                     }
+
+                    // Compact style override rail
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(
+                            text = stringResource(R.string.deco_style_override_label),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = semantic.mutedText
+                        )
+                        LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            item(key = "style_default") {
+                                FilterChip(
+                                    selected = styleOverride == null,
+                                    onClick = { styleOverride = null },
+                                    label = { Text(stringResource(R.string.deco_style_default), maxLines = 1) }
+                                )
+                            }
+                            items(SelectableDecorationStyles, key = { it.name }) { st ->
+                                FilterChip(
+                                    selected = styleOverride == st,
+                                    onClick = { styleOverride = st },
+                                    label = { Text(st.displayLabel, maxLines = 1) }
+                                )
+                            }
+                        }
+                    }
+
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -652,25 +856,6 @@ fun LibraryScreen(
                             modifier = Modifier.weight(1f)
                         )
                         Switch(checked = plainFallback, onCheckedChange = { plainFallback = it })
-                    }
-                    if (discordPayloadImage.isNotBlank()) {
-                        Text(
-                            text = stringResource(R.string.lib_tpl_discord_asset_target, discordPayloadImage),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    }
-                    Text(
-                        text = stringResource(R.string.lib_tpl_attribution, manifestGif?.attribution ?: tpl.artworkAttribution),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = semantic.mutedText
-                    )
-                    if (tpl.hasAnimatedPreview && manifestGif == null && !tpl.hasHostedDiscordGif) {
-                        Text(
-                            text = stringResource(R.string.lib_tpl_animated_note),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = semantic.mutedText
-                        )
                     }
                 }
             },

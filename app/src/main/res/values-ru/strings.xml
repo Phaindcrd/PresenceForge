@@ -447,9 +447,6 @@
     <string name="lib_tpl_count">%1$d пресетов</string>
     <string name="lib_tpl_empty">По текущему фильтру пресеты не найдены.</string>
     <string name="lib_badge_gif">GIF</string>
-    <string name="lib_tpl_attribution">Арт: %1$s</string>
-    <string name="lib_tpl_animated_note">Анимированный GIF-предпросмотр в приложении учитывает снижение движения. В Discord отправляется публичный HTTPS-арт или ваш HTTPS GIF/WebP URL.</string>
-    <string name="lib_tpl_discord_asset_target">Изображение для Discord: %1$s</string>
     <string name="deco_style_override_label">Стиль оформления</string>
     <string name="deco_style_default">По умолчанию для пресета</string>
     <string name="deco_plain_fallback_toggle">Обычный текст (без спецсимволов)</string>

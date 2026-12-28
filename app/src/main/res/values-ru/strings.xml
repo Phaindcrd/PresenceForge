@@ -109,7 +109,6 @@
     <string name="health_title">Диагностика и совместимость</string>
     <string name="health_yes">Да</string>
     <string name="health_no">Нет</string>
-    <string name="health_account_guide">Если один аккаунт работает, а другой нет:\n1. Откройте Discord → Настройки → Конфиденциальность активности и включите отображение.\n2. Убедитесь, что выполнен вход в нужный аккаунт в приложении Discord.</string>
     <string name="health_restore_boot">Восстанавливать при запуске</string>
     <string name="health_btn_notifs">Уведомл.</string>
     <string name="health_btn_battery">Батарея</string>
@@ -352,9 +351,6 @@
     <string name="preview_note_invite_cover">Обложка приглашения задана (видна в приглашениях Discord, не в карточке профиля)</string>
     <string name="preview_note_local_artwork">Локальное изображение видно только в предпросмотре; загрузите на https:// или Discord Portal для Discord.</string>
     <string name="preview_note_cleartext_url">URL изображений http:// заблокированы в предпросмотре; используйте https://.</string>
-    <string name="diag_verified_prefix">Проверено: %1$s</string>
-    <string name="diag_possible_prefix">Возможно: %1$s</string>
-    <string name="diag_next_step_prefix">Следующий шаг: %1$s</string>
     <string name="font_inter_name">Inter (Современный)</string>
     <string name="font_inter_sample">Чистая современная типографика интерфейса</string>
     <string name="font_inter_display_name">Inter Display (Заголовки)</string>
@@ -467,4 +463,27 @@
     <string name="oauth_not_linked_hint">Аккаунт Discord не привязан</string>
     <string name="oauth_open_portal_btn">Открыть Developer Portal OAuth2</string>
     <string name="oauth_sign_in_btn">Войти через Discord</string>
+    <string name="studio_artwork_quick_large">Быстрый выбор большой картинки</string>
+    <string name="studio_artwork_quick_small">Быстрый выбор малой иконки</string>
+    <string name="studio_artwork_tab_gifs">Аним. GIF</string>
+    <string name="studio_artwork_tab_anime">Аниме-арты</string>
+    <string name="studio_artwork_tab_avatars">Аватары</string>
+    <string name="studio_artwork_tab_minigifs">Мини-GIF</string>
+    <string name="studio_artwork_swap">Поменять большую ↔ малую</string>
+    <string name="section_text_style">Стиль текста и символы</string>
+    <string name="studio_style_target_label">Целевое поле</string>
+    <string name="studio_style_fonts_label">Шрифт Unicode</string>
+    <string name="studio_style_frames_label">Декоративная рамка</string>
+    <string name="studio_style_symbols_label">Быстрые символы</string>
+    <string name="studio_style_vars_label">Динамические переменные</string>
+    <string name="studio_style_plain_reset">Обычный</string>
+    <string name="section_advanced_rp">Расширенный RP</string>
+    <string name="studio_platforms_label">Поддерживаемые платформы Discord</string>
+    <string name="studio_field_join_secret">Секрет приглашения группы (необяз.)</string>
+    <string name="studio_join_secret_hint">Необязательный токен для приглашений в группу Discord (нужен размер группы).</string>
+    <string name="studio_payload_preview_label">Инспектор данных Discord</string>
+    <string name="studio_payload_empty">Нет</string>
+    <string name="oauth_dialog_step_public">2. Включите Public Client в разделе OAuth2 -&gt; General.</string>
+    <string name="oauth_dialog_step_sdk">3. Включите Discord Social SDK в Developer Portal для стабильной синхронизации Rich Presence на Android.</string>
+    <string name="oauth_profile_only_btn">Только профиль (identify)</string>
 </resources>

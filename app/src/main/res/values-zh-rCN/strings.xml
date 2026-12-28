@@ -109,7 +109,6 @@
     <string name="health_title">健康检查与兼容性</string>
     <string name="health_yes">是</string>
     <string name="health_no">否</string>
-    <string name="health_account_guide">如果某个 Discord 账号无法显示状态：\n1. 打开 Discord → 设置 → 活动隐私，启用活动共享。\n2. 确认手机端 Discord 已登录对应账号。</string>
     <string name="health_restore_boot">开机自动恢复上次状态</string>
     <string name="health_btn_notifs">通知</string>
     <string name="health_btn_battery">电池</string>
@@ -353,9 +352,6 @@
     <string name="preview_note_invite_cover">已配置邀请封面（仅显示在 Discord 邀请卡片，不显示在个人资料浮窗）</string>
     <string name="preview_note_local_artwork">本地图片仅在应用预览中显示；要在 Discord 显示请上传至 https:// 或 Discord Portal。</string>
     <string name="preview_note_cleartext_url">应用预览已拦截 http:// 图片链接；请改用 https://。</string>
-    <string name="diag_verified_prefix">已验证：%1$s</string>
-    <string name="diag_possible_prefix">可能原因：%1$s</string>
-    <string name="diag_next_step_prefix">下一步：%1$s</string>
     <string name="font_inter_name">Inter（现代）</string>
     <string name="font_inter_sample">清晰现代的界面排版字体</string>
     <string name="font_inter_display_name">Inter Display（标题）</string>
@@ -468,4 +464,27 @@
     <string name="oauth_not_linked_hint">未关联 Discord 账号</string>
     <string name="oauth_open_portal_btn">打开 Developer Portal OAuth2</string>
     <string name="oauth_sign_in_btn">使用 Discord 登录</string>
+    <string name="studio_artwork_quick_large">快速选择大图</string>
+    <string name="studio_artwork_quick_small">快速选择小图</string>
+    <string name="studio_artwork_tab_gifs">动态 GIF</string>
+    <string name="studio_artwork_tab_anime">动漫静图</string>
+    <string name="studio_artwork_tab_avatars">角色头像</string>
+    <string name="studio_artwork_tab_minigifs">迷你 GIF</string>
+    <string name="studio_artwork_swap">互换大图 ↔ 小图</string>
+    <string name="section_text_style">字体样式与符号</string>
+    <string name="studio_style_target_label">目标字段</string>
+    <string name="studio_style_fonts_label">Unicode 字体</string>
+    <string name="studio_style_frames_label">装饰边框</string>
+    <string name="studio_style_symbols_label">快捷符号</string>
+    <string name="studio_style_vars_label">实时变量</string>
+    <string name="studio_style_plain_reset">恢复普通</string>
+    <string name="section_advanced_rp">高级 RP 调节</string>
+    <string name="studio_platforms_label">支持的 Discord 平台</string>
+    <string name="studio_field_join_secret">队伍加入密钥（可选）</string>
+    <string name="studio_join_secret_hint">用于 Discord 加入邀请的可选密钥（需设置队伍人数）。</string>
+    <string name="studio_payload_preview_label">Discord 发送数据预览</string>
+    <string name="studio_payload_empty">无</string>
+    <string name="oauth_dialog_step_public">2. 在 OAuth2 -&gt; General 中开启 Public Client。</string>
+    <string name="oauth_dialog_step_sdk">3. 在 Developer Portal 开启 Discord Social SDK，使 Rich Presence 在 Android 上稳定同步。</string>
+    <string name="oauth_profile_only_btn">仅关联资料 (identify)</string>
 </resources>

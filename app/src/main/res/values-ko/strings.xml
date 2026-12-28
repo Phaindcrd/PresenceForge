@@ -109,7 +109,6 @@
     <string name="health_title">상태 점검 및 호환성</string>
     <string name="health_yes">예</string>
     <string name="health_no">아니오</string>
-    <string name="health_account_guide">특정 계정에서만 표시되지 않는 경우:\n1. Discord → 설정 → 활동 개인정보에서 활동 공유를 켜세요.\n2. 기기의 Discord 앱에 로그인되어 있는지 확인하세요.</string>
     <string name="health_restore_boot">재부팅 시 마지막 상태 복원</string>
     <string name="health_btn_notifs">알림</string>
     <string name="health_btn_battery">배터리</string>
@@ -353,9 +352,6 @@
     <string name="preview_note_invite_cover">초대 커버 설정됨 (Discord 초대에 표시되며 프로필 팝아웃에는 표시되지 않음)</string>
     <string name="preview_note_local_artwork">로컬 이미지는 앱 미리보기 전용입니다. Discord에 표시하려면 https:// 또는 Discord Portal에 업로드하세요.</string>
     <string name="preview_note_cleartext_url">http:// 이미지 URL은 미리보기에서 차단됩니다. https://를 사용하세요.</string>
-    <string name="diag_verified_prefix">확인됨: %1$s</string>
-    <string name="diag_possible_prefix">가능성: %1$s</string>
-    <string name="diag_next_step_prefix">다음 단계: %1$s</string>
     <string name="font_inter_name">Inter (모던)</string>
     <string name="font_inter_sample">깔끔하고 현대적인 UI 타이포그래피</string>
     <string name="font_inter_display_name">Inter Display (제목용)</string>
@@ -468,4 +464,27 @@
     <string name="oauth_not_linked_hint">Discord 계정 미연결</string>
     <string name="oauth_open_portal_btn">Developer Portal OAuth2 열기</string>
     <string name="oauth_sign_in_btn">Discord로 로그인</string>
+    <string name="studio_artwork_quick_large">큰 이미지 빠른 선택</string>
+    <string name="studio_artwork_quick_small">작은 이미지 빠른 선택</string>
+    <string name="studio_artwork_tab_gifs">애니 GIF</string>
+    <string name="studio_artwork_tab_anime">애니 이미지</string>
+    <string name="studio_artwork_tab_avatars">아바타</string>
+    <string name="studio_artwork_tab_minigifs">미니 GIF</string>
+    <string name="studio_artwork_swap">큰 이미지 ↔ 작은 이미지 전환</string>
+    <string name="section_text_style">텍스트 스타일 및 기호</string>
+    <string name="studio_style_target_label">적용할 필드</string>
+    <string name="studio_style_fonts_label">유니코드 글꼴</string>
+    <string name="studio_style_frames_label">장식 프레임</string>
+    <string name="studio_style_symbols_label">빠른 기호</string>
+    <string name="studio_style_vars_label">실시간 변수</string>
+    <string name="studio_style_plain_reset">기본 텍스트</string>
+    <string name="section_advanced_rp">고급 RP 설정</string>
+    <string name="studio_platforms_label">지원 Discord 플랫폼</string>
+    <string name="studio_field_join_secret">파티 참가 시크릿 (선택)</string>
+    <string name="studio_join_secret_hint">Discord 파티 초대용 선택 시크릿 토큰 (파티 인원 설정 필요).</string>
+    <string name="studio_payload_preview_label">Discord 전송 페이로드 확인</string>
+    <string name="studio_payload_empty">없음</string>
+    <string name="oauth_dialog_step_public">2. OAuth2 -&gt; General에서 Public Client를 켜세요.</string>
+    <string name="oauth_dialog_step_sdk">3. Android에서 Rich Presence를 안정적으로 동기화하려면 Developer Portal에서 Discord Social SDK를 활성화하세요.</string>
+    <string name="oauth_profile_only_btn">프로필만 연결 (identify)</string>
 </resources>

@@ -109,7 +109,6 @@
     <string name="health_title">Diagnostica e compatibilità</string>
     <string name="health_yes">Sì</string>
     <string name="health_no">No</string>
-    <string name="health_account_guide">Se un account funziona e un altro no:\n1. Apri Discord → Impostazioni → Privacy attività e attiva la condivisione.\n2. Assicurati che l’app Discord sia connessa all’account corretto.</string>
     <string name="health_restore_boot">Ripristina all’avvio</string>
     <string name="health_btn_notifs">Notifiche</string>
     <string name="health_btn_battery">Batteria</string>
@@ -352,9 +351,6 @@
     <string name="preview_note_invite_cover">Copertina invito configurata (visibile sugli inviti Discord, non nella scheda profilo)</string>
     <string name="preview_note_local_artwork">Immagine locale visibile solo nell\'anteprima app; caricala su https:// o Discord Portal per Discord.</string>
     <string name="preview_note_cleartext_url">Gli URL immagine http:// sono bloccati nell\'anteprima; usa https://.</string>
-    <string name="diag_verified_prefix">Verificato: %1$s</string>
-    <string name="diag_possible_prefix">Possibile: %1$s</string>
-    <string name="diag_next_step_prefix">Prossimo passo: %1$s</string>
     <string name="font_inter_name">Inter (Moderna)</string>
     <string name="font_inter_sample">Tipografia moderna e pulita per UI</string>
     <string name="font_inter_display_name">Inter Display (Titoli)</string>
@@ -467,4 +463,27 @@
     <string name="oauth_not_linked_hint">Account Discord non collegato</string>
     <string name="oauth_open_portal_btn">Apri Developer Portal OAuth2</string>
     <string name="oauth_sign_in_btn">Accedi con Discord</string>
+    <string name="studio_artwork_quick_large">Immagine grande rapida</string>
+    <string name="studio_artwork_quick_small">Immagine piccola rapida</string>
+    <string name="studio_artwork_tab_gifs">GIF animate</string>
+    <string name="studio_artwork_tab_anime">Illustrazioni</string>
+    <string name="studio_artwork_tab_avatars">Avatar</string>
+    <string name="studio_artwork_tab_minigifs">Mini GIF</string>
+    <string name="studio_artwork_swap">Scambia grande ↔ piccola</string>
+    <string name="section_text_style">Stile testo e simboli</string>
+    <string name="studio_style_target_label">Campo di destinazione</string>
+    <string name="studio_style_fonts_label">Carattere Unicode</string>
+    <string name="studio_style_frames_label">Cornice estetica</string>
+    <string name="studio_style_symbols_label">Simboli rapidi</string>
+    <string name="studio_style_vars_label">Variabili dinamiche</string>
+    <string name="studio_style_plain_reset">Normale</string>
+    <string name="section_advanced_rp">RP avanzato</string>
+    <string name="studio_platforms_label">Piattaforme Discord supportate</string>
+    <string name="studio_field_join_secret">Chiave segreta gruppo (opzionale)</string>
+    <string name="studio_join_secret_hint">Token opzionale per inviti di gruppo Discord (richiede dimensione gruppo).</string>
+    <string name="studio_payload_preview_label">Ispettore payload Discord</string>
+    <string name="studio_payload_empty">Nessuno</string>
+    <string name="oauth_dialog_step_public">2. Attiva Public Client in OAuth2 -&gt; General.</string>
+    <string name="oauth_dialog_step_sdk">3. Abilita Discord Social SDK nel Developer Portal per sincronizzare Rich Presence su Android.</string>
+    <string name="oauth_profile_only_btn">Solo profilo (identify)</string>
 </resources>

@@ -128,7 +128,6 @@
     <string name="health_title">Health Check &amp; Compatibility</string>
     <string name="health_yes">Yes</string>
     <string name="health_no">No</string>
-    <string name="health_account_guide">If one Discord account works and another does not:\n1. Open Discord → Settings → Activity Privacy → enable \"Share my activity\".\n2. Ensure your Discord status is Online/Idle/DND (Invisible hides Rich Presence).\n3. Keep the Discord Android app updated and signed into the target account.\n4. Buttons are only visible to other users – check with a second account.</string>
     <string name="health_restore_boot">Restore last presence on boot</string>
     <string name="health_btn_notifs">Notifs</string>
     <string name="health_btn_battery">Battery</string>
@@ -381,9 +380,6 @@ Because presence is never just metadata. It\'s the quiet nod across a server tha
     <string name="preview_note_invite_cover">Invite cover configured (shown on Discord invites, not profile popout)</string>
     <string name="preview_note_local_artwork">Local image shown in app preview only; upload to https:// or Discord Portal for Discord.</string>
     <string name="preview_note_cleartext_url">http:// artwork URLs are blocked in app preview; prefer https://.</string>
-    <string name="diag_verified_prefix">Verified: %1$s</string>
-    <string name="diag_possible_prefix">Possible: %1$s</string>
-    <string name="diag_next_step_prefix">Next step: %1$s</string>
     <string name="font_inter_name">Inter (Sans)</string>
     <string name="font_inter_sample">Clean modern UI typography</string>
     <string name="font_inter_display_name">Inter Display (Heading)</string>
@@ -496,4 +492,27 @@ Because presence is never just metadata. It\'s the quiet nod across a server tha
     <string name="oauth_not_linked_hint">Discord account not linked</string>
     <string name="oauth_open_portal_btn">Open Developer Portal OAuth2</string>
     <string name="oauth_sign_in_btn">Sign in with Discord</string>
+    <string name="studio_artwork_quick_large">Quick Large Artwork</string>
+    <string name="studio_artwork_quick_small">Quick Small Picture</string>
+    <string name="studio_artwork_tab_gifs">GIFs</string>
+    <string name="studio_artwork_tab_anime">Anime</string>
+    <string name="studio_artwork_tab_avatars">Avatars</string>
+    <string name="studio_artwork_tab_minigifs">Mini GIFs</string>
+    <string name="studio_artwork_swap">Swap Large ↔ Small</string>
+    <string name="section_text_style">Text Style &amp; Symbols</string>
+    <string name="studio_style_target_label">Target field</string>
+    <string name="studio_style_fonts_label">Unicode Font</string>
+    <string name="studio_style_frames_label">Aesthetic Frame</string>
+    <string name="studio_style_symbols_label">Quick Symbols</string>
+    <string name="studio_style_vars_label">Live Variables</string>
+    <string name="studio_style_plain_reset">Plain</string>
+    <string name="section_advanced_rp">Advanced RP</string>
+    <string name="studio_platforms_label">Supported Discord Platforms</string>
+    <string name="studio_field_join_secret">Party Join Secret (optional)</string>
+    <string name="studio_join_secret_hint">Optional secret token for Discord join invites (requires Party size).</string>
+    <string name="studio_payload_preview_label">Discord Payload Inspector</string>
+    <string name="studio_payload_empty">None</string>
+    <string name="oauth_dialog_step_public">2. Turn ON Public Client under OAuth2 -&gt; General.</string>
+    <string name="oauth_dialog_step_sdk">3. Enable Discord Social SDK in Developer Portal so Rich Presence syncs reliably on Android.</string>
+    <string name="oauth_profile_only_btn">Profile only (identify)</string>
 </resources>

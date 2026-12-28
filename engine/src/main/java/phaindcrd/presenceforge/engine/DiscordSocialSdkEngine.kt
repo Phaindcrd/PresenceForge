@@ -123,6 +123,36 @@ class DiscordSocialSdkEngine : PresenceEngine {
         }
     }
 
+    override suspend fun connectWithToken(appId: Long, accessToken: String): EngineResult = withContext(Dispatchers.IO) {
+        publishMutex.withLock {
+            if (appId <= 0L || accessToken.isBlank()) {
+                return@withLock EngineResult.Failure("Missing Application ID or OAuth token.", kind = EngineErrorKind.INVALID_APP_ID)
+            }
+            if (!BuildConfig.HAS_DISCORD_SDK || !NativeDiscordBridge.isLoaded) {
+                return@withLock EngineResult.Failure("Discord Social SDK AAR is not bundled.", kind = EngineErrorKind.SDK_NOT_BUNDLED)
+            }
+            val parsed = parseNativeResult(NativeDiscordBridge.nativeConnectWithToken(appId, accessToken))
+            if (parsed is EngineResult.Success) {
+                currentAppId = appId
+            }
+            parsed
+        }
+    }
+
+    override suspend fun disconnectToken(): EngineResult = withContext(Dispatchers.IO) {
+        publishMutex.withLock {
+            if (!BuildConfig.HAS_DISCORD_SDK || !NativeDiscordBridge.isLoaded) {
+                return@withLock EngineResult.Success("Disconnected")
+            }
+            parseNativeResult(NativeDiscordBridge.nativeDisconnectToken())
+        }
+    }
+
+    override fun sdkGatewaySummary(): String {
+        if (!BuildConfig.HAS_DISCORD_SDK || !NativeDiscordBridge.isLoaded) return ""
+        return runCatching { NativeDiscordBridge.nativeGetSdkStatus() }.getOrDefault("")
+    }
+
     override suspend fun publish(a: ActivityModel): EngineResult = withContext(Dispatchers.IO) {
         publishMutex.withLock {
             if (currentAppId <= 0L) {
@@ -145,7 +175,8 @@ class DiscordSocialSdkEngine : PresenceEngine {
                 DiscordAssetSanitizer.sanitizeForDiscordPayload(a.smallImage), a.smallText, a.smallUrl,
                 DiscordAssetSanitizer.sanitizeForDiscordPayload(a.inviteCoverImage),
                 b1?.label.orEmpty(), b1?.url.orEmpty(), b2?.label.orEmpty(), b2?.url.orEmpty(),
-                a.partyId.trim().ifEmpty { "pf_party" }, a.partyCur ?: 0, a.partyMax ?: 0, a.partyPrivacy.sdkOrdinal
+                a.partyId.trim().ifEmpty { "pf_party" }, a.partyCur ?: 0, a.partyMax ?: 0, a.partyPrivacy.sdkOrdinal,
+                a.joinSecret.trim(), a.supportedPlatformsMask
             )
             val parsed = parseNativeResult(raw)
             when (parsed) {

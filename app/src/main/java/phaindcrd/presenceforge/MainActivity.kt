@@ -95,7 +95,15 @@ class MainActivity : AppCompatActivity() {
             data.host.equals(DiscordOAuthProtocol.REDIRECT_HOST, ignoreCase = true)
         ) {
             lifecycleScope.launch {
-                discordOAuthManager.handleRedirectUri(data)
+                discordOAuthManager.handleRedirectUri(data).onSuccess {
+                    val snap = PresenceKeeperService.snapshot.value
+                    if (snap.running && !snap.paused) {
+                        PresenceKeeperService.sendAction(
+                            this@MainActivity,
+                            PresenceKeeperService.ACTION_FOREGROUND_SYNC
+                        )
+                    }
+                }
             }
             intent.data = null
         }

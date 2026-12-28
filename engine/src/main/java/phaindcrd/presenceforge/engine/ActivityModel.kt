@@ -65,7 +65,17 @@ data class ActivityModel(
     val partyCur: Int? = null,
     val partyMax: Int? = null,
     val partyPrivacy: PartyPrivacy = PartyPrivacy.PRIVATE,
+    // Deep RP customization fields (optional, backwards-compatible defaults)
+    val joinSecret: String = "",
+    val supportedPlatformsMask: Int = DEFAULT_SUPPORTED_PLATFORMS_MASK,
     // Legacy optional fields kept for backward-compatible preset deserialization
     val streamUrl: String = "",
     val hangMood: String = ""
-)
+) {
+    companion object {
+        const val PLATFORM_DESKTOP = 1 shl 0
+        const val PLATFORM_IOS = 1 shl 1
+        const val PLATFORM_ANDROID = 1 shl 2
+        const val DEFAULT_SUPPORTED_PLATFORMS_MASK = PLATFORM_DESKTOP or PLATFORM_IOS or PLATFORM_ANDROID
+    }
+}

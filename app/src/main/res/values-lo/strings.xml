@@ -109,7 +109,6 @@
     <string name="health_title">ກວດສອບລະບົບ</string>
     <string name="health_yes">ແມ່ນ</string>
     <string name="health_no">ບໍ່</string>
-    <string name="health_account_guide">ຖ້າບັນຊີໜຶ່ງໃຊ້ໄດ້ແຕ່ອີກບັນຊີໃຊ້ບໍ່ໄດ້:\n1. ເປີດ Discord → ການຕັ້ງຄ່າ → ຄວາມເປັນສ່ວນຕົວກິດຈະກຳ ແລ້ວເປີດການແບ່ງປັນ.\n2. ກວດສອບວ່າໄດ້ເຂົ້າສູ່ລະບົບໃນແອັບ Discord ແລ້ວ.</string>
     <string name="health_restore_boot">ກູ້ຄືນເມື່ອເປີດເຄື່ອງ</string>
     <string name="health_btn_notifs">ແຈ້ງເຕືອນ</string>
     <string name="health_btn_battery">ແບັດເຕີຣີ</string>
@@ -352,9 +351,6 @@
     <string name="preview_note_invite_cover">ຕັ້ງຄ່າໜ້າປົກຄຳເຊີນແລ້ວ (ສະແດງໃນຄຳເຊີນ Discord ບໍ່ແມ່ນບັດໂປຣໄຟລ໌)</string>
     <string name="preview_note_local_artwork">ຮູບໃນເຄື່ອງສະແດງສະເພາະໃນຕົວຢ່າງແອັບ; ອັບໂຫຼດຂຶ້ນ https:// ຫຼື Discord Portal ສຳລັບ Discord.</string>
     <string name="preview_note_cleartext_url">URL ຮູບ http:// ຖືກບລັອກໃນຕົວຢ່າງແອັບ; ໃຊ້ https:// ແທນ.</string>
-    <string name="diag_verified_prefix">ຢືນຢັນແລ້ວ: %1$s</string>
-    <string name="diag_possible_prefix">ເປັນໄປໄດ້: %1$s</string>
-    <string name="diag_next_step_prefix">ຂັ້ນຕອນຕໍ່ໄປ: %1$s</string>
     <string name="font_inter_name">Inter (ທັນສະໄໝ)</string>
     <string name="font_inter_sample">ຕົວອັກສອນ UI ສະອາດ ແລະ ທັນສະໄໝ</string>
     <string name="font_inter_display_name">Inter Display (ຫົວຂໍ້)</string>
@@ -467,4 +463,27 @@
     <string name="oauth_not_linked_hint">ຍັງບໍ່ໄດ້ເຊື່ອມຕໍ່ບັນຊີ Discord</string>
     <string name="oauth_open_portal_btn">ເປີດ Developer Portal OAuth2</string>
     <string name="oauth_sign_in_btn">ເຂົ້າສູ່ລະບົບດ້ວຍ Discord</string>
+    <string name="studio_artwork_quick_large">ເລືອກຮູບໃຫຍ່ດ່ວນ</string>
+    <string name="studio_artwork_quick_small">ເລືອກຮູບນ້ອຍດ່ວນ</string>
+    <string name="studio_artwork_tab_gifs">GIF ເຄື່ອນໄຫວ</string>
+    <string name="studio_artwork_tab_anime">ຮູບອານິເມ</string>
+    <string name="studio_artwork_tab_avatars">ອະວາຕາ</string>
+    <string name="studio_artwork_tab_minigifs">GIF ນ້ອຍ</string>
+    <string name="studio_artwork_swap">ສະຫຼັບຮູບໃຫຍ່ ↔ ຮູບນ້ອຍ</string>
+    <string name="section_text_style">ຮູບແບບຂໍ້ຄວາມ ແລະ ສັນຍາລັກ</string>
+    <string name="studio_style_target_label">ຊ່ອງທີ່ໃຊ້</string>
+    <string name="studio_style_fonts_label">ຟອນ Unicode</string>
+    <string name="studio_style_frames_label">ກອບຕົກແຕ່ງ</string>
+    <string name="studio_style_symbols_label">ສັນຍາລັກດ່ວນ</string>
+    <string name="studio_style_vars_label">ຕົວແປສົດ</string>
+    <string name="studio_style_plain_reset">ທຳມະດາ</string>
+    <string name="section_advanced_rp">ການຕັ້ງຄ່າ RP ຂັ້ນສູງ</string>
+    <string name="studio_platforms_label">ແພລດຟອມ Discord ທີ່ຮອງຮັບ</string>
+    <string name="studio_field_join_secret">ລະຫັດລັບເຂົ້າຮ່ວມກຸ່ມ (ທາງເລືອກ)</string>
+    <string name="studio_join_secret_hint">ໂທເຄັນລັບທາງເລືອກສຳລັບຄຳເຊີນເຂົ້າຮ່ວມ Discord (ຕ້ອງມີຂະໜາດກຸ່ມ).</string>
+    <string name="studio_payload_preview_label">ກວດສອບຂໍ້ມູນສົ່ງ Discord</string>
+    <string name="studio_payload_empty">ບໍ່ມີ</string>
+    <string name="oauth_dialog_step_public">2. ເປີດ Public Client ໃນ OAuth2 -&gt; General.</string>
+    <string name="oauth_dialog_step_sdk">3. ເປີດ Discord Social SDK ໃນ Developer Portal ເພື່ອໃຫ້ Rich Presence ສະແດງຜົນໝັ້ນຄົງໃນ Android.</string>
+    <string name="oauth_profile_only_btn">ສະເພາະໂປຣໄຟລ໌ (identify)</string>
 </resources>

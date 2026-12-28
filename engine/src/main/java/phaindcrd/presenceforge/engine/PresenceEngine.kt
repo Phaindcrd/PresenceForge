@@ -58,6 +58,10 @@ sealed interface EngineResult {
 
 interface PresenceEngine {
     suspend fun init(appId: Long)
+    suspend fun connectWithToken(appId: Long, accessToken: String): EngineResult =
+        EngineResult.Success("Gateway auth not required")
+    suspend fun disconnectToken(): EngineResult = EngineResult.Success("Disconnected")
+    fun sdkGatewaySummary(): String = ""
     suspend fun publish(a: ActivityModel): EngineResult
     suspend fun clear(): EngineResult
     suspend fun fetchConnectedUser(): ConnectedDiscordUser? = null

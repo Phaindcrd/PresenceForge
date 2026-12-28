@@ -10,6 +10,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -23,17 +25,23 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import phaindcrd.presenceforge.R
 import phaindcrd.presenceforge.domain.AccountIdentityStatus
@@ -43,8 +51,11 @@ import phaindcrd.presenceforge.domain.DiscordLimits
 import phaindcrd.presenceforge.domain.DiscordOAuthProtocol
 import phaindcrd.presenceforge.domain.DiscordOAuthState
 import phaindcrd.presenceforge.domain.PublishedSourceKind
+import phaindcrd.presenceforge.domain.StyleHelper
 import phaindcrd.presenceforge.domain.TimerRangeError
 import phaindcrd.presenceforge.domain.TimerScheduleHelper
+import phaindcrd.presenceforge.domain.UnicodeDecorationEngine
+import phaindcrd.presenceforge.domain.UnicodeFontStyle
 import phaindcrd.presenceforge.engine.*
 import phaindcrd.presenceforge.service.KeeperPublishStatus
 import phaindcrd.presenceforge.ui.components.ManagedAsyncImage
@@ -53,6 +64,23 @@ import phaindcrd.presenceforge.ui.theme.*
 
 private val StandardActivityTypes = ActivityType.entries.filter { !it.experimental }
 private val ExperimentalActivityTypes = ActivityType.entries.filter { it.experimental }
+private val StudioGifBadgeFont = FontFamily(Font(R.font.liberation_mono_bold, FontWeight.Bold))
+private val StudioQuickFrames: List<Pair<String, Pair<String, String>>> = listOf(
+    "「」" to ("「 " to " 」"),
+    "『』" to ("『 " to " 』"),
+    "⟨⟩" to ("⟨ " to " ⟩"),
+    "【】" to ("【 " to " 】"),
+    "✦ ✦" to ("✦ " to " ✦"),
+    "☾ ☽" to ("☾ " to " ☽"),
+    "♡ ♡" to ("♡ " to " ♡"),
+    "† †" to ("† " to " †")
+)
+private val StudioQuickSymbols: List<String> = listOf(
+    "✦", "✧", "☾", "♡", "†", "𖤐", "⌁", "⋆", "⚡", "♪", "❀", "༒"
+)
+private val StudioDynamicVariables: List<String> = listOf(
+    "{time}", "{date}", "{battery}", "{charging}", "{track}", "{artist}", "{app}"
+)
 
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
@@ -468,13 +496,268 @@ fun StudioScreen(
             item(key = "artwork") {
                 CollapsibleSection(stringResource(R.string.section_artwork)) {
                     Text(stringResource(R.string.hint_artwork), style = MaterialTheme.typography.labelSmall, color = semantic.mutedText)
+
+                    // Quick visual Large Artwork picker (GIFs + Static Anime)
+                    var largePickerGifs by rememberSaveable { mutableStateOf(true) }
+                    val largeKeys = remember(largePickerGifs) {
+                        if (largePickerGifs) BuiltInArtworkUrlResolver.builtInHostedAnimatedKeys.toList()
+                        else BuiltInArtworkUrlResolver.curatedStaticAnimeKeys
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(stringResource(R.string.studio_artwork_quick_large), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            FilterChip(
+                                selected = largePickerGifs,
+                                onClick = { largePickerGifs = true },
+                                label = { Text(stringResource(R.string.studio_artwork_tab_gifs)) }
+                            )
+                            FilterChip(
+                                selected = !largePickerGifs,
+                                onClick = { largePickerGifs = false },
+                                label = { Text(stringResource(R.string.studio_artwork_tab_anime)) }
+                            )
+                        }
+                    }
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        items(largeKeys, key = { "lg_$it" }) { key ->
+                            val selected = a.largeImage.equals(key, ignoreCase = true)
+                            val isAnim = BuiltInArtworkUrlResolver.isBuiltInAnimatedKey(key)
+                            Box(
+                                modifier = Modifier
+                                    .size(54.dp)
+                                    .clip(MaterialTheme.shapes.small)
+                                    .border(
+                                        width = if (selected) 2.dp else 1.dp,
+                                        color = if (selected) MaterialTheme.colorScheme.primary else semantic.border,
+                                        shape = MaterialTheme.shapes.small
+                                    )
+                                    .clippedClickable(shape = MaterialTheme.shapes.small, role = Role.Button) {
+                                        viewModel.updateActivity { it.copy(largeImage = key) }
+                                    }
+                            ) {
+                                ManagedAsyncImage(
+                                    source = key,
+                                    contentDescription = key,
+                                    contentScale = ContentScale.Crop,
+                                    targetSizePx = 108,
+                                    modifier = Modifier.fillMaxSize()
+                                )
+                                if (isAnim) {
+                                    Text(
+                                        text = stringResource(R.string.lib_badge_gif),
+                                        style = MaterialTheme.typography.labelSmall.copy(
+                                            fontFamily = StudioGifBadgeFont,
+                                            fontSize = 8.5.sp,
+                                            lineHeight = 9.sp,
+                                            letterSpacing = 1.sp,
+                                            fontWeight = FontWeight.Black,
+                                            shadow = Shadow(Color(0xEB000000), Offset(0.8f, 1f), 3f)
+                                        ),
+                                        color = Color.White,
+                                        maxLines = 1,
+                                        modifier = Modifier.align(Alignment.TopStart).padding(start = 3.dp, top = 2.dp)
+                                    )
+                                }
+                            }
+                        }
+                    }
+
                     ClearableCountedField(stringResource(R.string.field_large_image), a.largeImage, DiscordLimits.ASSET_KEY_MAX) { v -> viewModel.updateActivity { it.copy(largeImage = v) } }
                     CountedField(stringResource(R.string.field_large_text), a.largeText, DiscordLimits.ASSET_TEXT_MAX) { v -> viewModel.updateActivity { it.copy(largeText = v) } }
                     CountedField(stringResource(R.string.field_large_url), a.largeUrl, DiscordLimits.ASSET_URL_MAX) { v -> viewModel.updateActivity { it.copy(largeUrl = v) } }
+
+                    // Quick visual Small Picture picker (Natural Anime Avatars + Lightweight Mini GIFs)
+                    var smallPickerAvatars by rememberSaveable { mutableStateOf(true) }
+                    val smallKeys = remember(smallPickerAvatars) {
+                        if (smallPickerAvatars) {
+                            BuiltInArtworkUrlResolver.curatedSmallPictureKeys.filter { it.startsWith("avatar_") }
+                        } else {
+                            BuiltInArtworkUrlResolver.curatedSmallPictureKeys.filter { it.startsWith("gif_") }
+                        }
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(stringResource(R.string.studio_artwork_quick_small), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            FilterChip(
+                                selected = smallPickerAvatars,
+                                onClick = { smallPickerAvatars = true },
+                                label = { Text(stringResource(R.string.studio_artwork_tab_avatars)) }
+                            )
+                            FilterChip(
+                                selected = !smallPickerAvatars,
+                                onClick = { smallPickerAvatars = false },
+                                label = { Text(stringResource(R.string.studio_artwork_tab_minigifs)) }
+                            )
+                        }
+                    }
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        items(smallKeys, key = { "sm_$it" }) { key ->
+                            val selected = a.smallImage.equals(key, ignoreCase = true)
+                            Box(
+                                modifier = Modifier
+                                    .size(44.dp)
+                                    .clip(CircleShape)
+                                    .border(
+                                        width = if (selected) 2.dp else 1.dp,
+                                        color = if (selected) MaterialTheme.colorScheme.primary else semantic.border,
+                                        shape = CircleShape
+                                    )
+                                    .clippedClickable(shape = CircleShape, role = Role.Button) {
+                                        viewModel.updateActivity { it.copy(smallImage = key) }
+                                    }
+                            ) {
+                                ManagedAsyncImage(
+                                    source = key,
+                                    contentDescription = key,
+                                    contentScale = ContentScale.Crop,
+                                    targetSizePx = 88,
+                                    modifier = Modifier.fillMaxSize()
+                                )
+                            }
+                        }
+                    }
+
+                    Row(Modifier.fillMaxWidth(), Arrangement.End) {
+                        TextButton(
+                            onClick = {
+                                viewModel.updateActivity {
+                                    it.copy(
+                                        largeImage = it.smallImage,
+                                        smallImage = it.largeImage,
+                                        largeText = it.smallText,
+                                        smallText = it.largeText
+                                    )
+                                }
+                            },
+                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
+                        ) {
+                            Icon(Icons.Rounded.SwapVert, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text(stringResource(R.string.studio_artwork_swap), style = MaterialTheme.typography.labelMedium)
+                        }
+                    }
+
                     ClearableCountedField(stringResource(R.string.field_small_image), a.smallImage, DiscordLimits.ASSET_KEY_MAX) { v -> viewModel.updateActivity { it.copy(smallImage = v) } }
                     CountedField(stringResource(R.string.field_small_text), a.smallText, DiscordLimits.ASSET_TEXT_MAX) { v -> viewModel.updateActivity { it.copy(smallText = v) } }
                     CountedField(stringResource(R.string.field_small_url), a.smallUrl, DiscordLimits.ASSET_URL_MAX) { v -> viewModel.updateActivity { it.copy(smallUrl = v) } }
                     ClearableCountedField(stringResource(R.string.field_invite_cover), a.inviteCoverImage, DiscordLimits.ASSET_KEY_MAX) { v -> viewModel.updateActivity { it.copy(inviteCoverImage = v) } }
+                }
+            }
+            item(key = "text_style") {
+                CollapsibleSection(stringResource(R.string.section_text_style)) {
+                    var targetFieldIdx by rememberSaveable { mutableIntStateOf(0) }
+                    val targetLabels = listOf(
+                        stringResource(R.string.field_name),
+                        stringResource(R.string.field_details),
+                        stringResource(R.string.field_state),
+                        stringResource(R.string.field_large_text),
+                        stringResource(R.string.field_small_text)
+                    )
+                    fun transformTarget(fn: (String, Int) -> String) {
+                        viewModel.updateActivity { cur ->
+                            when (targetFieldIdx) {
+                                0 -> cur.copy(name = fn(cur.name, DiscordLimits.NAME_MAX))
+                                1 -> cur.copy(details = fn(cur.details, DiscordLimits.DETAILS_MAX))
+                                2 -> cur.copy(state = fn(cur.state, DiscordLimits.STATE_MAX))
+                                3 -> cur.copy(largeText = fn(cur.largeText, DiscordLimits.ASSET_TEXT_MAX))
+                                else -> cur.copy(smallText = fn(cur.smallText, DiscordLimits.ASSET_TEXT_MAX))
+                            }
+                        }
+                    }
+
+                    Text(stringResource(R.string.studio_style_target_label), style = MaterialTheme.typography.labelMedium, color = semantic.mutedText)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        targetLabels.forEachIndexed { idx, label ->
+                            FilterChip(
+                                selected = targetFieldIdx == idx,
+                                onClick = { targetFieldIdx = idx },
+                                label = { Text(label, maxLines = 1) }
+                            )
+                        }
+                    }
+
+                    Text(stringResource(R.string.studio_style_fonts_label), style = MaterialTheme.typography.labelMedium, color = semantic.mutedText)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        AssistChip(
+                            onClick = {
+                                transformTarget { raw, maxLen ->
+                                    UnicodeDecorationEngine.truncateSafely(UnicodeDecorationEngine.toPlainFallback(raw), maxLen)
+                                }
+                            },
+                            label = { Text(stringResource(R.string.studio_style_plain_reset)) }
+                        )
+                        listOf(
+                            UnicodeFontStyle.BOLD,
+                            UnicodeFontStyle.ITALIC,
+                            UnicodeFontStyle.SMALL_CAPS,
+                            UnicodeFontStyle.MONOSPACE,
+                            UnicodeFontStyle.FRAKTUR
+                        ).forEach { font ->
+                            AssistChip(
+                                onClick = {
+                                    transformTarget { raw, maxLen ->
+                                        val plain = UnicodeDecorationEngine.toPlainFallback(raw)
+                                        UnicodeDecorationEngine.truncateSafely(StyleHelper.transform(plain, font), maxLen)
+                                    }
+                                },
+                                label = { Text(font.label) }
+                            )
+                        }
+                    }
+
+                    Text(stringResource(R.string.studio_style_frames_label), style = MaterialTheme.typography.labelMedium, color = semantic.mutedText)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        StudioQuickFrames.forEach { (label, pair) ->
+                            AssistChip(
+                                onClick = {
+                                    transformTarget { raw, maxLen ->
+                                        val trimmed = raw.trim()
+                                        if (trimmed.isEmpty()) "${pair.first}${pair.second}".trim()
+                                        else UnicodeDecorationEngine.truncateSafely("${pair.first}$trimmed${pair.second}", maxLen)
+                                    }
+                                },
+                                label = { Text(label) }
+                            )
+                        }
+                    }
+
+                    Text(stringResource(R.string.studio_style_symbols_label), style = MaterialTheme.typography.labelMedium, color = semantic.mutedText)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        StudioQuickSymbols.forEach { sym ->
+                            AssistChip(
+                                onClick = {
+                                    transformTarget { raw, maxLen ->
+                                        val next = if (raw.isBlank()) sym else "${raw.trimEnd()} $sym"
+                                        UnicodeDecorationEngine.truncateSafely(next, maxLen)
+                                    }
+                                },
+                                label = { Text(sym) }
+                            )
+                        }
+                    }
+
+                    Text(stringResource(R.string.studio_style_vars_label), style = MaterialTheme.typography.labelMedium, color = semantic.mutedText)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        StudioDynamicVariables.forEach { token ->
+                            AssistChip(
+                                onClick = {
+                                    transformTarget { raw, maxLen ->
+                                        val next = if (raw.isBlank()) token else "${raw.trimEnd()} $token"
+                                        UnicodeDecorationEngine.truncateSafely(next, maxLen)
+                                    }
+                                },
+                                label = { Text(token, fontFamily = FontFamily.Monospace) }
+                            )
+                        }
+                    }
                 }
             }
             item(key = "urls_buttons") {
@@ -593,6 +876,59 @@ fun StudioScreen(
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         PartyPrivacy.entries.forEach { p ->
                             FilterChip(selected = a.partyPrivacy == p, onClick = { viewModel.updateActivity { it.copy(partyPrivacy = p) } }, label = { Text(p.label) })
+                        }
+                    }
+                }
+            }
+            item(key = "advanced_rp") {
+                CollapsibleSection(stringResource(R.string.section_advanced_rp)) {
+                    Text(stringResource(R.string.studio_platforms_label), style = MaterialTheme.typography.labelMedium, color = semantic.mutedText)
+                    val platforms = listOf(
+                        "Desktop" to ActivityModel.PLATFORM_DESKTOP,
+                        "Android" to ActivityModel.PLATFORM_ANDROID,
+                        "iOS" to ActivityModel.PLATFORM_IOS
+                    )
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        platforms.forEach { (label, bit) ->
+                            val enabled = (a.supportedPlatformsMask and bit) != 0
+                            FilterChip(
+                                selected = enabled,
+                                onClick = {
+                                    val toggled = if (enabled) (a.supportedPlatformsMask and bit.inv()) else (a.supportedPlatformsMask or bit)
+                                    if (toggled != 0) {
+                                        viewModel.updateActivity { it.copy(supportedPlatformsMask = toggled) }
+                                    }
+                                },
+                                label = { Text(label) }
+                            )
+                        }
+                    }
+
+                    CountedField(
+                        label = stringResource(R.string.studio_field_join_secret),
+                        value = a.joinSecret,
+                        maxLen = 128
+                    ) { v -> viewModel.updateActivity { it.copy(joinSecret = v) } }
+                    Text(stringResource(R.string.studio_join_secret_hint), style = MaterialTheme.typography.labelSmall, color = semantic.mutedText)
+
+                    // Live Discord Payload Inspector (shows exact sanitized URLs sent to Discord Social SDK)
+                    val emptyLabel = stringResource(R.string.studio_payload_empty)
+                    val resolvedLarge = remember(a.largeImage) { DiscordAssetSanitizer.sanitizeForDiscordPayload(a.largeImage).ifBlank { emptyLabel } }
+                    val resolvedSmall = remember(a.smallImage) { DiscordAssetSanitizer.sanitizeForDiscordPayload(a.smallImage).ifBlank { emptyLabel } }
+                    Text(stringResource(R.string.studio_payload_preview_label), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
+                    Surface(
+                        color = semantic.elevatedSurface,
+                        shape = MaterialTheme.shapes.small,
+                        border = BorderStroke(1.dp, semantic.border),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(10.dp),
+                            verticalArrangement = Arrangement.spacedBy(3.dp)
+                        ) {
+                            Text("type=${a.type.name} · display=${a.statusDisplay.name}", style = MaterialTheme.typography.labelSmall, fontFamily = FontFamily.Monospace, color = semantic.mutedText)
+                            Text("large_image=$resolvedLarge", style = MaterialTheme.typography.labelSmall, fontFamily = FontFamily.Monospace, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            Text("small_image=$resolvedSmall", style = MaterialTheme.typography.labelSmall, fontFamily = FontFamily.Monospace, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         }
                     }
                 }
@@ -763,13 +1099,35 @@ fun StudioScreen(
                     ) {
                         Text(stringResource(R.string.oauth_open_portal_btn), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
+                    Text(
+                        text = stringResource(R.string.oauth_dialog_step_public),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = semantic.mutedText
+                    )
+                    Text(
+                        text = stringResource(R.string.oauth_dialog_step_sdk),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = semantic.mutedText
+                    )
+                    TextButton(
+                        onClick = {
+                            showConnectDiscordDialog = false
+                            val authUri = viewModel.beginDiscordOAuth(includePresenceScope = false)
+                            if (authUri != null) {
+                                runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, authUri)) }
+                            }
+                        },
+                        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)
+                    ) {
+                        Text(stringResource(R.string.oauth_profile_only_btn), style = MaterialTheme.typography.labelSmall)
+                    }
                 }
             },
             confirmButton = {
                 Button(
                     onClick = {
                         showConnectDiscordDialog = false
-                        val authUri = viewModel.beginDiscordOAuth()
+                        val authUri = viewModel.beginDiscordOAuth(includePresenceScope = true)
                         if (authUri != null) {
                             runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, authUri)) }
                         }

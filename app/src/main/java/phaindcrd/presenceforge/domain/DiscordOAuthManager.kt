@@ -80,6 +80,7 @@ object DiscordOAuthProtocol {
     const val REDIRECT_HOST = "oauth"
     const val REDIRECT_PATH = "/callback"
     const val SCOPE_IDENTIFY = "identify"
+    const val SCOPE_PRESENCE = "openid identify sdk.social_layer_presence"
     const val AUTHORIZE_ENDPOINT = "https://discord.com/oauth2/authorize"
     const val TOKEN_ENDPOINT = "https://discord.com/api/v10/oauth2/token"
     const val USERS_ME_ENDPOINT = "https://discord.com/api/v10/users/@me"
@@ -107,9 +108,15 @@ object DiscordOAuthProtocol {
         return base64UrlNoPad(digest)
     }
 
-    fun buildAuthorizeUrl(appId: Long, state: String, codeChallenge: String): String {
+    fun buildAuthorizeUrl(
+        appId: Long,
+        state: String,
+        codeChallenge: String,
+        includePresenceScope: Boolean = true
+    ): String {
         val encRedirect = URLEncoder.encode(REDIRECT_URI, "UTF-8")
-        val encScope = URLEncoder.encode(SCOPE_IDENTIFY, "UTF-8")
+        val scope = if (includePresenceScope) SCOPE_PRESENCE else SCOPE_IDENTIFY
+        val encScope = URLEncoder.encode(scope, "UTF-8")
         val encState = URLEncoder.encode(state, "UTF-8")
         val encChallenge = URLEncoder.encode(codeChallenge, "UTF-8")
         return "$AUTHORIZE_ENDPOINT?client_id=$appId" +
@@ -121,6 +128,9 @@ object DiscordOAuthProtocol {
             "&state=$encState" +
             "&prompt=consent"
     }
+
+    fun scopeIncludesPresence(scope: String): Boolean =
+        scope.split(' ').any { it.equals("sdk.social_layer_presence", ignoreCase = true) }
 
     fun buildPortalOAuth2Url(appId: Long): String =
         if (AppIdValidator.isConfigured(appId)) {
@@ -253,7 +263,8 @@ private class DiscordOAuthTokenVault(context: Context) {
         val appId: Long,
         val accessToken: String,
         val refreshToken: String,
-        val expiresAtMs: Long
+        val expiresAtMs: Long,
+        val scope: String = ""
     )
 
     data class PendingPkce(
@@ -298,6 +309,7 @@ private class DiscordOAuthTokenVault(context: Context) {
             .putString(KEY_ACCESS_TOKEN, encAccess)
             .putString(KEY_REFRESH_TOKEN, encRefresh)
             .putLong(KEY_EXPIRES_AT, tokens.expiresAtMs)
+            .putString(KEY_SCOPE, tokens.scope)
             .apply()
     }
 
@@ -309,7 +321,8 @@ private class DiscordOAuthTokenVault(context: Context) {
         val encRefresh = prefs.getString(KEY_REFRESH_TOKEN, "").orEmpty()
         val refresh = if (encRefresh.isNotBlank()) decrypt(encRefresh).orEmpty() else ""
         val expiresAt = prefs.getLong(KEY_EXPIRES_AT, 0L)
-        return StoredTokens(appId, access, refresh, expiresAt)
+        val scope = prefs.getString(KEY_SCOPE, "").orEmpty()
+        return StoredTokens(appId, access, refresh, expiresAt, scope)
     }
 
     fun clearAll() {
@@ -373,6 +386,7 @@ private class DiscordOAuthTokenVault(context: Context) {
         private const val KEY_ACCESS_TOKEN = "access_token"
         private const val KEY_REFRESH_TOKEN = "refresh_token"
         private const val KEY_EXPIRES_AT = "expires_at"
+        private const val KEY_SCOPE = "scope"
     }
 }
 
@@ -389,9 +403,11 @@ class DiscordOAuthManager @Inject constructor(
 
     /**
      * Generates a fresh PKCE S256 verifier/challenge + CSRF state, saves them securely, and
-     * returns the official Discord OAuth2 authorization URI for `scope=identify`.
+     * returns the official Discord OAuth2 authorization URI.
+     * Requests `openid identify sdk.social_layer_presence` by default so Discord Social SDK can
+     * publish Rich Presence reliably over Discord's gateway on Android.
      */
-    fun beginAuthorization(appId: Long): Uri? {
+    fun beginAuthorization(appId: Long, includePresenceScope: Boolean = true): Uri? {
         if (!AppIdValidator.isConfigured(appId)) return null
         val verifier = DiscordOAuthProtocol.generateCodeVerifier()
         val challenge = DiscordOAuthProtocol.computeS256Challenge(verifier)
@@ -405,19 +421,23 @@ class DiscordOAuthManager @Inject constructor(
             )
         )
         _oauthState.value = DiscordOAuthState.Idle
-        return Uri.parse(DiscordOAuthProtocol.buildAuthorizeUrl(appId, state, challenge))
+        return Uri.parse(DiscordOAuthProtocol.buildAuthorizeUrl(appId, state, challenge, includePresenceScope))
     }
 
     /**
      * Completes the OAuth2 redirect (`presenceforge://oauth/callback?code=...&state=...`),
-     * validates CSRF state, exchanges the PKCE code for an `identify` token, and fetches
+     * validates CSRF state, exchanges the PKCE code for an OAuth2 Bearer token, and fetches
      * the real Discord user profile (display name, username, ID, and CDN avatar URL).
      */
     suspend fun handleRedirectUri(uri: Uri?): Result<ConnectedDiscordUser> = withContext(Dispatchers.IO) {
         when (val parsed = DiscordOAuthProtocol.parseCallbackUrl(uri?.toString())) {
             OAuthCallbackParseResult.Ignored -> return@withContext Result.failure(IllegalArgumentException("Not an OAuth callback"))
             is OAuthCallbackParseResult.Error -> {
-                val msg = parsed.description.ifBlank { parsed.error }
+                val msg = if (parsed.error.equals("invalid_scope", ignoreCase = true)) {
+                    "Enable Discord Social SDK in Developer Portal -> Discord Social SDK (or reconnect with Profile-only)."
+                } else {
+                    parsed.description.ifBlank { parsed.error }
+                }
                 _oauthState.value = DiscordOAuthState.Error(msg)
                 DiagnosticsLogger.warn("OAuth", "Discord OAuth declined or failed: $msg", code = "OAUTH_DENIED")
                 return@withContext Result.failure(IllegalStateException(msg))
@@ -453,7 +473,8 @@ class DiscordOAuthManager @Inject constructor(
                             appId = pending.appId,
                             accessToken = token.accessToken,
                             refreshToken = token.refreshToken,
-                            expiresAtMs = expiresAtMs
+                            expiresAtMs = expiresAtMs,
+                            scope = token.scope
                         )
                     )
                     val userResult = fetchUserMe(token.accessToken)
@@ -465,11 +486,60 @@ class DiscordOAuthManager @Inject constructor(
                     }
                     appPreferences.setLinkedDiscordAccount(pending.appId, user)
                     _oauthState.value = DiscordOAuthState.Connected(user)
-                    DiagnosticsLogger.info("OAuth", "Discord account linked (${user.formattedLabel})", code = "OAUTH_LINKED")
+                    val hasPresence = DiscordOAuthProtocol.scopeIncludesPresence(token.scope)
+                    DiagnosticsLogger.info(
+                        "OAuth",
+                        "Discord account linked (${user.formattedLabel}, presenceScope=$hasPresence)",
+                        code = "OAUTH_LINKED"
+                    )
                     Result.success(user)
                 }
             }
         }
+    }
+
+    /**
+     * Returns a fresh OAuth2 Bearer access token authorized for `sdk.social_layer_presence`
+     * for [appId], automatically refreshing via `refresh_token` if near expiry.
+     * Returns `null` if no account is linked for [appId] or if the granted token lacks presence scope.
+     */
+    suspend fun getPresenceAccessToken(appId: Long): String? = withContext(Dispatchers.IO) {
+        if (!AppIdValidator.isConfigured(appId)) return@withContext null
+        mutex.withLock {
+            val stored = vault.loadTokens() ?: return@withLock null
+            if (stored.appId != appId) return@withLock null
+            if (stored.scope.isNotBlank() && !DiscordOAuthProtocol.scopeIncludesPresence(stored.scope)) {
+                return@withLock null
+            }
+            val now = System.currentTimeMillis()
+            if (now < stored.expiresAtMs - 60_000L) {
+                return@withLock stored.accessToken
+            }
+            if (stored.refreshToken.isBlank()) return@withLock stored.accessToken
+            val refreshed = postTokenForm(
+                mapOf(
+                    "client_id" to stored.appId.toString(),
+                    "grant_type" to "refresh_token",
+                    "refresh_token" to stored.refreshToken
+                )
+            ).getOrNull() ?: return@withLock stored.accessToken
+            val nextScope = refreshed.scope.ifBlank { stored.scope }
+            vault.saveTokens(
+                DiscordOAuthTokenVault.StoredTokens(
+                    appId = stored.appId,
+                    accessToken = refreshed.accessToken,
+                    refreshToken = refreshed.refreshToken.ifBlank { stored.refreshToken },
+                    expiresAtMs = now + (refreshed.expiresIn.coerceAtLeast(60L) * 1000L),
+                    scope = nextScope
+                )
+            )
+            refreshed.accessToken
+        }
+    }
+
+    fun hasPresenceScopeFor(appId: Long): Boolean {
+        val stored = vault.loadTokens() ?: return false
+        return stored.appId == appId && DiscordOAuthProtocol.scopeIncludesPresence(stored.scope)
     }
 
     /**
@@ -500,7 +570,8 @@ class DiscordOAuthManager @Inject constructor(
                             appId = stored.appId,
                             accessToken = refreshed.accessToken,
                             refreshToken = refreshed.refreshToken.ifBlank { stored.refreshToken },
-                            expiresAtMs = now + (refreshed.expiresIn.coerceAtLeast(60L) * 1000L)
+                            expiresAtMs = now + (refreshed.expiresIn.coerceAtLeast(60L) * 1000L),
+                            scope = refreshed.scope.ifBlank { stored.scope }
                         )
                     )
                 }

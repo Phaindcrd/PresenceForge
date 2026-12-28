@@ -109,7 +109,6 @@
     <string name="health_title">स्वास्थ्य जाँच और संगतता</string>
     <string name="health_yes">हाँ</string>
     <string name="health_no">नहीं</string>
-    <string name="health_account_guide">यदि एक खाता काम करता है और दूसरा नहीं:\n1. Discord → सेटिंग्स → गतिविधि गोपनीयता में साझाकरण चालू करें।\n2. सुनिश्चित करें कि Discord ऐप सही खाते में लॉग इन है।</string>
     <string name="health_restore_boot">रीबूट पर अंतिम स्थिति पुनर्स्थापित करें</string>
     <string name="health_btn_notifs">सूचना</string>
     <string name="health_btn_battery">बैटरी</string>
@@ -352,9 +351,6 @@
     <string name="preview_note_invite_cover">इनवाइट कवर सेट है (Discord इनवाइट पर दिखता है, प्रोफ़ाइल कार्ड पर नहीं)</string>
     <string name="preview_note_local_artwork">स्थानीय छवि केवल ऐप प्रीव्यू में दिखती है; Discord के लिए https:// या Discord Portal पर अपलोड करें।</string>
     <string name="preview_note_cleartext_url">प्रीव्यू में http:// इमेज URL अवरुद्ध हैं; https:// का उपयोग करें।</string>
-    <string name="diag_verified_prefix">सत्यापित: %1$s</string>
-    <string name="diag_possible_prefix">संभावित: %1$s</string>
-    <string name="diag_next_step_prefix">अगला कदम: %1$s</string>
     <string name="font_inter_name">Inter (आधुनिक)</string>
     <string name="font_inter_sample">स्वच्छ और आधुनिक UI टाइपोग्राफ़ी</string>
     <string name="font_inter_display_name">Inter Display (शीर्षक)</string>
@@ -467,4 +463,27 @@
     <string name="oauth_not_linked_hint">Discord खाता जुड़ा नहीं है</string>
     <string name="oauth_open_portal_btn">Developer Portal OAuth2 खोलें</string>
     <string name="oauth_sign_in_btn">Discord से साइन इन करें</string>
+    <string name="studio_artwork_quick_large">त्वरित बड़ी छवि</string>
+    <string name="studio_artwork_quick_small">त्वरित छोटी छवि</string>
+    <string name="studio_artwork_tab_gifs">एनिमेटेड GIF</string>
+    <string name="studio_artwork_tab_anime">एनीमे कला</string>
+    <string name="studio_artwork_tab_avatars">अवतार</string>
+    <string name="studio_artwork_tab_minigifs">मिनी GIF</string>
+    <string name="studio_artwork_swap">बड़ी ↔ छोटी बदलें</string>
+    <string name="section_text_style">टेक्स्ट शैली और प्रतीक</string>
+    <string name="studio_style_target_label">लक्ष्य फ़ील्ड</string>
+    <string name="studio_style_fonts_label">यूनिकोड फ़ॉन्ट</string>
+    <string name="studio_style_frames_label">सजावटी फ़्रेम</string>
+    <string name="studio_style_symbols_label">त्वरित प्रतीक</string>
+    <string name="studio_style_vars_label">लाइव वेरिएबल</string>
+    <string name="studio_style_plain_reset">साधारण</string>
+    <string name="section_advanced_rp">उन्नत RP सेटिंग्स</string>
+    <string name="studio_platforms_label">समर्थित Discord प्लेटफ़ॉर्म</string>
+    <string name="studio_field_join_secret">पार्टी जॉइन सीक्रेट (वैकल्पिक)</string>
+    <string name="studio_join_secret_hint">Discord पार्टी आमंत्रण के लिए वैकल्पिक गुप्त कुंजी (पार्टी आकार आवश्यक)।</string>
+    <string name="studio_payload_preview_label">Discord पेलोड निरीक्षक</string>
+    <string name="studio_payload_empty">कुछ नहीं</string>
+    <string name="oauth_dialog_step_public">2. OAuth2 -&gt; General में Public Client चालू करें।</string>
+    <string name="oauth_dialog_step_sdk">3. Android पर विश्वसनीय Rich Presence के लिए Developer Portal में Discord Social SDK सक्षम करें।</string>
+    <string name="oauth_profile_only_btn">केवल प्रोफ़ाइल (identify)</string>
 </resources>

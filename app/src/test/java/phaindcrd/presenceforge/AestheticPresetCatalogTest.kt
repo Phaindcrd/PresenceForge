@@ -97,7 +97,7 @@ class AestheticPresetCatalogTest {
         assertTrue(animated.all { it.hasAnimatedPreview && it.hasHostedDiscordGif })
 
         val distinctGifs = animated.map { it.activity.largeImage }.toSet()
-        assertTrue("Expected >= 50 distinct animated GIFs to avoid repetition, found ${distinctGifs.size}", distinctGifs.size >= 50)
+        assertTrue("Expected >= 58 distinct animated GIFs to avoid repetition, found ${distinctGifs.size}", distinctGifs.size >= 58)
 
         val distinctStaticAnime = BuiltInTemplates.all
             .filter { !it.hasHostedDiscordGif }
@@ -106,11 +106,19 @@ class AestheticPresetCatalogTest {
             .toSet()
         assertTrue("Expected >= 14 distinct static anime PNGs, found ${distinctStaticAnime.size}", distinctStaticAnime.size >= 14)
 
-        val distinctBadges = BuiltInTemplates.all
+        val distinctSmallPictures = BuiltInTemplates.all
             .map { it.activity.smallImage }
-            .filter { it.startsWith("badge_") }
+            .filter { it.startsWith("avatar_") || it.startsWith("gif_") }
             .toSet()
-        assertTrue("Expected >= 12 distinct small status badges, found ${distinctBadges.size}", distinctBadges.size >= 12)
+        assertTrue("Expected >= 24 distinct natural anime avatars and mini-GIFs for smallImage, found ${distinctSmallPictures.size}", distinctSmallPictures.size >= 24)
+        assertTrue(
+            "Expected animated mini-GIFs used as small pictures",
+            BuiltInTemplates.all.any { it.activity.smallImage.startsWith("gif_") }
+        )
+        assertFalse(
+            "No template should still use synthetic badge_* smallImage",
+            BuiltInTemplates.all.any { it.activity.smallImage.startsWith("badge_") }
+        )
     }
 
     @Test

@@ -20,7 +20,7 @@ class TemplateArtworkAndPayloadTest {
 
     @Test
     fun allBuiltInTemplatesResolvePublicGitHubPagesUrlsWithoutMutatingModel() {
-        assertEquals(110, BuiltInTemplates.all.size)
+        assertEquals(130, BuiltInTemplates.all.size)
         BuiltInTemplates.all.forEach { tpl ->
             val originalLarge = tpl.activity.largeImage
             val originalSmall = tpl.activity.smallImage
@@ -39,6 +39,10 @@ class TemplateArtworkAndPayloadTest {
             assertEquals(originalLarge, tpl.activity.largeImage)
 
             if (originalSmall.isNotBlank()) {
+                assertFalse(
+                    "Template ${tpl.id} should use natural anime avatar or animated GIF instead of synthetic badge '$originalSmall'",
+                    originalSmall.startsWith("badge_")
+                )
                 assertTrue(
                     "Template ${tpl.id} smallImage '$originalSmall' must be known public artwork",
                     BuiltInArtworkUrlResolver.isKnownPublicArtworkKey(originalSmall)
@@ -57,6 +61,10 @@ class TemplateArtworkAndPayloadTest {
         assertTrue(
             "Default Studio activity should resolve to a hosted animated GIF",
             DiscordAssetSanitizer.sanitizeForDiscordPayload(BuiltInTemplates.defaultStudioActivity.largeImage).endsWith(".gif")
+        )
+        assertTrue(
+            "Default Studio smallImage should use a natural anime avatar",
+            BuiltInTemplates.defaultStudioActivity.smallImage.startsWith("avatar_")
         )
     }
 

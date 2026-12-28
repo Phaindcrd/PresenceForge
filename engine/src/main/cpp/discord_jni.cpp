@@ -6,7 +6,9 @@
 
 #include <atomic>
 #include <chrono>
+#include <condition_variable>
 #include <cstdint>
+#include <functional>
 #include <future>
 #include <memory>
 #include <mutex>
@@ -170,6 +172,36 @@ discordpp::ActivityPartyPrivacy toSdkPartyPrivacy(jint ordinal) {
     return ordinal == 1 ? discordpp::ActivityPartyPrivacy::Public : discordpp::ActivityPartyPrivacy::Private;
 }
 
+discordpp::ActivityGamePlatforms toSdkPlatforms(jint mask) {
+    int flags = 0;
+    if ((mask & 1) != 0) flags |= static_cast<int>(discordpp::ActivityGamePlatforms::Desktop);
+    if ((mask & 2) != 0) flags |= static_cast<int>(discordpp::ActivityGamePlatforms::IOS);
+    if ((mask & 4) != 0) flags |= static_cast<int>(discordpp::ActivityGamePlatforms::Android);
+    if (flags == 0) {
+        flags = static_cast<int>(discordpp::ActivityGamePlatforms::Desktop) |
+                static_cast<int>(discordpp::ActivityGamePlatforms::IOS) |
+                static_cast<int>(discordpp::ActivityGamePlatforms::Android);
+    }
+    return static_cast<discordpp::ActivityGamePlatforms>(flags);
+}
+
+std::string formatUserHandle(const discordpp::UserHandle& user) {
+    const std::string displayName = sanitizePipe(user.DisplayName());
+    const std::string username = sanitizePipe(user.Username());
+    const uint64_t rawId = user.Id();
+    const std::string userId = rawId > 0 ? std::to_string(rawId) : "";
+    const std::string avatarUrl = sanitizePipe(
+        user.AvatarUrl(
+            discordpp::UserHandle::AvatarType::Gif,
+            discordpp::UserHandle::AvatarType::Png
+        )
+    );
+    if (username.empty() && displayName.empty()) {
+        return {};
+    }
+    return "USER|" + displayName + "|" + username + "|" + userId + "|" + avatarUrl;
+}
+
 struct PublishOutcome {
     bool ok = false;
     int32_t errorCode = 0;
@@ -182,35 +214,146 @@ struct PublishOutcome {
 class NativeBridgeState {
 public:
     ~NativeBridgeState() {
+        alive_.store(false);
         shutdown();
     }
 
     std::string init(uint64_t appId) {
         {
             std::lock_guard<std::mutex> lock(mutex_);
-            if (!client_ || currentAppId_ != appId) {
-                client_ = std::make_shared<discordpp::Client>();
-#ifdef NDEBUG
-                constexpr auto minSeverity = discordpp::LoggingSeverity::Warning;
-#else
-                constexpr auto minSeverity = discordpp::LoggingSeverity::Info;
-#endif
-                client_->AddLogCallback(
-                    [](auto message, auto severity) {
-                        __android_log_print(
-                            ANDROID_LOG_INFO, kLogTag, "[SDK %d] %s",
-                            static_cast<int>(severity), message.c_str()
-                        );
-                    },
-                    minSeverity
-                );
-                currentAppId_ = appId;
-            }
-            client_->SetApplicationId(appId);
+            ensureClientLocked(appId);
         }
         startPump();
         __android_log_print(ANDROID_LOG_INFO, kLogTag, "Initialized Discord Social SDK client");
         return "OK|Initialized";
+    }
+
+    /**
+     * Authenticates the Discord Social SDK with an official OAuth2 Bearer token (`sdk.social_layer_presence`)
+     * and connects to Discord's gateway so Rich Presence updates reliably on Android even without local IPC.
+     */
+    std::string connectWithToken(uint64_t appId, const std::string& accessToken) {
+        if (appId == 0 || accessToken.empty()) {
+            return "ERR|-1|3|0|0|Missing application ID or OAuth token";
+        }
+        const size_t tokenHash = std::hash<std::string>{}(accessToken);
+        std::shared_ptr<discordpp::Client> localClient;
+        {
+            std::lock_guard<std::mutex> lock(mutex_);
+            ensureClientLocked(appId);
+            localClient = client_;
+            if (localClient &&
+                currentAppId_ == appId &&
+                lastTokenHash_ == tokenHash &&
+                localClient->IsAuthenticated() &&
+                localClient->GetStatus() == discordpp::Client::Status::Ready) {
+                return "OK|Gateway ready";
+            }
+        }
+        if (!localClient) {
+            return "ERR|-1|3|0|0|Client not initialized";
+        }
+        startPump();
+
+        auto tokenPromise = std::make_shared<std::promise<PublishOutcome>>();
+        auto tokenFuture = tokenPromise->get_future();
+        auto tokenSettled = std::make_shared<std::atomic<bool>>(false);
+
+        localClient->UpdateToken(
+            discordpp::AuthorizationTokenType::Bearer,
+            accessToken,
+            [tokenPromise, tokenSettled](discordpp::ClientResult result) {
+                if (tokenSettled->exchange(true)) return;
+                PublishOutcome out;
+                out.ok = result.Successful();
+                out.errorCode = result.ErrorCode();
+                out.errorType = static_cast<int32_t>(result.Type());
+                out.retryable = result.Retryable();
+                out.retryAfterSec = result.RetryAfter();
+                out.message = out.ok ? "Token updated" : result.ToString();
+                tokenPromise->set_value(std::move(out));
+            }
+        );
+
+        if (tokenFuture.wait_for(std::chrono::seconds(5)) == std::future_status::timeout) {
+            if (!tokenSettled->exchange(true)) {
+                return "ERR|-2|9|1|2|UpdateToken timed out";
+            }
+        }
+        const PublishOutcome tokenOut = tokenFuture.get();
+        if (!tokenOut.ok) {
+            __android_log_print(ANDROID_LOG_WARN, kLogTag, "UpdateToken failed: %s", tokenOut.message.c_str());
+            return encodeOutcome(tokenOut);
+        }
+
+        {
+            std::lock_guard<std::mutex> slock(statusMutex_);
+            lastStatusError_.clear();
+            statusErrorCode_ = 0;
+        }
+        localClient->Connect();
+
+        std::unique_lock<std::mutex> slock(statusMutex_);
+        const bool reachedReady = statusCv_.wait_for(
+            slock,
+            std::chrono::seconds(8),
+            [&]() {
+                const auto st = localClient->GetStatus();
+                return st == discordpp::Client::Status::Ready || !lastStatusError_.empty();
+            }
+        );
+
+        const auto finalStatus = localClient->GetStatus();
+        if (finalStatus == discordpp::Client::Status::Ready) {
+            std::lock_guard<std::mutex> lock(mutex_);
+            lastTokenHash_ = tokenHash;
+            __android_log_print(ANDROID_LOG_INFO, kLogTag, "Discord Social SDK gateway Ready");
+            return "OK|Gateway ready";
+        }
+        const std::string errMsg = !lastStatusError_.empty()
+            ? lastStatusError_
+            : ("Gateway status: " + discordpp::Client::StatusToString(finalStatus) + (reachedReady ? "" : " (timeout)"));
+        __android_log_print(ANDROID_LOG_WARN, kLogTag, "Discord Social SDK Connect did not reach Ready: %s", errMsg.c_str());
+        return "ERR|" + std::to_string(statusErrorCode_ != 0 ? statusErrorCode_ : -3) +
+               "|9|1|2|" + sanitizePipe(errMsg);
+    }
+
+    std::string disconnectToken() {
+        std::shared_ptr<discordpp::Client> localClient;
+        {
+            std::lock_guard<std::mutex> lock(mutex_);
+            localClient = client_;
+            lastTokenHash_ = 0;
+        }
+        if (localClient) {
+            localClient->Disconnect();
+        }
+        {
+            std::lock_guard<std::mutex> slock(statusMutex_);
+            lastStatus_ = discordpp::Client::Status::Disconnected;
+            lastStatusError_.clear();
+            statusErrorCode_ = 0;
+        }
+        return "OK|Disconnected";
+    }
+
+    std::string getSdkStatus() {
+        std::shared_ptr<discordpp::Client> localClient;
+        {
+            std::lock_guard<std::mutex> lock(mutex_);
+            localClient = client_;
+        }
+        if (!localClient) {
+            return "Uninitialized|0|";
+        }
+        const std::string statusName = sanitizePipe(discordpp::Client::StatusToString(localClient->GetStatus()));
+        const int authed = localClient->IsAuthenticated() ? 1 : 0;
+        std::string errCopy;
+        {
+            std::lock_guard<std::mutex> slock(statusMutex_);
+            errCopy = sanitizePipe(lastStatusError_);
+        }
+        return statusName + "|" + std::to_string(authed) + "|" + errCopy;
     }
 
     PublishOutcome publish(const discordpp::Activity& activity) {
@@ -247,14 +390,15 @@ public:
             if (!settled->exchange(true)) {
                 return PublishOutcome{
                     false, -2, 9, true, 3.0f,
-                    "RPC timeout: Discord Android app did not respond."
+                    "RPC timeout: Discord did not respond. Connect Discord in Studio or open the Discord app."
                 };
             }
         }
         return future.get();
     }
 
-    // Queries the real connected Discord user via Client::GetDiscordClientConnectedUser (verified in discordpp.h:5591)
+    // Queries the real Discord user: first from authenticated gateway (GetCurrentUserV2),
+    // then falling back to local Discord Android client IPC (GetDiscordClientConnectedUser).
     std::string getConnectedUser(uint64_t appId) {
         std::shared_ptr<discordpp::Client> localClient;
         {
@@ -266,6 +410,16 @@ public:
         }
         startPump();
 
+        if (localClient->IsAuthenticated()) {
+            const auto currentUser = localClient->GetCurrentUserV2();
+            if (currentUser.has_value()) {
+                const std::string formatted = formatUserHandle(*currentUser);
+                if (!formatted.empty()) {
+                    return formatted;
+                }
+            }
+        }
+
         auto promise = std::make_shared<std::promise<std::string>>();
         auto future = promise->get_future();
         auto settled = std::make_shared<std::atomic<bool>>(false);
@@ -275,20 +429,9 @@ public:
             [promise, settled](discordpp::ClientResult result, std::optional<discordpp::UserHandle> user) {
                 if (settled->exchange(true)) return;
                 if (result.Successful() && user.has_value()) {
-                    const std::string displayName = sanitizePipe(user->DisplayName());
-                    const std::string username = sanitizePipe(user->Username());
-                    const uint64_t rawId = user->Id();
-                    const std::string userId = rawId > 0 ? std::to_string(rawId) : "";
-                    const std::string avatarUrl = sanitizePipe(
-                        user->AvatarUrl(
-                            discordpp::UserHandle::AvatarType::Gif,
-                            discordpp::UserHandle::AvatarType::Png
-                        )
-                    );
-                    if (!username.empty() || !displayName.empty()) {
-                        promise->set_value(
-                            "USER|" + displayName + "|" + username + "|" + userId + "|" + avatarUrl
-                        );
+                    const std::string formatted = formatUserHandle(*user);
+                    if (!formatted.empty()) {
+                        promise->set_value(formatted);
                         return;
                     }
                 }
@@ -320,18 +463,87 @@ public:
         localClient->ClearRichPresence();
         // Give the SDK one callback drain pass before pausing the background pump thread.
         std::this_thread::sleep_for(std::chrono::milliseconds(32));
-        stopPump();
+        if (!localClient->IsAuthenticated()) {
+            stopPump();
+        }
         return "OK|Cleared";
     }
 
     void shutdown() {
         stopPump();
         std::lock_guard<std::mutex> lock(mutex_);
+        if (client_) {
+            client_->Disconnect();
+        }
         client_.reset();
         currentAppId_ = 0;
+        lastTokenHash_ = 0;
     }
 
 private:
+    void ensureClientLocked(uint64_t appId) {
+        if (!client_ || currentAppId_ != appId) {
+            if (client_) {
+                client_->Disconnect();
+            }
+            client_ = std::make_shared<discordpp::Client>();
+#ifdef NDEBUG
+            constexpr auto minSeverity = discordpp::LoggingSeverity::Warning;
+#else
+            constexpr auto minSeverity = discordpp::LoggingSeverity::Info;
+#endif
+            client_->AddLogCallback(
+                [](auto message, auto severity) {
+                    __android_log_print(
+                        ANDROID_LOG_INFO, kLogTag, "[SDK %d] %s",
+                        static_cast<int>(severity), message.c_str()
+                    );
+                },
+                minSeverity
+            );
+            client_->SetStatusChangedCallback(
+                [this](discordpp::Client::Status status, discordpp::Client::Error error, int32_t errorDetail) {
+                    if (!alive_.load()) return;
+                    const std::string statusStr = discordpp::Client::StatusToString(status);
+                    const std::string errorStr = error != discordpp::Client::Error::None
+                        ? discordpp::Client::ErrorToString(error)
+                        : "";
+                    __android_log_print(
+                        ANDROID_LOG_INFO, kLogTag,
+                        "SDK status changed: %s (error=%s, detail=%d)",
+                        statusStr.c_str(), errorStr.c_str(), errorDetail
+                    );
+                    {
+                        std::lock_guard<std::mutex> slock(statusMutex_);
+                        lastStatus_ = status;
+                        if (error != discordpp::Client::Error::None) {
+                            lastStatusError_ = errorStr + " (" + std::to_string(errorDetail) + ")";
+                            statusErrorCode_ = errorDetail != 0 ? errorDetail : static_cast<int32_t>(error);
+                        } else if (status == discordpp::Client::Status::Ready) {
+                            lastStatusError_.clear();
+                            statusErrorCode_ = 0;
+                        }
+                    }
+                    statusCv_.notify_all();
+                }
+            );
+            currentAppId_ = appId;
+            lastTokenHash_ = 0;
+        }
+        client_->SetApplicationId(appId);
+    }
+
+    static std::string encodeOutcome(const PublishOutcome& o) {
+        std::ostringstream ss;
+        if (o.ok) {
+            ss << "OK|" << sanitizePipe(o.message);
+        } else {
+            ss << "ERR|" << o.errorCode << "|" << o.errorType << "|"
+               << (o.retryable ? 1 : 0) << "|" << o.retryAfterSec << "|" << sanitizePipe(o.message);
+        }
+        return ss.str();
+    }
+
     void startPump() {
         std::lock_guard<std::mutex> tlock(threadMutex_);
         if (pumping_.exchange(true)) return;
@@ -351,10 +563,17 @@ private:
         }
     }
 
+    std::atomic<bool> alive_{true};
     std::mutex mutex_;
     std::mutex threadMutex_;
+    std::mutex statusMutex_;
+    std::condition_variable statusCv_;
     std::shared_ptr<discordpp::Client> client_;
     uint64_t currentAppId_ = 0;
+    size_t lastTokenHash_ = 0;
+    discordpp::Client::Status lastStatus_ = discordpp::Client::Status::Disconnected;
+    std::string lastStatusError_;
+    int32_t statusErrorCode_ = 0;
     std::atomic<bool> pumping_{false};
     std::thread callbackThread_;
 };
@@ -394,25 +613,56 @@ Java_phaindcrd_presenceforge_engine_NativeDiscordBridge_nativeInit(JNIEnv* env, 
 }
 
 JNIEXPORT jstring JNICALL
+Java_phaindcrd_presenceforge_engine_NativeDiscordBridge_nativeConnectWithToken(
+    JNIEnv* env, jobject, jlong appId, jstring accessToken
+) {
+    if (appId <= 0) {
+        return stdStringToJstring(env, "ERR|-1|3|0|0|Invalid application ID");
+    }
+    try {
+        const std::string token = jstringToStdString(env, accessToken);
+        return stdStringToJstring(env, bridge().connectWithToken(static_cast<uint64_t>(appId), token));
+    } catch (const std::exception& e) {
+        return stdStringToJstring(env, "ERR|-1|3|0|0|" + sanitizePipe(e.what()));
+    } catch (...) {
+        return stdStringToJstring(env, "ERR|-1|3|0|0|Unexpected native token connect error");
+    }
+}
+
+JNIEXPORT jstring JNICALL
+Java_phaindcrd_presenceforge_engine_NativeDiscordBridge_nativeDisconnectToken(JNIEnv* env, jobject) {
+    try {
+        return stdStringToJstring(env, bridge().disconnectToken());
+    } catch (const std::exception& e) {
+        return stdStringToJstring(env, "ERR|-1|3|0|0|" + sanitizePipe(e.what()));
+    } catch (...) {
+        return stdStringToJstring(env, "ERR|-1|3|0|0|Unexpected native disconnect error");
+    }
+}
+
+JNIEXPORT jstring JNICALL
+Java_phaindcrd_presenceforge_engine_NativeDiscordBridge_nativeGetSdkStatus(JNIEnv* env, jobject) {
+    try {
+        return stdStringToJstring(env, bridge().getSdkStatus());
+    } catch (...) {
+        return stdStringToJstring(env, "Unknown|0|");
+    }
+}
+
+JNIEXPORT jstring JNICALL
 Java_phaindcrd_presenceforge_engine_NativeDiscordBridge_nativePublish(
     JNIEnv* env, jobject, jint typeOrdinal, jstring name, jstring details, jstring detailsUrl,
     jstring state, jstring stateUrl, jint statusDisplayOrdinal, jlong startEpochSec, jlong endEpochSec,
     jstring largeImage, jstring largeText, jstring largeUrl, jstring smallImage, jstring smallText,
     jstring smallUrl, jstring inviteCoverImage, jstring btn1Label, jstring btn1Url,
-    jstring btn2Label, jstring btn2Url, jstring partyId, jint partyCur, jint partyMax, jint partyPrivacyOrdinal
+    jstring btn2Label, jstring btn2Url, jstring partyId, jint partyCur, jint partyMax, jint partyPrivacyOrdinal,
+    jstring joinSecret, jint supportedPlatformsMask
 ) {
     try {
         discordpp::Activity activity;
         activity.SetType(toSdkActivityType(typeOrdinal));
         activity.SetStatusDisplayType(toSdkStatusDisplay(statusDisplayOrdinal));
-
-        activity.SetSupportedPlatforms(
-            static_cast<discordpp::ActivityGamePlatforms>(
-                static_cast<int>(discordpp::ActivityGamePlatforms::Desktop) |
-                static_cast<int>(discordpp::ActivityGamePlatforms::IOS) |
-                static_cast<int>(discordpp::ActivityGamePlatforms::Android)
-            )
-        );
+        activity.SetSupportedPlatforms(toSdkPlatforms(supportedPlatformsMask));
 
         const std::string sName = jstringToStdString(env, name);
         const std::string sDetails = jstringToStdString(env, details);
@@ -483,6 +733,13 @@ Java_phaindcrd_presenceforge_engine_NativeDiscordBridge_nativePublish(
             party.SetMaxSize(partyMax);
             party.SetPrivacy(toSdkPartyPrivacy(partyPrivacyOrdinal));
             activity.SetParty(party);
+        }
+
+        const std::string sJoinSecret = jstringToStdString(env, joinSecret);
+        if (!sJoinSecret.empty()) {
+            discordpp::ActivitySecrets secrets;
+            secrets.SetJoin(sJoinSecret);
+            activity.SetSecrets(secrets);
         }
 
         return stdStringToJstring(env, encodeOutcome(bridge().publish(activity)));

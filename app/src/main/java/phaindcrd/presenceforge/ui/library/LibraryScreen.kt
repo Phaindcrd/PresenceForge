@@ -713,7 +713,7 @@ fun LibraryScreen(
             when (effectiveActivity.timeMode) {
                 phaindcrd.presenceforge.engine.TimeMode.NONE -> null
                 phaindcrd.presenceforge.engine.TimeMode.COUNTDOWN_DURATION -> {
-                    val secs = effectiveActivity.durationSec.coerceAtLeast(60L)
+                    val secs = (effectiveActivity.durationSec ?: 1500L).coerceAtLeast(60L)
                     val hrs = secs / 3600L
                     val mins = (secs % 3600L) / 60L
                     val rem = secs % 60L

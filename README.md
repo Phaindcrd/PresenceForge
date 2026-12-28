@@ -3,7 +3,7 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/presenceforge-banner-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="docs/assets/presenceforge-banner-light.svg">
-  <img alt="PresenceForge — Custom Discord Rich Presence Studio for Android" src="docs/assets/presenceforge-banner.svg" width="100%">
+  <img alt="PresenceForge - Custom Discord Rich Presence Studio for Android" src="docs/assets/presenceforge-banner.svg" width="100%">
 </picture>
 
 <br/><br/>
@@ -31,7 +31,7 @@
 
 **PresenceForge** (`phaindcrd.presenceforge`, target **`v1.0`**) is an open-source Android application for designing, previewing, and publishing custom **Discord Rich Presence** directly from an Android device.
 
-Built on the official **Discord Social SDK** (`1.11.24259`) via native JNI (`:engine`), PresenceForge authenticates through official **Discord OAuth2 PKCE (`S256`)** or local Discord IPC—without ever asking for your Discord password, session cookies, or user token.
+Built on the official **Discord Social SDK** (`1.11.24259`) via native JNI (`:engine`), PresenceForge authenticates through official **Discord OAuth2 PKCE (`S256`)** or local Discord IPC - without ever asking for your Discord password, session cookies, or user token.
 
 > [!NOTE]
 > PresenceForge is currently preparing for its first signed `v1.0` GitHub Release. Debug APKs and R8 release verification builds are validated on every push in [GitHub Actions](https://github.com/Phaindcrd/PresenceForge/actions/workflows/android-ci.yml).
@@ -48,7 +48,7 @@ Built on the official **Discord Social SDK** (`1.11.24259`) via native JNI (`:en
 | **Preset Library & Artwork** | 150+ built-in presets across 12 aesthetic categories, backed by **207 validated public assets** (122 static PNGs + 85 animated GIFs) hosted on [`Phaindcrd/PresenceForge-assets`](https://github.com/Phaindcrd/PresenceForge-assets), plus custom saved presets, folders, favorites, search, and JSON/QR transfer. |
 | **Automation & Keeper** | Foreground Keeper service (`specialUse`), deterministic priority-based Auto Presence rules (foreground app, media/Now Playing, battery, audio output, schedules), Quick Settings tile, Glance home widget, and optional boot restoration. |
 | **Backup & Diagnostics** | Transactional Storage Access Framework (SAF) v2 JSON backup/restore (`MERGE` and `REPLACE` with strict ID remapping), on-demand Diagnostics health checks, and 200-entry redacted log export. |
-| **Customization & Locales** | 20 dark/light/AMOLED themes, custom font families, smooth precision sliders for Global UI Scale (`0–200%`) and Corner Radius (`0–28dp`), reduced-motion compliance, and full localization across **13 languages**. |
+| **Customization & Locales** | 20 dark/light/AMOLED themes, custom font families, smooth precision sliders for Global UI Scale (`0-200%`) and Corner Radius (`0-28dp`), reduced-motion compliance, and full localization across **13 languages**. |
 
 ---
 
@@ -82,7 +82,7 @@ PresenceForge
 ### Artwork Delivery Pipeline
 
 - **In-App Preview & Discord Parity:** Curated GIF (`gif_*`), anime scene (`anime_*`), and portrait avatar (`avatar_*`) keys resolve through `BuiltInArtworkUrlResolver` to public HTTPS URLs on `https://phaindcrd.github.io/PresenceForge-assets/assets/`. Both Coil (`ManagedAsyncImage`) and the Discord Social SDK payload (`DiscordAssetSanitizer`) consume the exact same resolved URLs.
-- **Local Image Isolation:** User-cropped local images are stored privately inside app storage (`library_images`, `local_covers`), previewed locally only, and strictly stripped by `DiscordAssetSanitizer` before native SDK calls—never exposing device file paths to Discord.
+- **Local Image Isolation:** User-cropped local images are stored privately inside app storage (`library_images`, `local_covers`), previewed locally only, and strictly stripped by `DiscordAssetSanitizer` before native SDK calls - never exposing device file paths to Discord.
 
 ---
 

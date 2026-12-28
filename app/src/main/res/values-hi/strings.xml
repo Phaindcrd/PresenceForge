@@ -44,8 +44,8 @@
     <string name="hint_experimental_warning">नोट: Discord Social SDK में Streaming के लिए stream_url नहीं है और कुछ प्रायोगिक RPC प्रकार सीमित हो सकते हैं।</string>
     <string name="label_status_source">स्टेटस लाइन स्रोत</string>
     <string name="field_name">नाम (शीर्ष पंक्ति)</string>
-    <string name="field_details">विवरण (पंक्ति 2, 2–128 अक्षर)</string>
-    <string name="field_state">स्थिति (पंक्ति 3, 2–128 अक्षर)</string>
+    <string name="field_details">विवरण (पंक्ति 2, 2-128 अक्षर)</string>
+    <string name="field_state">स्थिति (पंक्ति 3, 2-128 अक्षर)</string>
     <string name="field_details_url">विवरण लिंक (https://)</string>
     <string name="field_state_url">स्थिति लिंक (https://)</string>
     <string name="field_large_image">बड़ी छवि (मुख्य कवर)</string>
@@ -56,9 +56,9 @@
     <string name="field_small_url">छोटी छवि लिंक (https://)</string>
     <string name="field_invite_cover">आमंत्रण बैनर</string>
     <string name="hint_buttons_other_users">बटन केवल अन्य उपयोगकर्ताओं को दिखाई देते हैं।</string>
-    <string name="field_btn1_label">बटन 1 लेबल (1–32)</string>
+    <string name="field_btn1_label">बटन 1 लेबल (1-32)</string>
     <string name="field_btn1_url">बटन 1 URL (https://)</string>
-    <string name="field_btn2_label">बटन 2 लेबल (1–32)</string>
+    <string name="field_btn2_label">बटन 2 लेबल (1-32)</string>
     <string name="field_btn2_url">बटन 2 URL (https://)</string>
     <string name="field_duration_min">अवधि (मिनट)</string>
     <string name="field_party_cur">वर्तमान</string>
@@ -152,7 +152,7 @@
     <string name="state_saved">सहेजा गया</string>
     <string name="state_unsaved">असहेजे परिवर्तन</string>
     <string name="state_save_error">अमान्य ID</string>
-    <string name="settings_app_id_invalid">17–20 अंकों का मान्य Discord Application ID दर्ज करें।</string>
+    <string name="settings_app_id_invalid">17-20 अंकों का मान्य Discord Application ID दर्ज करें।</string>
     <string name="settings_open_portal">डेव पोर्टल</string>
     <string name="settings_appid_guide_toggle">Application ID कैसे प्राप्त करें</string>
     <string name="settings_appid_guide_steps">1. Discord Developer Portal खोलें।\n2. अपना एप्लिकेशन चुनें या नया बनाएँ।\n3. एप्लिकेशन की सेटिंग्स से Application ID कॉपी करें।</string>
@@ -195,7 +195,7 @@
     <string name="easter_egg_hint">%1$d टैप और…</string>
     <string name="easter_egg_thanks">PresenceForge के साथ अपनी उपस्थिति सजाने के लिए धन्यवाद।</string>
     <string name="easter_egg_story_label">फ़ोर्ज की प्रतीकात्मक कहानी</string>
-    <string name="easter_egg_story_body">कहा जाता है कि PresenceForge की शुरुआत आधी रात की शांत स्क्रीन से हुई थी – जब एक छोटे स्टेटस बिंदु ने बुझने से इनकार कर दिया। उसी चिंगारी ने हमारे काम, संगीत और दोस्तों के बीच एक सेतु गढ़ा।</string>
+    <string name="easter_egg_story_body">कहा जाता है कि PresenceForge की शुरुआत आधी रात की शांत स्क्रीन से हुई थी - जब एक छोटे स्टेटस बिंदु ने बुझने से इनकार कर दिया। उसी चिंगारी ने हमारे काम, संगीत और दोस्तों के बीच एक सेतु गढ़ा।</string>
     <string name="easter_egg_sound_cd">ध्वनि चालू/बंद करें</string>
     <string name="auto_engine_title">ऑटोमेशन इंजन</string>
     <string name="auto_evaluate_now">अभी चलाएँ</string>
@@ -252,10 +252,10 @@
     <string name="theme_rose_quartz">रोज़ क्वार्ट्ज़</string>
     <string name="settings_refresh_helper_effective">स्क्रीन: %1$s Hz · सक्रिय लक्ष्य: %2$d Hz</string>
     <string name="update_egg_title">गुप्त अपडेट जाँच</string>
-    <string name="update_egg_stage_1">यह अभी भी नवीनतम संस्करण है — मैंने आपके लिए दो बार जाँच की।</string>
+    <string name="update_egg_stage_1">यह अभी भी नवीनतम संस्करण है - मैंने आपके लिए दो बार जाँच की।</string>
     <string name="update_egg_stage_2">तेज़ी से क्लिक करने पर नया संस्करण अपने आप नहीं बनेगा, वादा।</string>
     <string name="update_egg_stage_3">ठीक है, अब आप बस इस बटन की मजबूती जाँच रहे हैं।</string>
-    <string name="update_egg_stage_4">ठीक है, आप जीत गए। यह अभी भी नवीनतम संस्करण है — यहाँ कुछ छिपा नहीं है।</string>
+    <string name="update_egg_stage_4">ठीक है, आप जीत गए। यह अभी भी नवीनतम संस्करण है - यहाँ कुछ छिपा नहीं है।</string>
     <string name="lib_preview_btn">पूर्वावलोकन</string>
     <string name="lib_apply_now_btn">लागू करें</string>
     <string name="lib_template_active_badge">सक्रिय</string>
@@ -264,7 +264,7 @@
     <string name="cust_corner_hint">0dp तीखे चौकोर कोने देता है; अधिक मान कार्ड, बटन और डायलॉग को गोल बनाते हैं।</string>
     <string name="update_no_releases">GitHub पर अभी कोई रिलीज़ नहीं है (वर्तमान: v%1$s).</string>
     <string name="update_egg_popup_headline">आप सच में टैप करते ही रहे, है ना?</string>
-    <string name="update_egg_popup_secret_note">यह नवीनतम संस्करण है – खास आपके लिए एक गुप्त अपडेट।</string>
+    <string name="update_egg_popup_secret_note">यह नवीनतम संस्करण है - खास आपके लिए एक गुप्त अपडेट।</string>
     <string name="lib_template_discord_note">टेम्पलेट आइकन स्थानीय रूप से प्रीव्यू होते हैं। Discord Rich Presence पर आर्टवर्क दिखाने के लिए Discord Developer Portal पर अपलोड किया गया एसेट चुनें या सार्वजनिक https:// छवि URL उपयोग करें।</string>
     <string name="update_egg_no_browser">इस लिंक को खोलने के लिए कोई ब्राउज़र या YouTube ऐप नहीं मिला।</string>
 
@@ -307,7 +307,7 @@
     <string name="auto_fallback_desc_clear">कोई नियम मेल न खाने पर Rich Presence साफ़ करता है। अस्थायी अनुमति त्रुटि पर साफ़ नहीं होगा।</string>
     <string name="auto_edit_rule_title">नियम संपादित करें</string>
     <string name="auto_delete_rule_confirm">क्या ऑटोमेशन नियम \"%1$s\" हटाएं?</string>
-    <string name="auto_rule_invalid_preset">लक्ष्य प्रीसेट हटा दिया गया है — इस नियम को संपादित या हटाएं।</string>
+    <string name="auto_rule_invalid_preset">लक्ष्य प्रीसेट हटा दिया गया है - इस नियम को संपादित या हटाएं।</string>
     <string name="auto_status_label">स्थिति: %1$s</string>
     <!-- Active Presence Identity, Motion &amp; Localized Labels -->
     <string name="connected_account_simulated">मोड: सिमुलेशन (कोई Discord खाता नहीं)</string>
@@ -483,11 +483,9 @@
     <string name="studio_btn_quick_presets">त्वरित लिंक</string>
     <string name="studio_party_quick_presets">त्वरित पार्टी</string>
     <string name="studio_style_live_preview">चयनित टेक्स्ट</string>
-    <string name="diag_egg_hint_1">सब कुछ बिल्कुल ठीक है… फिर भी बार-बार क्यों दबा रहे हैं?</string>
-    <string name="diag_egg_hint_2">सावधान! एक और टैप किया तो स्कैनर ओवरलोड हो जाएगा…</string>
     <string name="diag_egg_badge" formatted="false">ओवरड्राइव · 9999% सिंक</string>
     <string name="diag_egg_title">डायग्नोस्टिक्स ओवरड्राइव अनलॉक!</string>
-    <string name="diag_egg_subtitle">सभी सिस्टम पूरी तरह दुरुस्त — सच्चे परफेक्शनिस्ट।</string>
+    <string name="diag_egg_subtitle">सभी सिस्टम पूरी तरह दुरुस्त - सच्चे परफेक्शनिस्ट।</string>
     <string name="diag_egg_body">आपने इतनी बार जांच चलाई कि स्कैनर पूरी ऊर्जा पर पहुंच गया। आपका Discord Rich Presence अब सुपर स्मूद मोड में है।</string>
     <string name="studio_style_dividers_label">विभाजक</string>
     <string name="studio_sym_cat_stars">तारे</string>
@@ -496,4 +494,8 @@
     <string name="studio_sym_cat_music_game">संगीत और गेम</string>
     <string name="studio_sym_cat_arrows">तीर</string>
     <string name="studio_sym_cat_kaomoji">काओमोजी</string>
+    <string name="font_nunito_name">Nunito (डिफ़ॉल्ट)</string>
+    <string name="font_nunito_sample">कोमल गोल फ़ॉन्ट, पढ़ने में साफ़ और आरामदायक</string>
+    <string name="diag_egg_countdown">%1$d टैप और बाकी...</string>
+    <string name="oauth_dialog_security_note">आधिकारिक Discord OAuth2 PKCE - कभी भी आपका पासवर्ड या टोकन नहीं मांगता।</string>
 </resources>

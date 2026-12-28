@@ -34,7 +34,9 @@ import kotlinx.coroutines.delay
 import phaindcrd.presenceforge.R
 import phaindcrd.presenceforge.data.prefs.CustomizationPrefs
 import phaindcrd.presenceforge.domain.PresenceTextStyle
+import phaindcrd.presenceforge.domain.PreviewStatusBadge
 import phaindcrd.presenceforge.engine.*
+import phaindcrd.presenceforge.service.KeeperPublishStatus
 import phaindcrd.presenceforge.ui.components.DiscordArtworkComposite
 import phaindcrd.presenceforge.ui.components.DiscordArtworkSpec
 import phaindcrd.presenceforge.ui.components.ManagedAsyncImage
@@ -51,6 +53,7 @@ fun LivePreviewCard(
     onToggleExpanded: () -> Unit,
     portalAssetUrls: Map<String, String> = emptyMap(),
     isPresetPreview: Boolean = false,
+    keeperStatus: KeeperPublishStatus = if (isLive) KeeperPublishStatus.LIVE else KeeperPublishStatus.OFF,
     modifier: Modifier = Modifier
 ) {
     val semantic = LocalPresenceColors.current
@@ -109,7 +112,19 @@ fun LivePreviewCard(
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false)
                     )
-                    StatusPill(isLive = isLive, hasUnpublishedEdits = hasUnpublishedEdits, isPresetPreview = isPresetPreview)
+                    StatusPill(
+                        badge = when {
+                            isPresetPreview -> PreviewStatusBadge.PRESET
+                            keeperStatus == KeeperPublishStatus.LIVE && hasUnpublishedEdits -> PreviewStatusBadge.EDITED
+                            keeperStatus == KeeperPublishStatus.LIVE -> PreviewStatusBadge.LIVE
+                            keeperStatus == KeeperPublishStatus.CONNECTING ||
+                                keeperStatus == KeeperPublishStatus.PUBLISHING ||
+                                keeperStatus == KeeperPublishStatus.CLEARING -> PreviewStatusBadge.SYNCING
+                            keeperStatus == KeeperPublishStatus.PAUSED -> PreviewStatusBadge.PAUSED
+                            keeperStatus == KeeperPublishStatus.ERROR -> PreviewStatusBadge.ERROR
+                            else -> PreviewStatusBadge.PREVIEW
+                        }
+                    )
                 }
                 Text(
                     text = if (!baseData.isEmpty) {
@@ -231,24 +246,21 @@ fun LivePreviewCard(
 }
 
 @Composable
-private fun StatusPill(isLive: Boolean, hasUnpublishedEdits: Boolean, isPresetPreview: Boolean = false) {
+private fun StatusPill(badge: PreviewStatusBadge) {
     val semantic = LocalPresenceColors.current
-    val label = when {
-        isPresetPreview -> stringResource(R.string.preview_badge_preset)
-        isLive && hasUnpublishedEdits -> stringResource(R.string.preview_badge_edited)
-        isLive -> stringResource(R.string.preview_badge_live)
-        else -> stringResource(R.string.preview_badge_draft)
-    }
-    val color = when {
-        isPresetPreview -> MaterialTheme.colorScheme.primary
-        isLive && hasUnpublishedEdits -> semantic.warning
-        isLive -> semantic.success
-        else -> semantic.mutedText
+    val (label, color, showDot) = when (badge) {
+        PreviewStatusBadge.PRESET -> Triple(stringResource(R.string.preview_badge_preset), MaterialTheme.colorScheme.primary, false)
+        PreviewStatusBadge.LIVE -> Triple(stringResource(R.string.preview_badge_live), semantic.success, true)
+        PreviewStatusBadge.EDITED -> Triple(stringResource(R.string.preview_badge_edited), semantic.warning, true)
+        PreviewStatusBadge.SYNCING -> Triple(stringResource(R.string.status_publishing), MaterialTheme.colorScheme.primary, true)
+        PreviewStatusBadge.PAUSED -> Triple(stringResource(R.string.status_paused), semantic.warning, false)
+        PreviewStatusBadge.ERROR -> Triple(stringResource(R.string.notif_status_error), semantic.error, true)
+        PreviewStatusBadge.PREVIEW -> Triple(stringResource(R.string.preview_badge_draft), semantic.mutedText, false)
     }
     PresenceStatusBadge(
         label = label,
         color = color,
-        showDot = !isPresetPreview && isLive && !hasUnpublishedEdits
+        showDot = showDot
     )
 }
 

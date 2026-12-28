@@ -44,8 +44,8 @@
     <string name="hint_experimental_warning">Nota: Discord Social SDK no tiene campo stream_url para Streaming y algunos tipos RPC experimentales pueden estar limitados por Discord.</string>
     <string name="label_status_source">Fuente de línea de estado</string>
     <string name="field_name">Nombre (línea superior)</string>
-    <string name="field_details">Detalles (línea 2, 2–128 car.)</string>
-    <string name="field_state">Estado (línea 3, 2–128 car.)</string>
+    <string name="field_details">Detalles (línea 2, 2-128 car.)</string>
+    <string name="field_state">Estado (línea 3, 2-128 car.)</string>
     <string name="field_details_url">URL de detalles (https://)</string>
     <string name="field_state_url">URL de estado (https://)</string>
     <string name="field_large_image">Imagen grande (principal)</string>
@@ -56,9 +56,9 @@
     <string name="field_small_url">URL imagen pequeña (https://)</string>
     <string name="field_invite_cover">Portada de invitación</string>
     <string name="hint_buttons_other_users">Los botones solo son visibles para otros usuarios.</string>
-    <string name="field_btn1_label">Etiqueta botón 1 (1–32)</string>
+    <string name="field_btn1_label">Etiqueta botón 1 (1-32)</string>
     <string name="field_btn1_url">URL botón 1 (https://)</string>
-    <string name="field_btn2_label">Etiqueta botón 2 (1–32)</string>
+    <string name="field_btn2_label">Etiqueta botón 2 (1-32)</string>
     <string name="field_btn2_url">URL botón 2 (https://)</string>
     <string name="field_duration_min">Duración (minutos)</string>
     <string name="field_party_cur">Actual</string>
@@ -264,7 +264,7 @@
     <string name="cust_corner_hint">0dp ofrece esquinas rectas; valores más altos redondean tarjetas, botones y diálogos.</string>
     <string name="update_no_releases">Aún no hay versiones publicadas en GitHub (actual: v%1$s).</string>
     <string name="update_egg_popup_headline">¿De verdad sigues tocando?</string>
-    <string name="update_egg_popup_secret_note">Esta es la última versión – una actualización secreta solo para ti.</string>
+    <string name="update_egg_popup_secret_note">Esta es la última versión - una actualización secreta solo para ti.</string>
     <string name="lib_template_discord_note">Los iconos de plantilla se previsualizan localmente. Para mostrar imágenes en Discord Rich Presence, usa un recurso subido a tu Discord Developer Portal o una URL pública https://.</string>
     <string name="update_egg_no_browser">No se encontró navegador ni app de YouTube para abrir el enlace.</string>
 
@@ -483,11 +483,9 @@
     <string name="studio_btn_quick_presets">Enlaces rápidos</string>
     <string name="studio_party_quick_presets">Grupo rápido</string>
     <string name="studio_style_live_preview">Texto seleccionado</string>
-    <string name="diag_egg_hint_1">Todo está en orden… ¿por qué sigues pulsando?</string>
-    <string name="diag_egg_hint_2">¡Cuidado! Un toque más y sobrecargarás el escáner…</string>
     <string name="diag_egg_badge" formatted="false">SOBRECARGA · 9999% SINCRO</string>
     <string name="diag_egg_title">¡Sobrecarga de diagnóstico desbloqueada!</string>
-    <string name="diag_egg_subtitle">Sistemas al máximo — nivel perfeccionista.</string>
+    <string name="diag_egg_subtitle">Sistemas al máximo - nivel perfeccionista.</string>
     <string name="diag_egg_body">Ejecutaste tantas comprobaciones que el escáner entró en modo turbo. Tu Rich Presence queda oficialmente bendecido.</string>
     <string name="studio_style_dividers_label">Separadores</string>
     <string name="studio_sym_cat_stars">Estrellas</string>
@@ -496,4 +494,8 @@
     <string name="studio_sym_cat_music_game">Música y juego</string>
     <string name="studio_sym_cat_arrows">Flechas</string>
     <string name="studio_sym_cat_kaomoji">Emoticonos</string>
+    <string name="font_nunito_name">Nunito (Predeterminada)</string>
+    <string name="font_nunito_sample">Tipografía redondeada, limpia y amigable</string>
+    <string name="diag_egg_countdown">Faltan %1$d toques...</string>
+    <string name="oauth_dialog_security_note">OAuth2 PKCE oficial de Discord - nunca pide tu contraseña ni tu token.</string>
 </resources>

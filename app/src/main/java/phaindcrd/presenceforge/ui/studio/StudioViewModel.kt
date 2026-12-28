@@ -55,7 +55,8 @@ data class StudioUiState(
         }
 
     val hasUnpublishedEdits: Boolean
-        get() = keeper.status == KeeperPublishStatus.LIVE && keeper.publishedActivity != null && keeper.publishedActivity != activity
+        get() = keeper.status == KeeperPublishStatus.LIVE &&
+            ActivePresenceStateResolver.hasUnpublishedEdits(activity, keeper.publishedActivity)
 }
 
 @HiltViewModel
@@ -225,7 +226,7 @@ class StudioViewModel @Inject constructor(
                 PresenceKeeperService.startPublish(
                     context,
                     json.encodeToString(upd),
-                    coalesceMs = 180L,
+                    coalesceMs = 80L,
                     publishedSourceJson = json.encodeToString(src)
                 )
             }

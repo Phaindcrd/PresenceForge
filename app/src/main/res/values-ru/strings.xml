@@ -44,8 +44,8 @@
     <string name="hint_experimental_warning">Примечание: Discord Social SDK не содержит поля stream_url для Streaming, а экспериментальные типы RPC могут ограничиваться клиентом Discord.</string>
     <string name="label_status_source">Источник строки статуса</string>
     <string name="field_name">Название (верхняя строка)</string>
-    <string name="field_details">Детали (строка 2, 2–128 симв.)</string>
-    <string name="field_state">Состояние (строка 3, 2–128 симв.)</string>
+    <string name="field_details">Детали (строка 2, 2-128 симв.)</string>
+    <string name="field_state">Состояние (строка 3, 2-128 симв.)</string>
     <string name="field_details_url">URL деталей (https://)</string>
     <string name="field_state_url">URL состояния (https://)</string>
     <string name="field_large_image">Большое изображение</string>
@@ -56,9 +56,9 @@
     <string name="field_small_url">URL малого изображения (https://)</string>
     <string name="field_invite_cover">Баннер приглашения</string>
     <string name="hint_buttons_other_users">Кнопки видны только другим пользователям.</string>
-    <string name="field_btn1_label">Текст кнопки 1 (1–32)</string>
+    <string name="field_btn1_label">Текст кнопки 1 (1-32)</string>
     <string name="field_btn1_url">URL кнопки 1 (https://)</string>
-    <string name="field_btn2_label">Текст кнопки 2 (1–32)</string>
+    <string name="field_btn2_label">Текст кнопки 2 (1-32)</string>
     <string name="field_btn2_url">URL кнопки 2 (https://)</string>
     <string name="field_duration_min">Длительность (минуты)</string>
     <string name="field_party_cur">Текущие</string>
@@ -144,7 +144,7 @@
     <string name="about_legal_title">Лицензии и сторонние уведомления</string>
     <string name="about_build_info_copied_msg">Сведения о сборке скопированы в буфер обмена.</string>
     <string name="about_unknown_value">Неизвестно</string>
-    <string name="about_footer_disclaimer">PresenceForge — независимый проект с открытым исходным кодом, не связанный с Discord Inc. и не одобренный ею.</string>
+    <string name="about_footer_disclaimer">PresenceForge - независимый проект с открытым исходным кодом, не связанный с Discord Inc. и не одобренный ею.</string>
     <string name="missing_appid_title">Требуется Application ID</string>
     <string name="missing_appid_body">Укажите и сохраните корректный Discord Application ID в Настройках перед включением Rich Presence.</string>
     <string name="action_go_to_settings">В настройки</string>
@@ -152,7 +152,7 @@
     <string name="state_saved">Сохранено</string>
     <string name="state_unsaved">Не сохранено</string>
     <string name="state_save_error">Неверный ID</string>
-    <string name="settings_app_id_invalid">Введите корректный 17–20-значный Discord Application ID.</string>
+    <string name="settings_app_id_invalid">Введите корректный 17-20-значный Discord Application ID.</string>
     <string name="settings_open_portal">Портал разраб.</string>
     <string name="settings_appid_guide_toggle">Как получить Application ID</string>
     <string name="settings_appid_guide_steps">1. Откройте Discord Developer Portal.\n2. Выберите своё приложение или создайте новое.\n3. Скопируйте Application ID из настроек приложения.</string>
@@ -252,10 +252,10 @@
     <string name="theme_rose_quartz">Розовый кварц</string>
     <string name="settings_refresh_helper_effective">Экран: %1$s Гц · Активная цель: %2$d Гц</string>
     <string name="update_egg_title">Секретная проверка</string>
-    <string name="update_egg_stage_1">Это всё ещё последняя версия — я проверил дважды специально для вас.</string>
+    <string name="update_egg_stage_1">Это всё ещё последняя версия - я проверил дважды специально для вас.</string>
     <string name="update_egg_stage_2">Более быстрые нажатия не соберут новую версию, обещаю.</string>
     <string name="update_egg_stage_3">Ладно, теперь вы просто проверяете прочность кнопки.</string>
-    <string name="update_egg_stage_4">Хорошо, вы победили. Это всё ещё последняя версия — здесь ничего не спрятано!</string>
+    <string name="update_egg_stage_4">Хорошо, вы победили. Это всё ещё последняя версия - здесь ничего не спрятано!</string>
     <string name="lib_preview_btn">Превью</string>
     <string name="lib_apply_now_btn">Применить</string>
     <string name="lib_template_active_badge">Активен</string>
@@ -264,7 +264,7 @@
     <string name="cust_corner_hint">0dp задаёт острые углы; большие значения скругляют карточки, кнопки и диалоги.</string>
     <string name="update_no_releases">На GitHub ещё нет релизов (текущая: v%1$s).</string>
     <string name="update_egg_popup_headline">Серьёзно продолжаешь нажимать?</string>
-    <string name="update_egg_popup_secret_note">Это последняя версия – секретное обновление специально для тебя.</string>
+    <string name="update_egg_popup_secret_note">Это последняя версия - секретное обновление специально для тебя.</string>
     <string name="lib_template_discord_note">Значки шаблонов отображаются локально в предпросмотре. Чтобы показать изображение в Discord Rich Presence, выберите ресурс из Discord Developer Portal или публичный https:// URL.</string>
     <string name="update_egg_no_browser">Не найден браузер или приложение YouTube для открытия ссылки.</string>
 
@@ -307,7 +307,7 @@
     <string name="auto_fallback_desc_clear">Очищает Rich Presence при отсутствии совпадений. Временные ошибки прав не очищают статус.</string>
     <string name="auto_edit_rule_title">Изменить правило</string>
     <string name="auto_delete_rule_confirm">Удалить правило \"%1$s\"?</string>
-    <string name="auto_rule_invalid_preset">Связанный пресет удалён — измените или удалите это правило.</string>
+    <string name="auto_rule_invalid_preset">Связанный пресет удалён - измените или удалите это правило.</string>
     <string name="auto_status_label">Статус: %1$s</string>
     <!-- Active Presence Identity, Motion &amp; Localized Labels -->
     <string name="connected_account_simulated">Режим: Симуляция (без аккаунта Discord)</string>
@@ -483,11 +483,9 @@
     <string name="studio_btn_quick_presets">Быстрые ссылки</string>
     <string name="studio_party_quick_presets">Быстрая группа</string>
     <string name="studio_style_live_preview">Выбранный текст</string>
-    <string name="diag_egg_hint_1">Диагностика в полном порядке… зачем вы всё ещё нажимаете?</string>
-    <string name="diag_egg_hint_2">Осторожно! Ещё одно нажатие перегрузит сканер…</string>
     <string name="diag_egg_badge" formatted="false">ФОРСАЖ · 9999% СИНХР</string>
     <string name="diag_egg_title">Режим форсажа диагностики открыт!</string>
-    <string name="diag_egg_subtitle">Все системы в норме — настоящий перфекционист.</string>
+    <string name="diag_egg_subtitle">Все системы в норме - настоящий перфекционист.</string>
     <string name="diag_egg_body">Вы запускали проверку так часто, что сканер вышел на предельную мощность. Ваш Discord Rich Presence заряжен на максимум.</string>
     <string name="studio_style_dividers_label">Разделители</string>
     <string name="studio_sym_cat_stars">Звёзды</string>
@@ -496,4 +494,8 @@
     <string name="studio_sym_cat_music_game">Музыка и игры</string>
     <string name="studio_sym_cat_arrows">Стрелки</string>
     <string name="studio_sym_cat_kaomoji">Каомодзи</string>
+    <string name="font_nunito_name">Nunito (По умолчанию)</string>
+    <string name="font_nunito_sample">Мягкий округлый шрифт, удобный для чтения</string>
+    <string name="diag_egg_countdown">Осталось нажатий: %1$d...</string>
+    <string name="oauth_dialog_security_note">Официальный Discord OAuth2 PKCE - никогда не запрашивает пароль или токен.</string>
 </resources>

@@ -49,5 +49,6 @@ Declared dependency families in `gradle/libs.versions.toml`:
 - **Dependency Injection:** Dagger Hilt & KSP.
 - **Media & Utilities:** Coil (`coil-compose`, `coil-gif`), ZXing Core (`com.google.zxing:core`).
 - **Testing:** JUnit 4, `kotlinx-coroutines-test`.
+- **Bundled Fonts:** Nunito & Inter (SIL Open Font License 1.1), Carlito (SIL OFL 1.1), Liberation & DejaVu families.
 
 Any transitive dependency carrying an unapproved or missing SPDX license causes `licenseeAndroidRelease` in CI to fail. This inventory summarizes declared dependencies and CI policy; verify full upstream license texts and attribution requirements whenever distributing signed builds.

@@ -63,17 +63,18 @@ class RefreshRateAndEasterEggTest {
     }
 
     @Test
-    fun healthCheckEasterEggControllerUnlocksOnSixthTapAndResetsCleanly() {
-        val ctrl = HealthCheckEasterEggController(hintStartTap = 4, openDialogTap = 6, resetTimeoutMs = 15_000L)
+    fun healthCheckEasterEggControllerShows321CountdownAndUnlocksOnSeventhTap() {
+        val ctrl = HealthCheckEasterEggController(hintStartTap = 4, openDialogTap = 7, resetTimeoutMs = 15_000L)
         assertEquals(HealthCheckButtonOutcome.RunNormalChecks, ctrl.onRunChecksClicked(1_000L))
         assertEquals(HealthCheckButtonOutcome.RunNormalChecks, ctrl.onRunChecksClicked(2_000L))
         assertEquals(HealthCheckButtonOutcome.RunNormalChecks, ctrl.onRunChecksClicked(3_000L))
-        assertEquals(HealthCheckButtonOutcome.ShowHint(1), ctrl.onRunChecksClicked(4_000L))
-        assertEquals(HealthCheckButtonOutcome.ShowHint(2), ctrl.onRunChecksClicked(5_000L))
-        assertEquals(HealthCheckButtonOutcome.OpenEasterEggDialog, ctrl.onRunChecksClicked(6_000L))
+        assertEquals(HealthCheckButtonOutcome.ShowCountdown(3), ctrl.onRunChecksClicked(4_000L))
+        assertEquals(HealthCheckButtonOutcome.ShowCountdown(2), ctrl.onRunChecksClicked(5_000L))
+        assertEquals(HealthCheckButtonOutcome.ShowCountdown(1), ctrl.onRunChecksClicked(6_000L))
+        assertEquals(HealthCheckButtonOutcome.OpenEasterEggDialog, ctrl.onRunChecksClicked(7_000L))
 
         // Counter resets automatically after opening the dialog
-        assertEquals(HealthCheckButtonOutcome.RunNormalChecks, ctrl.onRunChecksClicked(7_000L))
+        assertEquals(HealthCheckButtonOutcome.RunNormalChecks, ctrl.onRunChecksClicked(8_000L))
         // And resets after inactivity timeout
         assertEquals(HealthCheckButtonOutcome.RunNormalChecks, ctrl.onRunChecksClicked(30_000L))
     }

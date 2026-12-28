@@ -52,20 +52,20 @@ import kotlin.math.tanh
 
 sealed interface HealthCheckButtonOutcome {
     data object RunNormalChecks : HealthCheckButtonOutcome
-    data class ShowHint(val stage: Int) : HealthCheckButtonOutcome // 1..2
+    data class ShowCountdown(val remainingTaps: Int) : HealthCheckButtonOutcome // 3, 2, 1
     data object OpenEasterEggDialog : HealthCheckButtonOutcome
 }
 
 /**
  * Session-scoped tap controller for the "Run Checks" Diagnostics Overdrive Easter egg.
  * - Taps 1..3: normal diagnostic checks.
- * - Taps 4..5: runs diagnostics + displays escalating playful scanner hints (stage 1..2).
- * - Tap 6+: opens the anime GIF Diagnostics Overdrive Easter egg dialog.
+ * - Taps 4..6: runs diagnostics + shows a 3-2-1 taps remaining countdown (matching About Easter egg).
+ * - Tap 7: opens the anime GIF Diagnostics Overdrive Easter egg dialog and resets.
  * Resets cleanly after `resetTimeoutMs` of inactivity.
  */
 class HealthCheckEasterEggController(
     private val hintStartTap: Int = 4,
-    private val openDialogTap: Int = 6,
+    private val openDialogTap: Int = 7,
     private val resetTimeoutMs: Long = 15_000L
 ) {
     private var tapCount = 0
@@ -79,7 +79,7 @@ class HealthCheckEasterEggController(
         tapCount++
         return when {
             tapCount < hintStartTap -> HealthCheckButtonOutcome.RunNormalChecks
-            tapCount < openDialogTap -> HealthCheckButtonOutcome.ShowHint(tapCount - hintStartTap + 1)
+            tapCount < openDialogTap -> HealthCheckButtonOutcome.ShowCountdown(openDialogTap - tapCount)
             else -> {
                 tapCount = 0
                 lastTapMs = 0L

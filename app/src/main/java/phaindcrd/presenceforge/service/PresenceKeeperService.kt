@@ -210,6 +210,7 @@ class PresenceKeeperService : Service() {
                 }
             }
             ACTION_DISCONNECT_GATEWAY -> {
+                if (::controller.isInitialized) controller.invalidateGatewayCache()
                 scope.launch {
                     runCatching { realEngine.disconnectToken() }
                     if (!_snapshot.value.running) stopForegroundAndSelf()
@@ -298,7 +299,7 @@ class PresenceKeeperService : Service() {
         )
         _snapshot.value = snap
 
-        withContext(NonCancellable) {
+        scope.launch {
             runCatching { PresenceGlanceWidget().updateAll(this@PresenceKeeperService) }
             runCatching { TileService.requestListeningState(this@PresenceKeeperService, ComponentName(this@PresenceKeeperService, PresenceTileService::class.java)) }
         }

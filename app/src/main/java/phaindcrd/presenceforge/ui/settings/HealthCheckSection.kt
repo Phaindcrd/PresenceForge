@@ -107,6 +107,7 @@ fun HealthCheckSection(
     var logsExpanded by rememberSaveable { mutableStateOf(false) }
     var diagBanner by remember { mutableStateOf<String?>(null) }
     val healthEggController = remember { HealthCheckEasterEggController() }
+    var healthEggRemaining by remember { mutableIntStateOf(0) }
     var showHealthEasterEgg by rememberSaveable { mutableStateOf(false) }
 
     fun refreshRuntimeChecks() {
@@ -188,9 +189,6 @@ fun HealthCheckSection(
         }
     }.trim()
 
-    val eggHint1 = stringResource(R.string.diag_egg_hint_1)
-    val eggHint2 = stringResource(R.string.diag_egg_hint_2)
-
     if (showHealthEasterEgg) {
         HealthCheckEasterEggDialog(onDismiss = { showHealthEasterEgg = false })
     }
@@ -211,11 +209,14 @@ fun HealthCheckSection(
                     refreshRuntimeChecks()
                     onRunDiagnostics()
                     when (val outcome = healthEggController.onRunChecksClicked()) {
-                        HealthCheckButtonOutcome.RunNormalChecks -> Unit
-                        is HealthCheckButtonOutcome.ShowHint -> {
-                            diagBanner = if (outcome.stage == 1) eggHint1 else eggHint2
+                        HealthCheckButtonOutcome.RunNormalChecks -> {
+                            healthEggRemaining = 0
+                        }
+                        is HealthCheckButtonOutcome.ShowCountdown -> {
+                            healthEggRemaining = outcome.remainingTaps
                         }
                         HealthCheckButtonOutcome.OpenEasterEggDialog -> {
+                            healthEggRemaining = 0
                             diagBanner = null
                             showHealthEasterEgg = true
                         }
@@ -223,6 +224,15 @@ fun HealthCheckSection(
                 },
                 loading = diagCheckRunning,
                 compact = true
+            )
+        }
+        MotionAwareAnimatedVisibility(visible = healthEggRemaining > 0) {
+            Text(
+                text = stringResource(R.string.diag_egg_countdown, healthEggRemaining),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.primary,
+                fontWeight = FontWeight.Medium,
+                modifier = Modifier.padding(top = 6.dp)
             )
         }
         Spacer(Modifier.height(6.dp))

@@ -96,7 +96,7 @@ fun rememberReducedMotion(): Boolean {
 fun PresenceForgeTheme(
     themeMode: ThemeMode = ThemeMode.SYSTEM,
     colorTheme: AppColorTheme = AppColorTheme.MIDNIGHT_GRAPHITE,
-    fontFamily: AppFontFamily = AppFontFamily.INTER,
+    fontFamily: AppFontFamily = AppFontFamily.NUNITO,
     uiScalePct: Int = CustomizationPrefs.DEFAULT_UI_SCALE_PCT,
     cornerRadiusDp: Int = CustomizationPrefs.DEFAULT_CORNER_DP,
     content: @Composable () -> Unit

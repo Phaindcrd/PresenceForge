@@ -6,7 +6,7 @@
 
 ## Our Pledge
 
-PresenceForge aims to maintain a welcoming, respectful, and constructive open-source environment for everyone—regardless of experience level, background, language, or platform. Keep technical critique focused on code, design trade-offs, and evidence rather than individuals.
+PresenceForge aims to maintain a welcoming, respectful, and constructive open-source environment for everyone - regardless of experience level, background, language, or platform. Keep technical critique focused on code, design trade-offs, and evidence rather than individuals.
 
 ---
 

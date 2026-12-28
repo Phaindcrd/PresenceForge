@@ -44,8 +44,8 @@
     <string name="hint_experimental_warning">Note : le Discord Social SDK n’a pas de champ stream_url pour Streaming et certains types RPC expérimentaux peuvent être limités par Discord.</string>
     <string name="label_status_source">Source de ligne de statut</string>
     <string name="field_name">Nom (ligne supérieure)</string>
-    <string name="field_details">Détails (ligne 2, 2–128 car.)</string>
-    <string name="field_state">État (ligne 3, 2–128 car.)</string>
+    <string name="field_details">Détails (ligne 2, 2-128 car.)</string>
+    <string name="field_state">État (ligne 3, 2-128 car.)</string>
     <string name="field_details_url">URL des détails (https://)</string>
     <string name="field_state_url">URL de l’état (https://)</string>
     <string name="field_large_image">Grande image (principale)</string>
@@ -56,9 +56,9 @@
     <string name="field_small_url">URL petite image (https://)</string>
     <string name="field_invite_cover">Bannière d’invitation</string>
     <string name="hint_buttons_other_users">Les boutons ne sont visibles que par les autres utilisateurs.</string>
-    <string name="field_btn1_label">Libellé bouton 1 (1–32)</string>
+    <string name="field_btn1_label">Libellé bouton 1 (1-32)</string>
     <string name="field_btn1_url">URL bouton 1 (https://)</string>
-    <string name="field_btn2_label">Libellé bouton 2 (1–32)</string>
+    <string name="field_btn2_label">Libellé bouton 2 (1-32)</string>
     <string name="field_btn2_url">URL bouton 2 (https://)</string>
     <string name="field_duration_min">Durée (minutes)</string>
     <string name="field_party_cur">Actuel</string>
@@ -264,7 +264,7 @@
     <string name="cust_corner_hint">0dp donne des angles droits ; des valeurs plus élevées arrondissent cartes, boutons et boîtes de dialogue.</string>
     <string name="update_no_releases">Aucune version publiée sur GitHub (actuelle : v%1$s).</string>
     <string name="update_egg_popup_headline">Tu continues vraiment à appuyer ?</string>
-    <string name="update_egg_popup_secret_note">C\'est déjà la dernière version – une mise à jour secrète rien que pour toi.</string>
+    <string name="update_egg_popup_secret_note">C\'est déjà la dernière version - une mise à jour secrète rien que pour toi.</string>
     <string name="lib_template_discord_note">Les icônes de modèle s\'affichent en aperçu local. Pour afficher une image dans Discord Rich Presence, utilisez une ressource importée sur Discord Developer Portal ou une URL publique https://.</string>
     <string name="update_egg_no_browser">Aucun navigateur ou application YouTube trouvé pour ouvrir ce lien.</string>
 
@@ -307,7 +307,7 @@
     <string name="auto_fallback_desc_clear">Efface votre Rich Presence lorsqu\'aucune règle ne correspond. Une perte de permission temporaire ne l\'efface pas.</string>
     <string name="auto_edit_rule_title">Modifier la règle</string>
     <string name="auto_delete_rule_confirm">Supprimer la règle \"%1$s\" ?</string>
-    <string name="auto_rule_invalid_preset">Le préréglage associé a été supprimé — modifiez ou supprimez cette règle.</string>
+    <string name="auto_rule_invalid_preset">Le préréglage associé a été supprimé - modifiez ou supprimez cette règle.</string>
     <string name="auto_status_label">Statut : %1$s</string>
     <!-- Active Presence Identity, Motion &amp; Localized Labels -->
     <string name="connected_account_simulated">Mode : Simulation (aucun compte Discord)</string>
@@ -483,11 +483,9 @@
     <string name="studio_btn_quick_presets">Liens rapides</string>
     <string name="studio_party_quick_presets">Groupe rapide</string>
     <string name="studio_style_live_preview">Texte sélectionné</string>
-    <string name="diag_egg_hint_1">Tout est au vert… pourquoi continuer à appuyer ?</string>
-    <string name="diag_egg_hint_2">Attention ! Un appui de plus et le scanner va surchauffer…</string>
     <string name="diag_egg_badge" formatted="false">SURRÉGIME · 9999 % SYNC</string>
     <string name="diag_egg_title">Surrégime diagnostic débloqué !</string>
-    <string name="diag_egg_subtitle">Systèmes optimaux — perfectionniste certifié.</string>
+    <string name="diag_egg_subtitle">Systèmes optimaux - perfectionniste certifié.</string>
     <string name="diag_egg_body">Vous avez lancé tant de vérifications que le scanner a atteint sa puissance maximale. Votre Rich Presence est officiellement boostée.</string>
     <string name="studio_style_dividers_label">Séparateurs</string>
     <string name="studio_sym_cat_stars">Étoiles</string>
@@ -496,4 +494,8 @@
     <string name="studio_sym_cat_music_game">Musique et jeu</string>
     <string name="studio_sym_cat_arrows">Flèches</string>
     <string name="studio_sym_cat_kaomoji">Émoticônes</string>
+    <string name="font_nunito_name">Nunito (Par défaut)</string>
+    <string name="font_nunito_sample">Police arrondie, claire et agréable à lire</string>
+    <string name="diag_egg_countdown">Encore %1$d appuis...</string>
+    <string name="oauth_dialog_security_note">OAuth2 PKCE officiel de Discord - ne demande jamais votre mot de passe ni votre jeton.</string>
 </resources>

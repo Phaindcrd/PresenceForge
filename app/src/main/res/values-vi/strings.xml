@@ -22,7 +22,7 @@
     <string name="preview_tab_member">Thành viên</string>
     <string name="preview_tab_dm">Bạn bè / DM</string>
     <string name="preview_badge_live">ĐANG PHÁT</string>
-    <string name="preview_badge_edited">CHƯA LƯU</string>
+    <string name="preview_badge_edited">ĐÃ SỬA</string>
     <string name="preview_badge_draft">XEM TRƯỚC</string>
     <string name="preview_empty_hint">Nhập Tên hoặc Chi tiết bên dưới để xem trước hoạt động</string>
     <string name="preview_expand_cd">Mở rộng bản xem trước</string>
@@ -55,21 +55,21 @@
     <string name="hint_experimental_warning">Lưu ý: Discord Social SDK không có trường stream_url cho Streaming, còn Custom/Hang qua RPC không phải Custom Status tài khoản hay Voice Hang Status của Discord.</string>
     <string name="label_status_source">Nguồn hiển thị dòng trạng thái (danh sách thành viên)</string>
     <string name="field_name">Tên hoạt động (ghi đè dòng tiêu đề)</string>
-    <string name="field_details">Chi tiết – Details (dòng 2, 2–128 ký tự)</string>
-    <string name="field_state">Trạng thái – State (dòng 3, 2–128 ký tự)</string>
+    <string name="field_details">Chi tiết - Details (dòng 2, 2-128 ký tự)</string>
+    <string name="field_state">Trạng thái - State (dòng 3, 2-128 ký tự)</string>
     <string name="field_details_url">URL khi bấm vào Chi tiết (https://)</string>
     <string name="field_state_url">URL khi bấm vào Trạng thái (https://)</string>
-    <string name="field_large_image">Ảnh lớn – Large Image (ảnh vuông chính)</string>
+    <string name="field_large_image">Ảnh lớn - Large Image (ảnh vuông chính)</string>
     <string name="field_large_text">Chú thích ảnh lớn (hiển thị khi di chuột)</string>
     <string name="field_large_url">URL khi bấm vào ảnh lớn (https://)</string>
-    <string name="field_small_image">Ảnh nhỏ – Small Image (huy hiệu góc)</string>
+    <string name="field_small_image">Ảnh nhỏ - Small Image (huy hiệu góc)</string>
     <string name="field_small_text">Chú thích ảnh nhỏ (hiển thị khi di chuột)</string>
     <string name="field_small_url">URL khi bấm vào ảnh nhỏ (https://)</string>
     <string name="field_invite_cover">Ảnh bìa lời mời (chỉ dùng cho Game Invite)</string>
-    <string name="hint_buttons_other_users">Nút bấm chỉ hiển thị với người khác – hãy kiểm tra bằng tài khoản Discord thứ hai.</string>
-    <string name="field_btn1_label">Nhãn nút 1 (1–32 ký tự)</string>
+    <string name="hint_buttons_other_users">Nút bấm chỉ hiển thị với người khác - hãy kiểm tra bằng tài khoản Discord thứ hai.</string>
+    <string name="field_btn1_label">Nhãn nút 1 (1-32 ký tự)</string>
     <string name="field_btn1_url">URL nút 1 (https://)</string>
-    <string name="field_btn2_label">Nhãn nút 2 (1–32 ký tự)</string>
+    <string name="field_btn2_label">Nhãn nút 2 (1-32 ký tự)</string>
     <string name="field_btn2_url">URL nút 2 (https://)</string>
     <string name="field_duration_min">Thời lượng (phút)</string>
     <string name="field_party_cur">Hiện tại</string>
@@ -128,7 +128,7 @@
     <string name="health_btn_battery">Pin</string>
     <string name="health_btn_logs">Xuất Log</string>
 
-    <string name="about_desc">PresenceForge giúp bạn thiết kế, xem trước và phát Discord Rich Presence tùy chỉnh ngay trên Android thông qua giao thức RPC cục bộ chính thức của Discord Social SDK.</string>
+    <string name="about_desc">PresenceForge giúp bạn tạo, xem trước và phát Discord Rich Presence tùy chỉnh ngay trên Android bằng Discord Social SDK chính thức.</string>
     <string name="about_version_label">Phiên bản</string>
     <string name="about_package_label">Mã gói (Package ID)</string>
     <string name="about_author_label">Tác giả</string>
@@ -174,7 +174,7 @@
     <string name="state_saved">Đã lưu</string>
     <string name="state_unsaved">Chưa lưu</string>
     <string name="state_save_error">ID không hợp lệ</string>
-    <string name="settings_app_id_invalid">Vui lòng nhập Discord Application ID hợp lệ (17–20 chữ số).</string>
+    <string name="settings_app_id_invalid">Vui lòng nhập Discord Application ID hợp lệ (17-20 chữ số).</string>
     <string name="settings_open_portal">Cổng Dev</string>
     <string name="settings_appid_guide_toggle">Hướng dẫn lấy Discord Application ID</string>
     <string name="settings_appid_guide_steps">1. Mở Discord Developer Portal.\n2. Chọn ứng dụng của bạn hoặc tạo ứng dụng mới.\n3. Sao chép Application ID trong phần cài đặt ứng dụng.</string>
@@ -219,11 +219,11 @@
     <string name="easter_egg_hint">Còn %1$d lần chạm nữa…</string>
     <string name="easter_egg_thanks">Cảm ơn bạn đã đồng hành và tạo nên dấu ấn cùng PresenceForge.</string>
     <string name="easter_egg_story_label">Câu chuyện biểu tượng của Lò Rèn</string>
-    <string name="easter_egg_story_body">Mỗi công cụ đáng nhớ đều có một khởi đầu lặng lẽ. Trong truyền thuyết của PresenceForge, mọi thứ bắt đầu sau nửa đêm trên một màn hình mờ sáng – khi một chấm trạng thái nhỏ bé nhất quyết không chịu tắt dù cả căn phòng đã chìm vào giấc ngủ.
+    <string name="easter_egg_story_body">Mỗi công cụ đáng nhớ đều bắt đầu từ một khoảnh khắc rất nhỏ. Với PresenceForge, mọi thứ khởi nguồn sau nửa đêm trên một màn hình mờ sáng - khi chấm trạng thái nhỏ bé vẫn sáng dù cả căn phòng đã yên ắng.
 
-Quanh tia sáng bướng bỉnh ấy, một lò rèn kỹ thuật số dần thành hình. Những dòng code trở thành chiếc đe, playlist khuya giữ nhịp búa đều đặn, và mỗi dòng trạng thái tùy chỉnh hóa thành một đốm lửa tín hiệu nhỏ – không chỉ báo ứng dụng nào đang mở, mà kể cho bạn bè biết bạn đang thực sự xây dựng điều gì, nghe giai điệu nào, hay mải mê theo đuổi điều gì.
+Từ tia sáng nhỏ ấy, một lò rèn kỹ thuật số dần thành hình. Dòng code là chiếc đe, danh sách nhạc khuya giữ nhịp đều đặn, và mỗi trạng thái tùy chỉnh hóa thành một tín hiệu riêng - không chỉ báo ứng dụng đang mở, mà còn kể cho bạn bè biết bạn đang làm gì, nghe gì hay theo đuổi điều gì.
 
-Bởi sự hiện diện chưa bao giờ chỉ là vài dòng chữ vô tri. Đó là cái gật đầu khẽ qua màn hình để nói với một người bạn rằng: \'Này, mình cũng còn thức đây – ghé qua chào nhau một câu nhé.\' Cảm ơn bạn đã bước vào lò rèn.</string>
+Vì trạng thái không chỉ là vài dòng chữ vô tri. Đó là lời chào khẽ qua màn hình gửi tới bạn bè: \'Này, mình vẫn còn thức đây - ghé qua nói chuyện chút nhé.\' Cảm ơn bạn đã đồng hành cùng PresenceForge.</string>
     <string name="easter_egg_sound_cd">Bật/tắt âm thanh chúc mừng</string>
     <string name="auto_engine_title">Bộ tự động hóa</string>
     <string name="auto_evaluate_now">Chạy ngay</string>
@@ -281,10 +281,10 @@ Bởi sự hiện diện chưa bao giờ chỉ là vài dòng chữ vô tri. Đ�
     <string name="theme_rose_quartz">Hồng Thạch Anh</string>
     <string name="settings_refresh_helper_effective">Màn hình hỗ trợ: %1$s Hz · Đang áp dụng: %2$d Hz</string>
     <string name="update_egg_title">Kiểm tra cập nhật bí mật</string>
-    <string name="update_egg_stage_1">Vẫn là bản mới nhất thôi – mình kiểm tra kỹ hai lần cho bạn rồi đấy.</string>
-    <string name="update_egg_stage_2">Bấm nhanh hơn cũng không tự biên dịch ra bản mới đâu, hứa luôn.</string>
-    <string name="update_egg_stage_3">Được rồi, giờ là bạn đang thử độ bền cái nút này chứ gì.</string>
-    <string name="update_egg_stage_4">Thôi chịu thua bạn luôn. Vẫn là bản mới nhất – không có gì giấu sau đây đâu!</string>
+    <string name="update_egg_stage_1">Vẫn là bản mới nhất thôi - mình kiểm tra kỹ hai lần cho bạn rồi đấy.</string>
+    <string name="update_egg_stage_2">Bấm nhanh hơn cũng không tự tạo ra bản mới đâu, thật đó.</string>
+    <string name="update_egg_stage_3">Được rồi, có vẻ bạn đang thử độ bền của nút này rồi.</string>
+    <string name="update_egg_stage_4">Thôi chịu thua bạn luôn. Vẫn là bản mới nhất - không có gì giấu sau đây đâu!</string>
     <string name="lib_preview_btn">Xem trước</string>
     <string name="lib_apply_now_btn">Áp dụng</string>
     <string name="lib_template_active_badge">Đang dùng</string>
@@ -292,8 +292,8 @@ Bởi sự hiện diện chưa bao giờ chỉ là vài dòng chữ vô tri. Đ�
     <string name="cust_scale_zero_hint" formatted="false">Mức 0% giữ kích thước hiển thị tối thiểu an toàn để bạn luôn đọc và khôi phục được cài đặt.</string>
     <string name="cust_corner_hint">0dp cho giao diện vuông góc; kéo cao hơn để bo tròn thẻ, nút và hộp thoại.</string>
     <string name="update_no_releases">Chưa có bản phát hành nào trên GitHub (hiện tại: v%1$s).</string>
-    <string name="update_egg_popup_headline">Bấm lì thật sự luôn đó hả?</string>
-    <string name="update_egg_popup_secret_note">Đây là phiên bản mới nhất – cập nhật bí mật dành riêng cho mày đây.</string>
+    <string name="update_egg_popup_headline">Bấm kiên trì thật sự luôn đó hả?</string>
+    <string name="update_egg_popup_secret_note">Đây là bản mới nhất rồi - có một món quà bí mật nhỏ dành riêng cho bạn đây.</string>
     <string name="lib_template_discord_note">Ảnh mẫu chỉ hiển thị ở bản xem trước cục bộ. Để hiện ảnh trên Discord Rich Presence thật, hãy chọn ảnh đã tải lên Discord Developer Portal hoặc dùng đường dẫn ảnh https:// công khai.</string>
     <string name="update_egg_no_browser">Không tìm thấy trình duyệt hoặc ứng dụng YouTube để mở liên kết.</string>
 
@@ -336,7 +336,7 @@ Bởi sự hiện diện chưa bao giờ chỉ là vài dòng chữ vô tri. Đ�
     <string name="auto_fallback_desc_clear">Xóa Rich Presence khi không có quy tắc nào khớp. Lỗi tạm thời hoặc mất quyền sẽ không tự động xóa.</string>
     <string name="auto_edit_rule_title">Sửa quy tắc</string>
     <string name="auto_delete_rule_confirm">Xóa quy tắc tự động \"%1$s\"?</string>
-    <string name="auto_rule_invalid_preset">Preset được tham chiếu đã bị xóa — hãy sửa hoặc xóa quy tắc này.</string>
+    <string name="auto_rule_invalid_preset">Preset được tham chiếu đã bị xóa - hãy sửa hoặc xóa quy tắc này.</string>
     <string name="auto_status_label">Trạng thái: %1$s</string>
     <!-- Active Presence Identity, Motion &amp; Localized Labels -->
     <string name="connected_account_simulated">Chế độ: Mô phỏng (không kết nối tài khoản Discord)</string>
@@ -471,8 +471,8 @@ Bởi sự hiện diện chưa bao giờ chỉ là vài dòng chữ vô tri. Đ�
     <string name="deco_plain_fallback_toggle">Văn bản thuần dự phòng (bỏ ký tự đặc biệt)</string>
     <string name="oauth_connect_btn">Kết nối Discord</string>
     <string name="oauth_copied_btn">Đã sao chép</string>
-    <string name="oauth_dialog_body">Đăng nhập qua Discord OAuth2 chính thức (chỉ đọc quyền identify) để hiển thị đúng tên và ảnh đại diện Discord của bạn. PresenceForge không bao giờ yêu cầu mật khẩu hay user token.</string>
-    <string name="oauth_dialog_step_redirect">Thiết lập một lần: thêm Redirect URI này trong Discord Developer Portal → OAuth2</string>
+    <string name="oauth_dialog_body">Đăng nhập qua Discord OAuth2 chính thức để phát Rich Presence ổn định trên Android và hiển thị đúng tên, ảnh đại diện Discord của bạn.</string>
+    <string name="oauth_dialog_step_redirect">Sao chép Redirect URI bên dưới và thêm vào mục Discord Developer Portal -&gt; OAuth2 -&gt; Redirects.</string>
     <string name="oauth_dialog_title">Kết nối tài khoản Discord</string>
     <string name="oauth_disconnect_cd">Ngắt kết nối tài khoản Discord</string>
     <string name="oauth_linking_progress">Đang liên kết tài khoản Discord…</string>
@@ -494,8 +494,8 @@ Bởi sự hiện diện chưa bao giờ chỉ là vài dòng chữ vô tri. Đ�
     <string name="studio_join_secret_hint">Chuỗi bí mật cho nút mời tham gia Discord (cần điền kích thước nhóm).</string>
     <string name="studio_payload_preview_label">Kiểm tra dữ liệu gửi Discord</string>
     <string name="studio_payload_empty">Trống</string>
-    <string name="oauth_dialog_step_public">2. Bật Public Client trong mục OAuth2 -&gt; General.</string>
-    <string name="oauth_dialog_step_sdk">3. Bật Discord Social SDK trên Developer Portal để Rich Presence hiển thị ổn định trên Android.</string>
+    <string name="oauth_dialog_step_public">Mở Developer Portal, bật tùy chọn Public Client tại OAuth2 -&gt; General rồi lưu thay đổi.</string>
+    <string name="oauth_dialog_step_sdk">Quay lại đây và bấm Đăng nhập bằng Discord. Nếu chỉ muốn hiển thị tên và ảnh đại diện, hãy chọn mục chỉ hồ sơ bên dưới.</string>
     <string name="oauth_profile_only_btn">Chỉ liên kết hồ sơ (identify)</string>
     <string name="studio_tab_large">Ảnh lớn</string>
     <string name="studio_tab_small">Ảnh nhỏ</string>
@@ -512,12 +512,10 @@ Bởi sự hiện diện chưa bao giờ chỉ là vài dòng chữ vô tri. Đ�
     <string name="studio_btn_quick_presets">Mẫu liên kết</string>
     <string name="studio_party_quick_presets">Nhóm nhanh</string>
     <string name="studio_style_live_preview">Văn bản đang chọn</string>
-    <string name="diag_egg_hint_1">Hệ thống ổn hết rồi mà… sao bạn vẫn bấm hoài vậy?</string>
-    <string name="diag_egg_hint_2">Cẩn thận đó! Bấm thêm một lần nữa là bộ quét quá tải luôn á…</string>
     <string name="diag_egg_badge" formatted="false">QUÁ TẢI · 9999% ĐỒNG BỘ</string>
     <string name="diag_egg_title">Đã mở khóa Quá Tải Chẩn Đoán!</string>
-    <string name="diag_egg_subtitle">Mọi chỉ số đều hoàn hảo — chuẩn dân kỹ tính.</string>
-    <string name="diag_egg_body">Bạn bấm kiểm tra nhiều đến mức máy quét nổ năng lượng luôn rồi. Rich Presence của bạn chính thức được buff mượt mà tối đa.</string>
+    <string name="diag_egg_subtitle">Mọi chỉ số đều ổn định - đúng chuẩn người kỹ tính.</string>
+    <string name="diag_egg_body">Bạn bấm kiểm tra nhiều đến mức bộ quét đã vào chế độ quá tải. Rich Presence của bạn sẵn sàng hoạt động mượt mà rồi nhé.</string>
     <string name="studio_style_dividers_label">Dấu ngăn cách</string>
     <string name="studio_sym_cat_stars">Ngôi sao</string>
     <string name="studio_sym_cat_hearts">Trái tim</string>
@@ -525,4 +523,8 @@ Bởi sự hiện diện chưa bao giờ chỉ là vài dòng chữ vô tri. Đ�
     <string name="studio_sym_cat_music_game">Nhạc &amp; Game</string>
     <string name="studio_sym_cat_arrows">Mũi tên</string>
     <string name="studio_sym_cat_kaomoji">Biểu cảm</string>
+    <string name="font_nunito_name">Nunito (Mặc định)</string>
+    <string name="font_nunito_sample">Nét bo tròn thân thiện, rõ dấu tiếng Việt</string>
+    <string name="diag_egg_countdown">Còn %1$d lần chạm nữa...</string>
+    <string name="oauth_dialog_security_note">Dùng Discord OAuth2 PKCE chính thức - không bao giờ hỏi mật khẩu hay user token.</string>
 </resources>

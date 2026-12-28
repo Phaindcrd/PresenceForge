@@ -13,8 +13,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Redo
 import androidx.compose.material.icons.automirrored.rounded.Undo
@@ -222,24 +224,26 @@ fun StudioScreen(
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        val (statusText, dotColor) = when (keeper.status) {
-                            KeeperPublishStatus.LIVE -> (
+                        val (statusText, dotColor, statusIcon) = when (keeper.status) {
+                            KeeperPublishStatus.LIVE -> Triple(
                                 if (keeper.isSimulatedMode) stringResource(R.string.status_connected_simulated)
-                                else stringResource(R.string.status_connected)
-                            ) to semantic.success
-                            KeeperPublishStatus.CONNECTING -> stringResource(R.string.status_connecting) to semantic.warning
-                            KeeperPublishStatus.PUBLISHING -> stringResource(R.string.status_publishing) to semantic.warning
-                            KeeperPublishStatus.CLEARING -> stringResource(R.string.status_clearing) to semantic.mutedText
-                            KeeperPublishStatus.PAUSED -> stringResource(R.string.status_paused) to semantic.mutedText
-                            KeeperPublishStatus.ERROR -> stringResource(R.string.status_error_prefix, keeper.statusMessage) to semantic.error
-                            KeeperPublishStatus.OFF -> stringResource(R.string.status_disconnected) to semantic.mutedText
+                                else stringResource(R.string.status_connected),
+                                semantic.success,
+                                Icons.Rounded.CheckCircle
+                            )
+                            KeeperPublishStatus.CONNECTING -> Triple(stringResource(R.string.status_connecting), semantic.warning, Icons.Rounded.Sync)
+                            KeeperPublishStatus.PUBLISHING -> Triple(stringResource(R.string.status_publishing), MaterialTheme.colorScheme.primary, Icons.Rounded.Sync)
+                            KeeperPublishStatus.CLEARING -> Triple(stringResource(R.string.status_clearing), semantic.mutedText, Icons.Rounded.Sync)
+                            KeeperPublishStatus.PAUSED -> Triple(stringResource(R.string.status_paused), semantic.warning, Icons.Rounded.PauseCircle)
+                            KeeperPublishStatus.ERROR -> Triple(stringResource(R.string.status_error_prefix, keeper.statusMessage), semantic.error, Icons.Rounded.ErrorOutline)
+                            KeeperPublishStatus.OFF -> Triple(stringResource(R.string.status_disconnected), semantic.mutedText, Icons.Rounded.RadioButtonUnchecked)
                         }
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text(stringResource(R.string.toggle_show_presence), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                             if (state.isBusy) {
-                                CircularProgressIndicator(modifier = Modifier.size(11.dp), strokeWidth = 1.8.dp, color = dotColor)
+                                CircularProgressIndicator(modifier = Modifier.size(12.dp), strokeWidth = 1.8.dp, color = dotColor)
                             } else {
-                                Box(Modifier.size(7.dp).background(dotColor, CircleShape))
+                                Icon(statusIcon, contentDescription = null, tint = dotColor, modifier = Modifier.size(14.dp))
                             }
                         }
                         Text(statusText, style = MaterialTheme.typography.labelSmall, color = dotColor, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -271,8 +275,8 @@ fun StudioScreen(
                                 Box(
                                     modifier = Modifier
                                         .size(24.dp)
-                                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.35f), CircleShape)
-                                        .padding(1.dp)
+                                        .background(semantic.success.copy(alpha = 0.40f), CircleShape)
+                                        .padding(1.5.dp)
                                         .clip(CircleShape)
                                 ) {
                                     ManagedAsyncImage(
@@ -284,12 +288,12 @@ fun StudioScreen(
                                     )
                                 }
                             } else {
-                                Icon(Icons.Rounded.VerifiedUser, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
+                                Icon(Icons.Rounded.VerifiedUser, contentDescription = null, tint = semantic.success, modifier = Modifier.size(16.dp))
                             }
                             Text(
                                 text = accountIdentity.displayLabel,
                                 style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.primary,
+                                color = semantic.success,
                                 fontWeight = FontWeight.SemiBold,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
@@ -302,7 +306,7 @@ fun StudioScreen(
                             }
                             if (linkedDiscordUser != null) {
                                 IconButton(onClick = viewModel::disconnectDiscordAccount, modifier = Modifier.size(30.dp)) {
-                                    Icon(Icons.Rounded.LinkOff, contentDescription = stringResource(R.string.oauth_disconnect_cd), tint = semantic.mutedText, modifier = Modifier.size(15.dp))
+                                    Icon(Icons.Rounded.LinkOff, contentDescription = stringResource(R.string.oauth_disconnect_cd), tint = semantic.error.copy(alpha = 0.85f), modifier = Modifier.size(15.dp))
                                 }
                             }
                         }
@@ -315,7 +319,7 @@ fun StudioScreen(
                     }
                     AccountIdentityStatus.UNAVAILABLE -> {
                         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Icon(Icons.Rounded.PersonOff, contentDescription = null, tint = semantic.mutedText, modifier = Modifier.size(14.dp))
+                            Icon(Icons.Rounded.PersonOff, contentDescription = null, tint = semantic.warning, modifier = Modifier.size(15.dp))
                             Text(stringResource(R.string.connected_account_unavailable), style = MaterialTheme.typography.labelSmall, color = semantic.mutedText, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                             if (isAppIdConfigured) {
                                 TextButton(onClick = { viewModel.clearOAuthError(); showConnectDiscordDialog = true }, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)) {
@@ -328,17 +332,27 @@ fun StudioScreen(
                         }
                     }
                     AccountIdentityStatus.SIMULATED -> {
-                        Text(stringResource(R.string.connected_account_simulated), style = MaterialTheme.typography.labelSmall, color = semantic.warning, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Icon(Icons.Rounded.Science, contentDescription = null, tint = semantic.warning, modifier = Modifier.size(14.dp))
+                            Text(stringResource(R.string.connected_account_simulated), style = MaterialTheme.typography.labelSmall, color = semantic.warning, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
                     }
                     AccountIdentityStatus.DISCONNECTED -> {
                         if (isAppIdConfigured) {
                             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.weight(1f)) {
-                                    Icon(Icons.Rounded.AccountCircle, contentDescription = null, tint = semantic.mutedText, modifier = Modifier.size(14.dp))
+                                    Icon(Icons.Rounded.Link, contentDescription = null, tint = semantic.warning, modifier = Modifier.size(15.dp))
                                     Text(stringResource(R.string.oauth_not_linked_hint), style = MaterialTheme.typography.labelSmall, color = semantic.mutedText, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 }
-                                TextButton(onClick = { viewModel.clearOAuthError(); showConnectDiscordDialog = true }, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)) {
-                                    Text(stringResource(R.string.oauth_connect_btn), maxLines = 1)
+                                FilledTonalButton(
+                                    onClick = { viewModel.clearOAuthError(); showConnectDiscordDialog = true },
+                                    shape = MaterialTheme.shapes.small,
+                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
+                                    modifier = Modifier.height(30.dp)
+                                ) {
+                                    Icon(Icons.Rounded.Login, contentDescription = null, modifier = Modifier.size(14.dp))
+                                    Spacer(Modifier.width(4.dp))
+                                    Text(stringResource(R.string.oauth_connect_btn), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold, maxLines = 1)
                                 }
                             }
                         }
@@ -346,7 +360,10 @@ fun StudioScreen(
                 }
                 val oauthError = (state.oauthState as? DiscordOAuthState.Error)?.message
                 if (!oauthError.isNullOrBlank()) {
-                    Text(oauthError, style = MaterialTheme.typography.labelSmall, color = semantic.error, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Icon(Icons.Rounded.ErrorOutline, contentDescription = null, tint = semantic.error, modifier = Modifier.size(14.dp))
+                        Text(oauthError, style = MaterialTheme.typography.labelSmall, color = semantic.error, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    }
                 }
 
                 val draftFallback = stringResource(R.string.rp_published_draft_fallback)
@@ -382,6 +399,7 @@ fun StudioScreen(
             expanded = previewExpanded,
             onToggleExpanded = { userPinnedExpanded = !previewExpanded },
             portalAssetUrls = state.portalAssetUrls,
+            keeperStatus = keeper.status,
             modifier = Modifier.padding(bottom = 4.dp)
         )
 
@@ -1325,88 +1343,158 @@ fun StudioScreen(
         var copiedRedirect by remember { mutableStateOf(false) }
         AlertDialog(
             onDismissRequest = { showConnectDiscordDialog = false },
-            title = { Text(stringResource(R.string.oauth_dialog_title)) },
+            icon = {
+                Surface(
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    shape = CircleShape,
+                    modifier = Modifier.size(44.dp)
+                ) {
+                    Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
+                        Icon(
+                            imageVector = Icons.Rounded.Link,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                            modifier = Modifier.size(22.dp)
+                        )
+                    }
+                }
+            },
+            title = {
+                Text(
+                    text = stringResource(R.string.oauth_dialog_title),
+                    fontWeight = FontWeight.Bold
+                )
+            },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = 420.dp)
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
                     Text(
                         text = stringResource(R.string.oauth_dialog_body),
                         style = MaterialTheme.typography.bodySmall,
                         color = semantic.mutedText
                     )
-                    Text(
-                        text = stringResource(R.string.oauth_dialog_step_redirect),
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.SemiBold
-                    )
+
+                    // Trust & App ID readiness strip
                     Surface(
-                        color = semantic.elevatedSurface,
+                        color = semantic.success.copy(alpha = 0.10f),
                         shape = MaterialTheme.shapes.small,
-                        border = BorderStroke(1.dp, semantic.border),
+                        border = BorderStroke(1.dp, semantic.success.copy(alpha = 0.30f)),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Row(
-                            modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp),
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
+                            Icon(Icons.Rounded.VerifiedUser, contentDescription = null, tint = semantic.success, modifier = Modifier.size(16.dp))
                             Text(
-                                text = DiscordOAuthProtocol.REDIRECT_URI,
+                                text = stringResource(R.string.oauth_dialog_security_note),
                                 style = MaterialTheme.typography.labelSmall,
-                                fontFamily = FontFamily.Monospace,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f)
+                                color = MaterialTheme.colorScheme.onSurface
                             )
-                            TextButton(
-                                onClick = {
-                                    clipboard.setText(AnnotatedString(DiscordOAuthProtocol.REDIRECT_URI))
-                                    copiedRedirect = true
-                                },
-                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
+                        }
+                    }
+
+                    // Step 1: Copy Redirect URI
+                    ConnectGuideStepCard(stepNumber = 1, accent = MaterialTheme.colorScheme.primary) {
+                        Text(
+                            text = stringResource(R.string.oauth_dialog_step_redirect),
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Surface(
+                            color = MaterialTheme.colorScheme.surface,
+                            shape = MaterialTheme.shapes.small,
+                            border = BorderStroke(1.dp, if (copiedRedirect) semantic.success else semantic.border),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(start = 10.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
                             ) {
                                 Text(
-                                    stringResource(if (copiedRedirect) R.string.oauth_copied_btn else R.string.lib_copy),
-                                    maxLines = 1
+                                    text = DiscordOAuthProtocol.REDIRECT_URI,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontFamily = FontFamily.Monospace,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f)
                                 )
+                                TextButton(
+                                    onClick = {
+                                        clipboard.setText(AnnotatedString(DiscordOAuthProtocol.REDIRECT_URI))
+                                        copiedRedirect = true
+                                    },
+                                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = if (copiedRedirect) Icons.Rounded.Check else Icons.Rounded.ContentCopy,
+                                        contentDescription = null,
+                                        tint = if (copiedRedirect) semantic.success else MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.size(14.dp)
+                                    )
+                                    Spacer(Modifier.width(4.dp))
+                                    Text(
+                                        text = stringResource(if (copiedRedirect) R.string.oauth_copied_btn else R.string.lib_copy),
+                                        color = if (copiedRedirect) semantic.success else MaterialTheme.colorScheme.primary,
+                                        maxLines = 1
+                                    )
+                                }
                             }
                         }
                     }
-                    OutlinedButton(
-                        onClick = {
-                            val portalUrl = DiscordOAuthProtocol.buildPortalOAuth2Url(state.userPrefs.appId)
-                            runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(portalUrl))) }
-                        },
-                        shape = MaterialTheme.shapes.small,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text(stringResource(R.string.oauth_open_portal_btn), maxLines = 1, overflow = TextOverflow.Ellipsis)
+
+                    // Step 2: Open Developer Portal + Enable Public Client
+                    ConnectGuideStepCard(stepNumber = 2, accent = semantic.warning) {
+                        Text(
+                            text = stringResource(R.string.oauth_dialog_step_public),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        PresenceOutlinedButton(
+                            text = stringResource(R.string.oauth_open_portal_btn),
+                            leadingIcon = Icons.Rounded.OpenInNew,
+                            onClick = {
+                                val portalUrl = DiscordOAuthProtocol.buildPortalOAuth2Url(state.userPrefs.appId)
+                                runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(portalUrl))) }
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        )
                     }
-                    Text(
-                        text = stringResource(R.string.oauth_dialog_step_public),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = semantic.mutedText
-                    )
-                    Text(
-                        text = stringResource(R.string.oauth_dialog_step_sdk),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = semantic.mutedText
-                    )
-                    TextButton(
-                        onClick = {
-                            showConnectDiscordDialog = false
-                            val authUri = viewModel.beginDiscordOAuth(includePresenceScope = false)
-                            if (authUri != null) {
-                                runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, authUri)) }
-                            }
-                        },
-                        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)
-                    ) {
-                        Text(stringResource(R.string.oauth_profile_only_btn), style = MaterialTheme.typography.labelSmall)
+
+                    // Step 3: Authorize & Social SDK note
+                    ConnectGuideStepCard(stepNumber = 3, accent = semantic.success) {
+                        Text(
+                            text = stringResource(R.string.oauth_dialog_step_sdk),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        TextButton(
+                            onClick = {
+                                showConnectDiscordDialog = false
+                                val authUri = viewModel.beginDiscordOAuth(includePresenceScope = false)
+                                if (authUri != null) {
+                                    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, authUri)) }
+                                }
+                            },
+                            contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)
+                        ) {
+                            Text(stringResource(R.string.oauth_profile_only_btn), style = MaterialTheme.typography.labelSmall)
+                        }
                     }
                 }
             },
             confirmButton = {
-                Button(
+                PresencePrimaryButton(
+                    text = stringResource(R.string.oauth_sign_in_btn),
+                    leadingIcon = Icons.Rounded.Login,
+                    compact = true,
                     onClick = {
                         showConnectDiscordDialog = false
                         val authUri = viewModel.beginDiscordOAuth(includePresenceScope = true)
@@ -1414,12 +1502,53 @@ fun StudioScreen(
                             runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, authUri)) }
                         }
                     }
-                ) { Text(stringResource(R.string.oauth_sign_in_btn)) }
+                )
             },
             dismissButton = {
                 TextButton(onClick = { showConnectDiscordDialog = false }) { Text(stringResource(R.string.action_cancel)) }
             }
         )
+    }
+}
+
+@Composable
+private fun ConnectGuideStepCard(
+    stepNumber: Int,
+    accent: Color,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    val semantic = LocalPresenceColors.current
+    Surface(
+        color = semantic.elevatedSurface,
+        shape = MaterialTheme.shapes.small,
+        border = BorderStroke(1.dp, semantic.border),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.Top
+        ) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(22.dp)
+                    .background(accent.copy(alpha = 0.16f), CircleShape)
+                    .border(1.dp, accent.copy(alpha = 0.45f), CircleShape)
+            ) {
+                Text(
+                    text = stepNumber.toString(),
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = accent
+                )
+            }
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+                content = content
+            )
+        }
     }
 }
 

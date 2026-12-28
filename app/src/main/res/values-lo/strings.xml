@@ -44,8 +44,8 @@
     <string name="hint_experimental_warning">ໝາຍເຫດ: Discord Social SDK ບໍ່ມີຊ່ອງ stream_url ສຳລັບ Streaming ແລະ ບາງປະເພດ RPC ທົດລອງອາດຖືກຈຳກັດໂດຍ Discord.</string>
     <string name="label_status_source">ແຫຼ່ງຂໍ້ຄວາມສະຖານະ</string>
     <string name="field_name">ຊື່ (ແຖວເທິງ)</string>
-    <string name="field_details">ລາຍລະອຽດ (ແຖວ 2, 2–128 ຕົວ)</string>
-    <string name="field_state">ສະຖານະ (ແຖວ 3, 2–128 ຕົວ)</string>
+    <string name="field_details">ລາຍລະອຽດ (ແຖວ 2, 2-128 ຕົວ)</string>
+    <string name="field_state">ສະຖານະ (ແຖວ 3, 2-128 ຕົວ)</string>
     <string name="field_details_url">ລິ້ງລາຍລະອຽດ (https://)</string>
     <string name="field_state_url">ລິ້ງສະຖານະ (https://)</string>
     <string name="field_large_image">ຮູບໃຫຍ່ (ຮູບຫຼັກ)</string>
@@ -56,9 +56,9 @@
     <string name="field_small_url">ລິ້ງຮູບນ້ອຍ (https://)</string>
     <string name="field_invite_cover">ຮູບປົກຄຳເຊີນ</string>
     <string name="hint_buttons_other_users">ປຸ່ມຈະສະແດງໃຫ້ຜູ້ໃຊ້ຄົນອື່ນເຫັນເທົ່ານັ້ນ.</string>
-    <string name="field_btn1_label">ຊື່ປຸ່ມ 1 (1–32)</string>
+    <string name="field_btn1_label">ຊື່ປຸ່ມ 1 (1-32)</string>
     <string name="field_btn1_url">ລິ້ງປຸ່ມ 1 (https://)</string>
-    <string name="field_btn2_label">ຊື່ປຸ່ມ 2 (1–32)</string>
+    <string name="field_btn2_label">ຊື່ປຸ່ມ 2 (1-32)</string>
     <string name="field_btn2_url">ລິ້ງປຸ່ມ 2 (https://)</string>
     <string name="field_duration_min">ໄລຍະເວລາ (ນາທີ)</string>
     <string name="field_party_cur">ປັດຈຸບັນ</string>
@@ -152,7 +152,7 @@
     <string name="state_saved">ບັນທຶກແລ້ວ</string>
     <string name="state_unsaved">ຍັງບໍ່ບັນທຶກ</string>
     <string name="state_save_error">ID ບໍ່ຖືກຕ້ອງ</string>
-    <string name="settings_app_id_invalid">ກະລຸນາໃສ່ Discord Application ID 17–20 ຕົວເລກ.</string>
+    <string name="settings_app_id_invalid">ກະລຸນາໃສ່ Discord Application ID 17-20 ຕົວເລກ.</string>
     <string name="settings_open_portal">ພອດທັນ Dev</string>
     <string name="settings_appid_guide_toggle">ວິທີຮັບ Application ID</string>
     <string name="settings_appid_guide_steps">1. ເປີດ Discord Developer Portal.\n2. ເລືອກແອັບພລິເຄຊັນຂອງທ່ານ ຫຼື ສ້າງໃໝ່.\n3. ສຳເນົາ Application ID ຈາກການຕັ້ງຄ່າຂອງແອັບພລິເຄຊັນ.</string>
@@ -195,7 +195,7 @@
     <string name="easter_egg_hint">ອີກ %1$d ຄັ້ງ…</string>
     <string name="easter_egg_thanks">ຂອບໃຈທີ່ສ້າງສະຖານະຂອງທ່ານດ້ວຍ PresenceForge.</string>
     <string name="easter_egg_story_label">ນິທານສັນຍາລັກຂອງໂຮງຫຼໍ່</string>
-    <string name="easter_egg_story_body">ເລົ່າກັນວ່າ PresenceForge ເລີ່ມຕົ້ນຈາກໜ້າຈໍກາງຄືນທີ່ງຽບສະຫງົບ – ເມື່ອແສງສະຖານະນ້ອຍໆດວງໜຶ່ງບໍ່ຍອມດັບ. ປະກາຍໄຟນ້ອຍໆນັ້ນໄດ້ຫຼໍ່ຫຼອມຂົວເຊື່ອມຕໍ່ລະຫວ່າງສິ່ງທີ່ເຮົາສ້າງ, ເພງທີ່ເຮົາຟັງ ແລະ ໝູ່ເພື່ອນທີ່ເຫັນວ່າເຮົາຍັງຢູ່.</string>
+    <string name="easter_egg_story_body">ເລົ່າກັນວ່າ PresenceForge ເລີ່ມຕົ້ນຈາກໜ້າຈໍກາງຄືນທີ່ງຽບສະຫງົບ - ເມື່ອແສງສະຖານະນ້ອຍໆດວງໜຶ່ງບໍ່ຍອມດັບ. ປະກາຍໄຟນ້ອຍໆນັ້ນໄດ້ຫຼໍ່ຫຼອມຂົວເຊື່ອມຕໍ່ລະຫວ່າງສິ່ງທີ່ເຮົາສ້າງ, ເພງທີ່ເຮົາຟັງ ແລະ ໝູ່ເພື່ອນທີ່ເຫັນວ່າເຮົາຍັງຢູ່.</string>
     <string name="easter_egg_sound_cd">ເປີດ/ປິດສຽງ</string>
     <string name="auto_engine_title">ລະບົບອັດຕະໂນມັດ</string>
     <string name="auto_evaluate_now">ປະມວນຜົນ</string>
@@ -252,10 +252,10 @@
     <string name="theme_rose_quartz">ກຸຫຼາບຄວອດ</string>
     <string name="settings_refresh_helper_effective">ໜ້າຈໍ: %1$s Hz · ເປົ້າໝາຍ: %2$d Hz</string>
     <string name="update_egg_title">ກວດສອບອັບເດດລັບ</string>
-    <string name="update_egg_stage_1">ນີ້ຍັງເປັນລຸ້ນລ່າສຸດ — ຂ້ອຍກວດສອບໃຫ້ທ່ານສອງຄັ້ງແລ້ວ.</string>
+    <string name="update_egg_stage_1">ນີ້ຍັງເປັນລຸ້ນລ່າສຸດ - ຂ້ອຍກວດສອບໃຫ້ທ່ານສອງຄັ້ງແລ້ວ.</string>
     <string name="update_egg_stage_2">ກົດໄວຂຶ້ນກໍບໍ່ໄດ້ສ້າງລຸ້ນໃໝ່ຂຶ້ນມາ, ສັນຍາເລີຍ.</string>
     <string name="update_egg_stage_3">ໂອເຄ, ຕອນນີ້ທ່ານກຳລັງທົດສອບຄວາມທົນຂອງປຸ່ມຢູ່.</string>
-    <string name="update_egg_stage_4">ຕົກລົງ, ທ່ານຊະນະແລ້ວ. ນີ້ຍັງເປັນລຸ້ນລ່າສຸດ — ບໍ່ມີຫຍັງຊ່ອນຢູ່ທີ່ນີ້!</string>
+    <string name="update_egg_stage_4">ຕົກລົງ, ທ່ານຊະນະແລ້ວ. ນີ້ຍັງເປັນລຸ້ນລ່າສຸດ - ບໍ່ມີຫຍັງຊ່ອນຢູ່ທີ່ນີ້!</string>
     <string name="lib_preview_btn">ເບິ່ງຕົວຢ່າງ</string>
     <string name="lib_apply_now_btn">ນຳໃຊ້</string>
     <string name="lib_template_active_badge">ກຳລັງໃຊ້</string>
@@ -264,7 +264,7 @@
     <string name="cust_corner_hint">0dp ໃຫ້ມຸມສາກແຫຼມ; ຄ່າທີ່ສູງຂຶ້ນເຮັດໃຫ້ກາດ, ປຸ່ມ ແລະ ກ່ອງໂຕ້ຕອບມົນຂຶ້ນ.</string>
     <string name="update_no_releases">ຍັງບໍ່ມີເວີຊັນເຜີຍແຜ່ໃນ GitHub ເທື່ອ (ປັດຈຸບັນ: v%1$s).</string>
     <string name="update_egg_popup_headline">ທ່ານແຕະຕໍ່ເນື່ອງແທ້ໆເລີຍນໍ?</string>
-    <string name="update_egg_popup_secret_note">ນີ້ແມ່ນເວີຊັນຫຼ້າສຸດ – ອັບເດດລັບພິເສດສຳລັບທ່ານ.</string>
+    <string name="update_egg_popup_secret_note">ນີ້ແມ່ນເວີຊັນຫຼ້າສຸດ - ອັບເດດລັບພິເສດສຳລັບທ່ານ.</string>
     <string name="lib_template_discord_note">ໄອຄອນແມ່ແບບສະແດງຕົວຢ່າງໃນເຄື່ອງເທົ່ານັ້ນ. ເພື່ອສະແດງຮູບໃນ Discord Rich Presence, ໃຫ້ເລືອກຊັບສິນຈາກ Discord Developer Portal ຫຼື ໃຊ້ URL ຮູບ https:// ສາທາລະນະ.</string>
     <string name="update_egg_no_browser">ບໍ່ພົບເບຣົາເຊີ ຫຼື ແອັບ YouTube ເພື່ອເປີດລິ້ງນີ້.</string>
 
@@ -307,7 +307,7 @@
     <string name="auto_fallback_desc_clear">ລ້າງ Rich Presence ເມື່ອບໍ່ມີກົດກົງກັນ. ຂໍ້ຜິດພາດສິດຊົ່ວຄາວຈະບໍ່ລ້າງ.</string>
     <string name="auto_edit_rule_title">ແກ້ໄຂກົດ</string>
     <string name="auto_delete_rule_confirm">ລຶບກົດອັດຕະໂນມັດ \"%1$s\" ບໍ?</string>
-    <string name="auto_rule_invalid_preset">Preset ເປົ້າໝາຍຖືກລຶບແລ້ວ — ກະລຸນາແກ້ໄຂຫຼືລຶບກົດນີ້.</string>
+    <string name="auto_rule_invalid_preset">Preset ເປົ້າໝາຍຖືກລຶບແລ້ວ - ກະລຸນາແກ້ໄຂຫຼືລຶບກົດນີ້.</string>
     <string name="auto_status_label">ສະຖານະ: %1$s</string>
     <!-- Active Presence Identity, Motion &amp; Localized Labels -->
     <string name="connected_account_simulated">ໂໝດ: ຈຳລອງ (ບໍ່ມີບັນຊີ Discord)</string>
@@ -483,8 +483,6 @@
     <string name="studio_btn_quick_presets">ລິ້ງໄວ</string>
     <string name="studio_party_quick_presets">ກຸ່ມໄວ</string>
     <string name="studio_style_live_preview">ຂໍ້ຄວາມທີ່ເລືອກ</string>
-    <string name="diag_egg_hint_1">ການກວດສອບທຸກຢ່າງປົກກະຕິດີແລ້ວ… ເປັນຫຍັງຍັງກົດຢູ່?</string>
-    <string name="diag_egg_hint_2">ລະວັງ! ກົດອີກເທື່ອດຽວເຄື່ອງສະແກນອາດເກີນພິກັດ…</string>
     <string name="diag_egg_badge" formatted="false">ເກີນພິກັດ · 9999% ຊິງຄ໌</string>
     <string name="diag_egg_title">ປົດລັອກໂໝດກວດສອບເກີນພິກັດແລ້ວ!</string>
     <string name="diag_egg_subtitle">ທຸກລະບົບພ້ອມໃຊ້ງານຢ່າງສົມບູນ.</string>
@@ -496,4 +494,8 @@
     <string name="studio_sym_cat_music_game">ເພງ ແລະ ເກມ</string>
     <string name="studio_sym_cat_arrows">ລູກສອນ</string>
     <string name="studio_sym_cat_kaomoji">ອີໂມຕິຄອນ</string>
+    <string name="font_nunito_name">Nunito (ຄ່າເລີ່ມຕົ້ນ)</string>
+    <string name="font_nunito_sample">ຟອນມົນນຸ່ມ ອ່ານງ່າຍ ແລະ ສະບາຍຕາ</string>
+    <string name="diag_egg_countdown">ເຫຼືອອີກ %1$d ຄັ້ງ...</string>
+    <string name="oauth_dialog_security_note">ໃຊ້ Discord OAuth2 PKCE ທາງການ - ບໍ່ຂໍລະຫັດຜ່ານ ຫຼື ໂທເຄັນຜູ້ໃຊ້.</string>
 </resources>

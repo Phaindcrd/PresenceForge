@@ -3,7 +3,6 @@ package phaindcrd.presenceforge.ui.library
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -18,6 +17,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -36,6 +36,7 @@ import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.Font
@@ -46,11 +47,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import coil.imageLoader
+import coil.request.ImageRequest
+import kotlinx.coroutines.flow.distinctUntilChanged
 import phaindcrd.presenceforge.R
 import phaindcrd.presenceforge.data.db.PresetEntity
 import phaindcrd.presenceforge.domain.*
 import phaindcrd.presenceforge.engine.ActivityModel
 import phaindcrd.presenceforge.engine.ActivityType
+import phaindcrd.presenceforge.engine.BuiltInArtworkUrlResolver
 import phaindcrd.presenceforge.service.PresenceKeeperService
 import phaindcrd.presenceforge.ui.components.DiscordArtworkComposite
 import phaindcrd.presenceforge.ui.components.DiscordArtworkSpec
@@ -111,10 +116,10 @@ fun LibraryScreen(
                     EnterTransition.None togetherWith ExitTransition.None
                 } else {
                     val dir = if (targetState >= initialState) 1 else -1
-                    (fadeIn(tween(180, easing = FastOutSlowInEasing)) +
-                        slideInHorizontally(tween(190, easing = FastOutSlowInEasing)) { (it * 0.06f * dir).toInt() }) togetherWith
-                        (fadeOut(tween(150, easing = FastOutSlowInEasing)) +
-                            slideOutHorizontally(tween(180, easing = FastOutSlowInEasing)) { -(it * 0.05f * dir).toInt() })
+                    (fadeIn(tween(170, easing = PresenceEmphasizedEasing)) +
+                        slideInHorizontally(tween(180, easing = PresenceEmphasizedEasing)) { (it * 0.05f * dir).toInt() }) togetherWith
+                        (fadeOut(tween(130, easing = PresenceEmphasizedEasing)) +
+                            slideOutHorizontally(tween(170, easing = PresenceEmphasizedEasing)) { -(it * 0.04f * dir).toInt() })
                 }
             },
             label = "librarySubTabTransition",
@@ -300,8 +305,49 @@ fun LibraryScreen(
                             animatedIndex = animatedIndex
                         )
                     }
+                    val tplListState = rememberLazyListState()
+                    val prefetchContext = LocalContext.current
+                    LaunchedEffect(shown, tplListState, animatedIndex, prefetchContext) {
+                        val loader = prefetchContext.imageLoader
+                        val cardPx = DiscordArtworkSpec.CARD.largeTargetPx
+                        val smallPx = DiscordArtworkSpec.CARD.smallTargetPx
+                        snapshotFlow { tplListState.firstVisibleItemIndex }
+                            .distinctUntilChanged()
+                            .collect { firstIdx ->
+                                // Offset by 3 header items (search, categories, filter controls)
+                                val start = (firstIdx - 3).coerceAtLeast(0)
+                                val end = (start + 9).coerceAtMost(shown.size)
+                                for (i in start until end) {
+                                    val tpl = shown[i]
+                                    val lgUrl = animatedIndex.resolve(tpl)?.publicUrl
+                                        ?: BuiltInArtworkUrlResolver.resolvePublicUrl(tpl.activity.largeImage)
+                                    if (!lgUrl.isNullOrBlank()) {
+                                        val animated = lgUrl.endsWith(".gif", true) || lgUrl.endsWith(".webp", true)
+                                        loader.enqueue(
+                                            ImageRequest.Builder(prefetchContext)
+                                                .data(lgUrl)
+                                                .size(cardPx)
+                                                .allowHardware(!animated)
+                                                .build()
+                                        )
+                                    }
+                                    val smUrl = BuiltInArtworkUrlResolver.resolvePublicUrl(tpl.activity.smallImage)
+                                    if (!smUrl.isNullOrBlank()) {
+                                        val animated = smUrl.endsWith(".gif", true) || smUrl.endsWith(".webp", true)
+                                        loader.enqueue(
+                                            ImageRequest.Builder(prefetchContext)
+                                                .data(smUrl)
+                                                .size(smallPx)
+                                                .allowHardware(!animated)
+                                                .build()
+                                        )
+                                    }
+                                }
+                            }
+                    }
                     Column(modifier = Modifier.fillMaxSize()) {
                         LazyColumn(
+                            state = tplListState,
                             modifier = Modifier.weight(1f),
                             verticalArrangement = Arrangement.spacedBy(10.dp),
                             contentPadding = PaddingValues(top = 10.dp, bottom = 10.dp)

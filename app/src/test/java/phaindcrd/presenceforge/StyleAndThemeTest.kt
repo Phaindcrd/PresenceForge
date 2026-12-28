@@ -32,10 +32,11 @@ class StyleAndThemeTest {
 
     @Test
     fun fontFamilyResolvesAndFallsBackSafely() {
+        assertEquals(AppFontFamily.NUNITO, AppFontFamily.fromKey("NUNITO"))
         assertEquals(AppFontFamily.INTER, AppFontFamily.fromKey("INTER"))
         assertEquals(AppFontFamily.SYSTEM_DEFAULT, AppFontFamily.fromKey("SYSTEM_DEFAULT"))
         assertEquals(AppFontFamily.LIBERATION_MONO, AppFontFamily.fromKey("LIBERATION_MONO"))
-        assertEquals(AppFontFamily.INTER, AppFontFamily.fromKey("NON_EXISTENT"))
+        assertEquals(AppFontFamily.NUNITO, AppFontFamily.fromKey("NON_EXISTENT"))
     }
 
     @Test

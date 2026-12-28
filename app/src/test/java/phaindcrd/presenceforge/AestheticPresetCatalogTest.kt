@@ -180,6 +180,15 @@ class AestheticPresetCatalogTest {
         assertEquals("Obsidian Spire", UnicodeDecorationEngine.toPlainFallback(expressive.name))
         assertEquals("vigil", UnicodeDecorationEngine.toPlainFallback(expressive.state))
 
+        // CLEAN, MEDIUM, and EXPRESSIVE must produce 3 clearly distinct tiers on curated templates
+        val kaguyaTpl = BuiltInTemplates.all.first { it.id == "aes_cpk_kaguya_peace" }
+        val cleanKaguya = kaguyaTpl.decoratedActivity(DecorationLevel.CLEAN)
+        val mediumKaguya = kaguyaTpl.decoratedActivity(DecorationLevel.MEDIUM)
+        val expressiveKaguya = kaguyaTpl.decoratedActivity(DecorationLevel.EXPRESSIVE)
+        assertNotEquals("CLEAN and MEDIUM should be visually distinct", cleanKaguya.name, mediumKaguya.name)
+        assertNotEquals("MEDIUM and EXPRESSIVE should be visually distinct", mediumKaguya.name, expressiveKaguya.name)
+        assertNotEquals("CLEAN and EXPRESSIVE should be visually distinct", cleanKaguya.state, expressiveKaguya.state)
+
         // Very long input stays strictly within DiscordLimits without corrupting surrogates
         val huge = ActivityModel(
             type = ActivityType.PLAYING,

@@ -127,21 +127,27 @@ fun AboutSection() {
             )
             Spacer(Modifier.height(12.dp))
 
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 56.dp)
-                    .clippedClickable(shape = MaterialTheme.shapes.small, role = Role.Button) {
-                        tapCount++
-                        if (tapCount >= EASTER_EGG_TAPS) {
-                            showEasterEgg = true
-                            tapCount = 0
-                        }
-                    }
-                    .padding(vertical = 2.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            Surface(
+                color = semantic.elevatedSurface.copy(alpha = 0.55f),
+                shape = MaterialTheme.shapes.medium,
+                border = BorderStroke(1.dp, semantic.border.copy(alpha = 0.55f)),
+                modifier = Modifier.fillMaxWidth()
             ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 64.dp)
+                        .clippedClickable(shape = MaterialTheme.shapes.medium, role = Role.Button) {
+                            tapCount++
+                            if (tapCount >= EASTER_EGG_TAPS) {
+                                showEasterEgg = true
+                                tapCount = 0
+                            }
+                        }
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
                 Surface(
                     shape = MaterialTheme.shapes.small,
                     color = semantic.elevatedSurface,
@@ -205,6 +211,7 @@ fun AboutSection() {
                         )
                     }
                 }
+            }
             }
 
             MotionAwareAnimatedVisibility(visible = tapCount in 4 until EASTER_EGG_TAPS) {
@@ -563,9 +570,9 @@ private fun AboutLinkRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 52.dp)
-            .clippedClickable(shape = MaterialTheme.shapes.small, role = Role.Button, onClick = onClick)
-            .padding(horizontal = 4.dp, vertical = 6.dp),
+            .heightIn(min = 54.dp)
+            .clippedClickable(shape = MaterialTheme.shapes.medium, role = Role.Button, onClick = onClick)
+            .padding(horizontal = 10.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {

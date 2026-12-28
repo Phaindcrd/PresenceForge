@@ -44,8 +44,8 @@
     <string name="hint_experimental_warning">注意：Discord Social SDK 不包含 Streaming 的 stream_url 字段，部分实验性 RPC 类型可能会被 Discord 客户端限制或忽略。</string>
     <string name="label_status_source">状态栏显示来源（成员列表）</string>
     <string name="field_name">名称（顶部标题）</string>
-    <string name="field_details">详情（第2行，2–128字符）</string>
-    <string name="field_state">状态（第3行，2–128字符）</string>
+    <string name="field_details">详情（第2行，2-128字符）</string>
+    <string name="field_state">状态（第3行，2-128字符）</string>
     <string name="field_details_url">详情点击链接 (https://)</string>
     <string name="field_state_url">状态点击链接 (https://)</string>
     <string name="field_large_image">大图（主方形封面）</string>
@@ -56,9 +56,9 @@
     <string name="field_small_url">小图点击链接 (https://)</string>
     <string name="field_invite_cover">邀请封面横幅（仅游戏邀请）</string>
     <string name="hint_buttons_other_users">按钮仅对其他用户可见，请使用另一个 Discord 账号查看效果。</string>
-    <string name="field_btn1_label">按钮 1 文字（1–32字符）</string>
+    <string name="field_btn1_label">按钮 1 文字（1-32字符）</string>
     <string name="field_btn1_url">按钮 1 链接 (https://)</string>
-    <string name="field_btn2_label">按钮 2 文字（1–32字符）</string>
+    <string name="field_btn2_label">按钮 2 文字（1-32字符）</string>
     <string name="field_btn2_url">按钮 2 链接 (https://)</string>
     <string name="field_duration_min">持续时间（分钟）</string>
     <string name="field_party_cur">当前</string>
@@ -152,7 +152,7 @@
     <string name="state_saved">已保存</string>
     <string name="state_unsaved">未保存更改</string>
     <string name="state_save_error">ID 无效</string>
-    <string name="settings_app_id_invalid">请输入 17–20 位纯数字 Discord Application ID。</string>
+    <string name="settings_app_id_invalid">请输入 17-20 位纯数字 Discord Application ID。</string>
     <string name="settings_open_portal">开发者门户</string>
     <string name="settings_appid_guide_toggle">如何获取 Discord Application ID</string>
     <string name="settings_appid_guide_steps">1. 打开 Discord Developer Portal。\n2. 选择你的应用或创建一个新应用。\n3. 在应用设置中复制 Application ID。</string>
@@ -195,7 +195,7 @@
     <string name="easter_egg_hint">再点击 %1$d 次…</string>
     <string name="easter_egg_thanks">感谢你使用 PresenceForge 打造属于自己的在线状态。</string>
     <string name="easter_egg_story_label">锻炉的象征故事</string>
-    <string name="easter_egg_story_body">传说 PresenceForge 诞生于一个安静的午夜屏幕 – 那时一颗微小的状态指示灯拒绝熄灭。那一缕微光锻造出一座桥梁，将我们正在创造的事物、聆听的旋律，与注意到我们仍在现场的朋友连在了一起。</string>
+    <string name="easter_egg_story_body">传说 PresenceForge 诞生于一个安静的午夜屏幕 - 那时一颗微小的状态指示灯拒绝熄灭。那一缕微光锻造出一座桥梁，将我们正在创造的事物、聆听的旋律，与注意到我们仍在现场的朋友连在了一起。</string>
     <string name="easter_egg_sound_cd">开关庆祝提示音</string>
     <string name="auto_engine_title">自动化引擎</string>
     <string name="auto_evaluate_now">立即执行</string>
@@ -253,10 +253,10 @@
     <string name="theme_rose_quartz">玫瑰石英</string>
     <string name="settings_refresh_helper_effective">屏幕支持：%1$s Hz · 当前目标：%2$d Hz</string>
     <string name="update_egg_title">隐藏更新检查</string>
-    <string name="update_egg_stage_1">仍然是最新版本——我特意为你检查了两遍。</string>
+    <string name="update_egg_stage_1">仍然是最新版本 - 我特意为你检查了两遍。</string>
     <string name="update_egg_stage_2">点击再快也不会自动编译出新版本，我保证。</string>
     <string name="update_egg_stage_3">好吧，你现在是在测试这个按钮的耐用程度了。</string>
-    <string name="update_egg_stage_4">好吧，你赢了。仍然是最新版本——这里没有隐藏内容！</string>
+    <string name="update_egg_stage_4">好吧，你赢了。仍然是最新版本 - 这里没有隐藏内容！</string>
     <string name="lib_preview_btn">预览</string>
     <string name="lib_apply_now_btn">应用</string>
     <string name="lib_template_active_badge">当前使用</string>
@@ -265,7 +265,7 @@
     <string name="cust_corner_hint">0dp 为直角；数值越大，卡片、按钮和对话框的圆角越明显。</string>
     <string name="update_no_releases">GitHub 暂无正式发布版本（当前：v%1$s）。</string>
     <string name="update_egg_popup_headline">你真的停不下来一直点呢？</string>
-    <string name="update_egg_popup_secret_note">已是最新版本 – 专为你准备的隐藏彩蛋更新。</string>
+    <string name="update_egg_popup_secret_note">已是最新版本 - 专为你准备的隐藏彩蛋更新。</string>
     <string name="lib_template_discord_note">模板图标仅在本地预览显示。若要在真实 Discord Rich Presence 中显示图片，请选择已上传至 Discord Developer Portal 的素材或使用公开的 https:// 图片链接。</string>
     <string name="update_egg_no_browser">未找到可打开该链接的浏览器或 YouTube 应用。</string>
 
@@ -484,11 +484,9 @@
     <string name="studio_btn_quick_presets">快捷链接</string>
     <string name="studio_party_quick_presets">快捷组队</string>
     <string name="studio_style_live_preview">当前所选文本</string>
-    <string name="diag_egg_hint_1">检测结果一切正常……怎么还在一直点？</string>
-    <string name="diag_egg_hint_2">小心！再点一下扫描仪就要超载了……</string>
     <string name="diag_egg_badge" formatted="false">超频模式 · 9999% 同步</string>
     <string name="diag_egg_title">诊断超频彩蛋已解锁！</string>
-    <string name="diag_egg_subtitle">全系统状态极佳——认证完美主义者。</string>
+    <string name="diag_egg_subtitle">全系统状态极佳 - 认证完美主义者。</string>
     <string name="diag_egg_body">你反复运行检查太多次，扫描仪直接拉满功率了。你的 Discord Rich Presence 已获得满格流畅加持。</string>
     <string name="studio_style_dividers_label">分隔符</string>
     <string name="studio_sym_cat_stars">星辰</string>
@@ -497,4 +495,8 @@
     <string name="studio_sym_cat_music_game">音乐与游戏</string>
     <string name="studio_sym_cat_arrows">箭头</string>
     <string name="studio_sym_cat_kaomoji">颜文字</string>
+    <string name="font_nunito_name">Nunito（默认）</string>
+    <string name="font_nunito_sample">圆润柔和的无衬线字体，清晰耐看</string>
+    <string name="diag_egg_countdown">还差 %1$d 次点击...</string>
+    <string name="oauth_dialog_security_note">采用官方 Discord OAuth2 PKCE - 绝不索取密码或用户令牌。</string>
 </resources>

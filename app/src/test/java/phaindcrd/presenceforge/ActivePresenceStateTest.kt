@@ -141,4 +141,97 @@ class ActivePresenceStateTest {
         val decoded = json.decodeFromString<PublishedPresenceSource>(encoded)
         assertEquals(clean, decoded)
     }
+
+    @Test
+    fun previewStatusBadgeHandlesAnchoredTimestampsAndAllKeeperTransitions() {
+        val countUpDraft = ActivityModel(
+            name = "PresenceForge",
+            details = "Editing",
+            timeMode = phaindcrd.presenceforge.engine.TimeMode.COUNT_UP_NOW,
+            startEpoch = null,
+            endEpoch = null
+        )
+        val countUpPublished = countUpDraft.copy(startEpoch = 1_760_000_000L)
+
+        // Anchored session timestamps must NOT trigger false EDITED state
+        assertFalse(ActivePresenceStateResolver.hasUnpublishedEdits(countUpDraft, countUpPublished))
+        assertEquals(
+            PreviewStatusBadge.LIVE,
+            ActivePresenceStateResolver.resolvePreviewBadge(
+                keeper = KeeperSnapshot(
+                    status = KeeperPublishStatus.LIVE,
+                    publishedActivity = countUpPublished
+                ),
+                draft = countUpDraft
+            )
+        )
+
+        // Real text edit MUST trigger EDITED state
+        val editedDraft = countUpDraft.copy(details = "Updated text")
+        assertTrue(ActivePresenceStateResolver.hasUnpublishedEdits(editedDraft, countUpPublished))
+        assertEquals(
+            PreviewStatusBadge.EDITED,
+            ActivePresenceStateResolver.resolvePreviewBadge(
+                keeper = KeeperSnapshot(
+                    status = KeeperPublishStatus.LIVE,
+                    publishedActivity = countUpPublished
+                ),
+                draft = editedDraft
+            )
+        )
+
+        // Countdown anchored endEpoch must also NOT trigger false EDITED
+        val countdownDraft = ActivityModel(
+            name = "Sprint",
+            timeMode = phaindcrd.presenceforge.engine.TimeMode.COUNTDOWN_DURATION,
+            durationSec = 1800L
+        )
+        val countdownPublished = countdownDraft.copy(endEpoch = 1_760_001_800L)
+        assertFalse(ActivePresenceStateResolver.hasUnpublishedEdits(countdownDraft, countdownPublished))
+
+        // Transient & error keeper states map cleanly without flickering back to PREVIEW
+        assertEquals(
+            PreviewStatusBadge.SYNCING,
+            ActivePresenceStateResolver.resolvePreviewBadge(
+                KeeperSnapshot(status = KeeperPublishStatus.PUBLISHING, publishedActivity = countUpPublished),
+                countUpDraft
+            )
+        )
+        assertEquals(
+            PreviewStatusBadge.SYNCING,
+            ActivePresenceStateResolver.resolvePreviewBadge(
+                KeeperSnapshot(status = KeeperPublishStatus.CONNECTING),
+                countUpDraft
+            )
+        )
+        assertEquals(
+            PreviewStatusBadge.PAUSED,
+            ActivePresenceStateResolver.resolvePreviewBadge(
+                KeeperSnapshot(status = KeeperPublishStatus.PAUSED),
+                countUpDraft
+            )
+        )
+        assertEquals(
+            PreviewStatusBadge.ERROR,
+            ActivePresenceStateResolver.resolvePreviewBadge(
+                KeeperSnapshot(status = KeeperPublishStatus.ERROR, lastError = "Timeout"),
+                countUpDraft
+            )
+        )
+        assertEquals(
+            PreviewStatusBadge.PREVIEW,
+            ActivePresenceStateResolver.resolvePreviewBadge(
+                KeeperSnapshot(status = KeeperPublishStatus.OFF),
+                countUpDraft
+            )
+        )
+        assertEquals(
+            PreviewStatusBadge.PRESET,
+            ActivePresenceStateResolver.resolvePreviewBadge(
+                KeeperSnapshot(status = KeeperPublishStatus.LIVE, publishedActivity = countUpPublished),
+                countUpDraft,
+                isPresetPreview = true
+            )
+        )
+    }
 }

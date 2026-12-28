@@ -15,6 +15,7 @@ enum class AppFontFamily(
     @StringRes val nameRes: Int,
     @StringRes val sampleRes: Int
 ) {
+    NUNITO(R.string.font_nunito_name, R.string.font_nunito_sample),
     INTER(R.string.font_inter_name, R.string.font_inter_sample),
     INTER_DISPLAY(R.string.font_inter_display_name, R.string.font_inter_display_sample),
     SYSTEM_DEFAULT(R.string.font_system_name, R.string.font_system_sample),
@@ -27,6 +28,13 @@ enum class AppFontFamily(
 
     fun toComposeFontFamily(): FontFamily = when (this) {
         SYSTEM_DEFAULT -> FontFamily.Default
+        NUNITO -> FontFamily(
+            Font(R.font.nunito_regular, FontWeight.Light),
+            Font(R.font.nunito_regular, FontWeight.Normal),
+            Font(R.font.nunito_medium, FontWeight.Medium),
+            Font(R.font.nunito_semibold, FontWeight.SemiBold),
+            Font(R.font.nunito_bold, FontWeight.Bold)
+        )
         INTER -> FontFamily(
             Font(R.font.inter_light, FontWeight.Light),
             Font(R.font.inter_regular, FontWeight.Normal),
@@ -79,7 +87,7 @@ enum class AppFontFamily(
     }
 
     companion object {
-        fun fromKey(key: String): AppFontFamily = entries.firstOrNull { it.name == key } ?: INTER
+        fun fromKey(key: String): AppFontFamily = entries.firstOrNull { it.name == key } ?: NUNITO
     }
 }
 

@@ -44,8 +44,8 @@
     <string name="hint_experimental_warning">Nota: o Discord Social SDK não possui campo stream_url para Streaming e alguns tipos RPC experimentais podem ser limitados pelo Discord.</string>
     <string name="label_status_source">Fonte da linha de status</string>
     <string name="field_name">Nome (linha superior)</string>
-    <string name="field_details">Detalhes (linha 2, 2–128 car.)</string>
-    <string name="field_state">Estado (linha 3, 2–128 car.)</string>
+    <string name="field_details">Detalhes (linha 2, 2-128 car.)</string>
+    <string name="field_state">Estado (linha 3, 2-128 car.)</string>
     <string name="field_details_url">URL dos detalhes (https://)</string>
     <string name="field_state_url">URL do estado (https://)</string>
     <string name="field_large_image">Imagem grande (principal)</string>
@@ -56,9 +56,9 @@
     <string name="field_small_url">URL imagem pequena (https://)</string>
     <string name="field_invite_cover">Banner de convite</string>
     <string name="hint_buttons_other_users">Os botões só são visíveis para outros usuários.</string>
-    <string name="field_btn1_label">Rótulo botão 1 (1–32)</string>
+    <string name="field_btn1_label">Rótulo botão 1 (1-32)</string>
     <string name="field_btn1_url">URL botão 1 (https://)</string>
-    <string name="field_btn2_label">Rótulo botão 2 (1–32)</string>
+    <string name="field_btn2_label">Rótulo botão 2 (1-32)</string>
     <string name="field_btn2_url">URL botão 2 (https://)</string>
     <string name="field_duration_min">Duração (minutos)</string>
     <string name="field_party_cur">Atual</string>
@@ -252,10 +252,10 @@
     <string name="theme_rose_quartz">Quartzo Rosa</string>
     <string name="settings_refresh_helper_effective">Tela: %1$s Hz · Alvo ativo: %2$d Hz</string>
     <string name="update_egg_title">Verificação secreta</string>
-    <string name="update_egg_stage_1">Ainda é a versão mais recente — conferi duas vezes por você.</string>
+    <string name="update_egg_stage_1">Ainda é a versão mais recente - conferi duas vezes por você.</string>
     <string name="update_egg_stage_2">Clicar mais rápido não vai compilar uma nova versão, prometo.</string>
     <string name="update_egg_stage_3">Certo, agora você está testando a resistência do botão.</string>
-    <string name="update_egg_stage_4">Tudo bem, você venceu. Ainda é a versão mais recente — não há nada escondido aqui!</string>
+    <string name="update_egg_stage_4">Tudo bem, você venceu. Ainda é a versão mais recente - não há nada escondido aqui!</string>
     <string name="lib_preview_btn">Prévia</string>
     <string name="lib_apply_now_btn">Aplicar</string>
     <string name="lib_template_active_badge">Ativo</string>
@@ -264,7 +264,7 @@
     <string name="cust_corner_hint">0dp deixa os cantos retos; valores maiores arredondam cartões, botões e diálogos.</string>
     <string name="update_no_releases">Nenhuma versão publicada no GitHub (atual: v%1$s).</string>
     <string name="update_egg_popup_headline">Você continuou tocando mesmo, né?</string>
-    <string name="update_egg_popup_secret_note">Esta é a versão mais recente – uma atualização secreta só para você.</string>
+    <string name="update_egg_popup_secret_note">Esta é a versão mais recente - uma atualização secreta só para você.</string>
     <string name="lib_template_discord_note">Ícones de modelo são pré-visualizados localmente. Para exibir arte no Discord Rich Presence, use um recurso enviado ao Discord Developer Portal ou uma URL pública https://.</string>
     <string name="update_egg_no_browser">Nenhum navegador ou app do YouTube encontrado para abrir este link.</string>
 
@@ -307,7 +307,7 @@
     <string name="auto_fallback_desc_clear">Limpa seu Rich Presence quando nenhuma regra corresponder. Falhas temporárias de permissão não o limparão.</string>
     <string name="auto_edit_rule_title">Editar regra</string>
     <string name="auto_delete_rule_confirm">Excluir a regra \"%1$s\"?</string>
-    <string name="auto_rule_invalid_preset">A predefinição vinculada foi excluída — edite ou exclua esta regra.</string>
+    <string name="auto_rule_invalid_preset">A predefinição vinculada foi excluída - edite ou exclua esta regra.</string>
     <string name="auto_status_label">Estado: %1$s</string>
     <!-- Active Presence Identity, Motion &amp; Localized Labels -->
     <string name="connected_account_simulated">Modo: Simulado (sem conta do Discord)</string>
@@ -483,11 +483,9 @@
     <string name="studio_btn_quick_presets">Links rápidos</string>
     <string name="studio_party_quick_presets">Grupo rápido</string>
     <string name="studio_style_live_preview">Texto selecionado</string>
-    <string name="diag_egg_hint_1">Tudo está certinho… por que você continua tocando?</string>
-    <string name="diag_egg_hint_2">Cuidado! Mais um toque pode sobrecarregar o scanner…</string>
     <string name="diag_egg_badge" formatted="false">SOBRECARGA · 9999% SINCR</string>
     <string name="diag_egg_title">Sobrecarga de diagnóstico desbloqueada!</string>
-    <string name="diag_egg_subtitle">Sistemas impecáveis — perfeccionista oficial.</string>
+    <string name="diag_egg_subtitle">Sistemas impecáveis - perfeccionista oficial.</string>
     <string name="diag_egg_body">Você executou verificações tantas vezes que o scanner atingiu potência máxima. Seu Rich Presence está oficialmente energizado.</string>
     <string name="studio_style_dividers_label">Divisores</string>
     <string name="studio_sym_cat_stars">Estrelas</string>
@@ -496,4 +494,8 @@
     <string name="studio_sym_cat_music_game">Música e jogos</string>
     <string name="studio_sym_cat_arrows">Setas</string>
     <string name="studio_sym_cat_kaomoji">Emoticons</string>
+    <string name="font_nunito_name">Nunito (Padrão)</string>
+    <string name="font_nunito_sample">Fonte arredondada, limpa e fácil de ler</string>
+    <string name="diag_egg_countdown">Faltam %1$d toques...</string>
+    <string name="oauth_dialog_security_note">Discord OAuth2 PKCE oficial - nunca pede sua senha nem seu token de usuário.</string>
 </resources>

@@ -41,7 +41,7 @@ import javax.inject.Inject
 private data class RootThemeState(
     val themeModeKey: String = ThemeMode.SYSTEM.name,
     val colorThemeKey: String = AppColorTheme.AMOLED_BLACK.name,
-    val fontFamilyKey: String = AppFontFamily.INTER.name,
+    val fontFamilyKey: String = AppFontFamily.NUNITO.name,
     val refreshRateHz: Int = 0,
     val uiScalePct: Int = CustomizationPrefs.DEFAULT_UI_SCALE_PCT,
     val cornerRadiusDp: Int = CustomizationPrefs.DEFAULT_CORNER_DP

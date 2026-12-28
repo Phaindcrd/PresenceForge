@@ -13,7 +13,7 @@ Bug reports, focused fixes, documentation improvements, localization updates, ac
 - Search existing [Issues](https://github.com/Phaindcrd/PresenceForge/issues) and [Pull Requests](https://github.com/Phaindcrd/PresenceForge/pulls) to avoid duplicate effort.
 - Open an issue first before starting large architectural changes.
 - Follow the [Code of Conduct](CODE_OF_CONDUCT.md) in all interactions.
-- Report suspected security issues privately via [SECURITY.md](SECURITY.md)—never in a public issue or PR.
+- Report suspected security issues privately via [SECURITY.md](SECURITY.md) - never in a public issue or PR.
 
 ---
 

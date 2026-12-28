@@ -265,7 +265,7 @@
     <string name="cust_corner_hint">0dp で角張り、値を大きくするとカード・ボタン・ダイアログの角が丸くなります。</string>
     <string name="update_no_releases">GitHub リリースはまだ公開されていません (現在: v%1$s)。</string>
     <string name="update_egg_popup_headline">本当に連打し続けましたね？</string>
-    <string name="update_egg_popup_secret_note">これが最新版です – あなただけの秘密のアップデート。</string>
+    <string name="update_egg_popup_secret_note">これが最新版です - あなただけの秘密のアップデート。</string>
     <string name="lib_template_discord_note">テンプレートアイコンはローカルプレビュー用です。Discord Rich Presence に画像を表示するには Discord Developer Portal に登録したアセットか公開 https:// 画像 URL を使用してください。</string>
     <string name="update_egg_no_browser">リンクを開くブラウザまたは YouTube アプリが見つかりません。</string>
 
@@ -484,11 +484,9 @@
     <string name="studio_btn_quick_presets">クイックリンク</string>
     <string name="studio_party_quick_presets">クイック人数</string>
     <string name="studio_style_live_preview">選択中のテキスト</string>
-    <string name="diag_egg_hint_1">診断結果はすべて良好です…まだ連打しますか？</string>
-    <string name="diag_egg_hint_2">注意！あと1回押すとスキャナーが限界突破します…</string>
     <string name="diag_egg_badge" formatted="false">オーバードライブ · 9999% 同期</string>
     <string name="diag_egg_title">診断オーバードライブ解放！</string>
-    <string name="diag_egg_subtitle">全システム正常 — 完璧主義者の証。</string>
+    <string name="diag_egg_subtitle">全システム正常 - 完璧主義者の証。</string>
     <string name="diag_egg_body">診断を連打しすぎてスキャナーが最大出力に到達しました。あなたのRich Presenceは最高のコンディションです。</string>
     <string name="studio_style_dividers_label">区切り記号</string>
     <string name="studio_sym_cat_stars">星</string>
@@ -497,4 +495,8 @@
     <string name="studio_sym_cat_music_game">音楽・ゲーム</string>
     <string name="studio_sym_cat_arrows">矢印</string>
     <string name="studio_sym_cat_kaomoji">顔文字</string>
+    <string name="font_nunito_name">Nunito（デフォルト）</string>
+    <string name="font_nunito_sample">やわらかく読みやすい丸ゴシック系フォント</string>
+    <string name="diag_egg_countdown">あと %1$d 回タップ...</string>
+    <string name="oauth_dialog_security_note">公式 Discord OAuth2 PKCE を使用 - パスワードやユーザートークンは一切不要です。</string>
 </resources>

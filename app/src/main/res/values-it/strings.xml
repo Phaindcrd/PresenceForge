@@ -44,8 +44,8 @@
     <string name="hint_experimental_warning">Nota: Discord Social SDK non dispone di stream_url per Streaming e alcuni tipi RPC sperimentali possono essere limitati da Discord.</string>
     <string name="label_status_source">Origine riga di stato</string>
     <string name="field_name">Nome (riga superiore)</string>
-    <string name="field_details">Dettagli (riga 2, 2–128 car.)</string>
-    <string name="field_state">Stato (riga 3, 2–128 car.)</string>
+    <string name="field_details">Dettagli (riga 2, 2-128 car.)</string>
+    <string name="field_state">Stato (riga 3, 2-128 car.)</string>
     <string name="field_details_url">URL dettagli (https://)</string>
     <string name="field_state_url">URL stato (https://)</string>
     <string name="field_large_image">Immagine grande (principale)</string>
@@ -56,9 +56,9 @@
     <string name="field_small_url">URL immagine piccola (https://)</string>
     <string name="field_invite_cover">Banner invito</string>
     <string name="hint_buttons_other_users">I pulsanti sono visibili solo agli altri utenti.</string>
-    <string name="field_btn1_label">Etichetta pulsante 1 (1–32)</string>
+    <string name="field_btn1_label">Etichetta pulsante 1 (1-32)</string>
     <string name="field_btn1_url">URL pulsante 1 (https://)</string>
-    <string name="field_btn2_label">Etichetta pulsante 2 (1–32)</string>
+    <string name="field_btn2_label">Etichetta pulsante 2 (1-32)</string>
     <string name="field_btn2_url">URL pulsante 2 (https://)</string>
     <string name="field_duration_min">Durata (minuti)</string>
     <string name="field_party_cur">Attuali</string>
@@ -152,7 +152,7 @@
     <string name="state_saved">Salvato</string>
     <string name="state_unsaved">Non salvato</string>
     <string name="state_save_error">ID non valido</string>
-    <string name="settings_app_id_invalid">Inserisci un Discord Application ID valido di 17–20 cifre.</string>
+    <string name="settings_app_id_invalid">Inserisci un Discord Application ID valido di 17-20 cifre.</string>
     <string name="settings_open_portal">Portale Dev</string>
     <string name="settings_appid_guide_toggle">Come ottenere un Application ID</string>
     <string name="settings_appid_guide_steps">1. Apri il Discord Developer Portal.\n2. Seleziona la tua applicazione o creane una nuova.\n3. Copia l’Application ID dalle impostazioni dell’applicazione.</string>
@@ -264,7 +264,7 @@
     <string name="cust_corner_hint">0dp imposta angoli retti; valori più alti arrotondano schede, pulsanti e finestre di dialogo.</string>
     <string name="update_no_releases">Nessuna release pubblicata su GitHub (attuale: v%1$s).</string>
     <string name="update_egg_popup_headline">Continui davvero a premere?</string>
-    <string name="update_egg_popup_secret_note">Questa è l\'ultima versione – un aggiornamento segreto solo per te.</string>
+    <string name="update_egg_popup_secret_note">Questa è l\'ultima versione - un aggiornamento segreto solo per te.</string>
     <string name="lib_template_discord_note">Le icone dei modelli hanno anteprima locale. Per mostrare immagini su Discord Rich Presence, scegli una risorsa caricata sul Discord Developer Portal o un URL pubblico https://.</string>
     <string name="update_egg_no_browser">Nessun browser o app YouTube trovato per aprire il link.</string>
 
@@ -307,7 +307,7 @@
     <string name="auto_fallback_desc_clear">Cancella la Rich Presence quando nessuna regola corrisponde. Errori temporanei o permessi mancanti non la cancellano.</string>
     <string name="auto_edit_rule_title">Modifica regola</string>
     <string name="auto_delete_rule_confirm">Eliminare la regola \"%1$s\"?</string>
-    <string name="auto_rule_invalid_preset">Il preset collegato è stato eliminato — modifica o elimina questa regola.</string>
+    <string name="auto_rule_invalid_preset">Il preset collegato è stato eliminato - modifica o elimina questa regola.</string>
     <string name="auto_status_label">Stato: %1$s</string>
     <!-- Active Presence Identity, Motion &amp; Localized Labels -->
     <string name="connected_account_simulated">Modalità: Simulata (nessun account Discord)</string>
@@ -483,11 +483,9 @@
     <string name="studio_btn_quick_presets">Link rapidi</string>
     <string name="studio_party_quick_presets">Gruppo rapido</string>
     <string name="studio_style_live_preview">Testo selezionato</string>
-    <string name="diag_egg_hint_1">È tutto a posto… perché continui a premere?</string>
-    <string name="diag_egg_hint_2">Attenzione! Un altro tocco e lo scanner andrà in sovraccarico…</string>
     <string name="diag_egg_badge" formatted="false">SOVRACCARICO · 9999% SYNC</string>
     <string name="diag_egg_title">Modalità Overdrive Diagnostica sbloccata!</string>
-    <string name="diag_egg_subtitle">Tutti i sistemi al top — perfezionista certificato.</string>
+    <string name="diag_egg_subtitle">Tutti i sistemi al top - perfezionista certificato.</string>
     <string name="diag_egg_body">Hai avviato così tanti controlli che lo scanner ha raggiunto la massima potenza. Il tuo Rich Presence è pronto a brillare.</string>
     <string name="studio_style_dividers_label">Separatori</string>
     <string name="studio_sym_cat_stars">Stelle</string>
@@ -496,4 +494,8 @@
     <string name="studio_sym_cat_music_game">Musica e gioco</string>
     <string name="studio_sym_cat_arrows">Frecce</string>
     <string name="studio_sym_cat_kaomoji">Faccine</string>
+    <string name="font_nunito_name">Nunito (Predefinito)</string>
+    <string name="font_nunito_sample">Carattere arrotondato, chiaro e leggibile</string>
+    <string name="diag_egg_countdown">Mancano %1$d tocchi...</string>
+    <string name="oauth_dialog_security_note">Discord OAuth2 PKCE ufficiale - non chiede mai password o token utente.</string>
 </resources>

@@ -30,14 +30,14 @@ enum class AestheticDecorationStyle(
     val displayLabel: String
 ) {
     NONE("", "", "", "", " · ", null, "Plain"),
-    GOTHIC("†", "†", "† ", " †", " 𖤐 ", UnicodeFontStyle.BOLD, "Gothic †"),
+    GOTHIC("†", "†", "† ", " †", " 𖤐 ", UnicodeFontStyle.FRAKTUR_BOLD, "Gothic †"),
     Y2K("⋆", "⋆", "✧ ", " ✧", " ✦ ", UnicodeFontStyle.SMALL_CAPS, "Y2K ✧"),
     CYBER("⌁", "⌁", "⟨ ", " ⟩", " // ", UnicodeFontStyle.MONOSPACE, "Cyber ⌁"),
-    ANIME("✦", "✦", "「", "」", " ✧ ", null, "Anime 「」"),
-    SOFT("♡", "♡", "☾ ", " ☽", " ⋆ ", UnicodeFontStyle.ITALIC, "Soft ☾"),
+    ANIME("✦", "✦", "「", "」", " ✧ ", UnicodeFontStyle.SERIF_BOLD, "Anime 「」"),
+    SOFT("♡", "♡", "☾ ", " ☽", " ⋆ ", UnicodeFontStyle.SCRIPT, "Soft ☾"),
     GAMING("▸", "◂", "【", "】", " · ", UnicodeFontStyle.BOLD, "Gaming 【】"),
-    MINIMAL("·", "·", "", "", " · ", null, "Minimal ·"),
-    DARK_ACADEMIA("❦", "❦", "† ", " †", " · ", UnicodeFontStyle.ITALIC, "Academia ❦"),
+    MINIMAL("·", "·", "⟨ ", " ⟩", " · ", UnicodeFontStyle.BOLD, "Minimal ·"),
+    DARK_ACADEMIA("❦", "❦", "† ", " †", " · ", UnicodeFontStyle.SERIF_ITALIC, "Academia ❦"),
     COQUETTE("୨୧", "୨୧", "୨୧ ", " ୨୧", " ♡ ", UnicodeFontStyle.BOLD_ITALIC, "Coquette ୨୧"),
     ROYAL_ORNATE("༒", "༒", "꧁ ", " ꧂", " ⛧ ", UnicodeFontStyle.FRAKTUR, "Ornate ꧁꧂"),
     RETRO_PIXEL("▸", "◂", "『", "』", " // ", UnicodeFontStyle.MONOSPACE, "Retro 『』"),
@@ -182,7 +182,23 @@ object UnicodeDecorationEngine {
         val safeLargeText = stripUnsafeControls(activity.largeText).trim()
         val safeSmallText = stripUnsafeControls(activity.smallText).trim()
 
-        if (level == DecorationLevel.CLEAN || style == AestheticDecorationStyle.NONE) {
+        // Plain base text strips baked-in template ornaments/fonts so CLEAN is truly minimal
+        // and MEDIUM / EXPRESSIVE build cleanly without doubling up existing symbols.
+        val plainName = toPlainFallback(safeName).ifBlank { safeName }
+        val plainDetails = toPlainFallback(safeDetails).ifBlank { safeDetails }
+        val plainState = toPlainFallback(safeState).ifBlank { safeState }
+
+        if (level == DecorationLevel.CLEAN) {
+            return activity.copy(
+                name = truncateSafely(plainName, DiscordLimits.NAME_MAX),
+                details = truncateSafely(plainDetails, DiscordLimits.DETAILS_MAX),
+                state = truncateSafely(plainState, DiscordLimits.STATE_MAX),
+                largeText = truncateSafely(safeLargeText, DiscordLimits.ASSET_TEXT_MAX),
+                smallText = truncateSafely(safeSmallText, DiscordLimits.ASSET_TEXT_MAX)
+            )
+        }
+
+        if (style == AestheticDecorationStyle.NONE) {
             return activity.copy(
                 name = truncateSafely(safeName, DiscordLimits.NAME_MAX),
                 details = truncateSafely(safeDetails, DiscordLimits.DETAILS_MAX),
@@ -193,36 +209,45 @@ object UnicodeDecorationEngine {
         }
 
         val decoratedName = when (level) {
-            DecorationLevel.CLEAN -> truncateSafely(safeName, DiscordLimits.NAME_MAX)
-            DecorationLevel.MEDIUM -> framePreservingText(safeName, style.frameLeft, style.frameRight, DiscordLimits.NAME_MAX)
+            DecorationLevel.CLEAN -> truncateSafely(plainName, DiscordLimits.NAME_MAX)
+            DecorationLevel.MEDIUM -> framePreservingText(plainName, style.frameLeft, style.frameRight, DiscordLimits.NAME_MAX)
             DecorationLevel.EXPRESSIVE -> {
-                val baseName = truncateSafely(safeName, DiscordLimits.NAME_MAX)
-                val styled = if (style.expressiveFont != null && baseName.all { it.code < 0x3000 }) {
+                val baseName = truncateSafely(plainName, DiscordLimits.NAME_MAX)
+                val styled = if (style.expressiveFont != null) {
                     StyleHelper.transform(baseName, style.expressiveFont)
                 } else {
                     baseName
                 }
-                val (left, right) = if (style.frameLeft.isNotEmpty() || style.frameRight.isNotEmpty()) {
-                    style.frameLeft to style.frameRight
-                } else if (style.leftSymbol.isNotEmpty()) {
-                    "${style.leftSymbol} " to " ${style.rightSymbol}"
-                } else {
-                    "" to ""
+                val outerLeft = when {
+                    style.leftSymbol.isNotEmpty() && style.frameLeft.isNotEmpty() && !style.frameLeft.startsWith(style.leftSymbol) ->
+                        "${style.leftSymbol} ${style.frameLeft}"
+                    style.frameLeft.isNotEmpty() -> style.frameLeft
+                    style.leftSymbol.isNotEmpty() -> "${style.leftSymbol} "
+                    else -> ""
                 }
-                val fullCandidate = "$left$styled$right"
+                val outerRight = when {
+                    style.rightSymbol.isNotEmpty() && style.frameRight.isNotEmpty() && !style.frameRight.endsWith(style.rightSymbol) ->
+                        "${style.frameRight} ${style.rightSymbol}"
+                    style.frameRight.isNotEmpty() -> style.frameRight
+                    style.rightSymbol.isNotEmpty() -> " ${style.rightSymbol}"
+                    else -> ""
+                }
+                val fullCandidate = "$outerLeft$styled$outerRight"
+                val midCandidate = "${style.frameLeft}$styled${style.frameRight}"
                 when {
                     fullCandidate.length <= DiscordLimits.NAME_MAX -> fullCandidate
+                    midCandidate.length <= DiscordLimits.NAME_MAX -> midCandidate
                     styled.length <= DiscordLimits.NAME_MAX -> styled
-                    else -> framePreservingText(baseName, left, right, DiscordLimits.NAME_MAX)
+                    else -> framePreservingText(baseName, style.frameLeft, style.frameRight, DiscordLimits.NAME_MAX)
                 }
             }
         }
 
-        val decoratedDetails = if (safeDetails.isEmpty()) "" else when (level) {
-            DecorationLevel.CLEAN -> truncateSafely(safeDetails, DiscordLimits.DETAILS_MAX)
-            DecorationLevel.MEDIUM -> truncateSafely(safeDetails, DiscordLimits.DETAILS_MAX)
+        val decoratedDetails = if (plainDetails.isEmpty()) "" else when (level) {
+            DecorationLevel.CLEAN -> truncateSafely(plainDetails, DiscordLimits.DETAILS_MAX)
+            DecorationLevel.MEDIUM -> truncateSafely(plainDetails, DiscordLimits.DETAILS_MAX)
             DecorationLevel.EXPRESSIVE -> {
-                val baseDetails = truncateSafely(safeDetails, DiscordLimits.DETAILS_MAX)
+                val baseDetails = truncateSafely(plainDetails, DiscordLimits.DETAILS_MAX)
                 if (style.leftSymbol.isNotEmpty()) {
                     framePreservingText(baseDetails, "${style.leftSymbol} ", " ${style.rightSymbol}", DiscordLimits.DETAILS_MAX)
                 } else {
@@ -231,10 +256,10 @@ object UnicodeDecorationEngine {
             }
         }
 
-        val decoratedState = if (safeState.isEmpty()) "" else when (level) {
-            DecorationLevel.CLEAN -> truncateSafely(safeState, DiscordLimits.STATE_MAX)
+        val decoratedState = if (plainState.isEmpty()) "" else when (level) {
+            DecorationLevel.CLEAN -> truncateSafely(plainState, DiscordLimits.STATE_MAX)
             DecorationLevel.MEDIUM -> {
-                val baseState = truncateSafely(safeState, DiscordLimits.STATE_MAX)
+                val baseState = truncateSafely(plainState, DiscordLimits.STATE_MAX)
                 if (style.leftSymbol.isNotEmpty()) {
                     framePreservingText(baseState, "${style.leftSymbol} ", "", DiscordLimits.STATE_MAX)
                 } else {
@@ -242,13 +267,22 @@ object UnicodeDecorationEngine {
                 }
             }
             DecorationLevel.EXPRESSIVE -> {
-                val baseState = truncateSafely(safeState, DiscordLimits.STATE_MAX)
-                val styled = if (style.expressiveFont != null && baseState.all { it.code < 0x3000 }) {
+                val baseState = truncateSafely(plainState, DiscordLimits.STATE_MAX)
+                val styled = if (style.expressiveFont != null) {
                     StyleHelper.transform(baseState, style.expressiveFont)
                 } else {
                     baseState
                 }
-                if (styled.length <= DiscordLimits.STATE_MAX) styled else baseState
+                val framed = if (style.leftSymbol.isNotEmpty()) {
+                    "${style.leftSymbol} $styled ${style.rightSymbol}"
+                } else {
+                    styled
+                }
+                when {
+                    framed.length <= DiscordLimits.STATE_MAX -> framed
+                    styled.length <= DiscordLimits.STATE_MAX -> styled
+                    else -> baseState
+                }
             }
         }
 

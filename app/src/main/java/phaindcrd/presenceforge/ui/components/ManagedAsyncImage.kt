@@ -278,20 +278,26 @@ fun ManagedAsyncImage(
         return
     }
 
+    val effectiveDebounceMs = if (trimmedSource.startsWith(phaindcrd.presenceforge.engine.BuiltInArtworkUrlResolver.BASE_URL)) 0L else remoteDebounceMs
     var debouncedSource by remember { mutableStateOf(trimmedSource) }
-    LaunchedEffect(trimmedSource, kind, remoteDebounceMs) {
-        if (kind == ImageSourceKind.REMOTE_HTTPS && remoteDebounceMs > 0L && debouncedSource != trimmedSource) {
-            delay(remoteDebounceMs)
+    LaunchedEffect(trimmedSource, kind, effectiveDebounceMs) {
+        if (kind == ImageSourceKind.REMOTE_HTTPS && effectiveDebounceMs > 0L && debouncedSource != trimmedSource) {
+            delay(effectiveDebounceMs)
         }
         debouncedSource = trimmedSource
     }
 
     var retryNonce by remember(debouncedSource) { mutableIntStateOf(0) }
-    val request = remember(debouncedSource, targetSizePx, retryNonce, reducedMotion, context) {
+    val isLikelyAnimated = remember(debouncedSource) {
+        val low = debouncedSource.lowercase()
+        low.endsWith(".gif") || low.endsWith(".webp") || low.endsWith(".avif")
+    }
+    val request = remember(debouncedSource, targetSizePx, retryNonce, reducedMotion, isLikelyAnimated, context) {
         ImageRequest.Builder(context)
             .data(debouncedSource)
             .size(targetSizePx)
-            .crossfade(!reducedMotion)
+            .allowHardware(!isLikelyAnimated)
+            .crossfade(if (reducedMotion) 0 else 100)
             .setParameter("retry", retryNonce, memoryCacheKey = null)
             .build()
     }

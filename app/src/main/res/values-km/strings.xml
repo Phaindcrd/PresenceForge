@@ -447,9 +447,6 @@
     <string name="lib_tpl_count">%1$d គំរូ</string>
     <string name="lib_tpl_empty">មិនមានគំរូណាត្រូវនឹងតម្រងបច្ចុប្បន្នទេ។</string>
     <string name="lib_badge_gif">GIF</string>
-    <string name="lib_tpl_attribution">រូបភាព: %1$s</string>
-    <string name="lib_tpl_animated_note">ការមើល GIF ក្នុងកម្មវិធីគោរពការកាត់បន្ថយចលនា។ Discord បង្ហាញរូបភាព HTTPS សាធារណៈ ឬ URL GIF/WebP HTTPS របស់អ្នក។</string>
-    <string name="lib_tpl_discord_asset_target">រូបភាពផ្ញើទៅ Discord៖ %1$s</string>
     <string name="deco_style_override_label">រចនាប័ទ្មតុបតែង</string>
     <string name="deco_style_default">លំនាំដើមនៃព្រីសេត</string>
     <string name="deco_plain_fallback_toggle">អក្សរធម្មតាជំនួស (គ្មាននិមិត្តសញ្ញាពិសេស)</string>

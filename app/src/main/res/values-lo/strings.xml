@@ -447,9 +447,6 @@
     <string name="lib_tpl_count">%1$d ພຣີເຊັດ</string>
     <string name="lib_tpl_empty">ບໍ່ມີພຣີເຊັດທີ່ກົງກັບຕົວກອງປັດຈຸບັນ.</string>
     <string name="lib_badge_gif">GIF</string>
-    <string name="lib_tpl_attribution">ຮູບພາບ: %1$s</string>
-    <string name="lib_tpl_animated_note">ຕົວຢ່າງ GIF ໃນແອັບເຄົາລົບໂໝດຫຼຸດການເຄື່ອນໄຫວ. Discord ຈະສະແດງຮູບ HTTPS ສາທາລະນະ ຫຼື URL GIF/WebP HTTPS ຂອງທ່ານ.</string>
-    <string name="lib_tpl_discord_asset_target">ຮູບທີ່ສົ່ງໄປ Discord: %1$s</string>
     <string name="deco_style_override_label">ຮູບແບບການຕົກແຕ່ງ</string>
     <string name="deco_style_default">ຄ່າເລີ່ມຕົ້ນຂອງພຣີເຊັດ</string>
     <string name="deco_plain_fallback_toggle">ຂໍ້ຄວາມທຳມະດາສຳຮອງ (ບໍ່ມີສັນຍາລັກພິເສດ)</string>

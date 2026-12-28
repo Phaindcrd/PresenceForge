@@ -448,9 +448,6 @@
     <string name="lib_tpl_count">프리셋 %1$d개</string>
     <string name="lib_tpl_empty">현재 필터와 일치하는 프리셋이 없습니다.</string>
     <string name="lib_badge_gif">GIF</string>
-    <string name="lib_tpl_attribution">아트워크: %1$s</string>
-    <string name="lib_tpl_animated_note">앱 내 GIF 미리보기는 동작 줄이기 설정을 따릅니다. Discord에는 공개 HTTPS 이미지 또는 직접 입력한 HTTPS GIF/WebP URL이 표시됩니다.</string>
-    <string name="lib_tpl_discord_asset_target">Discord 전송 이미지: %1$s</string>
     <string name="deco_style_override_label">장식 스타일</string>
     <string name="deco_style_default">프리셋 기본값</string>
     <string name="deco_plain_fallback_toggle">일반 텍스트 대체 (특수 기호 제거)</string>

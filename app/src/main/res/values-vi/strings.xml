@@ -476,9 +476,6 @@ Bởi sự hiện diện chưa bao giờ chỉ là vài dòng chữ vô tri. Đ�
     <string name="lib_tpl_count">%1$d mẫu</string>
     <string name="lib_tpl_empty">Không có mẫu nào khớp bộ lọc hiện tại.</string>
     <string name="lib_badge_gif">GIF</string>
-    <string name="lib_tpl_attribution">Ảnh minh họa: %1$s</string>
-    <string name="lib_tpl_animated_note">Bản xem trước GIF trong ứng dụng tôn trọng chế độ giảm chuyển động. Discord sẽ hiển thị ảnh HTTPS công khai hoặc URL GIF/WebP HTTPS do bạn nhập.</string>
-    <string name="lib_tpl_discord_asset_target">Ảnh gửi lên Discord: %1$s</string>
     <string name="deco_style_override_label">Phong cách trang trí</string>
     <string name="deco_style_default">Mặc định của mẫu</string>
     <string name="deco_plain_fallback_toggle">Văn bản thuần dự phòng (bỏ ký tự đặc biệt)</string>

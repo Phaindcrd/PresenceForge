@@ -447,9 +447,6 @@
     <string name="lib_tpl_count">%1$d प्रीसेट</string>
     <string name="lib_tpl_empty">वर्तमान फ़िल्टर से कोई प्रीसेट मेल नहीं खाता।</string>
     <string name="lib_badge_gif">GIF</string>
-    <string name="lib_tpl_attribution">आर्टवर्क: %1$s</string>
-    <string name="lib_tpl_animated_note">ऐप में GIF प्रीव्यू कम-मोशन सेटिंग का पालन करता है। Discord सार्वजनिक HTTPS आर्टवर्क या आपका कस्टम HTTPS GIF/WebP URL दिखाता है।</string>
-    <string name="lib_tpl_discord_asset_target">Discord छवि पेलोड: %1$s</string>
     <string name="deco_style_override_label">सजावट शैली</string>
     <string name="deco_style_default">प्रीसेट डिफ़ॉल्ट</string>
     <string name="deco_plain_fallback_toggle">सादा टेक्स्ट फ़ॉलबैक (बिना विशेष चिह्नों के)</string>

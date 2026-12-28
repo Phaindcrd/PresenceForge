@@ -448,9 +448,6 @@
     <string name="lib_tpl_count">%1$d 件のプリセット</string>
     <string name="lib_tpl_empty">現在のフィルターに一致するプリセットがありません。</string>
     <string name="lib_badge_gif">GIF</string>
-    <string name="lib_tpl_attribution">アートワーク: %1$s</string>
-    <string name="lib_tpl_animated_note">アプリ内の GIF プレビューはモーション軽減設定を尊重します。Discord には公開 HTTPS 画像または指定の HTTPS GIF/WebP URL が表示されます。</string>
-    <string name="lib_tpl_discord_asset_target">Discord送信画像: %1$s</string>
     <string name="deco_style_override_label">装飾スタイル</string>
     <string name="deco_style_default">プリセット標準</string>
     <string name="deco_plain_fallback_toggle">プレーンテキスト代替（特殊記号なし）</string>

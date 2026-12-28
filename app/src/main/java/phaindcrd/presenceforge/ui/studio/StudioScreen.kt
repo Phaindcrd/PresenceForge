@@ -551,11 +551,11 @@ fun StudioScreen(
                                         text = stringResource(R.string.lib_badge_gif),
                                         style = MaterialTheme.typography.labelSmall.copy(
                                             fontFamily = StudioGifBadgeFont,
-                                            fontSize = 8.5.sp,
-                                            lineHeight = 9.sp,
-                                            letterSpacing = 1.sp,
+                                            fontSize = 7.5.sp,
+                                            lineHeight = 8.sp,
+                                            letterSpacing = 0.5.sp,
                                             fontWeight = FontWeight.Black,
-                                            shadow = Shadow(Color(0xEB000000), Offset(0.8f, 1f), 3f)
+                                            shadow = Shadow(Color(0xF5000000), Offset(0.6f, 0.9f), 2.4f)
                                         ),
                                         color = Color.White,
                                         maxLines = 1,

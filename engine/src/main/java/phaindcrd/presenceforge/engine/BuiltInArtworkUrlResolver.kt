@@ -163,7 +163,7 @@ object BuiltInArtworkUrlResolver {
         "anime_violet_snowfall" to "anime/anime_violet_snowfall.png",
         "anime_yourname_twilight" to "anime/anime_yourname_twilight.png",
 
-        // Natural 256x256 anime character portrait avatars for Discord small_image (20 portraits)
+        // Natural 256x256 face-centered anime character portrait avatars for Discord small_image (24 portraits)
         "avatar_kaguya_peace" to "avatar/avatar_kaguya_peace.png",
         "avatar_yachiyo_smile" to "avatar/avatar_yachiyo_smile.png",
         "avatar_yachiyo_moon" to "avatar/avatar_yachiyo_moon.png",
@@ -184,6 +184,10 @@ object BuiltInArtworkUrlResolver {
         "avatar_violet_snow" to "avatar/avatar_violet_snow.png",
         "avatar_totoro_cozy" to "avatar/avatar_totoro_cozy.png",
         "avatar_lofi_girl" to "avatar/avatar_lofi_girl.png",
+        "avatar_marin_smile" to "avatar/avatar_marin_smile.png",
+        "avatar_zerotwo_pink" to "avatar/avatar_zerotwo_pink.png",
+        "avatar_killua_spark" to "avatar/avatar_killua_spark.png",
+        "avatar_fern_calm" to "avatar/avatar_fern_calm.png",
 
         // Legacy 256x256 vector badges retained for saved-preset backwards compatibility
         "badge_live_pulse" to "badge/badge_live_pulse.png",
@@ -206,24 +210,28 @@ object BuiltInArtworkUrlResolver {
         .filterValues { it.endsWith(".gif") || it.endsWith(".webp") || it.endsWith(".avif") }
         .keys
 
-    /** Curated natural anime avatars + lightweight animated mini-GIFs for Studio's Small Picture picker. */
+    /** Curated face-centered anime avatars + close-up animated chibi/face mini-GIFs for Studio's Small Picture picker. */
     val curatedSmallPictureKeys: List<String> = listOf(
         "gif_chibi_bocchi_panic",
         "gif_chibi_anya_heh",
         "gif_chibi_fern_pout",
         "gif_rhythm_pastel_chibi",
         "gif_eboy_makima_pop",
-        "gif_retro_sakura_latte",
-        "gif_soft_shooting_stars",
+        "gif_eboy_zerotwo_smile",
+        "gif_eboy_marin_smile",
         "gif_gaming_killua_spark",
-        "gif_eboy_oshi_ai_eyes",
+        "gif_eboy_oshi_ai_wink",
         "gif_anime_cpk_kaguya_peace",
-        "gif_anime_cpk_yachiyo_moonlight",
-        "gif_soft_moon_sakura",
+        "gif_rhythm_kita_sparkle",
+        "gif_meme_ryo_weeds",
         "avatar_yachiyo_smile",
         "avatar_kaguya_peace",
         "avatar_kaguya_catphones",
         "avatar_yachiyo_moon",
+        "avatar_marin_smile",
+        "avatar_zerotwo_pink",
+        "avatar_killua_spark",
+        "avatar_fern_calm",
         "avatar_oshi_ai_eyes",
         "avatar_oshi_ai_wink",
         "avatar_oshi_ruby",

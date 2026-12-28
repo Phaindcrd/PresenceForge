@@ -486,7 +486,7 @@
     <string name="studio_style_live_preview">当前所选文本</string>
     <string name="diag_egg_hint_1">检测结果一切正常……怎么还在一直点？</string>
     <string name="diag_egg_hint_2">小心！再点一下扫描仪就要超载了……</string>
-    <string name="diag_egg_badge">超频模式 · 9999% 同步</string>
+    <string name="diag_egg_badge" formatted="false">超频模式 · 9999% 同步</string>
     <string name="diag_egg_title">诊断超频彩蛋已解锁！</string>
     <string name="diag_egg_subtitle">全系统状态极佳——认证完美主义者。</string>
     <string name="diag_egg_body">你反复运行检查太多次，扫描仪直接拉满功率了。你的 Discord Rich Presence 已获得满格流畅加持。</string>

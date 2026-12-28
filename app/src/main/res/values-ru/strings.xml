@@ -485,7 +485,7 @@
     <string name="studio_style_live_preview">Выбранный текст</string>
     <string name="diag_egg_hint_1">Диагностика в полном порядке… зачем вы всё ещё нажимаете?</string>
     <string name="diag_egg_hint_2">Осторожно! Ещё одно нажатие перегрузит сканер…</string>
-    <string name="diag_egg_badge">ФОРСАЖ · 9999% СИНХР</string>
+    <string name="diag_egg_badge" formatted="false">ФОРСАЖ · 9999% СИНХР</string>
     <string name="diag_egg_title">Режим форсажа диагностики открыт!</string>
     <string name="diag_egg_subtitle">Все системы в норме — настоящий перфекционист.</string>
     <string name="diag_egg_body">Вы запускали проверку так часто, что сканер вышел на предельную мощность. Ваш Discord Rich Presence заряжен на максимум.</string>

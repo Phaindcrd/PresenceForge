@@ -485,7 +485,7 @@
     <string name="studio_style_live_preview">Texte sélectionné</string>
     <string name="diag_egg_hint_1">Tout est au vert… pourquoi continuer à appuyer ?</string>
     <string name="diag_egg_hint_2">Attention ! Un appui de plus et le scanner va surchauffer…</string>
-    <string name="diag_egg_badge">SURRÉGIME · 9999 % SYNC</string>
+    <string name="diag_egg_badge" formatted="false">SURRÉGIME · 9999 % SYNC</string>
     <string name="diag_egg_title">Surrégime diagnostic débloqué !</string>
     <string name="diag_egg_subtitle">Systèmes optimaux — perfectionniste certifié.</string>
     <string name="diag_egg_body">Vous avez lancé tant de vérifications que le scanner a atteint sa puissance maximale. Votre Rich Presence est officiellement boostée.</string>

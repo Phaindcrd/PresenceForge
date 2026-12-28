@@ -485,7 +485,7 @@
     <string name="studio_style_live_preview">Testo selezionato</string>
     <string name="diag_egg_hint_1">È tutto a posto… perché continui a premere?</string>
     <string name="diag_egg_hint_2">Attenzione! Un altro tocco e lo scanner andrà in sovraccarico…</string>
-    <string name="diag_egg_badge">SOVRACCARICO · 9999% SYNC</string>
+    <string name="diag_egg_badge" formatted="false">SOVRACCARICO · 9999% SYNC</string>
     <string name="diag_egg_title">Modalità Overdrive Diagnostica sbloccata!</string>
     <string name="diag_egg_subtitle">Tutti i sistemi al top — perfezionista certificato.</string>
     <string name="diag_egg_body">Hai avviato così tanti controlli che lo scanner ha raggiunto la massima potenza. Il tuo Rich Presence è pronto a brillare.</string>

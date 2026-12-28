@@ -514,7 +514,7 @@ Bởi sự hiện diện chưa bao giờ chỉ là vài dòng chữ vô tri. Đ�
     <string name="studio_style_live_preview">Văn bản đang chọn</string>
     <string name="diag_egg_hint_1">Hệ thống ổn hết rồi mà… sao bạn vẫn bấm hoài vậy?</string>
     <string name="diag_egg_hint_2">Cẩn thận đó! Bấm thêm một lần nữa là bộ quét quá tải luôn á…</string>
-    <string name="diag_egg_badge">QUÁ TẢI · 9999% ĐỒNG BỘ</string>
+    <string name="diag_egg_badge" formatted="false">QUÁ TẢI · 9999% ĐỒNG BỘ</string>
     <string name="diag_egg_title">Đã mở khóa Quá Tải Chẩn Đoán!</string>
     <string name="diag_egg_subtitle">Mọi chỉ số đều hoàn hảo — chuẩn dân kỹ tính.</string>
     <string name="diag_egg_body">Bạn bấm kiểm tra nhiều đến mức máy quét nổ năng lượng luôn rồi. Rich Presence của bạn chính thức được buff mượt mà tối đa.</string>

@@ -485,7 +485,7 @@
     <string name="studio_style_live_preview">ຂໍ້ຄວາມທີ່ເລືອກ</string>
     <string name="diag_egg_hint_1">ການກວດສອບທຸກຢ່າງປົກກະຕິດີແລ້ວ… ເປັນຫຍັງຍັງກົດຢູ່?</string>
     <string name="diag_egg_hint_2">ລະວັງ! ກົດອີກເທື່ອດຽວເຄື່ອງສະແກນອາດເກີນພິກັດ…</string>
-    <string name="diag_egg_badge">ເກີນພິກັດ · 9999% ຊິງຄ໌</string>
+    <string name="diag_egg_badge" formatted="false">ເກີນພິກັດ · 9999% ຊິງຄ໌</string>
     <string name="diag_egg_title">ປົດລັອກໂໝດກວດສອບເກີນພິກັດແລ້ວ!</string>
     <string name="diag_egg_subtitle">ທຸກລະບົບພ້ອມໃຊ້ງານຢ່າງສົມບູນ.</string>
     <string name="diag_egg_body">ທ່ານກົດກວດສອບຫຼາຍເທື່ອຈົນເຄື່ອງສະແກນພຸ່ງພະລັງສູງສຸດແລ້ວ. Rich Presence ຂອງທ່ານພ້ອມແລ້ວ.</string>

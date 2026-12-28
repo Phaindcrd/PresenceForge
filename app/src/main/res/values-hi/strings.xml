@@ -485,7 +485,7 @@
     <string name="studio_style_live_preview">चयनित टेक्स्ट</string>
     <string name="diag_egg_hint_1">सब कुछ बिल्कुल ठीक है… फिर भी बार-बार क्यों दबा रहे हैं?</string>
     <string name="diag_egg_hint_2">सावधान! एक और टैप किया तो स्कैनर ओवरलोड हो जाएगा…</string>
-    <string name="diag_egg_badge">ओवरड्राइव · 9999% सिंक</string>
+    <string name="diag_egg_badge" formatted="false">ओवरड्राइव · 9999% सिंक</string>
     <string name="diag_egg_title">डायग्नोस्टिक्स ओवरड्राइव अनलॉक!</string>
     <string name="diag_egg_subtitle">सभी सिस्टम पूरी तरह दुरुस्त — सच्चे परफेक्शनिस्ट।</string>
     <string name="diag_egg_body">आपने इतनी बार जांच चलाई कि स्कैनर पूरी ऊर्जा पर पहुंच गया। आपका Discord Rich Presence अब सुपर स्मूद मोड में है।</string>

@@ -303,4 +303,75 @@ class PresenceSessionControllerTest {
         assertEquals(UserLookupState.LOADED, controller.state.value.userLookupState)
         assertEquals("Recovered (@rec)", controller.state.value.connectedUser?.formattedLabel)
     }
+
+    @Test
+    fun postPublishUserLookupRetriesOnceWhenDiscordIpcWarmsUp() = runTest {
+        var lookupCalls = 0
+        val engine = object : PresenceEngine {
+            private val _state = MutableStateFlow<EngineState>(EngineState.Uninitialized)
+            override val state: StateFlow<EngineState> = _state
+            override suspend fun init(appId: Long) { _state.value = EngineState.Ready(appId) }
+            override suspend fun publish(a: ActivityModel): EngineResult {
+                _state.value = EngineState.Live(validAppId, a)
+                return EngineResult.Success("OK")
+            }
+            override suspend fun clear(): EngineResult = EngineResult.Success("Cleared")
+            override suspend fun fetchConnectedUser(): ConnectedDiscordUser? {
+                lookupCalls++
+                return if (lookupCalls == 1) null else ConnectedDiscordUser("Kaguya", "kaguya", "9999000011112222")
+            }
+        }
+        val controller = PresenceSessionController(
+            scope = this,
+            json = json,
+            engineProvider = { engine to true },
+            appIdProvider = { validAppId },
+            isDiscordInstalled = { true },
+            userLookupRetryDelayMs = 250L
+        )
+
+        controller.requestPublish(ActivityModel(name = "Cosmic"))
+        advanceUntilIdle()
+        assertEquals(2, lookupCalls)
+        assertEquals(UserLookupState.LOADED, controller.state.value.userLookupState)
+        assertEquals("Kaguya (@kaguya)", controller.state.value.connectedUser?.formattedLabel)
+        assertEquals("ID 9999…2222", controller.state.value.connectedUser?.shortIdLabel)
+    }
+
+    @Test
+    fun silentAccountRefreshDetectsAccountSwitchOnlyAfterCooldownWithoutFlicker() = runTest {
+        var nowMs = 10_000L
+        val engine = ControlledFakeEngine().apply {
+            connectedUser = ConnectedDiscordUser(displayName = "AccountOne", username = "one")
+        }
+        val observedStates = mutableListOf<UserLookupState>()
+        val controller = PresenceSessionController(
+            scope = this,
+            json = json,
+            engineProvider = { engine to true },
+            appIdProvider = { validAppId },
+            isDiscordInstalled = { true },
+            nowMsProvider = { nowMs },
+            onStateChanged = { observedStates += it.userLookupState }
+        )
+
+        controller.requestPublish(ActivityModel(name = "LiveRP"))
+        advanceUntilIdle()
+        assertEquals("AccountOne (@one)", controller.state.value.connectedUser?.formattedLabel)
+
+        // Within 15s cooldown: silent refresh skips IPC
+        engine.connectedUser = ConnectedDiscordUser(displayName = "AccountTwo", username = "two")
+        nowMs += 5_000L
+        controller.refreshConnectedUser(silentIfFresh = true)
+        advanceUntilIdle()
+        assertEquals("AccountOne (@one)", controller.state.value.connectedUser?.formattedLabel)
+
+        // Past 15s cooldown: silent refresh detects switched Discord account without flashing LOADING
+        observedStates.clear()
+        nowMs += PresenceSessionController.ACCOUNT_SWITCH_CHECK_TTL_MS
+        controller.refreshConnectedUser(silentIfFresh = true)
+        advanceUntilIdle()
+        assertEquals("AccountTwo (@two)", controller.state.value.connectedUser?.formattedLabel)
+        assertFalse("Silent refresh should not flash LOADING over a verified account", UserLookupState.LOADING in observedStates)
+    }
 }

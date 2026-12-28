@@ -448,19 +448,20 @@ fun LibraryScreen(
                                     Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                             Box(modifier = Modifier.size(64.dp)) {
+                                                val isHostedDiscordGif = manifestGif != null || tpl.hasHostedDiscordGif
                                                 ManagedAsyncImage(
                                                     source = decorated.largeImage,
                                                     contentDescription = tpl.title,
                                                     contentScale = ContentScale.Crop,
                                                     targetSizePx = 128,
                                                     fallbackDrawableRes = tpl.primaryArtworkRes,
-                                                    animatedPreviewRes = if (manifestGif != null) null else tpl.animatedPreviewRes,
+                                                    animatedPreviewRes = if (isHostedDiscordGif) null else tpl.animatedPreviewRes,
                                                     modifier = Modifier.fillMaxSize().clip(MaterialTheme.shapes.small)
                                                 )
-                                                if (manifestGif != null || tpl.hasAnimatedPreview) {
+                                                if (isHostedDiscordGif || tpl.hasAnimatedPreview) {
                                                     Text(
                                                         text = stringResource(
-                                                            if (manifestGif != null) R.string.lib_badge_discord_gif else R.string.lib_badge_gif
+                                                            if (isHostedDiscordGif) R.string.lib_badge_discord_gif else R.string.lib_badge_gif
                                                         ),
                                                         style = MaterialTheme.typography.labelSmall,
                                                         fontWeight = FontWeight.Bold,
@@ -469,7 +470,7 @@ fun LibraryScreen(
                                                             .align(Alignment.TopStart)
                                                             .padding(3.dp)
                                                             .background(
-                                                                if (manifestGif != null) semantic.success.copy(alpha = 0.92f) else MaterialTheme.colorScheme.primary.copy(alpha = 0.88f),
+                                                                if (isHostedDiscordGif) semantic.success.copy(alpha = 0.92f) else MaterialTheme.colorScheme.primary.copy(alpha = 0.88f),
                                                                 MaterialTheme.shapes.extraSmall
                                                             )
                                                             .padding(horizontal = 4.dp, vertical = 1.dp)
@@ -689,7 +690,7 @@ fun LibraryScreen(
                         style = MaterialTheme.typography.labelSmall,
                         color = semantic.mutedText
                     )
-                    if (tpl.hasAnimatedPreview && manifestGif == null) {
+                    if (tpl.hasAnimatedPreview && manifestGif == null && !tpl.hasHostedDiscordGif) {
                         Text(
                             text = stringResource(R.string.lib_tpl_animated_note),
                             style = MaterialTheme.typography.labelSmall,
@@ -714,7 +715,7 @@ fun LibraryScreen(
             dialogTitle = stringResource(R.string.lib_new_preset),
             initialTitle = "",
             initialFolder = "General",
-            initialActivity = ActivityModel(name = "PresenceForge", details = "Custom Rich Presence", state = "On Android"),
+            initialActivity = BuiltInTemplates.defaultStudioActivity,
             portalKeys = ui.portalAssetUrls.keys,
             onDismiss = { showCreatePreset = false },
             onSave = { title, folder, act ->

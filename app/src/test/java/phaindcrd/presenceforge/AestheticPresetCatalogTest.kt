@@ -54,7 +54,11 @@ class AestheticPresetCatalogTest {
             assertTrue("Template ${tpl.id} must declare attribution", tpl.artworkAttribution.isNotBlank())
             assertTrue(
                 "Template ${tpl.id} largeImage '${tpl.activity.largeImage}' must resolve to public GitHub Pages artwork",
-                BuiltInArtworkUrlResolver.isBuiltInArtworkKey(tpl.activity.largeImage)
+                BuiltInArtworkUrlResolver.isKnownPublicArtworkKey(tpl.activity.largeImage)
+            )
+            assertNull(
+                "Template ${tpl.id} should not rely on legacy local-only animatedPreviewRes",
+                tpl.animatedPreviewRes
             )
             for (level in DecorationLevel.entries) {
                 val decorated = tpl.decoratedActivity(level)
@@ -70,11 +74,17 @@ class AestheticPresetCatalogTest {
     @Test
     fun catalogFilterSupportsSearchCategoryFavoritesAndAnimated() {
         val anime = BuiltInTemplates.filter(category = AestheticCategory.ANIME_MANGA)
-        assertTrue(anime.size >= 6)
+        assertTrue(anime.size >= 10)
         assertTrue(anime.all { it.aestheticCategory == AestheticCategory.ANIME_MANGA })
 
-        val byQuery = BuiltInTemplates.filter(query = "sakura")
-        assertTrue(byQuery.any { it.id == "anime_sakura_blade" })
+        val byQuery = BuiltInTemplates.filter(query = "kaguya")
+        assertTrue(byQuery.any { it.id == "aes_cpk_kaguya_peace" })
+        assertTrue(byQuery.any { it.id == "aes_cpk_yachiyo_bridge" })
+        assertTrue(byQuery.any { it.id == "aes_cpk_yachiyo_torii" })
+        assertTrue(byQuery.any { it.id == "aes_cpk_yachiyo_mendako" })
+
+        val bySakura = BuiltInTemplates.filter(query = "sakura")
+        assertTrue(bySakura.any { it.id == "anime_sakura_blade" })
 
         val favs = BuiltInTemplates.filter(
             favoritesOnly = true,
@@ -83,8 +93,8 @@ class AestheticPresetCatalogTest {
         assertEquals(setOf("y2k_chrome_heart", "villain_crimson_throne"), favs.map { it.id }.toSet())
 
         val animated = BuiltInTemplates.filter(animatedOnly = true)
-        assertTrue("Expected curated animated preview presets", animated.size >= 15)
-        assertTrue(animated.all { it.hasAnimatedPreview })
+        assertTrue("Expected >= 40 hosted animated Discord GIF presets, found ${animated.size}", animated.size >= 40)
+        assertTrue(animated.all { it.hasAnimatedPreview && it.hasHostedDiscordGif })
     }
 
     @Test

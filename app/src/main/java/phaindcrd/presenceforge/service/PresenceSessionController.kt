@@ -61,7 +61,8 @@ class PresenceSessionController(
     private val maxRetries: Int = DEFAULT_MAX_RETRIES,
     private val baseBackoffMs: Long = DEFAULT_BASE_BACKOFF_MS,
     private val maxBackoffMs: Long = DEFAULT_MAX_BACKOFF_MS,
-    private val nowMsProvider: () -> Long = { System.currentTimeMillis() }
+    private val nowMsProvider: () -> Long = { System.currentTimeMillis() },
+    private val userLookupRetryDelayMs: Long = DEFAULT_USER_LOOKUP_RETRY_DELAY_MS
 ) {
     private val _state = MutableStateFlow(PresenceSessionState())
     val state: StateFlow<PresenceSessionState> = _state.asStateFlow()
@@ -250,31 +251,37 @@ class PresenceSessionController(
     /**
      * Re-queries the official Discord Social SDK (`GetDiscordClientConnectedUser`) for the current
      * live session without disrupting the published Rich Presence activity.
+     *
+     * When [silentIfFresh] is true (e.g. on foreground resume), skips the IPC round-trip if the
+     * cached user is still within [ACCOUNT_SWITCH_CHECK_TTL_MS], and refreshes in the background
+     * without clearing an already-verified handle to `LOADING`.
      */
-    fun refreshConnectedUser() {
+    fun refreshConnectedUser(silentIfFresh: Boolean = false) {
         val cur = _state.value
         if (cur.phase != PresencePhase.PUBLISHED || cur.isSimulatedMode) return
         val engine = lastEngine ?: return
         val appId = initializedAppId
         if (appId <= 0L) return
-        cachedUser = null
-        cachedUserAppId = 0L
-        cachedUserAtMs = 0L
+        val now = nowMsProvider()
+        if (silentIfFresh && cachedUserAppId == appId && cachedUser != null && (now - cachedUserAtMs) < ACCOUNT_SWITCH_CHECK_TTL_MS) {
+            return
+        }
+        if (!silentIfFresh) {
+            cachedUser = null
+            cachedUserAppId = 0L
+            cachedUserAtMs = 0L
+        }
         userLookupJob?.cancel()
         userLookupAppId = appId
         val seq = opSeq.get()
         userLookupJob = scope.launch {
-            emitIfCurrent(
-                seq,
-                _state.value.copy(userLookupState = UserLookupState.LOADING)
-            )
-            val fetched = try {
-                engine.fetchConnectedUser()
-            } catch (ce: CancellationException) {
-                throw ce
-            } catch (_: Throwable) {
-                null
+            if (!silentIfFresh || _state.value.connectedUser == null) {
+                emitIfCurrent(
+                    seq,
+                    _state.value.copy(userLookupState = UserLookupState.LOADING)
+                )
             }
+            val fetched = fetchConnectedUserWithRetry(engine, appId)
             if (appId != initializedAppId) return@launch
             if (fetched != null) {
                 cachedUser = fetched
@@ -290,6 +297,31 @@ class PresenceSessionController(
                 _state.value = updated
                 onStateChanged(updated)
             }
+        }
+    }
+
+    private suspend fun fetchConnectedUserWithRetry(
+        engine: PresenceEngine,
+        appId: Long
+    ): ConnectedDiscordUser? {
+        val first = try {
+            engine.fetchConnectedUser()
+        } catch (ce: CancellationException) {
+            throw ce
+        } catch (_: Throwable) {
+            null
+        }
+        if (first != null || appId != initializedAppId || userLookupRetryDelayMs <= 0L) {
+            return first
+        }
+        delay(userLookupRetryDelayMs)
+        if (appId != initializedAppId) return null
+        return try {
+            engine.fetchConnectedUser()
+        } catch (ce: CancellationException) {
+            throw ce
+        } catch (_: Throwable) {
+            null
         }
     }
 
@@ -519,13 +551,7 @@ class PresenceSessionController(
                         userLookupJob?.cancel()
                         userLookupAppId = appId
                         userLookupJob = scope.launch {
-                            val fetched = try {
-                                engine.fetchConnectedUser()
-                            } catch (ce: CancellationException) {
-                                throw ce
-                            } catch (_: Throwable) {
-                                null
-                            }
+                            val fetched = fetchConnectedUserWithRetry(engine, appId)
                             if (appId != initializedAppId) return@launch
                             if (fetched != null) {
                                 cachedUser = fetched
@@ -600,5 +626,7 @@ class PresenceSessionController(
         const val DEFAULT_BASE_BACKOFF_MS = 2_000L
         const val DEFAULT_MAX_BACKOFF_MS = 30_000L
         const val USER_CACHE_TTL_MS = 30_000L
+        const val ACCOUNT_SWITCH_CHECK_TTL_MS = 15_000L
+        const val DEFAULT_USER_LOOKUP_RETRY_DELAY_MS = 1_500L
     }
 }

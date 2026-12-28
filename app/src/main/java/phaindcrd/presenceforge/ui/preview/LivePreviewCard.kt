@@ -158,6 +158,7 @@ fun LivePreviewCard(
                     onSelect = { styleIdx = it }
                 )
 
+                val previewAvatarUrl = connectedUser?.avatarUrl.orEmpty()
                 val onlinePrefix = stringResource(R.string.preview_online_prefix)
                 Box(
                     modifier = Modifier
@@ -172,6 +173,7 @@ fun LivePreviewCard(
                             baseData = baseData,
                             sessionStartSec = sessionStartSec,
                             userLabel = previewUserName,
+                            avatarUrl = previewAvatarUrl,
                             textStyle = textStyle,
                             bg = discordInnerBg,
                             tp = discordTextPrimary,
@@ -180,6 +182,7 @@ fun LivePreviewCard(
                         1 -> CompactRowPreview(
                             data = baseData,
                             userLabel = previewUserName,
+                            avatarUrl = previewAvatarUrl,
                             textStyle = textStyle,
                             prefix = null,
                             bg = discordInnerBg,
@@ -189,6 +192,7 @@ fun LivePreviewCard(
                         else -> CompactRowPreview(
                             data = baseData,
                             userLabel = previewUserName,
+                            avatarUrl = previewAvatarUrl,
                             textStyle = textStyle,
                             prefix = onlinePrefix,
                             bg = discordInnerBg,
@@ -317,6 +321,7 @@ private fun LivePopoutPreview(
     baseData: PresencePreviewData,
     sessionStartSec: Long,
     userLabel: String,
+    avatarUrl: String,
     textStyle: PresenceTextStyle,
     bg: Color,
     tp: Color,
@@ -328,8 +333,17 @@ private fun LivePopoutPreview(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Box(Modifier.size(26.dp)) {
-                Box(Modifier.fillMaxSize().clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Rounded.Person, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(15.dp))
+                if (avatarUrl.isNotBlank()) {
+                    ManagedAsyncImage(
+                        source = avatarUrl,
+                        contentDescription = userLabel,
+                        targetSizePx = 96,
+                        modifier = Modifier.fillMaxSize().clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer)
+                    )
+                } else {
+                    Box(Modifier.fillMaxSize().clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
+                        Icon(Icons.Rounded.Person, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(15.dp))
+                    }
                 }
                 Box(Modifier.size(9.dp).align(Alignment.BottomEnd).clip(CircleShape).background(Color(0xFF23A55A)).border(1.5.dp, bg, CircleShape))
             }
@@ -412,6 +426,7 @@ private fun LivePopoutPreview(
 private fun CompactRowPreview(
     data: PresencePreviewData,
     userLabel: String,
+    avatarUrl: String,
     textStyle: PresenceTextStyle,
     prefix: String?,
     bg: Color,
@@ -425,8 +440,17 @@ private fun CompactRowPreview(
     ) {
         Box(Modifier.size(36.dp)) {
             val onlineColor = LocalPresenceColors.current.success
-            Box(Modifier.fillMaxSize().clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
-                Icon(Icons.Rounded.Person, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
+            if (avatarUrl.isNotBlank()) {
+                ManagedAsyncImage(
+                    source = avatarUrl,
+                    contentDescription = userLabel,
+                    targetSizePx = 128,
+                    modifier = Modifier.fillMaxSize().clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer)
+                )
+            } else {
+                Box(Modifier.fillMaxSize().clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Rounded.Person, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
+                }
             }
             Box(Modifier.size(11.dp).align(Alignment.BottomEnd).clip(CircleShape).background(onlineColor).border(2.dp, bg, CircleShape))
         }

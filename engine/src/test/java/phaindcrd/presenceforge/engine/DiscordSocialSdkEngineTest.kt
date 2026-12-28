@@ -56,6 +56,27 @@ class DiscordSocialSdkEngineTest {
         assertNotNull(user)
         assertEquals("Phain 🔥", user!!.displayName)
         assertEquals("phaindcrd", user.username)
+        assertEquals("", user.userId)
+        assertEquals("", user.avatarUrl)
+
+        val extended = DiscordSocialSdkEngine.parseConnectedUser(
+            "USER|Yachiyo ☾|yachiyo_dev|123456789012345678|https://cdn.discordapp.com/avatars/123456789012345678/abc123.png"
+        )
+        assertNotNull(extended)
+        assertEquals("Yachiyo ☾", extended!!.displayName)
+        assertEquals("yachiyo_dev", extended.username)
+        assertEquals("123456789012345678", extended.userId)
+        assertEquals("ID 1234…5678", extended.shortIdLabel)
+        assertEquals("https://cdn.discordapp.com/avatars/123456789012345678/abc123.png", extended.avatarUrl)
+
+        // Unsafe avatar URLs or non-numeric IDs are stripped while keeping verified handle
+        val unsafeAvatar = DiscordSocialSdkEngine.parseConnectedUser(
+            "USER|Phain|phaindcrd|not-a-number|http://127.0.0.1/evil.png"
+        )
+        assertNotNull(unsafeAvatar)
+        assertEquals("Phain (@phaindcrd)", unsafeAvatar!!.formattedLabel)
+        assertEquals("", unsafeAvatar.userId)
+        assertEquals("", unsafeAvatar.avatarUrl)
 
         val usernameOnly = DiscordSocialSdkEngine.parseConnectedUser("USER||onlyhandle")
         assertNotNull(usernameOnly)

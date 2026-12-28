@@ -1,21 +1,21 @@
 <div align="center">
-  <img src="docs/assets/presenceforge-banner.svg" alt="PresenceForge — Discord Rich Presence Studio for Android (conceptual banner)" width="100%" />
+  <img src="docs/assets/presenceforge-banner.svg" alt="PresenceForge — Native Android Discord Rich Presence Studio (conceptual banner)" width="100%" />
 
   <br />
   <br />
 
   <p>
-    <img src="app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" alt="PresenceForge app icon" width="48" height="48" />
+    <img src="app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" alt="PresenceForge app icon" width="52" height="52" />
   </p>
 
-  <h1>PresenceForge</h1>
+  <h1>✦ PresenceForge ✦</h1>
 
   <p>
-    <strong>Native Android studio for crafting, previewing, and automating Discord Rich Presence.</strong>
+    <strong>Native Android studio for crafting, animating, and automating Discord Rich Presence.</strong>
   </p>
 
   <p>
-    Built with Kotlin, Jetpack Compose, Room, DataStore, and a C++17 JNI bridge to the official Discord Social SDK <code>1.11.24259</code>.
+    Built with Kotlin 2.1, Jetpack Compose Material 3, Room, DataStore, and a C++17 JNI bridge to the official Discord Social SDK <code>1.11.24259</code>.
   </p>
 
   <p>
@@ -26,14 +26,16 @@
       <img src="https://img.shields.io/badge/License-MIT-5865F2.svg?style=flat" alt="MIT License" />
     </a>
     <img src="https://img.shields.io/badge/Android-7.0%E2%80%9315%20(API%2024%E2%80%9335)-3DDC84.svg?style=flat" alt="Android 7.0 to 15 (API 24-35)" />
-    <img src="https://img.shields.io/badge/Kotlin-2.1%20%C2%B7%20Compose-7F52FF.svg?style=flat" alt="Kotlin 2.1 and Jetpack Compose" />
+    <img src="https://img.shields.io/badge/Presets-103%20%C2%B7%20Live%20GIFs-A855F7.svg?style=flat" alt="103 Curated Presets with Live GIFs" />
+    <img src="https://img.shields.io/badge/Locales-13%20Languages-22D3EE.svg?style=flat" alt="13 Supported Locales" />
   </p>
 
   <p>
     <a href="#features">Features</a> ·
+    <a href="#discord-account-tracking">Account Tracking</a> ·
     <a href="#installation">Installation</a> ·
     <a href="#quick-start">Quick Start</a> ·
-    <a href="#permissions--integrations">Permissions</a> ·
+    <a href="#code--architecture">Code &amp; Architecture</a> ·
     <a href="#privacy--security">Privacy &amp; Security</a> ·
     <a href="#build-from-source">Build from Source</a> ·
     <a href="#faq--troubleshooting">FAQ</a> ·
@@ -48,7 +50,7 @@
 **PresenceForge** (`phaindcrd.presenceforge`, target `v1.0` / `versionCode 1`) is an open-source Android application for designing, previewing, and publishing custom Discord Rich Presence activities directly on-device. Instead of requiring a desktop client or asking for your Discord password or user token, PresenceForge communicates with the official signed-in Discord Android app (`com.discord`) through the Discord Social SDK's local RPC bridge.
 
 > [!NOTE]
-> **Pre-release status:** No official production-signed GitHub Release APK or Google Play listing has been published yet. The [PresenceForge CI workflow](https://github.com/Phaindcrd/PresenceForge/actions/workflows/build-apk.yml) validates debug and release unit tests, Android Lint, Cash App Licensee, `assembleDebug`, and R8 `assembleRelease` (currently signed with the debug keystore until production signing is configured).
+> **Pre-release status:** No official production-signed GitHub Release APK or Google Play listing has been published yet. The [PresenceForge CI workflow](https://github.com/Phaindcrd/PresenceForge/actions/workflows/build-apk.yml) continuously validates debug and release unit tests, Android Lint, Cash App Licensee, `assembleDebug`, and R8 `assembleRelease` (signed with the debug keystore until production signing is configured).
 
 ---
 
@@ -57,46 +59,60 @@
 <table>
   <tr>
     <td width="50%" valign="top">
-      <h3>Studio, Live Preview &amp; Active RP Status</h3>
-      Configure activity type, name, details, state, clickable URLs, large/small/invite-cover artwork, party size &amp; privacy, timestamps (count-up, countdown, start/end, looping), and up to 2 buttons. Live Preview updates locally as you edit without touching Discord until you apply, while status indicators clearly distinguish <strong>Selected</strong>, <strong>Published</strong>, and <strong>Automation Rule</strong> states alongside the SDK-verified Discord handle when exposed by the client.
+      <h3>✦ Studio, Expressive Default &amp; Live Preview</h3>
+      Starts ready to publish with a polished default Rich Presence template (<code>✦ PresenceForge ✦</code>) and lets you customize activity type, name, details, state, clickable URLs, large/small/invite-cover artwork, party size &amp; privacy, timestamps (count-up, countdown, start/end, looping), and up to 2 buttons. Live Preview renders animated GIFs and your verified Discord avatar locally without touching Discord until you apply.
     </td>
     <td width="50%" valign="top">
-      <h3>Preset Manager &amp; Aesthetic Preset Library</h3>
-      Create, edit, rename, duplicate, favorite, search, filter by folder, and delete presets with confirmation dialogs—isolated from your active Studio draft. Includes <strong>89 curated aesthetic presets across 12 categories</strong> (Y2K, Emo/Dark Academia, Cybercore, Anime/Manga, Dark Fantasy, Gaming/Esports, Rhythm/Indie, Lo-Fi, Dreamcore, Minimalist, Meme, Seasonal) with Clean/Medium/Expressive Unicode decoration, animated GIF in-app previews, Style Helper, JSON/QR sharing, HTTPS image validation, and a 1:1 1024&times;1024 PNG cropper.
+      <h3>◈ 103 Curated Presets &amp; Live Discord GIFs</h3>
+      Create, edit, rename, duplicate, favorite, search, filter, and share presets via JSON/QR—isolated from your active Studio draft. Includes <strong>103 curated presets across 12 aesthetic categories</strong>—featuring the <em>Cosmic Princess Kaguya!</em> (<code>超かぐや姫！</code>) &amp; trending anime GIF collection backed by <strong>18 live animated GIFs and 48 PNGs</strong> hosted in <a href="https://github.com/Phaindcrd/PresenceForge-assets">Phaindcrd/PresenceForge-assets</a>, plus Clean/Medium/Expressive Unicode decoration and a 1:1 1024&times;1024 PNG cropper.
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <h3>Auto Presence Rules &amp; Now Playing</h3>
+      <h3>☾ Real-Time Discord Account Tracking</h3>
+      Queries the official <code>Client::GetDiscordClientConnectedUser</code> SDK IPC to display which signed-in Discord account is currently applying your Rich Presence—showing <strong>Display Name</strong>, <strong><code>@username</code></strong>, <strong>masked User ID</strong>, and <strong>Discord profile avatar</strong>—with bounded retry on IPC warm-up, silent foreground switch detection, and one-tap manual refresh.
+    </td>
+    <td width="50%" valign="top">
+      <h3>⚡ Auto Presence Rules &amp; Now Playing</h3>
       Deterministic rule engine with priority + stable lower-ID tie-breaking, manual override pause/resume, and configurable fallback policies (<code>Keep Current</code>, <code>Apply Default Preset</code>, <code>Clear Presence</code>). Supports charging, external audio output, time schedules, optional Foreground App detection (Usage Access), optional Media / Now Playing (Notification Access), and preset rotation.
     </td>
-    <td width="50%" valign="top">
-      <h3>Diagnostics &amp; SAF Backup / Restore v2</h3>
-      On-demand Diagnostics Dashboard showing verifiable status badges (<code>OK</code> / <code>Warning</code> / <code>Error</code> / <code>Unknown</code>) for Discord app presence, SDK binding, permissions, Room config integrity, artwork checks, and a bounded 200-entry redacted log. Schema v2 JSON backup/restore via Android Storage Access Framework with transactional <code>MERGE</code> / <code>REPLACE</code> conflict strategies and strict ID remapping.
-    </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <h3>Quick Access &amp; Offline Quest Companion</h3>
-      Foreground Service keepalive with notification controls, Quick Settings tile, Jetpack Glance home-screen widget, optional boot-restore toggle, and an offline manual Quest session timer, Orbs ledger, and wishlist tracker.
+      <h3>🩺 Diagnostics &amp; SAF Backup / Restore v2</h3>
+      On-demand Diagnostics Dashboard showing verifiable status badges (<code>OK</code> / <code>Warning</code> / <code>Error</code> / <code>Unknown</code>) for Discord app presence, SDK binding, permissions, Room config integrity, artwork checks, and a bounded 200-entry redacted log. Schema v2 JSON backup/restore via Android Storage Access Framework with transactional <code>MERGE</code> / <code>REPLACE</code> conflict strategies and strict ID remapping.
     </td>
     <td width="50%" valign="top">
-      <h3>Theming, Motion &amp; 13 Locales</h3>
-      Light, Dark, and System theme modes with <strong>20 curated palettes</strong> (including AMOLED Black, Midnight Graphite, Discord Blurple, Cyberpunk Neon, Sage Mint, and Rose Quartz), custom typography, UI scale &amp; corner radius controls, reduced-motion compliance, display refresh-rate targets, and full localization across 13 locales (<code>en</code>, <code>vi</code>, <code>es</code>, <code>fr</code>, <code>hi</code>, <code>it</code>, <code>ja</code>, <code>km</code>, <code>ko</code>, <code>lo</code>, <code>pt</code>, <code>ru</code>, <code>zh-rCN</code>).
+      <h3>🎨 Theming, Motion, Widgets &amp; 13 Locales</h3>
+      Light, Dark, and System theme modes with <strong>20 curated palettes</strong>, custom typography, UI scale &amp; corner radius controls, reduced-motion compliance, display refresh-rate targets, Quick Settings tile, Glance widget, offline Quest companion timer, and full localization across <strong>13 locales</strong> (<code>en</code>, <code>vi</code>, <code>es</code>, <code>fr</code>, <code>hi</code>, <code>it</code>, <code>ja</code>, <code>km</code>, <code>ko</code>, <code>lo</code>, <code>pt</code>, <code>ru</code>, <code>zh-rCN</code>).
     </td>
   </tr>
 </table>
 
 ---
 
+## Discord Account Tracking
+
+PresenceForge never fabricates or guesses which Discord account is active, and never asks for your Discord password or user token:
+
+| State | Source of Truth | What PresenceForge Shows |
+| --- | --- | --- |
+| **Verified** | Official `Client::GetDiscordClientConnectedUser` IPC | Discord profile avatar (`Gif`/`Png` CDN URL), `DisplayName (@username)`, privacy-masked ID (`ID 1234…5678`), and manual **Refresh** button |
+| **Loading** | Active post-publish IPC lookup (includes 1 bounded retry for cold IPC warm-up) | Compact progress indicator without flickering across rapid edits |
+| **Unavailable** | Discord Android app did not expose a user handle over IPC | Honest unavailable notice with one-tap **Refresh** |
+| **Simulated** | No proprietary SDK AAR bundled | Explicit simulation notice—never disguised as a real Discord account |
+| **Account Switch** | Silent foreground resume check (throttled every 15s while `LIVE`) | Automatically re-verifies the active Discord account when switching accounts and returning to PresenceForge |
+
+---
+
 ## Screenshots & Preview
 
-Real-device screenshots of the redesigned Material 3 interface have not yet been captured and committed to the repository. The header graphic above is a **conceptual SVG banner**—not a screenshot of a released build.
+Real-device screenshots of the Material 3 interface have not yet been captured and committed to the repository. The header graphic above is a **conceptual SVG banner**—not a screenshot of a released build.
 
-Planned real-device captures prior to tagging `v1.0`:
+Planned real-device captures prior to tagging `v1.0.0`:
 
-- **Studio, Live Preview & Active RP Status** (AMOLED Black + Light mode)
-- **Preset Manager & Built-in Templates**
+- **Studio, Live Preview & Discord Account Tracker** (AMOLED Black + Light mode)
+- **Preset Library & Animated Anime GIF Templates**
 - **Auto Presence Rules & Manual Override**
 - **Diagnostics Dashboard, SAF Backup Preview & About**
 
@@ -116,8 +132,9 @@ Because PresenceForge has not published a signed GitHub Release yet, the only su
 
 1. **Install & sign in to Discord:** Ensure the official **Discord** Android app (`com.discord`) is installed and signed in on your device.
 2. **Configure your Application ID:** Open **Settings &rarr; Discord Application ID** in PresenceForge and enter the numeric Application ID from your [Discord Developer Portal](https://discord.com/developers/applications) application.
-3. **Design & publish:** Open **Studio**, customize your Rich Presence fields (or pick a built-in template from **Library**), check **Live Preview**, and enable **Show Rich Presence**.
-4. **Enable optional automation *(if needed)*:** Grant **Notification Access** only for Media / Now Playing rules, and **Usage Access** only for Foreground App automation rules.
+3. **Design & publish:** Open **Studio** (pre-loaded with the default animated PresenceForge template, or pick any of the **103 presets** in **Library**), check **Live Preview**, and enable **Show Rich Presence**.
+4. **Verify active account:** Once **Live**, Studio displays the SDK-verified Discord account currently receiving your Rich Presence.
+5. **Enable optional automation *(if needed)*:** Grant **Notification Access** only for Media / Now Playing rules, and **Usage Access** only for Foreground App automation rules.
 
 ---
 
@@ -127,7 +144,7 @@ PresenceForge requests only permissions tied to implemented features and explici
 
 | Permission / Access | Scope | Purpose |
 | --- | --- | --- |
-| `INTERNET`, `ACCESS_NETWORK_STATE` | Required | HTTPS image validation/previews, Discord Portal asset metadata, GitHub Releases update checks |
+| `INTERNET`, `ACCESS_NETWORK_STATE` | Required | HTTPS image validation/previews, public `PresenceForge-assets` artwork/GIF catalog, Discord Portal asset metadata, GitHub Releases update checks |
 | `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE` | Required for keepalive | Maintains active Rich Presence session and Quest timer while backgrounded |
 | `POST_NOTIFICATIONS` | Optional (Android 13+) | Displays foreground service keepalive status and quick actions |
 | `RECEIVE_BOOT_COMPLETED` | Optional (user toggle) | Restores Rich Presence after device restart when boot-restore is enabled |
@@ -138,18 +155,38 @@ PresenceForge requests only permissions tied to implemented features and explici
 
 - PresenceForge connects to `com.discord` through the official **Discord Social SDK** (`1.11.24259`) via a C++17 JNI layer (`:engine`).
 - **Activity type constraints:** `Streaming` (no top-level `stream_url` in `discordpp::Activity`), `CustomStatus`, and `HangStatus` have Discord SDK/client limitations and may be coerced or ignored by Discord.
-- **Account identity:** The verified Discord handle is displayed only when the SDK's `GetDiscordClientConnectedUser` returns an authenticated user; otherwise PresenceForge displays an honest unavailable state rather than guessing.
+- **External artwork & animated GIFs:** Built-in template keys (`tpl_*`, `cpk_*`, `gif_*`) resolve to public HTTPS URLs on `https://phaindcrd.github.io/PresenceForge-assets/assets/` at the Discord SDK payload boundary; local device paths (`file://`, `content://`) are strictly stripped before reaching Discord.
 
 ---
 
 ## Privacy & Security
 
-- **Local-first storage:** Presets, rules, quests, and preferences are stored locally in Room (`presenceforge.db`) and DataStore (`presenceforge_prefs`) with `android:allowBackup="false"`.
-- **Network hardening:** `usesCleartextTraffic="false"` and `network_security_config.xml` restrict traffic to HTTPS using system trust anchors. Both `ImageUrlValidator` (HTTPS `HEAD` validation with redirects disabled) and Coil's `SafeImageHttpClient` (used by `ManagedAsyncImage` for in-app previews, blocking HTTPS-to-HTTP downgrades and re-validating every HTTPS redirect hop with a 10 MB streaming cap) enforce HTTPS port 443 without URL credentials, `Proxy.NO_PROXY`, IANA IPv4/IPv6 special-purpose non-global address filtering (RFC 6890 / RFC 8190 / RFC 9602 / RFC 9637 / RFC 9780), and connected peer-IP checks prior to TCP/TLS (`PublicAddressValidatingDns`, `PublicAddressEnforcingSocketFactory`, and `PublicAddressEnforcingSslSocketFactory`). Local `file://` rendering in `ManagedAsyncImage` is isolated to app-private `library_images` and `local_covers` directories.
-- **No password or user-token prompt:** The documented workflow uses your numeric Discord Application ID over the local Discord Social SDK bridge. Backups and single-preset exports omit Application IDs, tokens, diagnostic logs, and private file paths; diagnostic logs redact tokens, secrets, URL credentials, and Android data paths.
-- **External service disclosure:** PresenceForge includes no app-owned backend or custom analytics SDK, but external services you trigger (Discord, GitHub Releases API, Discord Portal Assets API/CDN, GitHub Pages built-in template artwork at `phaindcrd.github.io/PresenceForge-assets/assets/`, user-supplied HTTPS image hosts, or external browser links) and the proprietary Discord Social SDK AAR operate under their own privacy policies.
+PresenceForge is engineered with defense-in-depth defaults:
 
-See [PRIVACY.md](PRIVACY.md) for full data-flow disclosures and [SECURITY.md](SECURITY.md) for vulnerability reporting.
+- **Local-first storage:** Presets, rules, quests, and preferences are stored locally in Room (`presenceforge.db`) and DataStore (`presenceforge_prefs`) with `android:allowBackup="false"`.
+- **Network & SSRF hardening:** `usesCleartextTraffic="false"` and `network_security_config.xml` restrict traffic to HTTPS with system trust anchors. Both `ImageUrlValidator` (HTTPS `HEAD` validation with redirects disabled) and Coil's `SafeImageHttpClient` (used by `ManagedAsyncImage`, blocking HTTPS-to-HTTP downgrades and re-validating every HTTPS redirect hop with a 10 MB cap) enforce HTTPS port 443 without URL credentials, `Proxy.NO_PROXY`, IANA IPv4/IPv6 special-purpose non-global address filtering (RFC 6890 / RFC 8190 / RFC 9602 / RFC 9637 / RFC 9780), and connected peer-IP checks prior to TCP/TLS (`PublicAddressValidatingDns`, `PublicAddressEnforcingSocketFactory`, `PublicAddressEnforcingSslSocketFactory`).
+- **Local-file isolation & log redaction:** Local `file://` rendering in `ManagedAsyncImage` is isolated to app-private `library_images` and `local_covers` directories. Backups and single-preset exports omit Application IDs, tokens, diagnostic logs, and private file paths; diagnostic logs redact tokens, secrets, URL credentials, and Android data paths.
+- **Supply-chain & license hygiene:** Proprietary `discord_partner_sdk.aar` is gitignored and SHA-256 verified in CI; open-source dependencies are audited via Cash App Licensee on every PR and `main` build.
+
+See [PRIVACY.md](PRIVACY.md) for full data-flow disclosures and [SECURITY.md](SECURITY.md) for vulnerability reporting and security scope.
+
+---
+
+## Code & Architecture
+
+```text
+PresenceForge/
+├── app/                      # Jetpack Compose UI, Hilt DI, Room DB (v4), DataStore, Services, Glance Widget, WorkManager
+│   ├── domain/               # BuiltInTemplates (103), UnicodeDecorationEngine, ArtworkManifestCatalog, AutoPresenceRuleEngine, FullBackupManager
+│   ├── service/              # PresenceKeeperService, PresenceSessionController, AutomationCoordinator, MediaMonitorService
+│   └── ui/                   # Studio, LivePreviewCard, Library, Auto Rules, Quests, Settings, Diagnostics, About
+├── engine/                   # PresenceEngine contract, ActivityModel, BuiltInArtworkUrlResolver, DiscordAssetSanitizer, C++17 JNI (discord_jni.cpp)
+├── discord_sdk/              # Conditional Gradle wrapper module included only when engine/libs/discord_partner_sdk.aar exists
+├── tools/assets-pipeline/    # Zero-dependency Python manifest generator & binary PNG/GIF/WebP validator for PresenceForge-assets
+└── .github/                  # CI workflow (PR + main + workflow_dispatch with private SDK SHA-256 verification)
+```
+
+Companion public artwork repository: **[Phaindcrd/PresenceForge-assets](https://github.com/Phaindcrd/PresenceForge-assets)** (`manifest.json` + 46 baseline PNGs + 2 owner-uploaded PNG frames + 18 animated GIFs served via GitHub Pages).
 
 ---
 
@@ -189,18 +226,6 @@ See [PRIVACY.md](PRIVACY.md) for full data-flow disclosures and [SECURITY.md](SE
 
 ---
 
-## Architecture
-
-```text
-PresenceForge/
-├── app/            # Jetpack Compose UI, Hilt DI, Room DB (v4), DataStore, Services, Glance Widget, WorkManager
-├── engine/         # PresenceEngine contract, ActivityModel, Artwork URL resolver, C++17 JNI bridge (discord_jni.cpp)
-├── discord_sdk/    # Conditional Gradle wrapper module included only when engine/libs/discord_partner_sdk.aar exists
-└── .github/        # CI workflow (PR + main + workflow_dispatch with private SDK checksum verification)
-```
-
----
-
 ## FAQ & Troubleshooting
 
 <details>
@@ -216,7 +241,14 @@ PresenceForge/
 <details>
 <summary><strong>Why do locally cropped images preview in PresenceForge but not show to other Discord users?</strong></summary>
 
-Cropped images saved in app-private storage (`local_covers` / `library_images`) can be previewed locally, but Discord's clients cannot fetch private files from your phone. To display custom artwork to other users on Discord, use a public HTTPS image URL or an asset key uploaded to your Discord Developer Portal application.
+Cropped images saved in app-private storage (`local_covers` / `library_images`) can be previewed locally, but Discord's clients cannot fetch private files from your phone. To display custom artwork to other users on Discord, use one of the built-in hosted GIF/PNG presets, a public HTTPS image URL, or an asset key uploaded to your Discord Developer Portal application.
+
+</details>
+
+<details>
+<summary><strong>Why does Discord Account Tracking occasionally show "Unavailable"?</strong></summary>
+
+PresenceForge queries `Client::GetDiscordClientConnectedUser` over local Discord IPC and automatically retries once if Discord is still warming up. If the Discord Android app does not expose the signed-in user handle (for example, while offline or background-restricted), PresenceForge honestly reports `Unavailable` instead of guessing—tap the **Refresh** icon in Studio once Discord is active in memory.
 
 </details>
 
@@ -238,26 +270,26 @@ Android 14–15 `specialUse` foreground-service rules and manufacturer-specific 
 
 ## Roadmap (`v1.0` Readiness)
 
-PresenceForge's core Android architecture, Studio, Preset Manager, Auto Presence Rules, Diagnostics, SAF Backup v2, network hardening, Material 3 polish, and 13-locale localization are implemented and verified in CI. Remaining items before tagging the first official `v1.0.0` release:
+PresenceForge's core Android architecture, Studio, 103-preset Aesthetic Library with live hosted GIFs, Discord Account Tracking, Auto Presence Rules, Diagnostics, SAF Backup v2, network hardening, Material 3 polish, and 13-locale localization are implemented and verified in CI. Remaining items before tagging the first official `v1.0.0` release:
 
-- [ ] Physical-device & OEM smoke testing across Android 7.0 – 15 (foreground-service keepalive, boot restore, Discord local RPC round-trip).
+- [ ] Physical-device & OEM smoke testing across Android 7.0 – 15 (foreground-service keepalive, boot restore, Discord local RPC round-trip, and live animated GIF rendering inside Discord).
 - [ ] Capture and commit real-device screenshots for the README gallery.
 - [ ] Configure production release signing outside the public repository.
 - [ ] Publish the first signed `v1.0.0` APK on GitHub Releases.
 
 ---
 
-## Documentation & Contributing
+## Documentation & Community Health
 
 | Document | Purpose |
 | --- | --- |
+| [SECURITY.md](SECURITY.md) | Security architecture, vulnerability reporting, and secret/SDK handling policy |
 | [PRIVACY.md](PRIVACY.md) | Data flows, local storage, network requests, and optional permissions |
-| [SECURITY.md](SECURITY.md) | Vulnerability reporting and secret/SDK handling policy |
-| [SUPPORT.md](SUPPORT.md) | Rich Presence troubleshooting and bug-report checklist |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Toolchain versions, build commands, and pull-request checklist |
+| [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | Community participation guidelines and enforcement |
+| [SUPPORT.md](SUPPORT.md) | Rich Presence troubleshooting and bug-report checklist |
 | [CHANGELOG.md](CHANGELOG.md) | Release history and unreleased status |
 | [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) | Licensee dependency inventory and Discord Social SDK notice |
-| [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | Community participation guidelines |
 
 Contributions, bug reports, accessibility fixes, and localized copy improvements are welcome. Review [CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), or open an issue on the [GitHub Issue Tracker](https://github.com/Phaindcrd/PresenceForge/issues).
 

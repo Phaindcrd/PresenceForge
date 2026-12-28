@@ -43,7 +43,11 @@ data class AestheticTemplate(
     @RawRes val animatedPreviewRes: Int? = null,
     val artworkAttribution: String = "PresenceForge Original (MIT)"
 ) {
-    val hasAnimatedPreview: Boolean get() = animatedPreviewRes != null
+    val hasHostedDiscordGif: Boolean
+        get() = BuiltInArtworkUrlResolver.isBuiltInAnimatedKey(activity.largeImage) ||
+            ImageUrlValidator.isLikelyAnimatedUrl(activity.largeImage)
+
+    val hasAnimatedPreview: Boolean get() = hasHostedDiscordGif || animatedPreviewRes != null
 
     /**
      * Pre-lowercased searchable corpus computed lazily once so typing in Library search does
@@ -91,14 +95,338 @@ data class AestheticTemplate(
         styleOverride: AestheticDecorationStyle? = null
     ): ActivityModel {
         val base = decoratedActivity(level, styleOverride)
-        return if (manifestGif != null) base.copy(largeImage = manifestGif.id) else base
+        if (manifestGif == null) return base
+        val explicitMatch = manifestGif.presetIds.any { it.equals(id, ignoreCase = true) }
+        val alreadyHosted = BuiltInArtworkUrlResolver.isBuiltInHostedKey(base.largeImage) ||
+            ImageUrlValidator.isLikelyAnimatedUrl(base.largeImage)
+        return if (explicitMatch || !alreadyHosted) base.copy(largeImage = manifestGif.id) else base
     }
 }
 
 object BuiltInTemplates {
-    const val CATALOG_VERSION: Int = 2
+    const val CATALOG_VERSION: Int = 3
+
+    /**
+     * Expressive default Rich Presence shown when the user has not customized or loaded a preset yet.
+     * Uses a live-hosted animated GIF from `Phaindcrd/PresenceForge-assets` with zero validation warnings.
+     */
+    val defaultStudioActivity: ActivityModel = ActivityModel(
+        type = ActivityType.PLAYING,
+        name = "✦ PresenceForge ✦",
+        details = "☾ forging midnight aura · 「超かぐや姫」",
+        state = "✧ live custom presence ⋆",
+        timeMode = TimeMode.COUNT_UP_NOW,
+        largeImage = "gif_anime_cpk_yachiyo_bridge",
+        largeText = "✦ PresenceForge · Yachiyo ✦",
+        smallImage = "tpl_badge_audio",
+        smallText = "PresenceForge Android"
+    )
 
     val all: List<AestheticTemplate> = listOf(
+        // =========================================================================
+        // 0. COSMIC PRINCESS KAGUYA! (超かぐや姫！) & TRENDING ANIME GIF SHOWCASE (14 presets)
+        // =========================================================================
+        AestheticTemplate(
+            id = "aes_cpk_kaguya_peace",
+            title = "✦ Kaguya Peace Sign (超かぐや姫)",
+            folder = "Cosmic Kaguya",
+            description = "Gyaru double-peace Kaguya GIF with viral main-character energy",
+            iconCategory = TemplateIconCategory.AESTHETIC,
+            primaryArtworkRes = R.drawable.tpl_anime_binge,
+            tags = listOf("kaguya", "cosmic princess kaguya", "anime", "gif", "y2k", "gyaru", "trending"),
+            activity = ActivityModel(
+                type = ActivityType.PLAYING,
+                name = "✦ 輝耀 · 𝑲𝒂𝒈𝒖𝒚𝒂 ✦",
+                details = "୨୧ double peace · main character energy ♡",
+                state = "「超かぐや姫」 ⋆ 24/7 unbothered",
+                timeMode = TimeMode.COUNT_UP_NOW,
+                largeImage = "gif_anime_cpk_kaguya_peace",
+                largeText = "✧ Kaguya · Cosmic Princess ✧"
+            ),
+            aestheticCategory = AestheticCategory.ANIME_MANGA,
+            decorationStyle = AestheticDecorationStyle.Y2K,
+            artworkAttribution = "Cosmic Princess Kaguya! fan GIF (PresenceForge-assets)"
+        ),
+        AestheticTemplate(
+            id = "aes_cpk_yachiyo_bridge",
+            title = "☾ Yachiyo Lantern Bridge (月見ヤチヨ)",
+            folder = "Cosmic Kaguya",
+            description = "Blushing Yachiyo under glowing crimson lanterns on the Tsukuyomi bridge",
+            iconCategory = TemplateIconCategory.AESTHETIC,
+            primaryArtworkRes = R.drawable.tpl_stargaze,
+            tags = listOf("yachiyo", "kaguya", "cosmic princess kaguya", "anime", "gif", "soft", "lanterns"),
+            activity = ActivityModel(
+                type = ActivityType.WATCHING,
+                name = "☾ 月見ヤチヨ · 𝑻𝒔𝒖𝒌𝒖𝒚𝒐𝒎𝒊 ☾",
+                details = "✦ blushing under red lanterns & moonlight ♡",
+                state = "『今夜もここにいるよ』 ⋆ soft smile",
+                timeMode = TimeMode.COUNT_UP_NOW,
+                largeImage = "gif_anime_cpk_yachiyo_bridge",
+                largeText = "☾ Yachiyo · Lantern Bridge ☾"
+            ),
+            aestheticCategory = AestheticCategory.ANIME_MANGA,
+            decorationStyle = AestheticDecorationStyle.ANIME,
+            artworkAttribution = "Cosmic Princess Kaguya! fan GIF (PresenceForge-assets)"
+        ),
+        AestheticTemplate(
+            id = "aes_cpk_yachiyo_torii",
+            title = "⛩ Tsukuyomi Torii Promise (鳥居の約束)",
+            folder = "Cosmic Kaguya",
+            description = "Yachiyo & Kaguya holding hands beneath the crimson Torii surrounded by floating lanterns",
+            iconCategory = TemplateIconCategory.AESTHETIC,
+            primaryArtworkRes = R.drawable.tpl_stargaze,
+            tags = listOf("yachiyo", "kaguya", "iroha", "torii", "cosmic princess kaguya", "anime", "romantic"),
+            activity = ActivityModel(
+                type = ActivityType.WATCHING,
+                name = "⛩ 𝑻𝒔𝒖𝒌𝒖𝒚𝒐𝒎𝒊 𝑻𝒐𝒓𝒊𝒊 ⛩",
+                details = "✧ hands intertwined beneath a thousand lanterns",
+                state = "「月と約束」 ⋆ don't let go tonight ♡",
+                timeMode = TimeMode.COUNT_UP_NOW,
+                largeImage = "cpk_yachiyo_torii",
+                largeText = "⛩ Yachiyo × Kaguya · Torii ⛩"
+            ),
+            aestheticCategory = AestheticCategory.ROMANTIC_SOFT_DREAMCORE,
+            decorationStyle = AestheticDecorationStyle.ANIME,
+            artworkAttribution = "Owner-uploaded Cosmic Princess Kaguya! frame (PresenceForge-assets)"
+        ),
+        AestheticTemplate(
+            id = "aes_cpk_yachiyo_mendako",
+            title = "⋆ Yachiyo & Mendako Starlight (めんだこ)",
+            folder = "Cosmic Kaguya",
+            description = "Cozy midnight Yachiyo with her plush red octopus & fluffy FUSHI under the stars",
+            iconCategory = TemplateIconCategory.AESTHETIC,
+            primaryArtworkRes = R.drawable.tpl_night_owl,
+            tags = listOf("yachiyo", "mendako", "fushi", "cosmic princess kaguya", "anime", "cute", "cozy"),
+            activity = ActivityModel(
+                type = ActivityType.LISTENING,
+                name = "⋆ 𝒀𝒂𝒄𝒉𝒊𝒚𝒐 & 𝑴𝒆𝒏𝒅𝒂𝒌𝒐 ⋆",
+                details = "♡ plush octopus, fluffy companion & starry sky",
+                state = "「星屑の夜」 ✧ cozy midnight vibes",
+                timeMode = TimeMode.COUNT_UP_NOW,
+                largeImage = "cpk_yachiyo_mendako",
+                largeText = "⋆ Yachiyo · Mendako & FUSHI ⋆"
+            ),
+            aestheticCategory = AestheticCategory.ROMANTIC_SOFT_DREAMCORE,
+            decorationStyle = AestheticDecorationStyle.SOFT,
+            artworkAttribution = "Owner-uploaded Cosmic Princess Kaguya! frame (PresenceForge-assets)"
+        ),
+        AestheticTemplate(
+            id = "aes_cpk_yachiyo_night",
+            title = "✧ Yachiyo Starry Waltz (月夜の舞)",
+            folder = "Cosmic Kaguya",
+            description = "Animated Yachiyo dancing weightlessly beneath the starry Tsukuyomi sky",
+            iconCategory = TemplateIconCategory.AESTHETIC,
+            primaryArtworkRes = R.drawable.tpl_stargaze,
+            tags = listOf("yachiyo", "cosmic princess kaguya", "anime", "gif", "night", "stars"),
+            activity = ActivityModel(
+                type = ActivityType.LISTENING,
+                name = "✧ 𝑴𝒐𝒐𝒏𝒍𝒊𝒕 𝑾𝒂𝒍𝒕𝒛 · ヤチヨ ✧",
+                details = "☾ spinning through starlight until dawn",
+                state = "⋆ weightless in Tsukuyomi ⋆",
+                timeMode = TimeMode.COUNT_UP_NOW,
+                largeImage = "gif_anime_cpk_yachiyo_night",
+                largeText = "✧ Yachiyo · Starry Dance ✧"
+            ),
+            aestheticCategory = AestheticCategory.ANIME_MANGA,
+            decorationStyle = AestheticDecorationStyle.ANIME,
+            artworkAttribution = "Cosmic Princess Kaguya! fan GIF (PresenceForge-assets)"
+        ),
+        AestheticTemplate(
+            id = "aes_cpk_kaguya_catphones",
+            title = "⌁ Kaguya Neon Catphones (Y2K ギャル)",
+            folder = "Cosmic Kaguya",
+            description = "Animated Kaguya wearing glowing cat-ear headphones for late-night Y2K sessions",
+            iconCategory = TemplateIconCategory.MUSIC,
+            primaryArtworkRes = R.drawable.tpl_cyberpunk,
+            secondaryArtworkRes = R.drawable.tpl_badge_audio,
+            tags = listOf("kaguya", "cosmic princess kaguya", "y2k", "egirl", "catphones", "gif", "music"),
+            activity = ActivityModel(
+                type = ActivityType.LISTENING,
+                name = "⌁ 𝑵𝒆𝒐𝒏 𝑪𝒂𝒕𝒑𝒉𝒐𝒏𝒆𝒔 · 輝耀 ⌁",
+                details = "♡ volume max · ignoring every ping rn",
+                state = "୨୧ gyaru mode · late night queue ⋆",
+                timeMode = TimeMode.COUNT_UP_NOW,
+                largeImage = "gif_eboy_cpk_kaguya_catphones",
+                largeText = "⌁ Kaguya · Cat-Ear Headset ⌁",
+                smallImage = "tpl_badge_audio",
+                smallText = "Max Volume"
+            ),
+            aestheticCategory = AestheticCategory.EBOY_EGIRL_Y2K,
+            decorationStyle = AestheticDecorationStyle.Y2K,
+            artworkAttribution = "Cosmic Princess Kaguya! fan GIF (PresenceForge-assets)"
+        ),
+        AestheticTemplate(
+            id = "aes_cpk_kaguya_stage",
+            title = "⚡ Cosmic Idol Stage (ライブ演出)",
+            folder = "Cosmic Kaguya",
+            description = "Electric cyan neon concert spotlight GIF from Cosmic Princess Kaguya!",
+            iconCategory = TemplateIconCategory.MUSIC,
+            primaryArtworkRes = R.drawable.tpl_cyberpunk,
+            tags = listOf("kaguya", "idol", "concert", "cybercore", "neon", "gif", "anime"),
+            activity = ActivityModel(
+                type = ActivityType.LISTENING,
+                name = "⚡ 𝑪𝒐𝒔𝒎𝒊𝒄 𝑺𝒕𝒂𝒈𝒆 · 超かぐや ⚡",
+                details = "✦ neon spotlight · bass shaking the sky",
+                state = "「アンコール」 ⌁ encore never ends",
+                timeMode = TimeMode.COUNT_UP_NOW,
+                largeImage = "gif_cyber_cpk_kaguya_stage",
+                largeText = "⚡ Kaguya · Neon Idol Live ⚡"
+            ),
+            aestheticCategory = AestheticCategory.CYBERCORE_NEON,
+            decorationStyle = AestheticDecorationStyle.CYBER,
+            artworkAttribution = "Cosmic Princess Kaguya! fan GIF (PresenceForge-assets)"
+        ),
+        AestheticTemplate(
+            id = "aes_cpk_yachiyo_moonlight",
+            title = "☾ Yachiyo Lunar Gaze (月の瞳)",
+            folder = "Cosmic Kaguya",
+            description = "Luminous moonlight close-up of Yachiyo with soft poetic midnight mood",
+            iconCategory = TemplateIconCategory.AESTHETIC,
+            primaryArtworkRes = R.drawable.tpl_stargaze,
+            tags = listOf("yachiyo", "moonlight", "anime", "gif", "dreamcore", "aesthetic"),
+            activity = ActivityModel(
+                type = ActivityType.WATCHING,
+                name = "☾ 𝑳𝒖𝒏𝒂𝒓 𝑮𝒂𝒛𝒆 · 月見 ☾",
+                details = "✧ staring softly past the edge of midnight",
+                state = "『静かな月夜』 · lost in thought",
+                timeMode = TimeMode.COUNT_UP_NOW,
+                largeImage = "gif_anime_cpk_yachiyo_moonlight",
+                largeText = "☾ Yachiyo · Moonlight Close-up ☾"
+            ),
+            aestheticCategory = AestheticCategory.ANIME_MANGA,
+            decorationStyle = AestheticDecorationStyle.ANIME,
+            artworkAttribution = "Cosmic Princess Kaguya! fan GIF (PresenceForge-assets)"
+        ),
+        AestheticTemplate(
+            id = "aes_cpk_yachiyo_jellyfish",
+            title = "✧ Moonlit Jellyfish Drift (海月の夢)",
+            folder = "Cosmic Kaguya",
+            description = "Dreamcore animated GIF of Yachiyo drifting on glowing jellyfish under the moon",
+            iconCategory = TemplateIconCategory.AESTHETIC,
+            primaryArtworkRes = R.drawable.tpl_stargaze,
+            tags = listOf("yachiyo", "jellyfish", "dreamcore", "soft", "gif", "anime"),
+            activity = ActivityModel(
+                type = ActivityType.LISTENING,
+                name = "✧ 𝑱𝒆𝒍𝒍𝒚𝒇𝒊𝒔𝒉 𝑫𝒓𝒊𝒇𝒕 · 夢幻 ✧",
+                details = "☾ floating above neon waves with no gravity",
+                state = "♡ dreaming past 03:00 AM ⋆",
+                timeMode = TimeMode.COUNT_UP_NOW,
+                largeImage = "gif_soft_cpk_yachiyo_jellyfish",
+                largeText = "✧ Yachiyo · Glowing Jellyfish ✧"
+            ),
+            aestheticCategory = AestheticCategory.ROMANTIC_SOFT_DREAMCORE,
+            decorationStyle = AestheticDecorationStyle.SOFT,
+            artworkAttribution = "Cosmic Princess Kaguya! fan GIF (PresenceForge-assets)"
+        ),
+        AestheticTemplate(
+            id = "aes_anime_frieren_petals",
+            title = "✦ Blue Moonflowers (蒼月草)",
+            folder = "Anime GIFs",
+            description = "Bittersweet Frieren blue flower petals blowing gently across twilight",
+            iconCategory = TemplateIconCategory.WATCHING,
+            primaryArtworkRes = R.drawable.tpl_anime_binge,
+            tags = listOf("frieren", "anime", "gif", "petals", "nostalgia", "quote", "soft"),
+            activity = ActivityModel(
+                type = ActivityType.WATCHING,
+                name = "✦ 𝑭𝒓𝒊𝒆𝒓𝒆𝒏 · 蒼月草 ✦",
+                details = "✧ a thousand years pass like falling petals",
+                state = "「また会える日まで」 · quiet nostalgia",
+                timeMode = TimeMode.COUNT_UP_NOW,
+                largeImage = "gif_soft_frieren_petals",
+                largeText = "✦ Blue Moonflower Petals ✦"
+            ),
+            aestheticCategory = AestheticCategory.ANIME_MANGA,
+            decorationStyle = AestheticDecorationStyle.ANIME,
+            artworkAttribution = "Frieren fan GIF (PresenceForge-assets)"
+        ),
+        AestheticTemplate(
+            id = "aes_anime_gojo_void",
+            title = "† Unlimited Void (無量空処)",
+            folder = "Anime GIFs",
+            description = "Viral Domain Expansion anime GIF for locked-in ranked & clutch sessions",
+            iconCategory = TemplateIconCategory.GAMING,
+            primaryArtworkRes = R.drawable.tpl_gaming_ranked,
+            tags = listOf("gojo", "jjk", "domain", "anime", "gif", "gaming", "ranked", "trending"),
+            activity = ActivityModel(
+                type = ActivityType.COMPETING,
+                name = "† 𝑼𝒏𝒍𝒊𝒎𝒊𝒕𝒆𝒅 𝑽𝒐𝒊𝒅 · 無量空処 †",
+                details = "𖤐 throughout heaven & earth · locked in",
+                state = "༒ domain active · zero mercy ༒",
+                timeMode = TimeMode.COUNT_UP_NOW,
+                largeImage = "gif_gaming_gojo_void",
+                largeText = "† Unlimited Void · Locked In †"
+            ),
+            aestheticCategory = AestheticCategory.GAMING_ESPORTS,
+            decorationStyle = AestheticDecorationStyle.GOTHIC,
+            artworkAttribution = "Jujutsu Kaisen fan GIF (PresenceForge-assets)"
+        ),
+        AestheticTemplate(
+            id = "aes_anime_oshi_starlight",
+            title = "★ Starlight Idol Eyes (星の瞳)",
+            folder = "Anime GIFs",
+            description = "Golden sunset shimmer & starry idol eyes animated GIF",
+            iconCategory = TemplateIconCategory.WATCHING,
+            primaryArtworkRes = R.drawable.tpl_anime_binge,
+            tags = listOf("oshi no ko", "ruby", "idol", "anime", "gif", "starlight", "trending"),
+            activity = ActivityModel(
+                type = ActivityType.WATCHING,
+                name = "★ 𝑺𝒕𝒂𝒓𝒍𝒊𝒈𝒉𝒕 𝑰𝒅𝒐𝒍 · 星の瞳 ★",
+                details = "♡ golden sunset glow & eyes full of stars",
+                state = "「一番星」 ✧ chasing the spotlight",
+                timeMode = TimeMode.COUNT_UP_NOW,
+                largeImage = "gif_anime_oshi_ruby",
+                largeText = "★ Starlight Twilight Glow ★"
+            ),
+            aestheticCategory = AestheticCategory.ANIME_MANGA,
+            decorationStyle = AestheticDecorationStyle.Y2K,
+            artworkAttribution = "Oshi no Ko fan GIF (PresenceForge-assets)"
+        ),
+        AestheticTemplate(
+            id = "aes_anime_bocchi_guitar",
+            title = "⚡ Midnight Guitar Riff (結束バンド)",
+            folder = "Anime GIFs",
+            description = "Animated electric guitar shred GIF for late-night rhythm & indie rock",
+            iconCategory = TemplateIconCategory.MUSIC,
+            primaryArtworkRes = R.drawable.tpl_creative_beats,
+            secondaryArtworkRes = R.drawable.tpl_badge_audio,
+            tags = listOf("bocchi", "guitar", "rock", "anime", "gif", "rhythm", "music"),
+            activity = ActivityModel(
+                type = ActivityType.LISTENING,
+                name = "⚡ 𝑴𝒊𝒅𝒏𝒊𝒈𝒉𝒕 𝑹𝒊𝒇𝒇 · 結束 ⚡",
+                details = "⌁ socially anxious · shredding in the dark",
+                state = "「ギターヒーロー」 ⋆ amp at 11",
+                timeMode = TimeMode.COUNT_UP_NOW,
+                largeImage = "gif_rhythm_bocchi_guitar",
+                largeText = "⚡ Electric Guitar Solo ⚡",
+                smallImage = "tpl_badge_audio",
+                smallText = "Live Amp"
+            ),
+            aestheticCategory = AestheticCategory.RHYTHM_INDIE_RETRO,
+            decorationStyle = AestheticDecorationStyle.CYBER,
+            artworkAttribution = "Bocchi the Rock! fan GIF (PresenceForge-assets)"
+        ),
+        AestheticTemplate(
+            id = "aes_anime_cyber_edgerunner",
+            title = "⌁ Night City Edgerunner (サイバー)",
+            folder = "Anime GIFs",
+            description = "High-voltage Edgerunners animated GIF with cyberware overdrive quotes",
+            iconCategory = TemplateIconCategory.AESTHETIC,
+            primaryArtworkRes = R.drawable.tpl_cyberpunk,
+            tags = listOf("cyberpunk", "edgerunners", "anime", "gif", "neon", "glitch", "trending"),
+            activity = ActivityModel(
+                type = ActivityType.PLAYING,
+                name = "⌁ 𝑵𝒊𝒈𝒉𝒕 𝑪𝒊𝒕𝒚 · 𝑬𝒅𝒈𝒆𝒓𝒖𝒏𝒏𝒆𝒓 ⌁",
+                details = "⚡ sandevistan active · chasing the moon",
+                state = "「月へ行く」 ⋆ no future, only chrome",
+                timeMode = TimeMode.COUNT_UP_NOW,
+                largeImage = "gif_cyber_edgerunners",
+                largeText = "⌁ Cyberware Overdrive ⌁"
+            ),
+            aestheticCategory = AestheticCategory.CYBERCORE_NEON,
+            decorationStyle = AestheticDecorationStyle.CYBER,
+            artworkAttribution = "Cyberpunk Edgerunners fan GIF (PresenceForge-assets)"
+        ),
+
         // =========================================================================
         // 1. E-BOY / E-GIRL / Y2K (6 presets)
         // =========================================================================
@@ -110,10 +438,9 @@ object BuiltInTemplates {
             iconCategory = TemplateIconCategory.AESTHETIC,
             primaryArtworkRes = R.drawable.tpl_cyberpunk,
             tags = listOf("y2k", "egirl", "eboy", "chrome", "aesthetic"),
-            activity = ActivityModel(ActivityType.PLAYING, "chrome heart", "static gloss & silver rings", state = "2000s online", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "tpl_cyberpunk", largeText = "Chrome Heart"),
+            activity = ActivityModel(ActivityType.PLAYING, "chrome heart", "static gloss & silver rings", state = "2000s online", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "gif_eboy_cpk_kaguya_catphones", largeText = "Chrome Heart"),
             aestheticCategory = AestheticCategory.EBOY_EGIRL_Y2K,
-            decorationStyle = AestheticDecorationStyle.Y2K,
-            animatedPreviewRes = R.raw.anim_dreamcore_wave
+            decorationStyle = AestheticDecorationStyle.Y2K
         ),
         AestheticTemplate(
             id = "egirl_midnight_ribbon",
@@ -147,10 +474,9 @@ object BuiltInTemplates {
             iconCategory = TemplateIconCategory.AESTHETIC,
             primaryArtworkRes = R.drawable.tpl_stargaze,
             tags = listOf("y2k", "angelcore", "cyber", "aesthetic"),
-            activity = ActivityModel(ActivityType.WATCHING, "cyber angel 00", "dial-up halo · 99% loaded", state = "drifting online", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "tpl_stargaze", largeText = "Cyber Angel"),
+            activity = ActivityModel(ActivityType.WATCHING, "cyber angel 00", "dial-up halo · 99% loaded", state = "drifting online", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "gif_anime_cpk_kaguya_peace", largeText = "Cyber Angel"),
             aestheticCategory = AestheticCategory.EBOY_EGIRL_Y2K,
-            decorationStyle = AestheticDecorationStyle.Y2K,
-            animatedPreviewRes = R.raw.anim_dreamcore_wave
+            decorationStyle = AestheticDecorationStyle.Y2K
         ),
         AestheticTemplate(
             id = "y2k_gloss_radio",
@@ -189,10 +515,9 @@ object BuiltInTemplates {
             iconCategory = TemplateIconCategory.MUSIC,
             primaryArtworkRes = R.drawable.tpl_rain,
             tags = listOf("emo", "sadcore", "rain", "night", "quote"),
-            activity = ActivityModel(ActivityType.LISTENING, "static rain", "some nights stay louder in silence", state = "headphones at max", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "tpl_rain", largeText = "Static Rain"),
+            activity = ActivityModel(ActivityType.LISTENING, "static rain", "some nights stay louder in silence", state = "headphones at max", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "gif_goth_crimson_rain", largeText = "Static Rain"),
             aestheticCategory = AestheticCategory.EMO_GRUNGE_DARK_ACADEMIA,
-            decorationStyle = AestheticDecorationStyle.GOTHIC,
-            animatedPreviewRes = R.raw.anim_lofi_rain
+            decorationStyle = AestheticDecorationStyle.GOTHIC
         ),
         AestheticTemplate(
             id = "grunge_tape_deck",
@@ -215,10 +540,9 @@ object BuiltInTemplates {
             iconCategory = TemplateIconCategory.WATCHING,
             primaryArtworkRes = R.drawable.tpl_night_owl,
             tags = listOf("sadcore", "emo", "night", "train", "quote"),
-            activity = ActivityModel(ActivityType.WATCHING, "platform 04", "watching sodium lamps blur past", state = "slow replies tonight", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "tpl_night_owl", largeText = "Last Train"),
+            activity = ActivityModel(ActivityType.WATCHING, "platform 04", "watching sodium lamps blur past", state = "slow replies tonight", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "gif_lofi_90s_night_drive", largeText = "Last Train"),
             aestheticCategory = AestheticCategory.EMO_GRUNGE_DARK_ACADEMIA,
-            decorationStyle = AestheticDecorationStyle.MINIMAL,
-            animatedPreviewRes = R.raw.anim_lofi_rain
+            decorationStyle = AestheticDecorationStyle.MINIMAL
         ),
         AestheticTemplate(
             id = "dark_academia_library",
@@ -269,10 +593,9 @@ object BuiltInTemplates {
             iconCategory = TemplateIconCategory.AESTHETIC,
             primaryArtworkRes = R.drawable.tpl_cyberpunk,
             tags = listOf("cyberpunk", "neon", "cybercore", "glitch"),
-            activity = ActivityModel(ActivityType.PLAYING, "NEON // 2099", "Sector 07 • Rain protocol", state = "Signal locked", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "tpl_cyberpunk", largeText = "Cyberpunk Signal"),
+            activity = ActivityModel(ActivityType.PLAYING, "NEON // 2099", "Sector 07 • Rain protocol", state = "Signal locked", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "gif_cyber_edgerunners", largeText = "Cyberpunk Signal"),
             aestheticCategory = AestheticCategory.CYBERCORE_NEON,
-            decorationStyle = AestheticDecorationStyle.CYBER,
-            animatedPreviewRes = R.raw.anim_cyberpunk_grid
+            decorationStyle = AestheticDecorationStyle.CYBER
         ),
         AestheticTemplate(
             id = "cyber_neural_link",
@@ -283,10 +606,9 @@ object BuiltInTemplates {
             primaryArtworkRes = R.drawable.tpl_coding,
             secondaryArtworkRes = R.drawable.tpl_badge_code,
             tags = listOf("cybercore", "terminal", "neon", "tech", "hacker"),
-            activity = ActivityModel(ActivityType.PLAYING, "NODE_09 // LINK", "syncing encrypted telemetry", state = "latency 4ms", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "tpl_coding", largeText = "Neural Uplink", smallImage = "tpl_badge_code", smallText = "Sys"),
+            activity = ActivityModel(ActivityType.PLAYING, "NODE_09 // LINK", "syncing encrypted telemetry", state = "latency 4ms", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "gif_cyber_edgerunners", largeText = "Neural Uplink", smallImage = "tpl_badge_code", smallText = "Sys"),
             aestheticCategory = AestheticCategory.CYBERCORE_NEON,
-            decorationStyle = AestheticDecorationStyle.CYBER,
-            animatedPreviewRes = R.raw.anim_cyberpunk_grid
+            decorationStyle = AestheticDecorationStyle.CYBER
         ),
         AestheticTemplate(
             id = "cyber_glitch_protocol",
@@ -296,10 +618,9 @@ object BuiltInTemplates {
             iconCategory = TemplateIconCategory.AESTHETIC,
             primaryArtworkRes = R.drawable.tpl_creative_3d,
             tags = listOf("glitch", "cybercore", "neon", "crt", "synth"),
-            activity = ActivityModel(ActivityType.WATCHING, "ERR // 404_SOUL", "rendering neon reflections in rain", state = "packet loss 0%", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "tpl_creative_3d", largeText = "Glitch Frame"),
+            activity = ActivityModel(ActivityType.WATCHING, "ERR // 404_SOUL", "rendering neon reflections in rain", state = "packet loss 0%", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "gif_cyber_cpk_kaguya_stage", largeText = "Glitch Frame"),
             aestheticCategory = AestheticCategory.CYBERCORE_NEON,
-            decorationStyle = AestheticDecorationStyle.CYBER,
-            animatedPreviewRes = R.raw.anim_cyberpunk_grid
+            decorationStyle = AestheticDecorationStyle.CYBER
         ),
         AestheticTemplate(
             id = "cyber_chrome_drift",
@@ -309,10 +630,9 @@ object BuiltInTemplates {
             iconCategory = TemplateIconCategory.MUSIC,
             primaryArtworkRes = R.drawable.tpl_drive,
             tags = listOf("cyberpunk", "drive", "synthwave", "neon"),
-            activity = ActivityModel(ActivityType.LISTENING, "OUTRUN // 03:00", "wet asphalt under magenta signs", state = "cruise control", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "tpl_drive", largeText = "Neon Overpass"),
+            activity = ActivityModel(ActivityType.LISTENING, "OUTRUN // 03:00", "wet asphalt under magenta signs", state = "cruise control", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "gif_cyber_neon_car", largeText = "Neon Overpass"),
             aestheticCategory = AestheticCategory.CYBERCORE_NEON,
-            decorationStyle = AestheticDecorationStyle.CYBER,
-            animatedPreviewRes = R.raw.anim_cyberpunk_grid
+            decorationStyle = AestheticDecorationStyle.CYBER
         ),
         AestheticTemplate(
             id = "cyber_netrunner_ops",
@@ -335,10 +655,9 @@ object BuiltInTemplates {
             primaryArtworkRes = R.drawable.tpl_creative_beats,
             secondaryArtworkRes = R.drawable.tpl_badge_audio,
             tags = listOf("synthwave", "neon", "cyberpunk", "music"),
-            activity = ActivityModel(ActivityType.LISTENING, "LASER GRID FM", "analog arpeggios till sunrise", state = "stereo wide", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "tpl_creative_beats", largeText = "Synthwave Horizon", smallImage = "tpl_badge_audio", smallText = "FM"),
+            activity = ActivityModel(ActivityType.LISTENING, "LASER GRID FM", "analog arpeggios till sunrise", state = "stereo wide", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "gif_cyber_neon_car", largeText = "Synthwave Horizon", smallImage = "tpl_badge_audio", smallText = "FM"),
             aestheticCategory = AestheticCategory.CYBERCORE_NEON,
-            decorationStyle = AestheticDecorationStyle.CYBER,
-            animatedPreviewRes = R.raw.anim_cyberpunk_grid
+            decorationStyle = AestheticDecorationStyle.CYBER
         ),
 
         // =========================================================================
@@ -352,10 +671,9 @@ object BuiltInTemplates {
             iconCategory = TemplateIconCategory.WATCHING,
             primaryArtworkRes = R.drawable.tpl_anime_binge,
             tags = listOf("anime", "series", "watch", "marathon"),
-            activity = ActivityModel(ActivityType.WATCHING, "Episode Marathon", "One more episode…", state = "Cozy watch", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "tpl_anime_binge", largeText = "Series Marathon"),
+            activity = ActivityModel(ActivityType.WATCHING, "Episode Marathon", "One more episode…", state = "Cozy watch", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "gif_anime_cpk_yachiyo_bridge", largeText = "Series Marathon"),
             aestheticCategory = AestheticCategory.ANIME_MANGA,
-            decorationStyle = AestheticDecorationStyle.ANIME,
-            animatedPreviewRes = R.raw.anim_anime_sakura
+            decorationStyle = AestheticDecorationStyle.ANIME
         ),
         AestheticTemplate(
             id = "anime_sakura_blade",
@@ -365,10 +683,9 @@ object BuiltInTemplates {
             iconCategory = TemplateIconCategory.AESTHETIC,
             primaryArtworkRes = R.drawable.tpl_stargaze,
             tags = listOf("anime", "sakura", "japanese", "aesthetic", "waifu"),
-            activity = ActivityModel(ActivityType.WATCHING, "桜夜 · Sakura Night", "drifting petals under quiet moonlight", state = "静かな夜", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "tpl_stargaze", largeText = "Sakura Moonlit"),
+            activity = ActivityModel(ActivityType.WATCHING, "桜夜 · Sakura Night", "drifting petals under quiet moonlight", state = "静かな夜", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "gif_soft_sakura_rain", largeText = "Sakura Moonlit"),
             aestheticCategory = AestheticCategory.ANIME_MANGA,
-            decorationStyle = AestheticDecorationStyle.ANIME,
-            animatedPreviewRes = R.raw.anim_anime_sakura
+            decorationStyle = AestheticDecorationStyle.ANIME
         ),
         AestheticTemplate(
             id = "anime_tokyo_midnight",
@@ -378,10 +695,9 @@ object BuiltInTemplates {
             iconCategory = TemplateIconCategory.WATCHING,
             primaryArtworkRes = R.drawable.tpl_night_owl,
             tags = listOf("anime", "slice of life", "tokyo", "japanese", "night"),
-            activity = ActivityModel(ActivityType.WATCHING, "深夜の散歩", "vending machine glow & warm canned coffee", state = "episode 12 vibe", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "tpl_night_owl", largeText = "Midnight Walk"),
+            activity = ActivityModel(ActivityType.WATCHING, "深夜の散歩", "vending machine glow & warm canned coffee", state = "episode 12 vibe", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "gif_lofi_90s_night_drive", largeText = "Midnight Walk"),
             aestheticCategory = AestheticCategory.ANIME_MANGA,
-            decorationStyle = AestheticDecorationStyle.ANIME,
-            animatedPreviewRes = R.raw.anim_anime_sakura
+            decorationStyle = AestheticDecorationStyle.ANIME
         ),
         AestheticTemplate(
             id = "anime_manga_panel",
@@ -403,10 +719,9 @@ object BuiltInTemplates {
             iconCategory = TemplateIconCategory.AESTHETIC,
             primaryArtworkRes = R.drawable.tpl_workout,
             tags = listOf("anime", "shonen", "husbando", "arc", "quote"),
-            activity = ActivityModel(ActivityType.COMPETING, "Training Arc · 第2章", "quiet progress before the finale", state = "powering up", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "tpl_workout", largeText = "Protagonist Arc"),
+            activity = ActivityModel(ActivityType.COMPETING, "Training Arc · 第2章", "quiet progress before the finale", state = "powering up", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "gif_anime_oshi_ruby", largeText = "Protagonist Arc"),
             aestheticCategory = AestheticCategory.ANIME_MANGA,
-            decorationStyle = AestheticDecorationStyle.ANIME,
-            animatedPreviewRes = R.raw.anim_anime_sakura
+            decorationStyle = AestheticDecorationStyle.ANIME
         ),
         AestheticTemplate(
             id = "anime_rooftop_breeze",
@@ -417,10 +732,9 @@ object BuiltInTemplates {
             primaryArtworkRes = R.drawable.tpl_cozy,
             secondaryArtworkRes = R.drawable.tpl_badge_audio,
             tags = listOf("anime", "ost", "sunset", "waifu", "japanese"),
-            activity = ActivityModel(ActivityType.LISTENING, "放課後 · Golden Hour", "anime OSTs & rooftop breeze", state = "replay on", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "tpl_cozy", largeText = "After-School Rooftop", smallImage = "tpl_badge_audio", smallText = "OST"),
+            activity = ActivityModel(ActivityType.LISTENING, "放課後 · Golden Hour", "anime OSTs & rooftop breeze", state = "replay on", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "gif_soft_frieren_petals", largeText = "After-School Rooftop", smallImage = "tpl_badge_audio", smallText = "OST"),
             aestheticCategory = AestheticCategory.ANIME_MANGA,
-            decorationStyle = AestheticDecorationStyle.ANIME,
-            animatedPreviewRes = R.raw.anim_anime_sakura
+            decorationStyle = AestheticDecorationStyle.ANIME
         ),
 
         // =========================================================================
@@ -434,10 +748,9 @@ object BuiltInTemplates {
             iconCategory = TemplateIconCategory.AESTHETIC,
             primaryArtworkRes = R.drawable.tpl_stargaze,
             tags = listOf("gothic", "dark fantasy", "midnight", "moon", "aesthetic"),
-            activity = ActivityModel(ActivityType.WATCHING, "Obsidian Spire", "moonlight across carved stone", state = "vigil until dawn", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "tpl_stargaze", largeText = "Obsidian Bell"),
+            activity = ActivityModel(ActivityType.WATCHING, "Obsidian Spire", "moonlight across carved stone", state = "vigil until dawn", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "gif_goth_crimson_rain", largeText = "Obsidian Bell"),
             aestheticCategory = AestheticCategory.DARK_FANTASY_GOTHIC,
-            decorationStyle = AestheticDecorationStyle.GOTHIC,
-            animatedPreviewRes = R.raw.anim_gothic_stars
+            decorationStyle = AestheticDecorationStyle.GOTHIC
         ),
         AestheticTemplate(
             id = "villain_crimson_throne",
@@ -447,10 +760,9 @@ object BuiltInTemplates {
             iconCategory = TemplateIconCategory.AESTHETIC,
             primaryArtworkRes = R.drawable.tpl_minimal_dnd,
             tags = listOf("villain", "dark fantasy", "gothic", "quote", "chess"),
-            activity = ActivityModel(ActivityType.PLAYING, "The Quiet Monarch", "three moves ahead in the dark", state = "unbothered", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "tpl_minimal_dnd", largeText = "Villain Era"),
+            activity = ActivityModel(ActivityType.PLAYING, "The Quiet Monarch", "three moves ahead in the dark", state = "unbothered", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "gif_goth_crimson_rain", largeText = "Villain Era"),
             aestheticCategory = AestheticCategory.DARK_FANTASY_GOTHIC,
-            decorationStyle = AestheticDecorationStyle.GOTHIC,
-            animatedPreviewRes = R.raw.anim_gothic_stars
+            decorationStyle = AestheticDecorationStyle.GOTHIC
         ),
         AestheticTemplate(
             id = "dark_fantasy_eclipse",
@@ -460,10 +772,9 @@ object BuiltInTemplates {
             iconCategory = TemplateIconCategory.GAMING,
             primaryArtworkRes = R.drawable.tpl_gaming_chill_rpg,
             tags = listOf("dark fantasy", "eclipse", "rpg", "gothic", "bonfire"),
-            activity = ActivityModel(ActivityType.PLAYING, "Ashen Eclipse", "resting beside fading embers", state = "boss fog ahead", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "tpl_gaming_chill_rpg", largeText = "Ashen Eclipse"),
+            activity = ActivityModel(ActivityType.PLAYING, "Ashen Eclipse", "resting beside fading embers", state = "boss fog ahead", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "gif_anime_cpk_yachiyo_night", largeText = "Ashen Eclipse"),
             aestheticCategory = AestheticCategory.DARK_FANTASY_GOTHIC,
-            decorationStyle = AestheticDecorationStyle.GOTHIC,
-            animatedPreviewRes = R.raw.anim_gothic_stars
+            decorationStyle = AestheticDecorationStyle.GOTHIC
         ),
         AestheticTemplate(
             id = "gothic_velvet_oath",
@@ -498,10 +809,9 @@ object BuiltInTemplates {
             iconCategory = TemplateIconCategory.AESTHETIC,
             primaryArtworkRes = R.drawable.tpl_night_owl,
             tags = listOf("dark fantasy", "astral", "stars", "gothic"),
-            activity = ActivityModel(ActivityType.PLAYING, "Astral Warden", "walking the edge of starlight", state = "oath unbroken", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "tpl_night_owl", largeText = "Astral Warden"),
+            activity = ActivityModel(ActivityType.PLAYING, "Astral Warden", "walking the edge of starlight", state = "oath unbroken", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "gif_anime_cpk_yachiyo_moonlight", largeText = "Astral Warden"),
             aestheticCategory = AestheticCategory.DARK_FANTASY_GOTHIC,
-            decorationStyle = AestheticDecorationStyle.GOTHIC,
-            animatedPreviewRes = R.raw.anim_gothic_stars
+            decorationStyle = AestheticDecorationStyle.GOTHIC
         ),
 
         // =========================================================================
@@ -516,10 +826,9 @@ object BuiltInTemplates {
             primaryArtworkRes = R.drawable.tpl_gaming_ranked,
             secondaryArtworkRes = R.drawable.tpl_badge_party,
             tags = listOf("gaming", "ranked", "esports", "fps"),
-            activity = ActivityModel(ActivityType.PLAYING, "Ranked Session", "Climbing the ladder", state = "In Queue", partyCur = 1, partyMax = 5, timeMode = TimeMode.COUNT_UP_NOW, largeImage = "tpl_gaming_ranked", largeText = "Ranked Grind", smallImage = "tpl_badge_party", smallText = "Party"),
+            activity = ActivityModel(ActivityType.PLAYING, "Ranked Session", "Climbing the ladder", state = "In Queue", partyCur = 1, partyMax = 5, timeMode = TimeMode.COUNT_UP_NOW, largeImage = "gif_gaming_gojo_void", largeText = "Ranked Grind", smallImage = "tpl_badge_party", smallText = "Party"),
             aestheticCategory = AestheticCategory.GAMING_ESPORTS,
-            decorationStyle = AestheticDecorationStyle.GAMING,
-            animatedPreviewRes = R.raw.anim_gaming_neon
+            decorationStyle = AestheticDecorationStyle.GAMING
         ),
         AestheticTemplate(
             id = "gaming_coop",
@@ -542,10 +851,9 @@ object BuiltInTemplates {
             iconCategory = TemplateIconCategory.GAMING,
             primaryArtworkRes = R.drawable.tpl_gaming_tournament,
             tags = listOf("gaming", "competing", "esports", "tournament"),
-            activity = ActivityModel(ActivityType.COMPETING, "Weekend Cup", "Bracket round • Best of 3", state = "Warming up", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "tpl_gaming_tournament", largeText = "Tournament Match"),
+            activity = ActivityModel(ActivityType.COMPETING, "Weekend Cup", "Bracket round • Best of 3", state = "Warming up", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "gif_gaming_gojo_void", largeText = "Tournament Match"),
             aestheticCategory = AestheticCategory.GAMING_ESPORTS,
-            decorationStyle = AestheticDecorationStyle.GAMING,
-            animatedPreviewRes = R.raw.anim_gaming_neon
+            decorationStyle = AestheticDecorationStyle.GAMING
         ),
         AestheticTemplate(
             id = "comp_scrims",
@@ -556,10 +864,9 @@ object BuiltInTemplates {
             primaryArtworkRes = R.drawable.tpl_comp_scrims,
             secondaryArtworkRes = R.drawable.tpl_badge_party,
             tags = listOf("gaming", "competitive", "esports", "scrims"),
-            activity = ActivityModel(ActivityType.COMPETING, "Scrim Lobby", "Map review & strategy", state = "5v5 Practice", partyCur = 5, partyMax = 5, timeMode = TimeMode.COUNT_UP_NOW, largeImage = "tpl_comp_scrims", largeText = "Team Scrims", smallImage = "tpl_badge_party", smallText = "Party"),
+            activity = ActivityModel(ActivityType.COMPETING, "Scrim Lobby", "Map review & strategy", state = "5v5 Practice", partyCur = 5, partyMax = 5, timeMode = TimeMode.COUNT_UP_NOW, largeImage = "gif_gaming_anime_controller", largeText = "Team Scrims", smallImage = "tpl_badge_party", smallText = "Party"),
             aestheticCategory = AestheticCategory.GAMING_ESPORTS,
-            decorationStyle = AestheticDecorationStyle.GAMING,
-            animatedPreviewRes = R.raw.anim_gaming_neon
+            decorationStyle = AestheticDecorationStyle.GAMING
         ),
         AestheticTemplate(
             id = "comp_speedrun",
@@ -583,10 +890,9 @@ object BuiltInTemplates {
             primaryArtworkRes = R.drawable.tpl_gaming_ranked,
             secondaryArtworkRes = R.drawable.tpl_badge_timer,
             tags = listOf("fps", "aim", "gaming", "esports", "warmup"),
-            activity = ActivityModel(ActivityType.PLAYING, "Aim Warmup", "Crosshair crisp · Comms clean", state = "Ready to clutch", timeMode = TimeMode.COUNTDOWN_DURATION, durationSec = 900, largeImage = "tpl_gaming_ranked", largeText = "FPS Warmup", smallImage = "tpl_badge_timer", smallText = "15m"),
+            activity = ActivityModel(ActivityType.PLAYING, "Aim Warmup", "Crosshair crisp · Comms clean", state = "Ready to clutch", timeMode = TimeMode.COUNTDOWN_DURATION, durationSec = 900, largeImage = "gif_gaming_anime_controller", largeText = "FPS Warmup", smallImage = "tpl_badge_timer", smallText = "15m"),
             aestheticCategory = AestheticCategory.GAMING_ESPORTS,
-            decorationStyle = AestheticDecorationStyle.GAMING,
-            animatedPreviewRes = R.raw.anim_gaming_neon
+            decorationStyle = AestheticDecorationStyle.GAMING
         ),
 
         // =========================================================================
@@ -613,10 +919,9 @@ object BuiltInTemplates {
             primaryArtworkRes = R.drawable.tpl_creative_beats,
             secondaryArtworkRes = R.drawable.tpl_badge_audio,
             tags = listOf("rhythm", "gaming", "bpm", "combo", "music"),
-            activity = ActivityModel(ActivityType.COMPETING, "Rhythm Session", "Chasing 99.5% Full Combo", state = "180 BPM locked in", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "tpl_creative_beats", largeText = "Full Combo Run", smallImage = "tpl_badge_audio", smallText = "BPM"),
+            activity = ActivityModel(ActivityType.COMPETING, "Rhythm Session", "Chasing 99.5% Full Combo", state = "180 BPM locked in", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "gif_rhythm_bocchi_guitar", largeText = "Full Combo Run", smallImage = "tpl_badge_audio", smallText = "BPM"),
             aestheticCategory = AestheticCategory.RHYTHM_INDIE_RETRO,
-            decorationStyle = AestheticDecorationStyle.GAMING,
-            animatedPreviewRes = R.raw.anim_gaming_neon
+            decorationStyle = AestheticDecorationStyle.GAMING
         ),
         AestheticTemplate(
             id = "indie_pixel_odyssey",
@@ -638,10 +943,9 @@ object BuiltInTemplates {
             iconCategory = TemplateIconCategory.GAMING,
             primaryArtworkRes = R.drawable.tpl_cyberpunk,
             tags = listOf("retro", "arcade", "crt", "gaming", "classic"),
-            activity = ActivityModel(ActivityType.PLAYING, "ARCADE // 1P", "Insert coin · Chasing high score", state = "Scanlines ON", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "tpl_cyberpunk", largeText = "CRT Arcade"),
+            activity = ActivityModel(ActivityType.PLAYING, "ARCADE // 1P", "Insert coin · Chasing high score", state = "Scanlines ON", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "gif_cyber_neon_car", largeText = "CRT Arcade"),
             aestheticCategory = AestheticCategory.RHYTHM_INDIE_RETRO,
-            decorationStyle = AestheticDecorationStyle.CYBER,
-            animatedPreviewRes = R.raw.anim_cyberpunk_grid
+            decorationStyle = AestheticDecorationStyle.CYBER
         ),
         AestheticTemplate(
             id = "rhythm_bpm_rush",
@@ -680,10 +984,9 @@ object BuiltInTemplates {
             primaryArtworkRes = R.drawable.tpl_music,
             secondaryArtworkRes = R.drawable.tpl_badge_audio,
             tags = listOf("music", "lofi", "synthwave"),
-            activity = ActivityModel(ActivityType.LISTENING, "Midnight Playlist", "Lo-Fi & Synthwave", state = "Headphones on", statusDisplay = StatusDisplay.DETAILS, timeMode = TimeMode.START_AND_END, durationSec = 210, largeImage = "tpl_music", largeText = "Music Drift", smallImage = "tpl_badge_audio", smallText = "Audio"),
+            activity = ActivityModel(ActivityType.LISTENING, "Midnight Playlist", "Lo-Fi & Synthwave", state = "Headphones on", statusDisplay = StatusDisplay.DETAILS, timeMode = TimeMode.START_AND_END, durationSec = 210, largeImage = "gif_rhythm_bocchi_guitar", largeText = "Music Drift", smallImage = "tpl_badge_audio", smallText = "Audio"),
             aestheticCategory = AestheticCategory.LOFI_MUSIC_DRIVE,
-            decorationStyle = AestheticDecorationStyle.SOFT,
-            animatedPreviewRes = R.raw.anim_lofi_rain
+            decorationStyle = AestheticDecorationStyle.SOFT
         ),
         AestheticTemplate(
             id = "lofi_beats",
@@ -694,10 +997,9 @@ object BuiltInTemplates {
             primaryArtworkRes = R.drawable.tpl_lofi_beats,
             secondaryArtworkRes = R.drawable.tpl_badge_audio,
             tags = listOf("lofi", "study", "music", "chillhop"),
-            activity = ActivityModel(ActivityType.LISTENING, "Lo-Fi Beats", "Chillhop to relax/code to", state = "24/7 vibe", statusDisplay = StatusDisplay.STATE, timeMode = TimeMode.COUNT_UP_NOW, largeImage = "tpl_lofi_beats", largeText = "Lo-Fi Radio", smallImage = "tpl_badge_audio", smallText = "Audio"),
+            activity = ActivityModel(ActivityType.LISTENING, "Lo-Fi Beats", "Chillhop to relax/code to", state = "24/7 vibe", statusDisplay = StatusDisplay.STATE, timeMode = TimeMode.COUNT_UP_NOW, largeImage = "gif_lofi_purple_rain", largeText = "Lo-Fi Radio", smallImage = "tpl_badge_audio", smallText = "Audio"),
             aestheticCategory = AestheticCategory.LOFI_MUSIC_DRIVE,
-            decorationStyle = AestheticDecorationStyle.MINIMAL,
-            animatedPreviewRes = R.raw.anim_lofi_rain
+            decorationStyle = AestheticDecorationStyle.MINIMAL
         ),
         AestheticTemplate(
             id = "drive",
@@ -707,10 +1009,9 @@ object BuiltInTemplates {
             iconCategory = TemplateIconCategory.MUSIC,
             primaryArtworkRes = R.drawable.tpl_drive,
             tags = listOf("drive", "night", "music", "road"),
-            activity = ActivityModel(ActivityType.LISTENING, "Night Drive", "Cruising under streetlights", state = "No destination", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "tpl_drive", largeText = "Night Drive"),
+            activity = ActivityModel(ActivityType.LISTENING, "Night Drive", "Cruising under streetlights", state = "No destination", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "gif_lofi_90s_night_drive", largeText = "Night Drive"),
             aestheticCategory = AestheticCategory.LOFI_MUSIC_DRIVE,
-            decorationStyle = AestheticDecorationStyle.MINIMAL,
-            animatedPreviewRes = R.raw.anim_cyberpunk_grid
+            decorationStyle = AestheticDecorationStyle.MINIMAL
         ),
         AestheticTemplate(
             id = "podcast",
@@ -732,10 +1033,9 @@ object BuiltInTemplates {
             iconCategory = TemplateIconCategory.MUSIC,
             primaryArtworkRes = R.drawable.tpl_rain,
             tags = listOf("rain", "cozy", "lofi", "ambient"),
-            activity = ActivityModel(ActivityType.LISTENING, "Rain & Thunder", "Ambient rain sounds", state = "Peaceful", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "tpl_rain", largeText = "Rainy Day Audio"),
+            activity = ActivityModel(ActivityType.LISTENING, "Rain & Thunder", "Ambient rain sounds", state = "Peaceful", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "gif_lofi_purple_rain", largeText = "Rainy Day Audio"),
             aestheticCategory = AestheticCategory.LOFI_MUSIC_DRIVE,
-            decorationStyle = AestheticDecorationStyle.SOFT,
-            animatedPreviewRes = R.raw.anim_lofi_rain
+            decorationStyle = AestheticDecorationStyle.SOFT
         ),
         AestheticTemplate(
             id = "creative_beats",
@@ -786,10 +1086,9 @@ object BuiltInTemplates {
             iconCategory = TemplateIconCategory.WATCHING,
             primaryArtworkRes = R.drawable.tpl_stargaze,
             tags = listOf("space", "night", "dreamcore", "soft"),
-            activity = ActivityModel(ActivityType.WATCHING, "Night Sky", "Counting constellations", state = "Offline mind", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "tpl_stargaze", largeText = "Stargazing"),
+            activity = ActivityModel(ActivityType.WATCHING, "Night Sky", "Counting constellations", state = "Offline mind", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "gif_anime_cpk_yachiyo_night", largeText = "Stargazing"),
             aestheticCategory = AestheticCategory.ROMANTIC_SOFT_DREAMCORE,
-            decorationStyle = AestheticDecorationStyle.SOFT,
-            animatedPreviewRes = R.raw.anim_dreamcore_wave
+            decorationStyle = AestheticDecorationStyle.SOFT
         ),
         AestheticTemplate(
             id = "soft_moonlit_letters",
@@ -799,10 +1098,9 @@ object BuiltInTemplates {
             iconCategory = TemplateIconCategory.AESTHETIC,
             primaryArtworkRes = R.drawable.tpl_chill_tea,
             tags = listOf("romantic", "soft", "love", "quote", "moon"),
-            activity = ActivityModel(ActivityType.WATCHING, "Moonlit Notes", "keeping a quiet place warm for you", state = "always a message away", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "tpl_chill_tea", largeText = "Moonlit Notes"),
+            activity = ActivityModel(ActivityType.WATCHING, "Moonlit Notes", "keeping a quiet place warm for you", state = "always a message away", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "gif_soft_cpk_yachiyo_jellyfish", largeText = "Moonlit Notes"),
             aestheticCategory = AestheticCategory.ROMANTIC_SOFT_DREAMCORE,
-            decorationStyle = AestheticDecorationStyle.SOFT,
-            animatedPreviewRes = R.raw.anim_dreamcore_wave
+            decorationStyle = AestheticDecorationStyle.SOFT
         ),
         AestheticTemplate(
             id = "dreamcore_cloud_stair",
@@ -812,10 +1110,9 @@ object BuiltInTemplates {
             iconCategory = TemplateIconCategory.AESTHETIC,
             primaryArtworkRes = R.drawable.tpl_design,
             tags = listOf("dreamcore", "pastel", "liminal", "soft", "aesthetic"),
-            activity = ActivityModel(ActivityType.WATCHING, "Pastel Horizon", "somewhere between awake and dreaming", state = "drifting slowly", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "tpl_design", largeText = "Cloud Liminal"),
+            activity = ActivityModel(ActivityType.WATCHING, "Pastel Horizon", "somewhere between awake and dreaming", state = "drifting slowly", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "gif_soft_cpk_yachiyo_jellyfish", largeText = "Cloud Liminal"),
             aestheticCategory = AestheticCategory.ROMANTIC_SOFT_DREAMCORE,
-            decorationStyle = AestheticDecorationStyle.SOFT,
-            animatedPreviewRes = R.raw.anim_dreamcore_wave
+            decorationStyle = AestheticDecorationStyle.SOFT
         ),
         AestheticTemplate(
             id = "romantic_two_headphones",
@@ -1145,10 +1442,9 @@ object BuiltInTemplates {
             iconCategory = TemplateIconCategory.WATCHING,
             primaryArtworkRes = R.drawable.tpl_night_owl,
             tags = listOf("night", "aesthetic", "city"),
-            activity = ActivityModel(ActivityType.WATCHING, "3 AM Thoughts", "City lights & quiet streets", state = "Awake past midnight", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "tpl_night_owl", largeText = "Night Owl"),
+            activity = ActivityModel(ActivityType.WATCHING, "3 AM Thoughts", "City lights & quiet streets", state = "Awake past midnight", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "gif_lofi_purple_rain", largeText = "Night Owl"),
             aestheticCategory = AestheticCategory.SEASONAL_EXPERIMENTAL,
-            decorationStyle = AestheticDecorationStyle.SOFT,
-            animatedPreviewRes = R.raw.anim_lofi_rain
+            decorationStyle = AestheticDecorationStyle.SOFT
         ),
         AestheticTemplate(
             id = "afk_short",
@@ -1244,10 +1540,9 @@ object BuiltInTemplates {
             iconCategory = TemplateIconCategory.AESTHETIC,
             primaryArtworkRes = R.drawable.tpl_rain,
             tags = listOf("seasonal", "winter", "snow", "frost", "calm"),
-            activity = ActivityModel(ActivityType.WATCHING, "First Snowfall", "frost patterns on quiet glass", state = "staying warm", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "tpl_rain", largeText = "Winter Solitude"),
+            activity = ActivityModel(ActivityType.WATCHING, "First Snowfall", "frost patterns on quiet glass", state = "staying warm", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "gif_soft_frieren_petals", largeText = "Winter Solitude"),
             aestheticCategory = AestheticCategory.SEASONAL_EXPERIMENTAL,
-            decorationStyle = AestheticDecorationStyle.SOFT,
-            animatedPreviewRes = R.raw.anim_lofi_rain
+            decorationStyle = AestheticDecorationStyle.SOFT
         ),
         AestheticTemplate(
             id = "seasonal_sakura_spring",
@@ -1257,10 +1552,9 @@ object BuiltInTemplates {
             iconCategory = TemplateIconCategory.AESTHETIC,
             primaryArtworkRes = R.drawable.tpl_chill,
             tags = listOf("seasonal", "spring", "sakura", "blossom", "soft"),
-            activity = ActivityModel(ActivityType.WATCHING, "Spring Breeze", "blossom petals along the canal", state = "fresh start", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "tpl_chill", largeText = "Spring Petals"),
+            activity = ActivityModel(ActivityType.WATCHING, "Spring Breeze", "blossom petals along the canal", state = "fresh start", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "gif_soft_sakura_rain", largeText = "Spring Petals"),
             aestheticCategory = AestheticCategory.SEASONAL_EXPERIMENTAL,
-            decorationStyle = AestheticDecorationStyle.ANIME,
-            animatedPreviewRes = R.raw.anim_anime_sakura
+            decorationStyle = AestheticDecorationStyle.ANIME
         ),
         AestheticTemplate(
             id = "experimental_void_signal",
@@ -1270,10 +1564,9 @@ object BuiltInTemplates {
             iconCategory = TemplateIconCategory.AESTHETIC,
             primaryArtworkRes = R.drawable.tpl_stargaze,
             tags = listOf("experimental", "liminal", "void", "radio", "aesthetic"),
-            activity = ActivityModel(ActivityType.LISTENING, "FREQ // 108.4", "tuning between midnight stations", state = "signal fading", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "tpl_stargaze", largeText = "Liminal Frequency"),
+            activity = ActivityModel(ActivityType.LISTENING, "FREQ // 108.4", "tuning between midnight stations", state = "signal fading", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "gif_cyber_cpk_kaguya_stage", largeText = "Liminal Frequency"),
             aestheticCategory = AestheticCategory.SEASONAL_EXPERIMENTAL,
-            decorationStyle = AestheticDecorationStyle.CYBER,
-            animatedPreviewRes = R.raw.anim_dreamcore_wave
+            decorationStyle = AestheticDecorationStyle.CYBER
         )
     )
 

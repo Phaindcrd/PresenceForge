@@ -80,8 +80,12 @@ class MainActivity : AppCompatActivity() {
         super.onResume()
         DiscordSdkAndroidBridge.attachActivity(this)
         val snap = PresenceKeeperService.snapshot.value
-        if (snap.running && !snap.paused && snap.status != KeeperPublishStatus.LIVE) {
-            PresenceKeeperService.sendAction(this, PresenceKeeperService.ACTION_FOREGROUND_SYNC)
+        if (snap.running && !snap.paused) {
+            if (snap.status == KeeperPublishStatus.LIVE && !snap.isSimulatedMode) {
+                PresenceKeeperService.sendAction(this, PresenceKeeperService.ACTION_REFRESH_ACCOUNT_IF_STALE)
+            } else if (snap.status != KeeperPublishStatus.LIVE) {
+                PresenceKeeperService.sendAction(this, PresenceKeeperService.ACTION_FOREGROUND_SYNC)
+            }
         }
     }
 }

@@ -203,7 +203,14 @@ class PresenceKeeperService : Service() {
             }
             ACTION_REFRESH_ACCOUNT -> {
                 if (_snapshot.value.status == KeeperPublishStatus.LIVE) {
-                    controller.refreshConnectedUser()
+                    controller.refreshConnectedUser(silentIfFresh = false)
+                } else if (!_snapshot.value.running) {
+                    stopForegroundAndSelf()
+                }
+            }
+            ACTION_REFRESH_ACCOUNT_IF_STALE -> {
+                if (_snapshot.value.status == KeeperPublishStatus.LIVE) {
+                    controller.refreshConnectedUser(silentIfFresh = true)
                 } else if (!_snapshot.value.running) {
                     stopForegroundAndSelf()
                 }
@@ -381,6 +388,7 @@ class PresenceKeeperService : Service() {
         const val ACTION_NEXT_PRESET = "phaindcrd.presenceforge.action.NEXT_PRESET"
         const val ACTION_FOREGROUND_SYNC = "phaindcrd.presenceforge.action.FOREGROUND_SYNC"
         const val ACTION_REFRESH_ACCOUNT = "phaindcrd.presenceforge.action.REFRESH_ACCOUNT"
+        const val ACTION_REFRESH_ACCOUNT_IF_STALE = "phaindcrd.presenceforge.action.REFRESH_ACCOUNT_IF_STALE"
         const val EXTRA_ACTIVITY_JSON = "extra_activity_json"
         const val EXTRA_PUBLISHED_SOURCE_JSON = "extra_published_source_json"
         const val EXTRA_COALESCE_MS = "extra_coalesce_ms"

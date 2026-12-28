@@ -19,20 +19,22 @@ class TemplateArtworkAndPayloadTest {
     }
 
     @Test
-    fun allBuiltInTemplatesResolveLocalDrawablesAndPublicGitHubPagesUrlsWithoutMutatingModel() {
-        assertEquals(89, BuiltInTemplates.all.size)
+    fun allBuiltInTemplatesResolvePublicGitHubPagesUrlsWithoutMutatingModel() {
+        assertEquals(103, BuiltInTemplates.all.size)
         BuiltInTemplates.all.forEach { tpl ->
             val originalLarge = tpl.activity.largeImage
             val originalSmall = tpl.activity.smallImage
 
             assertTrue("Template ${tpl.id} missing largeImage", originalLarge.isNotBlank())
             assertTrue("Template ${tpl.id} missing largeText", tpl.activity.largeText.isNotBlank())
-            assertNotNull("Template ${tpl.id} missing bundled drawable mapping", TemplateArtworkResolver.resolveDrawableRes(originalLarge))
-            assertTrue(TemplateArtworkResolver.isBundledTemplateKey(originalLarge))
-            assertEquals(
-                "${BuiltInArtworkUrlResolver.BASE_URL}${originalLarge.lowercase()}.png",
-                DiscordAssetSanitizer.sanitizeForDiscordPayload(originalLarge)
+            assertTrue("Template ${tpl.id} missing offline fallback primaryArtworkRes", tpl.primaryArtworkRes != 0)
+            assertTrue(
+                "Template ${tpl.id} largeImage '$originalLarge' must be known public artwork",
+                BuiltInArtworkUrlResolver.isKnownPublicArtworkKey(originalLarge)
             )
+            val expectedLargeUrl = BuiltInArtworkUrlResolver.resolvePublicUrl(originalLarge)
+            assertNotNull("Template ${tpl.id} failed to resolve public URL for '$originalLarge'", expectedLargeUrl)
+            assertEquals(expectedLargeUrl, DiscordAssetSanitizer.sanitizeForDiscordPayload(originalLarge))
             // Original key in model stays unchanged
             assertEquals(originalLarge, tpl.activity.largeImage)
 
@@ -47,6 +49,15 @@ class TemplateArtworkAndPayloadTest {
                 assertEquals(originalSmall, tpl.activity.smallImage)
             }
         }
+
+        // Customized default Studio activity must validate cleanly with 0 errors and 0 warnings
+        val defaultValidation = ActivityValidator.validate(BuiltInTemplates.defaultStudioActivity)
+        assertTrue("Default Studio activity has errors: ${defaultValidation.errors}", defaultValidation.isValid)
+        assertTrue("Default Studio activity has warnings: ${defaultValidation.warnings}", defaultValidation.warnings.isEmpty())
+        assertTrue(
+            "Default Studio activity should resolve to a hosted animated GIF",
+            DiscordAssetSanitizer.sanitizeForDiscordPayload(BuiltInTemplates.defaultStudioActivity.largeImage).endsWith(".gif")
+        )
     }
 
     @Test
@@ -59,6 +70,10 @@ class TemplateArtworkAndPayloadTest {
         assertEquals(
             "https://phaindcrd.github.io/PresenceForge-assets/assets/tpl_gaming_ranked.png",
             DiscordAssetSanitizer.sanitizeForDiscordPayload("  TPL_Gaming_Ranked ")
+        )
+        assertEquals(
+            "https://phaindcrd.github.io/PresenceForge-assets/assets/gif/anime/cpk_kaguya_peace.gif",
+            DiscordAssetSanitizer.sanitizeForDiscordPayload("  GIF_Anime_CPK_Kaguya_Peace ")
         )
         assertEquals("tpl_unknown_custom", DiscordAssetSanitizer.sanitizeForDiscordPayload("  TPL_Unknown_Custom "))
         assertEquals("custom_portal_icon", DiscordAssetSanitizer.sanitizeForDiscordPayload("  Custom_Portal_Icon "))
@@ -78,7 +93,7 @@ class TemplateArtworkAndPayloadTest {
         assertTrue(httpUrl.isValid)
         assertTrue(httpUrl.warnings.any { it.contains("http://", ignoreCase = true) })
 
-        // Built-in artwork keys mapped to public HTTPS URLs should NOT emit the old local-preview-only warning
+        // Built-in artwork keys (both static PNG and hosted GIF) should NOT emit local-preview-only warnings
         val tpl = BuiltInTemplates.all.first { it.id == "gaming_ranked" }
         val builtInResult = ActivityValidator.validate(tpl.activity, registeredPortalKeys = emptySet())
         assertTrue(builtInResult.isValid)
@@ -87,7 +102,7 @@ class TemplateArtworkAndPayloadTest {
     }
 
     @Test
-    fun all42BuiltInTemplatesPassActivityValidatorWithoutErrors() {
+    fun allBuiltInTemplatesPassActivityValidatorWithoutErrors() {
         BuiltInTemplates.all.forEach { tpl ->
             val result = ActivityValidator.validate(tpl.activity)
             assertTrue(

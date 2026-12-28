@@ -11,7 +11,6 @@
     <string name="status_connected_simulated">已连接（模拟模式）</string>
     <string name="status_paused">已暂停</string>
     <string name="status_error_prefix">错误：%1$s</string>
-    <string name="connected_account_label">Discord 账号：%1$s</string>
     <string name="connected_account_unavailable">已通过本地 RPC 连接（Discord SDK 未返回用户名）</string>
     <string name="preview_approx_label">效果预览</string>
     <string name="preview_tab_popout">卡片</string>
@@ -40,11 +39,8 @@
     <string name="action_delete">删除</string>
     <string name="section_core">核心活动与文本</string>
     <string name="section_artwork">封面与图片</string>
-    <string name="section_links_buttons">可点击链接与按钮（最多2个）</string>
     <string name="section_timer">计时器</string>
     <string name="section_party">队伍人数与隐私</string>
-    <string name="label_supported_types">支持的活动类型</string>
-    <string name="label_experimental_types">实验性 SDK 类型（受限）</string>
     <string name="hint_experimental_warning">注意：Discord Social SDK 不包含 Streaming 的 stream_url 字段，部分实验性 RPC 类型可能会被 Discord 客户端限制或忽略。</string>
     <string name="label_status_source">状态栏显示来源（成员列表）</string>
     <string name="field_name">名称（顶部标题）</string>
@@ -52,7 +48,6 @@
     <string name="field_state">状态（第3行，2–128字符）</string>
     <string name="field_details_url">详情点击链接 (https://)</string>
     <string name="field_state_url">状态点击链接 (https://)</string>
-    <string name="hint_artwork">请填写 Discord Developer Portal 中的小写资源键名，或公开的 https:// 图片链接。</string>
     <string name="field_large_image">大图（主方形封面）</string>
     <string name="field_large_text">大图悬停提示</string>
     <string name="field_large_url">大图点击链接 (https://)</string>
@@ -175,7 +170,6 @@
     <string name="settings_font_label">应用字体</string>
     <string name="lib_img_load_error">图片加载失败</string>
     <string name="connected_account_loading">正在获取 Discord 账号…</string>
-    <string name="experimental_info_cd">实验性 SDK 类型说明</string>
     <string name="timer_timezone_label">时区：%1$s</string>
     <string name="timer_start_datetime">开始日期与时间</string>
     <string name="timer_end_datetime">结束日期与时间</string>
@@ -346,10 +340,6 @@
     <string name="lib_preset_parse_error">无法解析预设活动 JSON。</string>
     <string name="studio_default_preset_name">我的预设</string>
     <string name="preview_online_prefix">在线 · </string>
-    <string name="preview_note_tooltips">提示文本 · %1$s</string>
-    <string name="preview_note_large">大图：%1$s</string>
-    <string name="preview_note_small">小图：%1$s</string>
-    <string name="preview_note_invite_cover">已配置邀请封面（仅显示在 Discord 邀请卡片，不显示在个人资料浮窗）</string>
     <string name="preview_note_local_artwork">本地图片仅在应用预览中显示；要在 Discord 显示请上传至 https:// 或 Discord Portal。</string>
     <string name="preview_note_cleartext_url">应用预览已拦截 http:// 图片链接；请改用 https://。</string>
     <string name="font_inter_name">Inter（现代）</string>
@@ -461,19 +451,14 @@
     <string name="oauth_not_linked_hint">未关联 Discord 账号</string>
     <string name="oauth_open_portal_btn">打开 Developer Portal OAuth2</string>
     <string name="oauth_sign_in_btn">使用 Discord 登录</string>
-    <string name="studio_artwork_quick_large">快速选择大图</string>
-    <string name="studio_artwork_quick_small">快速选择小图</string>
     <string name="studio_artwork_tab_gifs">动态 GIF</string>
     <string name="studio_artwork_tab_anime">动漫静图</string>
     <string name="studio_artwork_tab_avatars">角色头像</string>
     <string name="studio_artwork_tab_minigifs">迷你 GIF</string>
     <string name="studio_artwork_swap">互换大图 ↔ 小图</string>
     <string name="section_text_style">字体样式与符号</string>
-    <string name="studio_style_target_label">目标字段</string>
-    <string name="studio_style_fonts_label">Unicode 字体</string>
     <string name="studio_style_frames_label">装饰边框</string>
     <string name="studio_style_symbols_label">快捷符号</string>
-    <string name="studio_style_vars_label">实时变量</string>
     <string name="studio_style_plain_reset">恢复普通</string>
     <string name="section_advanced_rp">高级 RP 调节</string>
     <string name="studio_platforms_label">支持的 Discord 平台</string>
@@ -484,4 +469,15 @@
     <string name="oauth_dialog_step_public">2. 在 OAuth2 -&gt; General 中开启 Public Client。</string>
     <string name="oauth_dialog_step_sdk">3. 在 Developer Portal 开启 Discord Social SDK，使 Rich Presence 在 Android 上稳定同步。</string>
     <string name="oauth_profile_only_btn">仅关联资料 (identify)</string>
+    <string name="studio_tab_large">大图</string>
+    <string name="studio_tab_small">小图</string>
+    <string name="studio_artwork_more_links">链接与邀请封面</string>
+    <string name="studio_tab_fonts">字体</string>
+    <string name="studio_tab_symbols">符号</string>
+    <string name="studio_tab_aura">氛围</string>
+    <string name="studio_tab_vars">变量</string>
+    <string name="studio_tab_buttons">按钮</string>
+    <string name="studio_tab_pro">高级</string>
+    <string name="studio_aura_hint">一键为名称、详情与状态应用氛围装饰</string>
+    <string name="studio_more_types">更多</string>
 </resources>

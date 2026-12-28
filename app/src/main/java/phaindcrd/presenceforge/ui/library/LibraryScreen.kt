@@ -52,6 +52,8 @@ import phaindcrd.presenceforge.domain.*
 import phaindcrd.presenceforge.engine.ActivityModel
 import phaindcrd.presenceforge.engine.ActivityType
 import phaindcrd.presenceforge.service.PresenceKeeperService
+import phaindcrd.presenceforge.ui.components.DiscordArtworkComposite
+import phaindcrd.presenceforge.ui.components.DiscordArtworkSpec
 import phaindcrd.presenceforge.ui.components.ManagedAsyncImage
 import phaindcrd.presenceforge.ui.preview.LivePreviewCard
 import phaindcrd.presenceforge.ui.theme.*
@@ -435,63 +437,21 @@ fun LibraryScreen(
                                             verticalAlignment = Alignment.CenterVertically,
                                             horizontalArrangement = Arrangement.spacedBy(12.dp)
                                         ) {
-                                            val hasSmall = decorated.smallImage.isNotBlank() || tpl.secondaryArtworkRes != null
+                                            val cardSurfaceColor = if (isActive) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.22f) else semantic.cardSurface
                                             val isHostedDiscordGif = manifestGif != null || tpl.hasHostedDiscordGif
-                                            Box(modifier = Modifier.size(if (hasSmall) 72.dp else 66.dp)) {
-                                                Box(
-                                                    modifier = Modifier
-                                                        .size(66.dp)
-                                                        .align(Alignment.TopStart)
-                                                        .clip(RoundedCornerShape(12.dp))
-                                                ) {
-                                                    ManagedAsyncImage(
-                                                        source = decorated.largeImage,
-                                                        contentDescription = tpl.title,
-                                                        contentScale = ContentScale.Crop,
-                                                        targetSizePx = 160,
-                                                        fallbackDrawableRes = tpl.primaryArtworkRes,
-                                                        animatedPreviewRes = if (isHostedDiscordGif) null else tpl.animatedPreviewRes,
-                                                        modifier = Modifier.fillMaxSize()
-                                                    )
-                                                    if (isHostedDiscordGif || tpl.hasAnimatedPreview) {
-                                                        Text(
-                                                            text = stringResource(R.string.lib_badge_gif),
-                                                            style = MaterialTheme.typography.labelSmall.copy(
-                                                                fontFamily = GifBadgeFontFamily,
-                                                                fontSize = 8.sp,
-                                                                lineHeight = 8.5.sp,
-                                                                letterSpacing = 0.5.sp,
-                                                                fontWeight = FontWeight.Black,
-                                                                shadow = Shadow(
-                                                                    color = Color(0xF5000000),
-                                                                    offset = Offset(0.6f, 1.0f),
-                                                                    blurRadius = 2.6f
-                                                                )
-                                                            ),
-                                                            color = Color.White,
-                                                            maxLines = 1,
-                                                            modifier = Modifier
-                                                                .align(Alignment.TopStart)
-                                                                .padding(start = 4.dp, top = 2.5.dp)
-                                                        )
-                                                    }
-                                                }
-                                                if (hasSmall) {
-                                                    ManagedAsyncImage(
-                                                        source = decorated.smallImage,
-                                                        contentDescription = decorated.smallText.ifBlank { null },
-                                                        contentScale = ContentScale.Crop,
-                                                        targetSizePx = 96,
-                                                        fallbackDrawableRes = tpl.secondaryArtworkRes,
-                                                        modifier = Modifier
-                                                            .size(26.dp)
-                                                            .align(Alignment.BottomEnd)
-                                                            .clip(CircleShape)
-                                                            .background(semantic.cardSurface, CircleShape)
-                                                            .border(2.5.dp, semantic.cardSurface, CircleShape)
-                                                    )
-                                                }
-                                            }
+                                            DiscordArtworkComposite(
+                                                largeSource = decorated.largeImage,
+                                                largeContentDescription = tpl.title,
+                                                smallSource = decorated.smallImage,
+                                                smallContentDescription = decorated.smallText.ifBlank { null },
+                                                ringColor = if (isActive) semantic.cardSurface else cardSurfaceColor,
+                                                spec = DiscordArtworkSpec.CARD,
+                                                largeFallbackRes = tpl.primaryArtworkRes,
+                                                smallFallbackRes = tpl.secondaryArtworkRes,
+                                                animatedPreviewRes = if (isHostedDiscordGif) null else tpl.animatedPreviewRes,
+                                                showGifBadge = isHostedDiscordGif || tpl.hasAnimatedPreview,
+                                                gifBadgeFontFamily = GifBadgeFontFamily
+                                            )
                                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                                 Row(
                                                     modifier = Modifier.fillMaxWidth(),
@@ -666,7 +626,6 @@ fun LibraryScreen(
         val innerBg = if (semantic.isDark) Color(0xFF2B2D31) else Color(0xFFFFFFFF)
         val primaryText = if (semantic.isDark) Color(0xFFF2F3F5) else Color(0xFF060607)
         val secondaryText = if (semantic.isDark) Color(0xFFB5BAC1) else Color(0xFF4E5058)
-        val hasSmall = effectiveActivity.smallImage.isNotBlank() || tpl.secondaryArtworkRes != null
         val verbHeader = when (effectiveActivity.type) {
             ActivityType.LISTENING -> "LISTENING TO"
             ActivityType.WATCHING -> "WATCHING"
@@ -718,61 +677,19 @@ fun LibraryScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
-                                Box(modifier = Modifier.size(if (hasSmall) 86.dp else 78.dp)) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(78.dp)
-                                            .align(Alignment.TopStart)
-                                            .clip(RoundedCornerShape(12.dp))
-                                    ) {
-                                        ManagedAsyncImage(
-                                            source = effectiveActivity.largeImage,
-                                            contentDescription = effectiveActivity.largeText.ifBlank { tpl.title },
-                                            contentScale = ContentScale.Crop,
-                                            targetSizePx = 256,
-                                            fallbackDrawableRes = tpl.primaryArtworkRes,
-                                            animatedPreviewRes = if (manifestGif != null || tpl.hasHostedDiscordGif) null else tpl.animatedPreviewRes,
-                                            modifier = Modifier.fillMaxSize()
-                                        )
-                                        if (isAnimated) {
-                                            Text(
-                                                text = stringResource(R.string.lib_badge_gif),
-                                                style = MaterialTheme.typography.labelSmall.copy(
-                                                    fontFamily = GifBadgeFontFamily,
-                                                    fontSize = 8.sp,
-                                                    lineHeight = 8.5.sp,
-                                                    letterSpacing = 0.5.sp,
-                                                    fontWeight = FontWeight.Black,
-                                                    shadow = Shadow(
-                                                        color = Color(0xF5000000),
-                                                        offset = Offset(0.6f, 1.0f),
-                                                        blurRadius = 2.6f
-                                                    )
-                                                ),
-                                                color = Color.White,
-                                                maxLines = 1,
-                                                modifier = Modifier
-                                                    .align(Alignment.TopStart)
-                                                    .padding(start = 4.dp, top = 3.dp)
-                                            )
-                                        }
-                                    }
-                                    if (hasSmall) {
-                                        ManagedAsyncImage(
-                                            source = effectiveActivity.smallImage,
-                                            contentDescription = effectiveActivity.smallText.ifBlank { null },
-                                            contentScale = ContentScale.Crop,
-                                            targetSizePx = 128,
-                                            fallbackDrawableRes = tpl.secondaryArtworkRes,
-                                            modifier = Modifier
-                                                .size(30.dp)
-                                                .align(Alignment.BottomEnd)
-                                                .clip(CircleShape)
-                                                .background(innerBg, CircleShape)
-                                                .border(3.dp, innerBg, CircleShape)
-                                        )
-                                    }
-                                }
+                                DiscordArtworkComposite(
+                                    largeSource = effectiveActivity.largeImage,
+                                    largeContentDescription = effectiveActivity.largeText.ifBlank { tpl.title },
+                                    smallSource = effectiveActivity.smallImage,
+                                    smallContentDescription = effectiveActivity.smallText.ifBlank { null },
+                                    ringColor = innerBg,
+                                    spec = DiscordArtworkSpec.PREVIEW_DIALOG,
+                                    largeFallbackRes = tpl.primaryArtworkRes,
+                                    smallFallbackRes = tpl.secondaryArtworkRes,
+                                    animatedPreviewRes = if (manifestGif != null || tpl.hasHostedDiscordGif) null else tpl.animatedPreviewRes,
+                                    showGifBadge = isAnimated,
+                                    gifBadgeFontFamily = GifBadgeFontFamily
+                                )
                                 Column(
                                     modifier = Modifier.weight(1f),
                                     verticalArrangement = Arrangement.spacedBy(3.dp)

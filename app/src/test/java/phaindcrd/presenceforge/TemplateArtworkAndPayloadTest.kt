@@ -20,7 +20,7 @@ class TemplateArtworkAndPayloadTest {
 
     @Test
     fun allBuiltInTemplatesResolvePublicGitHubPagesUrlsWithoutMutatingModel() {
-        assertEquals(130, BuiltInTemplates.all.size)
+        assertEquals(150, BuiltInTemplates.all.size)
         BuiltInTemplates.all.forEach { tpl ->
             val originalLarge = tpl.activity.largeImage
             val originalSmall = tpl.activity.smallImage
@@ -196,5 +196,25 @@ class TemplateArtworkAndPayloadTest {
         }
         val v2 = BuiltInArtworkUrlResolver.dynamicVersion
         assertTrue("dynamicVersion must increment on clearDynamicEntries", v2 > v0)
+    }
+
+    @Test
+    fun discordArtworkSpecsMaintainAuthenticDiscordScaleAndNativeSharpness() {
+        val specs = listOf(
+            phaindcrd.presenceforge.ui.components.DiscordArtworkSpec.CARD,
+            phaindcrd.presenceforge.ui.components.DiscordArtworkSpec.STUDIO_POPOUT,
+            phaindcrd.presenceforge.ui.components.DiscordArtworkSpec.PREVIEW_DIALOG
+        )
+        specs.forEach { spec ->
+            assertTrue("Small image decode target must be >= 256px for crispness: $spec", spec.smallTargetPx >= 256)
+            assertTrue("Large image decode target must be >= 224px: $spec", spec.largeTargetPx >= 224)
+            assertTrue(
+                "Small inner diameter ratio (${spec.innerToLargeRatio}) must match Discord (~30–35% of large)",
+                spec.innerToLargeRatio in 0.30f..0.35f
+            )
+            assertTrue("Cutout ring width must be positive to prevent edge bleed: $spec", spec.ringWidthDp >= 2.5f)
+            assertTrue("Bottom-right overhang must match Discord badge offset: $spec", spec.overhangDp in 3f..4.5f)
+            assertTrue("Container must expand to accommodate bottom-right overhang", spec.containerSizeDp > spec.largeSizeDp)
+        }
     }
 }

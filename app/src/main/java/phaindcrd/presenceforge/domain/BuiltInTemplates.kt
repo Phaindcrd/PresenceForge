@@ -104,7 +104,7 @@ data class AestheticTemplate(
 }
 
 object BuiltInTemplates {
-    const val CATALOG_VERSION: Int = 6
+    const val CATALOG_VERSION: Int = 7
 
     /**
      * Expressive default Rich Presence shown when the user has not customized or loaded a preset yet.
@@ -778,7 +778,7 @@ object BuiltInTemplates {
             primaryArtworkRes = R.drawable.tpl_minimal_silent,
             tags = listOf("emo", "quote", "diary", "sadcore", "minimal"),
             activity = ActivityModel(ActivityType.PLAYING, "† 𝒖𝒏𝒔𝒆𝒏𝒕 𝒅𝒓𝒂𝒇𝒕𝒔 †", "⛧ rewriting thoughts I'll never press send on", state = "offline in spirit ⋆", timeMode = TimeMode.NONE, largeImage = "gif_goth_kaneki_bw", largeText = "† Unsent Drafts · Monochrome †",
-                smallImage = "avatar_frieren_soft",
+                smallImage = "avatar_kaneki_mask",
                 smallText = "† Offline Spirit"),
             aestheticCategory = AestheticCategory.EMO_GRUNGE_DARK_ACADEMIA,
             decorationStyle = AestheticDecorationStyle.GOTHIC
@@ -863,7 +863,7 @@ object BuiltInTemplates {
             iconCategory = TemplateIconCategory.MUSIC,
             primaryArtworkRes = R.drawable.tpl_creative_beats,
             tags = listOf("synthwave", "neon", "cyberpunk", "music"),
-            activity = ActivityModel(ActivityType.LISTENING, "✦ 𝑺𝑷𝑨𝑪𝑬 𝑪𝑶𝑾𝑩𝑶𝒀 𝑭𝑴 ✦", "✧ analog arpeggios drifting across starlight", state = "「また会おう」 · stereo wide", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "gif_retro_space_cowboy", largeText = "✦ Space Cowboy FM · Synthwave ✦", smallImage = "gif_rhythm_pastel_chibi", smallText = "♫ Stereo Wide"),
+            activity = ActivityModel(ActivityType.LISTENING, "✦ 𝑺𝑷𝑨𝑪𝑬 𝑪𝑶𝑾𝑩𝑶𝒀 𝑭𝑴 ✦", "✧ analog arpeggios drifting across starlight", state = "「また会おう」 · stereo wide", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "gif_retro_space_cowboy", largeText = "✦ Space Cowboy FM · Synthwave ✦", smallImage = "avatar_david_cyber", smallText = "♫ Stereo Wide"),
             aestheticCategory = AestheticCategory.CYBERCORE_NEON,
             decorationStyle = AestheticDecorationStyle.CYBER
         ),
@@ -966,7 +966,7 @@ object BuiltInTemplates {
             primaryArtworkRes = R.drawable.tpl_stargaze,
             tags = listOf("gothic", "dark fantasy", "midnight", "moon", "aesthetic"),
             activity = ActivityModel(ActivityType.WATCHING, "☾ 𝑶𝒃𝒔𝒊𝒅𝒊𝒂𝒏 𝑺𝒑𝒊𝒓𝒆 ☾", "† silver moonlight carving across dark stone", state = "「夜明けまで」 · vigil active", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "gif_goth_crescent_moon", largeText = "☾ Obsidian Spire · Crescent ☾",
-                smallImage = "avatar_frieren_soft",
+                smallImage = "avatar_aki_kon",
                 smallText = "☾ Vigil"),
             aestheticCategory = AestheticCategory.DARK_FANTASY_GOTHIC,
             decorationStyle = AestheticDecorationStyle.GOTHIC
@@ -1141,7 +1141,7 @@ object BuiltInTemplates {
             iconCategory = TemplateIconCategory.MUSIC,
             primaryArtworkRes = R.drawable.tpl_creative_beats,
             tags = listOf("rhythm", "gaming", "bpm", "combo", "music"),
-            activity = ActivityModel(ActivityType.COMPETING, "★ 𝑭𝒖𝒍𝒍 𝑪𝒐𝒎𝒃𝒐 𝑹𝒖𝒏 ★", "✦ chasing 99.8% accuracy · hands flying", state = "180 BPM · 「キラキラ」", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "gif_rhythm_kita_sparkle", largeText = "★ Full Combo Run · Kita Aura ★", smallImage = "gif_rhythm_pastel_chibi", smallText = "★ 180 BPM"),
+            activity = ActivityModel(ActivityType.COMPETING, "★ 𝑭𝒖𝒍𝒍 𝑪𝒐𝒎𝒃𝒐 𝑹𝒖𝒏 ★", "✦ chasing 99.8% accuracy · hands flying", state = "180 BPM · 「キラキラ」", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "gif_rhythm_kita_sparkle", largeText = "★ Full Combo Run · Kita Aura ★", smallImage = "avatar_bocchi_kita", smallText = "★ 180 BPM"),
             aestheticCategory = AestheticCategory.RHYTHM_INDIE_RETRO,
             decorationStyle = AestheticDecorationStyle.GAMING
         ),
@@ -1196,7 +1196,7 @@ object BuiltInTemplates {
             primaryArtworkRes = R.drawable.tpl_cozy,
             tags = listOf("indie", "cozy", "farming", "relax", "gaming"),
             activity = ActivityModel(ActivityType.PLAYING, "Cozy Valley", "Watering crops & fishing at dusk", state = "Zero stress", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "anime_totoro_rain", largeText = "❀ Cozy Valley · Rainy Dusk ❀",
-                smallImage = "gif_rhythm_pastel_chibi",
+                smallImage = "avatar_totoro_cozy",
                 smallText = "❀ Zero Stress"),
             aestheticCategory = AestheticCategory.RHYTHM_INDIE_RETRO,
             decorationStyle = AestheticDecorationStyle.SOFT
@@ -1238,7 +1238,7 @@ object BuiltInTemplates {
             primaryArtworkRes = R.drawable.tpl_drive,
             tags = listOf("drive", "night", "music", "road"),
             activity = ActivityModel(ActivityType.LISTENING, "Night Drive", "Cruising under streetlights", state = "No destination", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "gif_lofi_90s_night_drive", largeText = "☾ 90s Night Drive · Headlights ☾",
-                smallImage = "avatar_frieren_soft",
+                smallImage = "avatar_lofi_girl",
                 smallText = "☾ Midnight Road"),
             aestheticCategory = AestheticCategory.LOFI_MUSIC_DRIVE,
             decorationStyle = AestheticDecorationStyle.MINIMAL
@@ -1279,7 +1279,7 @@ object BuiltInTemplates {
             iconCategory = TemplateIconCategory.MUSIC,
             primaryArtworkRes = R.drawable.tpl_creative_beats,
             tags = listOf("music", "creative", "producer", "lofi"),
-            activity = ActivityModel(ActivityType.LISTENING, "DAW Session", "Mixing beats & synths", state = "128 BPM groove", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "gif_cyber_cpk_idol_dance", largeText = "⚡ DAW Beat Making · 128 BPM ⚡", smallImage = "gif_rhythm_pastel_chibi", smallText = "♫ Mixing Live"),
+            activity = ActivityModel(ActivityType.LISTENING, "DAW Session", "Mixing beats & synths", state = "128 BPM groove", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "gif_cyber_cpk_idol_dance", largeText = "⚡ DAW Beat Making · 128 BPM ⚡", smallImage = "avatar_oshi_ruby", smallText = "♫ Mixing Live"),
             aestheticCategory = AestheticCategory.LOFI_MUSIC_DRIVE,
             decorationStyle = AestheticDecorationStyle.CYBER
         ),
@@ -1310,7 +1310,7 @@ object BuiltInTemplates {
             primaryArtworkRes = R.drawable.tpl_cozy,
             tags = listOf("cozy", "warm", "soft", "evening"),
             activity = ActivityModel(ActivityType.PLAYING, "☕ 𝑪𝒐𝒛𝒚 𝑬𝒗𝒆𝒏𝒊𝒏𝒈 ☕", "✧ warm tea, soft lamp & zero rush tonight", state = "「のんびり」 · unwinding", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "gif_retro_cpk_kitchen", largeText = "☕ Cozy Anime Evening (おうち)",
-                smallImage = "avatar_frieren_soft",
+                smallImage = "avatar_marin_smile",
                 smallText = "☕ Unwinding"),
             aestheticCategory = AestheticCategory.ROMANTIC_SOFT_DREAMCORE,
             decorationStyle = AestheticDecorationStyle.SOFT
@@ -1410,7 +1410,7 @@ object BuiltInTemplates {
             primaryArtworkRes = R.drawable.tpl_minimal_silent,
             tags = listOf("minimal", "study", "focus", "clean"),
             activity = ActivityModel(ActivityType.PLAYING, "Focus", "One task at a time", state = "No notifications", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "anime_totoro_rain", largeText = "✦ Silent Focus · Rain ✦",
-                smallImage = "avatar_frieren_soft",
+                smallImage = "avatar_fern_calm",
                 smallText = "✦ No Pings"),
             aestheticCategory = AestheticCategory.MINIMALIST_CLEAN,
             decorationStyle = AestheticDecorationStyle.NONE
@@ -1448,7 +1448,7 @@ object BuiltInTemplates {
             primaryArtworkRes = R.drawable.tpl_coding_ship,
             tags = listOf("coding", "release", "dev"),
             activity = ActivityModel(ActivityType.PLAYING, "Release Prep", "Testing final build", state = "Almost live", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "anime_lucy_cyber_dive", largeText = "✦ Shipping Release · Launch ✦",
-                smallImage = "avatar_violet_snow",
+                smallImage = "avatar_david_cyber",
                 smallText = "✦ Ready"),
             aestheticCategory = AestheticCategory.MINIMALIST_CLEAN,
             decorationStyle = AestheticDecorationStyle.MINIMAL
@@ -1568,7 +1568,7 @@ object BuiltInTemplates {
             primaryArtworkRes = R.drawable.tpl_creative_art,
             tags = listOf("art", "creative", "drawing"),
             activity = ActivityModel(ActivityType.PLAYING, "Art Canvas", "Sketching & coloring", state = "Pen tablet active", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "anime_kaguya_blush", largeText = "✦ Digital Art · Canvas ✦",
-                smallImage = "avatar_frieren_soft",
+                smallImage = "avatar_zerotwo_pink",
                 smallText = "✦ Drawing"),
             aestheticCategory = AestheticCategory.MINIMALIST_CLEAN,
             decorationStyle = AestheticDecorationStyle.MINIMAL
@@ -1668,7 +1668,7 @@ object BuiltInTemplates {
             primaryArtworkRes = R.drawable.tpl_coffee,
             tags = listOf("meme", "coffee", "night", "sleep", "funny"),
             activity = ActivityModel(ActivityType.PLAYING, "☕ 𝑺𝒍𝒆𝒆𝒑_𝑺𝒄𝒉𝒆𝒅𝒖𝒍𝒆.𝒆𝒙𝒆 ☕", "✦ Error 404: sleep not found tonight", state = "iced coffee #3 · 「徹夜」", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "gif_retro_steaming_coffee", largeText = "☕ 4 AM Decisions · Coffee #3 ☕",
-                smallImage = "avatar_frieren_soft",
+                smallImage = "avatar_bocchi_ryo",
                 smallText = "☕ Zero Sleep"),
             aestheticCategory = AestheticCategory.MEME_INTERNET,
             decorationStyle = AestheticDecorationStyle.CYBER
@@ -1764,7 +1764,7 @@ object BuiltInTemplates {
             primaryArtworkRes = R.drawable.tpl_workout,
             tags = listOf("workout", "fitness", "gym"),
             activity = ActivityModel(ActivityType.COMPETING, "Workout", "Push day • High energy", state = "Hydrating", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "anime_sukuna_shrine", largeText = "⚡ Gym Session · Push Day ⚡",
-                smallImage = "avatar_frieren_soft",
+                smallImage = "avatar_killua_spark",
                 smallText = "⚡ High Energy"),
             aestheticCategory = AestheticCategory.SEASONAL_EXPERIMENTAL,
             decorationStyle = AestheticDecorationStyle.GAMING
@@ -2221,7 +2221,7 @@ object BuiltInTemplates {
                 timeMode = TimeMode.COUNT_UP_NOW,
                 largeImage = "anime_miku_stage",
                 largeText = "✦ Vocaloid Stage · Encore ✦",
-                smallImage = "gif_rhythm_pastel_chibi",
+                smallImage = "avatar_oshi_ai_eyes",
                 smallText = "♪ Full Combo"
             ),
             aestheticCategory = AestheticCategory.RHYTHM_INDIE_RETRO,
@@ -2292,6 +2292,449 @@ object BuiltInTemplates {
             ),
             aestheticCategory = AestheticCategory.SEASONAL_EXPERIMENTAL,
             decorationStyle = AestheticDecorationStyle.LOFI_NIGHT
+        )        ,
+        // =========================================================================
+        // 13. EXPANDED SIGNATURE COLLECTION (20 curated templates — 150 total)
+        // =========================================================================
+        AestheticTemplate(
+            id = "emo_velvet_static",
+            title = "Velvet Rose Static",
+            folder = "Emo & Dark",
+            description = "Crimson rose rain, static noise & bittersweet midnight thoughts",
+            iconCategory = TemplateIconCategory.AESTHETIC,
+            primaryArtworkRes = R.drawable.tpl_rain,
+            tags = listOf("emo", "grunge", "rose", "rain", "sadcore", "gif", "anime"),
+            activity = ActivityModel(
+                ActivityType.LISTENING,
+                "† 𝑉𝑒𝑙𝑣𝑒𝑡 𝑆𝑡𝑎𝑡𝑖𝑐 †",
+                "「 crimson petals on cracked glass 」",
+                state = "⋆ headphones maxed · disappearing ✧",
+                timeMode = TimeMode.COUNT_UP_NOW,
+                largeImage = "gif_goth_bebop_rose_rain",
+                largeText = "† Rose Rain · Sadcore †",
+                smallImage = "avatar_aki_kon",
+                smallText = "† Late Hours"
+            ),
+            aestheticCategory = AestheticCategory.EMO_GRUNGE_DARK_ACADEMIA,
+            decorationStyle = AestheticDecorationStyle.GOTHIC
+        ),
+        AestheticTemplate(
+            id = "emo_ink_cathedral",
+            title = "Monochrome Ink Notes",
+            folder = "Emo & Dark",
+            description = "Black-and-white manga ink mood for quiet introspection",
+            iconCategory = TemplateIconCategory.AESTHETIC,
+            primaryArtworkRes = R.drawable.tpl_reading,
+            tags = listOf("emo", "monochrome", "manga", "ink", "dark academia", "gif"),
+            activity = ActivityModel(
+                ActivityType.WATCHING,
+                "❦ 𝐼𝑛𝑘 & 𝑆𝑖𝑙𝑒𝑛𝑐𝑒 ❦",
+                "「 pages stained with 2am ink 」",
+                state = "† unreadable · do not disturb †",
+                timeMode = TimeMode.COUNT_UP_NOW,
+                largeImage = "gif_goth_monochrome_ink",
+                largeText = "❦ Monochrome Ink ❦",
+                smallImage = "avatar_kaneki_mask",
+                smallText = "❦ Quiet Arc"
+            ),
+            aestheticCategory = AestheticCategory.EMO_GRUNGE_DARK_ACADEMIA,
+            decorationStyle = AestheticDecorationStyle.DARK_ACADEMIA
+        ),
+        AestheticTemplate(
+            id = "emo_rainy_library",
+            title = "Dark Academia Library",
+            folder = "Emo & Dark",
+            description = "Snowy parchment letters, candle glow & quiet study chapters",
+            iconCategory = TemplateIconCategory.STUDY,
+            primaryArtworkRes = R.drawable.tpl_study,
+            tags = listOf("dark academia", "study", "books", "snow", "aesthetic", "anime"),
+            activity = ActivityModel(
+                ActivityType.PLAYING,
+                "❦ 𝑂𝑙𝑑 𝐿𝑖𝑏𝑟𝑎𝑟𝑦 · 𝐶ℎ. 𝐼𝑉 ❦",
+                "「 footnotes, tea & winter glass 」",
+                state = "⋆ memorizing forgotten verses ✧",
+                timeMode = TimeMode.COUNT_UP_NOW,
+                largeImage = "anime_violet_snowfall",
+                largeText = "❦ Winter Archive ❦",
+                smallImage = "avatar_fern_calm",
+                smallText = "❦ Study Mode"
+            ),
+            aestheticCategory = AestheticCategory.EMO_GRUNGE_DARK_ACADEMIA,
+            decorationStyle = AestheticDecorationStyle.DARK_ACADEMIA
+        ),
+        AestheticTemplate(
+            id = "emo_crimson_afterhours",
+            title = "Crimson Rain Afterhours",
+            folder = "Emo & Dark",
+            description = "Moody crimson rainloop for late-night grunge playlists",
+            iconCategory = TemplateIconCategory.MUSIC,
+            primaryArtworkRes = R.drawable.tpl_rain,
+            tags = listOf("emo", "grunge", "crimson", "rain", "night", "gif"),
+            activity = ActivityModel(
+                ActivityType.LISTENING,
+                "† 𝐶𝑟𝑖𝑚𝑠𝑜𝑛 𝐴𝑓𝑡𝑒𝑟ℎ𝑜𝑢𝑟𝑠 †",
+                "「 static fuzz & echoing chords 」",
+                state = "𖤐 awake past 03:00 again 𖤐",
+                timeMode = TimeMode.COUNT_UP_NOW,
+                largeImage = "gif_goth_crimson_rain",
+                largeText = "† Crimson Rain †",
+                smallImage = "avatar_makima_pastel",
+                smallText = "𖤐 Afterhours"
+            ),
+            aestheticCategory = AestheticCategory.EMO_GRUNGE_DARK_ACADEMIA,
+            decorationStyle = AestheticDecorationStyle.GOTHIC
+        ),
+        AestheticTemplate(
+            id = "lofi_midnight_vinyl",
+            title = "Midnight Vinyl Spin",
+            folder = "Lo-Fi & Night",
+            description = "Warm needle crackle & rainy city window lo-fi loop",
+            iconCategory = TemplateIconCategory.MUSIC,
+            primaryArtworkRes = R.drawable.tpl_lofi_beats,
+            tags = listOf("lofi", "vinyl", "music", "rain", "chill", "gif"),
+            activity = ActivityModel(
+                ActivityType.LISTENING,
+                "☾ 𝑀𝑖𝑑𝑛𝑖𝑔ℎ𝑡 𝑉𝑖𝑛𝑦𝑙 ☽",
+                "「 85 bpm crackle · city rain 」",
+                state = "⋆ side B spinning slow ✧",
+                timeMode = TimeMode.COUNT_UP_NOW,
+                largeImage = "gif_lofi_rainy_coffee",
+                largeText = "☾ Lo-Fi Vinyl · Rainy Cafe ☽",
+                smallImage = "avatar_lofi_girl",
+                smallText = "♪ Side B"
+            ),
+            aestheticCategory = AestheticCategory.LOFI_MUSIC_DRIVE,
+            decorationStyle = AestheticDecorationStyle.LOFI_NIGHT
+        ),
+        AestheticTemplate(
+            id = "lofi_rain_station",
+            title = "Last Train Over Sea",
+            folder = "Lo-Fi & Night",
+            description = "Nostalgic ocean railway silhouette & acoustic drift",
+            iconCategory = TemplateIconCategory.TRAVEL,
+            primaryArtworkRes = R.drawable.tpl_travel,
+            tags = listOf("lofi", "train", "nostalgia", "ghibli", "chill", "anime"),
+            activity = ActivityModel(
+                ActivityType.WATCHING,
+                "☾ 𝐿𝑎𝑠𝑡 𝑇𝑟𝑎𝑖𝑛 · 𝑆𝑒𝑎 𝐿𝑖𝑛𝑒 ☽",
+                "「 water mirrors & passing lamps 」",
+                state = "⋆ no destination tonight ✧",
+                timeMode = TimeMode.COUNT_UP_NOW,
+                largeImage = "anime_ghibli_train",
+                largeText = "☾ Ocean Railway ☽",
+                smallImage = "avatar_totoro_cozy",
+                smallText = "☾ Window Seat"
+            ),
+            aestheticCategory = AestheticCategory.LOFI_MUSIC_DRIVE,
+            decorationStyle = AestheticDecorationStyle.LOFI_NIGHT
+        ),
+        AestheticTemplate(
+            id = "lofi_golden_balcony",
+            title = "Golden Hour Study Desk",
+            folder = "Lo-Fi & Night",
+            description = "Amber sunset breeze, notebook sketches & warm chillhop",
+            iconCategory = TemplateIconCategory.STUDY,
+            primaryArtworkRes = R.drawable.tpl_cozy,
+            tags = listOf("lofi", "sunset", "golden hour", "study", "cozy", "gif"),
+            activity = ActivityModel(
+                ActivityType.LISTENING,
+                "✦ 𝐺𝑜𝑙𝑑𝑒𝑛 𝐻𝑜𝑢𝑟 𝐷𝑒𝑠𝑘 ✦",
+                "「 warm breeze & amber chords 」",
+                state = "⋆ slow focus · iced tea ✧",
+                timeMode = TimeMode.COUNT_UP_NOW,
+                largeImage = "gif_lofi_golden_sunset",
+                largeText = "✦ Golden Sunset · Lo-Fi ✦",
+                smallImage = "avatar_yachiyo_smile",
+                smallText = "✦ Sunset Chill"
+            ),
+            aestheticCategory = AestheticCategory.LOFI_MUSIC_DRIVE,
+            decorationStyle = AestheticDecorationStyle.LOFI_NIGHT
+        ),
+        AestheticTemplate(
+            id = "meme_afk_braincell",
+            title = "Last Braincell Buffering",
+            folder = "Meme & Chaos",
+            description = "Chaotic Bocchi panic GIF for 1% mental battery days",
+            iconCategory = TemplateIconCategory.AFK,
+            primaryArtworkRes = R.drawable.tpl_afk_short,
+            tags = listOf("meme", "bocchi", "panic", "chaos", "funny", "gif"),
+            activity = ActivityModel(
+                ActivityType.PLAYING,
+                "⚡ 𝐵𝑟𝑎𝑖𝑛𝑐𝑒𝑙𝑙.𝑒𝑥𝑒 ⚡",
+                "「 buffering at 1% · send snacks 」",
+                state = "⋆ socially rebooting... 99% ✧",
+                timeMode = TimeMode.COUNT_UP_NOW,
+                largeImage = "gif_chibi_bocchi_panic",
+                largeText = "⚡ Certified Panic Mode ⚡",
+                smallImage = "avatar_bocchi_ryo",
+                smallText = "⚡ 0 IQ Left"
+            ),
+            aestheticCategory = AestheticCategory.MEME_INTERNET,
+            decorationStyle = AestheticDecorationStyle.Y2K
+        ),
+        AestheticTemplate(
+            id = "meme_gojo_vibe_check",
+            title = "Unbothered Vibe Check",
+            folder = "Meme & Chaos",
+            description = "Dancing Gojo meme loop for peak carefree Discord status",
+            iconCategory = TemplateIconCategory.SOCIAL,
+            primaryArtworkRes = R.drawable.tpl_chill,
+            tags = listOf("meme", "gojo", "dance", "viral", "funny", "gif"),
+            activity = ActivityModel(
+                ActivityType.PLAYING,
+                "✧ 𝑁𝑎ℎ, 𝐼'𝑑 𝑉𝑖𝑏𝑒 ✧",
+                "「 zero stress · max aura 」",
+                state = "⋆ dodging responsibilities 100% ✦",
+                timeMode = TimeMode.COUNT_UP_NOW,
+                largeImage = "gif_meme_gojo_dance",
+                largeText = "✧ Vibe Check Passed ✧",
+                smallImage = "avatar_gojo_void",
+                smallText = "✧ Unbothered"
+            ),
+            aestheticCategory = AestheticCategory.MEME_INTERNET,
+            decorationStyle = AestheticDecorationStyle.Y2K
+        ),
+        AestheticTemplate(
+            id = "meme_delulu_arc",
+            title = "Main Character Delulu",
+            folder = "Meme & Chaos",
+            description = "Smug Anya stage GIF for unapologetic main-character lore",
+            iconCategory = TemplateIconCategory.SOCIAL,
+            primaryArtworkRes = R.drawable.tpl_anime_binge,
+            tags = listOf("meme", "anya", "heh", "delulu", "viral", "gif"),
+            activity = ActivityModel(
+                ActivityType.PLAYING,
+                "✦ 𝐻𝑒ℎ · 𝑃𝑙𝑜𝑡 𝐴𝑟𝑚𝑜𝑟 ✦",
+                "「 delulu is the solulu ♡ 」",
+                state = "⋆ peanut budget critically low ✧",
+                timeMode = TimeMode.COUNT_UP_NOW,
+                largeImage = "gif_meme_anya_stage",
+                largeText = "✦ Smug Energy · Peak ✦",
+                smallImage = "gif_chibi_anya_heh",
+                smallText = "✦ Heh."
+            ),
+            aestheticCategory = AestheticCategory.MEME_INTERNET,
+            decorationStyle = AestheticDecorationStyle.COQUETTE
+        ),
+        AestheticTemplate(
+            id = "gaming_clutch_1v5",
+            title = "1v5 Clutch Lock-In",
+            folder = "Gaming & Esports",
+            description = "Electric Killua lightning GIF for sweat-mode ranked clutches",
+            iconCategory = TemplateIconCategory.GAMING,
+            primaryArtworkRes = R.drawable.tpl_gaming_ranked,
+            tags = listOf("gaming", "clutch", "fps", "ranked", "esports", "gif"),
+            activity = ActivityModel(
+                ActivityType.COMPETING,
+                "【 1𝑣5 · 𝐿𝑂𝐶𝐾𝐸𝐷 𝐼𝑁 】",
+                "▸ overtime · comms silent ⚡",
+                state = "✦ 144Hz tunnel vision · clutch or kick ✦",
+                timeMode = TimeMode.COUNT_UP_NOW,
+                largeImage = "gif_gaming_killua_spark",
+                largeText = "【 Godspeed Clutch 】",
+                smallImage = "avatar_gojo_void",
+                smallText = "⚡ Overtime"
+            ),
+            aestheticCategory = AestheticCategory.GAMING_ESPORTS,
+            decorationStyle = AestheticDecorationStyle.GAMING
+        ),
+        AestheticTemplate(
+            id = "gaming_aimlab_zen",
+            title = "Warmup & Aim Routine",
+            folder = "Gaming & Esports",
+            description = "Clean competitive warmup session before ranked queue",
+            iconCategory = TemplateIconCategory.GAMING,
+            primaryArtworkRes = R.drawable.tpl_gaming_tournament,
+            tags = listOf("gaming", "aim", "fps", "warmup", "esports", "gif"),
+            activity = ActivityModel(
+                ActivityType.PLAYING,
+                "【 𝐴𝑖𝑚 𝑊𝑎𝑟𝑚𝑢𝑝 · 100% 】",
+                "▸ flicks & micro-tracking · no whiff",
+                state = "⋆ queue opens in 10m ▸",
+                timeMode = TimeMode.COUNT_UP_NOW,
+                largeImage = "gif_gaming_anime_controller",
+                largeText = "【 Ranked Warmup 】",
+                smallImage = "avatar_killua_spark",
+                smallText = "▸ Warmup"
+            ),
+            aestheticCategory = AestheticCategory.GAMING_ESPORTS,
+            decorationStyle = AestheticDecorationStyle.GAMING
+        ),
+        AestheticTemplate(
+            id = "gaming_midnight_scrims",
+            title = "Midnight Duo Scrims",
+            folder = "Gaming & Esports",
+            description = "Late-night duo queue grind with clean cyber-esports vibe",
+            iconCategory = TemplateIconCategory.GAMING,
+            primaryArtworkRes = R.drawable.tpl_gaming_coop,
+            tags = listOf("gaming", "duo", "scrims", "night", "ranked", "gif"),
+            activity = ActivityModel(
+                ActivityType.COMPETING,
+                "【 𝑀𝑖𝑑𝑛𝑖𝑔ℎ𝑡 𝑆𝑐𝑟𝑖𝑚𝑠 】",
+                "▸ duo queue · win streak active",
+                state = "⋆ one more win before sleep ✧",
+                timeMode = TimeMode.COUNT_UP_NOW,
+                largeImage = "gif_gaming_cpk_coder",
+                largeText = "【 Late-Night Lobby 】",
+                smallImage = "avatar_david_cyber",
+                smallText = "▸ Duo Queue"
+            ),
+            aestheticCategory = AestheticCategory.GAMING_ESPORTS,
+            decorationStyle = AestheticDecorationStyle.GAMING
+        ),
+        AestheticTemplate(
+            id = "rhythm_osu_bpm220",
+            title = "220 BPM Stream Map",
+            folder = "Rhythm & Indie",
+            description = "High-BPM rhythm grind with energetic live guitar loop",
+            iconCategory = TemplateIconCategory.GAMING,
+            primaryArtworkRes = R.drawable.tpl_music,
+            tags = listOf("rhythm", "osu", "bpm", "guitar", "indie", "gif"),
+            activity = ActivityModel(
+                ActivityType.PLAYING,
+                "『 220 𝐵𝑃𝑀 · 𝑆𝑆 𝑅𝑢𝑛 』",
+                "▸ 99.4% acc · fingers flying ♪",
+                state = "✦ chasing full combo · no choke ✦",
+                timeMode = TimeMode.COUNT_UP_NOW,
+                largeImage = "gif_rhythm_bocchi_guitar",
+                largeText = "『 Live Rhythm Stream 』",
+                smallImage = "avatar_bocchi_kita",
+                smallText = "♪ 220 BPM"
+            ),
+            aestheticCategory = AestheticCategory.RHYTHM_INDIE_RETRO,
+            decorationStyle = AestheticDecorationStyle.RETRO_PIXEL
+        ),
+        AestheticTemplate(
+            id = "rhythm_arcade_token",
+            title = "Neon Arcade Highscore",
+            folder = "Rhythm & Indie",
+            description = "Retro synthwave drift for arcade & indie night sessions",
+            iconCategory = TemplateIconCategory.GAMING,
+            primaryArtworkRes = R.drawable.tpl_cyberpunk,
+            tags = listOf("retro", "arcade", "synthwave", "indie", "neon", "gif"),
+            activity = ActivityModel(
+                ActivityType.PLAYING,
+                "『 𝐼𝑁𝑆𝐸𝑅𝑇 𝐶𝑂𝐼𝑁 · 𝑃1 』",
+                "▸ neon cabinet · stage 09 clear",
+                state = "⋆ chasing top 1 leaderboard ✧",
+                timeMode = TimeMode.COUNT_UP_NOW,
+                largeImage = "gif_cyber_neon_car",
+                largeText = "『 Retro Arcade · 1998 』",
+                smallImage = "avatar_zerotwo_pink",
+                smallText = "▸ P1 Ready"
+            ),
+            aestheticCategory = AestheticCategory.RHYTHM_INDIE_RETRO,
+            decorationStyle = AestheticDecorationStyle.RETRO_PIXEL
+        ),
+        AestheticTemplate(
+            id = "gothic_eclipse_vow",
+            title = "Blood Moon Eclipse",
+            folder = "Dark Fantasy",
+            description = "Ominous crimson villain-arc GIF with ornate gothic framing",
+            iconCategory = TemplateIconCategory.AESTHETIC,
+            primaryArtworkRes = R.drawable.tpl_stargaze,
+            tags = listOf("gothic", "dark fantasy", "villain", "eclipse", "anime", "gif"),
+            activity = ActivityModel(
+                ActivityType.PLAYING,
+                "꧁ 𝐸𝑐𝑙𝑖𝑝𝑠𝑒 𝑉𝑜𝑤 ꧂",
+                "† beneath a scarlet crescent †",
+                state = "⛧ villain arc · zero mercy ⛧",
+                timeMode = TimeMode.COUNT_UP_NOW,
+                largeImage = "gif_goth_csm_makima",
+                largeText = "꧁ Crimson Dominion ꧂",
+                smallImage = "avatar_makima_pastel",
+                smallText = "⛧ Eclipse"
+            ),
+            aestheticCategory = AestheticCategory.DARK_FANTASY_GOTHIC,
+            decorationStyle = AestheticDecorationStyle.ROYAL_ORNATE
+        ),
+        AestheticTemplate(
+            id = "gothic_obsidian_throne",
+            title = "Obsidian Kakugan",
+            folder = "Dark Fantasy",
+            description = "Dark Tokyo Ghoul intensity for midnight phantom energy",
+            iconCategory = TemplateIconCategory.AESTHETIC,
+            primaryArtworkRes = R.drawable.tpl_night_owl,
+            tags = listOf("gothic", "kaneki", "dark fantasy", "villain", "gif"),
+            activity = ActivityModel(
+                ActivityType.WATCHING,
+                "† 𝑂𝑏𝑠𝑖𝑑𝑖𝑎𝑛 𝑇ℎ𝑟𝑜𝑛𝑒 †",
+                "「 counting down from 1000 」",
+                state = "𖤐 shadow realm · untouchable 𖤐",
+                timeMode = TimeMode.COUNT_UP_NOW,
+                largeImage = "gif_goth_kaneki_kakugan",
+                largeText = "† Midnight Kakugan †",
+                smallImage = "avatar_kaneki_mask",
+                smallText = "† Phantom"
+            ),
+            aestheticCategory = AestheticCategory.DARK_FANTASY_GOTHIC,
+            decorationStyle = AestheticDecorationStyle.GOTHIC
+        ),
+        AestheticTemplate(
+            id = "eboy_chrome_heart",
+            title = "Chrome Heart Y2K",
+            folder = "E-Boy / Y2K",
+            description = "Bold Y2K pop-art GIF with cyber-angel chrome typography",
+            iconCategory = TemplateIconCategory.AESTHETIC,
+            primaryArtworkRes = R.drawable.tpl_cyberpunk,
+            tags = listOf("y2k", "eboy", "egirl", "chrome", "aesthetic", "gif"),
+            activity = ActivityModel(
+                ActivityType.LISTENING,
+                "✧ 𝐶ℎ𝑟𝑜𝑚𝑒 𝐻𝑒𝑎𝑟𝑡 · 𝑌2𝐾 ✧",
+                "「 hyperpop · silver chains ⋆ 」",
+                state = "♡ too wired to sleep ♡",
+                timeMode = TimeMode.COUNT_UP_NOW,
+                largeImage = "gif_eboy_makima_pop",
+                largeText = "✧ Y2K Chrome Pop ✧",
+                smallImage = "avatar_kaguya_catphones",
+                smallText = "✧ Wired"
+            ),
+            aestheticCategory = AestheticCategory.EBOY_EGIRL_Y2K,
+            decorationStyle = AestheticDecorationStyle.Y2K
+        ),
+        AestheticTemplate(
+            id = "egirl_starlight_y2k",
+            title = "Starlight Idol Eyes",
+            folder = "E-Boy / Y2K",
+            description = "Sparkling idol-eye GIF with coquette ribbons & Y2K shimmer",
+            iconCategory = TemplateIconCategory.AESTHETIC,
+            primaryArtworkRes = R.drawable.tpl_anime_binge,
+            tags = listOf("egirl", "y2k", "coquette", "idol", "oshi no ko", "gif"),
+            activity = ActivityModel(
+                ActivityType.WATCHING,
+                "୨୧ 𝑆𝑡𝑎𝑟𝑙𝑖𝑔ℎ𝑡 𝐿𝑖𝑒𝑠 ୨୧",
+                "「 sparkling eyes · spotlight on ♡ 」",
+                state = "✧ 100% pure idol aura ⋆",
+                timeMode = TimeMode.COUNT_UP_NOW,
+                largeImage = "gif_eboy_oshi_ai_eyes",
+                largeText = "୨୧ Starlight Spotlight ୨୧",
+                smallImage = "avatar_oshi_ruby",
+                smallText = "♡ Spotlight"
+            ),
+            aestheticCategory = AestheticCategory.EBOY_EGIRL_Y2K,
+            decorationStyle = AestheticDecorationStyle.COQUETTE
+        ),
+        AestheticTemplate(
+            id = "anime_moonlit_encore",
+            title = "Tsukuyomi Trio Encore",
+            folder = "Cosmic Kaguya",
+            description = "Electric stage trio GIF celebrating live anime concert nights",
+            iconCategory = TemplateIconCategory.AESTHETIC,
+            primaryArtworkRes = R.drawable.tpl_music,
+            tags = listOf("anime", "kaguya", "concert", "stage", "idol", "gif"),
+            activity = ActivityModel(
+                ActivityType.WATCHING,
+                "✦ 𝑇𝑠𝑢𝑘𝑢𝑦𝑜𝑚𝑖 · 𝐸𝑛𝑐𝑜𝑟𝑒 ✦",
+                "「 glowsticks high · final chorus ♪ 」",
+                state = "✧ moonlight stage · live now ⋆",
+                timeMode = TimeMode.COUNT_UP_NOW,
+                largeImage = "gif_anime_cpk_trio_stage",
+                largeText = "✦ Tsukuyomi Live Stage ✦",
+                smallImage = "avatar_oshi_ai_wink",
+                smallText = "♪ Encore"
+            ),
+            aestheticCategory = AestheticCategory.ANIME_MANGA,
+            decorationStyle = AestheticDecorationStyle.ANIME
         )
     )
 

@@ -35,6 +35,8 @@ import phaindcrd.presenceforge.R
 import phaindcrd.presenceforge.data.prefs.CustomizationPrefs
 import phaindcrd.presenceforge.domain.PresenceTextStyle
 import phaindcrd.presenceforge.engine.*
+import phaindcrd.presenceforge.ui.components.DiscordArtworkComposite
+import phaindcrd.presenceforge.ui.components.DiscordArtworkSpec
 import phaindcrd.presenceforge.ui.components.ManagedAsyncImage
 import phaindcrd.presenceforge.ui.theme.*
 
@@ -81,7 +83,7 @@ fun LivePreviewCard(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = 48.dp)
+                .heightIn(min = 44.dp)
                 .clippedClickable(shape = MaterialTheme.shapes.small, role = Role.Button) { onToggleExpanded() }
                 .padding(horizontal = 2.dp, vertical = 2.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -90,7 +92,7 @@ fun LivePreviewCard(
             ManagedAsyncImage(
                 source = baseData.largeImageSource,
                 contentDescription = baseData.largeTooltip.ifBlank { null },
-                targetSizePx = 128,
+                targetSizePx = 192,
                 modifier = Modifier.size(34.dp).clip(MaterialTheme.shapes.small)
             )
             Column(modifier = Modifier.weight(1f)) {
@@ -131,32 +133,32 @@ fun LivePreviewCard(
         }
 
         MotionAwareAnimatedVisibility(visible = expanded) {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp, bottom = 2.dp)) {
-                Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-                    Text(
-                        text = stringResource(R.string.preview_approx_label),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = semantic.mutedText,
-                        modifier = Modifier.weight(1f)
-                    )
-                    IconButton(onClick = { previewDarkOverride = !previewDark }, modifier = Modifier.size(48.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 6.dp, bottom = 2.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Box(modifier = Modifier.weight(1f)) {
+                        PillSegmentRow(
+                            items = listOf(
+                                stringResource(R.string.preview_tab_popout),
+                                stringResource(R.string.preview_tab_member),
+                                stringResource(R.string.preview_tab_dm)
+                            ),
+                            selectedIndex = styleIdx,
+                            onSelect = { styleIdx = it }
+                        )
+                    }
+                    IconButton(onClick = { previewDarkOverride = !previewDark }, modifier = Modifier.size(36.dp)) {
                         Icon(
                             if (previewDark) Icons.Rounded.LightMode else Icons.Rounded.DarkMode,
                             contentDescription = stringResource(R.string.preview_toggle_mode_cd),
-                            tint = semantic.mutedText
+                            tint = semantic.mutedText,
+                            modifier = Modifier.size(18.dp)
                         )
                     }
                 }
-
-                PillSegmentRow(
-                    items = listOf(
-                        stringResource(R.string.preview_tab_popout),
-                        stringResource(R.string.preview_tab_member),
-                        stringResource(R.string.preview_tab_dm)
-                    ),
-                    selectedIndex = styleIdx,
-                    onSelect = { styleIdx = it }
-                )
 
                 val previewAvatarUrl = connectedUser?.avatarUrl.orEmpty()
                 val onlinePrefix = stringResource(R.string.preview_online_prefix)
@@ -202,13 +204,7 @@ fun LivePreviewCard(
                     }
                 }
 
-                // Transparent preview notices (localized tooltips, local-only artwork, experimental types)
-                val largeNote = baseData.largeTooltip.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.preview_note_large, it) }
-                val smallNote = baseData.smallTooltip.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.preview_note_small, it) }
-                val tooltipLine = listOfNotNull(largeNote, smallNote)
-                    .takeIf { it.isNotEmpty() }
-                    ?.let { stringResource(R.string.preview_note_tooltips, it.joinToString(" · ")) }
-                val inviteCoverNote = if (baseData.hasInviteCover) stringResource(R.string.preview_note_invite_cover) else null
+                // Surface only actionable warnings (local-only artwork, cleartext URL, experimental types) to keep preview clean
                 val localArtNote = if (baseData.hasLocalOnlyArtwork) stringResource(R.string.preview_note_local_artwork) else null
                 val cleartextNote = if (baseData.hasCleartextImageUrl) stringResource(R.string.preview_note_cleartext_url) else null
                 val localizedExperimentalNote = when (activity.type) {
@@ -217,20 +213,14 @@ fun LivePreviewCard(
                     ActivityType.HANG_STATUS -> stringResource(R.string.preview_note_exp_hang)
                     else -> null
                 }
-                val notes = listOfNotNull(
-                    tooltipLine?.let { it to false },
-                    inviteCoverNote?.let { it to false },
-                    localArtNote?.let { it to true },
-                    cleartextNote?.let { it to true },
-                    localizedExperimentalNote?.let { it to true }
-                )
-                if (notes.isNotEmpty()) {
+                val warnings = listOfNotNull(localArtNote, cleartextNote, localizedExperimentalNote)
+                if (warnings.isNotEmpty()) {
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        notes.forEach { (note, isWarning) ->
+                        warnings.forEach { note ->
                             Text(
                                 text = "• $note",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = if (isWarning) semantic.warning else semantic.mutedText
+                                color = semantic.warning
                             )
                         }
                     }
@@ -332,20 +322,28 @@ private fun LivePopoutPreview(
         verticalArrangement = Arrangement.spacedBy(7.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Box(Modifier.size(26.dp)) {
+            Box(Modifier.size(28.dp)) {
                 if (avatarUrl.isNotBlank()) {
                     ManagedAsyncImage(
                         source = avatarUrl,
                         contentDescription = userLabel,
-                        targetSizePx = 96,
-                        modifier = Modifier.fillMaxSize().clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer)
+                        targetSizePx = 192,
+                        showLoadingSpinner = false,
+                        modifier = Modifier.size(26.dp).align(Alignment.TopStart).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer)
                     )
                 } else {
-                    Box(Modifier.fillMaxSize().clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(26.dp).align(Alignment.TopStart).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
                         Icon(Icons.Rounded.Person, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(15.dp))
                     }
                 }
-                Box(Modifier.size(9.dp).align(Alignment.BottomEnd).clip(CircleShape).background(Color(0xFF23A55A)).border(1.5.dp, bg, CircleShape))
+                Box(
+                    Modifier
+                        .size(11.dp)
+                        .align(Alignment.BottomEnd)
+                        .background(bg, CircleShape)
+                        .padding(1.5.dp)
+                        .background(Color(0xFF23A55A), CircleShape)
+                )
             }
             Text(userLabel, color = tp, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
         }
@@ -353,27 +351,20 @@ private fun LivePopoutPreview(
             text = baseData.headerLine,
             fontSize = 10.sp,
             fontWeight = FontWeight.Bold,
+            letterSpacing = 0.4.sp,
             color = ts,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Box(Modifier.size(58.dp)) {
-                ManagedAsyncImage(
-                    source = baseData.largeImageSource,
-                    contentDescription = baseData.largeTooltip.ifBlank { null },
-                    targetSizePx = 192,
-                    modifier = Modifier.fillMaxSize().clip(MaterialTheme.shapes.small)
-                )
-                if (baseData.smallImageSource.isNotBlank()) {
-                    ManagedAsyncImage(
-                        source = baseData.smallImageSource,
-                        contentDescription = baseData.smallTooltip.ifBlank { null },
-                        targetSizePx = 96,
-                        modifier = Modifier.size(21.dp).align(Alignment.BottomEnd).clip(CircleShape).background(bg).border(2.dp, bg, CircleShape)
-                    )
-                }
-            }
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            DiscordArtworkComposite(
+                largeSource = baseData.largeImageSource,
+                largeContentDescription = baseData.largeTooltip.ifBlank { null },
+                smallSource = baseData.smallImageSource,
+                smallContentDescription = baseData.smallTooltip.ifBlank { null },
+                ringColor = bg,
+                spec = DiscordArtworkSpec.STUDIO_POPOUT
+            )
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
                     text = baseData.title, color = tp,
@@ -438,21 +429,29 @@ private fun CompactRowPreview(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        Box(Modifier.size(36.dp)) {
+        Box(Modifier.size(38.dp)) {
             val onlineColor = LocalPresenceColors.current.success
             if (avatarUrl.isNotBlank()) {
                 ManagedAsyncImage(
                     source = avatarUrl,
                     contentDescription = userLabel,
-                    targetSizePx = 128,
-                    modifier = Modifier.fillMaxSize().clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer)
+                    targetSizePx = 192,
+                    showLoadingSpinner = false,
+                    modifier = Modifier.size(36.dp).align(Alignment.TopStart).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer)
                 )
             } else {
-                Box(Modifier.fillMaxSize().clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(36.dp).align(Alignment.TopStart).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
                     Icon(Icons.Rounded.Person, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
                 }
             }
-            Box(Modifier.size(11.dp).align(Alignment.BottomEnd).clip(CircleShape).background(onlineColor).border(2.dp, bg, CircleShape))
+            Box(
+                Modifier
+                    .size(13.dp)
+                    .align(Alignment.BottomEnd)
+                    .background(bg, CircleShape)
+                    .padding(2.dp)
+                    .background(onlineColor, CircleShape)
+            )
         }
         Column(Modifier.weight(1f)) {
             Text(userLabel, color = tp, fontWeight = FontWeight.SemiBold, fontSize = 13.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)

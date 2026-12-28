@@ -3,6 +3,8 @@ package phaindcrd.presenceforge.ui.components
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.BrokenImage
 import androidx.compose.material.icons.rounded.Image
@@ -11,16 +13,25 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import phaindcrd.presenceforge.domain.TemplateArtworkResolver
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import coil.compose.SubcomposeAsyncImage
 import coil.request.ImageRequest
 import kotlinx.coroutines.delay
 import phaindcrd.presenceforge.R
+import phaindcrd.presenceforge.domain.TemplateArtworkResolver
 import phaindcrd.presenceforge.ui.theme.LocalPresenceColors
 import phaindcrd.presenceforge.ui.theme.LocalReducedMotion
 
@@ -107,7 +118,9 @@ fun ManagedAsyncImage(
     remoteDebounceMs: Long = 300L,
     @androidx.annotation.DrawableRes fallbackDrawableRes: Int? = null,
     @androidx.annotation.RawRes animatedPreviewRes: Int? = null,
-    allowFallbackWhileLoading: Boolean = false
+    allowFallbackWhileLoading: Boolean = false,
+    filterQuality: FilterQuality = FilterQuality.High,
+    showLoadingSpinner: Boolean = true
 ) {
     val semantic = LocalPresenceColors.current
     val reducedMotion = LocalReducedMotion.current
@@ -141,6 +154,7 @@ fun ManagedAsyncImage(
             model = rawRequest,
             contentDescription = contentDescription,
             contentScale = contentScale,
+            filterQuality = filterQuality,
             modifier = modifier,
             loading = {
                 if (bundledDrawableRes != null) {
@@ -286,6 +300,7 @@ fun ManagedAsyncImage(
         model = request,
         contentDescription = contentDescription,
         contentScale = contentScale,
+        filterQuality = filterQuality,
         modifier = modifier,
         loading = {
             if (ManagedImageFallbackPolicy.shouldShowFallbackWhileLoading(
@@ -305,7 +320,7 @@ fun ManagedAsyncImage(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier.fillMaxSize().background(semantic.elevatedSurface)
                 ) {
-                    if (targetSizePx >= 128) {
+                    if (showLoadingSpinner && targetSizePx >= 128) {
                         CircularProgressIndicator(
                             modifier = Modifier.size(18.dp),
                             strokeWidth = 2.dp,
@@ -353,4 +368,140 @@ fun ManagedAsyncImage(
             }
         }
     )
+}
+
+/**
+ * Authentic Discord Rich Presence large + small artwork proportions:
+ * - Rounded-square large artwork (~15% corner radius).
+ * - Circular small badge whose inner image diameter is ~31–33% of the large artwork side,
+ *   surrounded by a crisp cutout ring matching the card surface and overhanging 3–4dp at the
+ *   bottom-right corner (never painting a border on top of an already-clipped image, which avoids
+ *   anti-aliasing edge bleed).
+ * - Decodes small artwork at full 256px native resolution with [FilterQuality.High] so circular
+ *   character avatars stay razor-sharp on high-DPI displays.
+ */
+data class DiscordArtworkSpec(
+    val largeSizeDp: Float,
+    val largeCornerDp: Float,
+    val smallInnerDp: Float,
+    val ringWidthDp: Float,
+    val overhangDp: Float,
+    val largeTargetPx: Int,
+    val smallTargetPx: Int
+) {
+    val smallTotalDp: Float get() = smallInnerDp + ringWidthDp * 2f
+    val containerSizeDp: Float get() = largeSizeDp + overhangDp
+    val innerToLargeRatio: Float get() = smallInnerDp / largeSizeDp
+
+    companion object {
+        val CARD = DiscordArtworkSpec(
+            largeSizeDp = 64f,
+            largeCornerDp = 10f,
+            smallInnerDp = 20f,
+            ringWidthDp = 2.5f,
+            overhangDp = 3f,
+            largeTargetPx = 224,
+            smallTargetPx = 256
+        )
+        val STUDIO_POPOUT = DiscordArtworkSpec(
+            largeSizeDp = 72f,
+            largeCornerDp = 11f,
+            smallInnerDp = 23f,
+            ringWidthDp = 3f,
+            overhangDp = 4f,
+            largeTargetPx = 288,
+            smallTargetPx = 256
+        )
+        val PREVIEW_DIALOG = DiscordArtworkSpec(
+            largeSizeDp = 80f,
+            largeCornerDp = 12f,
+            smallInnerDp = 26f,
+            ringWidthDp = 3f,
+            overhangDp = 4f,
+            largeTargetPx = 320,
+            smallTargetPx = 256
+        )
+    }
+}
+
+@Composable
+fun DiscordArtworkComposite(
+    largeSource: String,
+    largeContentDescription: String?,
+    smallSource: String,
+    smallContentDescription: String?,
+    ringColor: Color,
+    spec: DiscordArtworkSpec,
+    modifier: Modifier = Modifier,
+    @androidx.annotation.DrawableRes largeFallbackRes: Int? = null,
+    @androidx.annotation.DrawableRes smallFallbackRes: Int? = null,
+    @androidx.annotation.RawRes animatedPreviewRes: Int? = null,
+    showGifBadge: Boolean = false,
+    gifBadgeFontFamily: FontFamily = FontFamily.Monospace
+) {
+    val hasSmall = smallSource.isNotBlank() || smallFallbackRes != null
+    val boxSize: Dp = if (hasSmall) spec.containerSizeDp.dp else spec.largeSizeDp.dp
+    Box(modifier = modifier.size(boxSize)) {
+        Box(
+            modifier = Modifier
+                .size(spec.largeSizeDp.dp)
+                .align(Alignment.TopStart)
+                .clip(RoundedCornerShape(spec.largeCornerDp.dp))
+        ) {
+            ManagedAsyncImage(
+                source = largeSource,
+                contentDescription = largeContentDescription,
+                contentScale = ContentScale.Crop,
+                targetSizePx = spec.largeTargetPx,
+                fallbackDrawableRes = largeFallbackRes,
+                animatedPreviewRes = animatedPreviewRes,
+                filterQuality = FilterQuality.High,
+                modifier = Modifier.fillMaxSize()
+            )
+            if (showGifBadge) {
+                Text(
+                    text = stringResource(R.string.lib_badge_gif),
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        fontFamily = gifBadgeFontFamily,
+                        fontSize = 8.sp,
+                        lineHeight = 8.5.sp,
+                        letterSpacing = 0.5.sp,
+                        fontWeight = FontWeight.Black,
+                        shadow = Shadow(
+                            color = Color(0xF5000000),
+                            offset = Offset(0.6f, 1.0f),
+                            blurRadius = 2.6f
+                        )
+                    ),
+                    color = Color.White,
+                    maxLines = 1,
+                    modifier = Modifier
+                        .align(Alignment.TopStart)
+                        .padding(start = 4.dp, top = 2.5.dp)
+                )
+            }
+        }
+        if (hasSmall) {
+            // Solid outer cutout circle + padding completely prevents anti-aliasing edge bleed around the small avatar.
+            Box(
+                modifier = Modifier
+                    .size(spec.smallTotalDp.dp)
+                    .align(Alignment.BottomEnd)
+                    .background(ringColor, CircleShape)
+                    .padding(spec.ringWidthDp.dp)
+                    .clip(CircleShape)
+            ) {
+                ManagedAsyncImage(
+                    source = smallSource,
+                    contentDescription = smallContentDescription,
+                    contentScale = ContentScale.Crop,
+                    targetSizePx = spec.smallTargetPx,
+                    fallbackDrawableRes = smallFallbackRes,
+                    filterQuality = FilterQuality.High,
+                    showLoadingSpinner = false,
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
+        }
+    }
 }

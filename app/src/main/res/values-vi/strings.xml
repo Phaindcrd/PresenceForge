@@ -14,7 +14,6 @@
     <string name="status_connected_simulated">Đã kết nối (Chế độ mô phỏng)</string>
     <string name="status_paused">Đang tạm dừng</string>
     <string name="status_error_prefix">Lỗi: %1$s</string>
-    <string name="connected_account_label">Tài khoản Discord: %1$s</string>
     <string name="connected_account_unavailable">Đã kết nối qua RPC cục bộ (Discord SDK không trả về username trong phiên này)</string>
 
     <!-- Bản xem trước -->
@@ -49,13 +48,10 @@
     <!-- Nhóm trường Studio -->
     <string name="section_core">Hoạt động &amp; Nội dung chính</string>
     <string name="section_artwork">Hình ảnh &amp; Artwork</string>
-    <string name="section_links_buttons">Liên kết &amp; Nút bấm (Tối đa 2)</string>
     <string name="section_timer">Bộ đếm thời gian</string>
     <string name="section_party">Nhóm (Party) &amp; Quyền riêng tư</string>
 
     <!-- Trường nhập &amp; Gợi ý Studio -->
-    <string name="label_supported_types">Loại hoạt động được hỗ trợ</string>
-    <string name="label_experimental_types">Loại SDK thử nghiệm (có giới hạn)</string>
     <string name="hint_experimental_warning">Lưu ý: Discord Social SDK không có trường stream_url cho Streaming, còn Custom/Hang qua RPC không phải Custom Status tài khoản hay Voice Hang Status của Discord.</string>
     <string name="label_status_source">Nguồn hiển thị dòng trạng thái (danh sách thành viên)</string>
     <string name="field_name">Tên hoạt động (ghi đè dòng tiêu đề)</string>
@@ -63,7 +59,6 @@
     <string name="field_state">Trạng thái – State (dòng 3, 2–128 ký tự)</string>
     <string name="field_details_url">URL khi bấm vào Chi tiết (https://)</string>
     <string name="field_state_url">URL khi bấm vào Trạng thái (https://)</string>
-    <string name="hint_artwork">Dùng Asset Key chữ thường từ Discord Developer Portal HOẶC URL ảnh/GIF công khai (https://). Icon/Cover mặc định của App được cấu hình trong Discord Developer Portal.</string>
     <string name="field_large_image">Ảnh lớn – Large Image (ảnh vuông chính)</string>
     <string name="field_large_text">Chú thích ảnh lớn (hiển thị khi di chuột)</string>
     <string name="field_large_url">URL khi bấm vào ảnh lớn (https://)</string>
@@ -199,7 +194,6 @@
     <string name="lib_img_load_error">Không thể tải hình ảnh</string>
 
     <string name="connected_account_loading">Đang lấy tài khoản Discord…</string>
-    <string name="experimental_info_cd">Thông tin loại SDK thử nghiệm</string>
     <string name="timer_timezone_label">Múi giờ: %1$s</string>
     <string name="timer_start_datetime">Ngày &amp; giờ bắt đầu</string>
     <string name="timer_end_datetime">Ngày &amp; giờ kết thúc</string>
@@ -374,10 +368,6 @@ Bởi sự hiện diện chưa bao giờ chỉ là vài dòng chữ vô tri. Đ�
     <string name="lib_preset_parse_error">Không thể đọc JSON hoạt động của preset.</string>
     <string name="studio_default_preset_name">Preset của tôi</string>
     <string name="preview_online_prefix">Trực tuyến · </string>
-    <string name="preview_note_tooltips">Chú thích ảnh · %1$s</string>
-    <string name="preview_note_large">Lớn: %1$s</string>
-    <string name="preview_note_small">Nhỏ: %1$s</string>
-    <string name="preview_note_invite_cover">Đã cấu hình ảnh bìa lời mời (hiển thị trên lời mời Discord, không hiện trên thẻ hồ sơ)</string>
     <string name="preview_note_local_artwork">Ảnh cục bộ chỉ hiện ở bản xem trước; hãy tải lên https:// hoặc Discord Portal để hiển thị trên Discord.</string>
     <string name="preview_note_cleartext_url">URL ảnh http:// bị chặn trong bản xem trước; hãy dùng https://.</string>
     <string name="font_inter_name">Inter (Hiện đại)</string>
@@ -489,19 +479,14 @@ Bởi sự hiện diện chưa bao giờ chỉ là vài dòng chữ vô tri. Đ�
     <string name="oauth_not_linked_hint">Chưa liên kết tài khoản Discord</string>
     <string name="oauth_open_portal_btn">Mở Developer Portal OAuth2</string>
     <string name="oauth_sign_in_btn">Đăng nhập bằng Discord</string>
-    <string name="studio_artwork_quick_large">Chọn nhanh ảnh lớn</string>
-    <string name="studio_artwork_quick_small">Chọn nhanh ảnh nhỏ</string>
     <string name="studio_artwork_tab_gifs">Ảnh GIF</string>
     <string name="studio_artwork_tab_anime">Ảnh Anime</string>
     <string name="studio_artwork_tab_avatars">Avatar</string>
     <string name="studio_artwork_tab_minigifs">GIF nhỏ</string>
     <string name="studio_artwork_swap">Đổi ảnh lớn ↔ ảnh nhỏ</string>
     <string name="section_text_style">Kiểu chữ &amp; Ký tự đặc biệt</string>
-    <string name="studio_style_target_label">Trường áp dụng</string>
-    <string name="studio_style_fonts_label">Phông chữ Unicode</string>
     <string name="studio_style_frames_label">Khung trang trí</string>
     <string name="studio_style_symbols_label">Ký tự nhanh</string>
-    <string name="studio_style_vars_label">Biến động trực tiếp</string>
     <string name="studio_style_plain_reset">Chữ thường</string>
     <string name="section_advanced_rp">Tinh chỉnh RP nâng cao</string>
     <string name="studio_platforms_label">Nền tảng Discord hiển thị</string>
@@ -512,4 +497,15 @@ Bởi sự hiện diện chưa bao giờ chỉ là vài dòng chữ vô tri. Đ�
     <string name="oauth_dialog_step_public">2. Bật Public Client trong mục OAuth2 -&gt; General.</string>
     <string name="oauth_dialog_step_sdk">3. Bật Discord Social SDK trên Developer Portal để Rich Presence hiển thị ổn định trên Android.</string>
     <string name="oauth_profile_only_btn">Chỉ liên kết hồ sơ (identify)</string>
+    <string name="studio_tab_large">Ảnh lớn</string>
+    <string name="studio_tab_small">Ảnh nhỏ</string>
+    <string name="studio_artwork_more_links">Liên kết &amp; Ảnh mời</string>
+    <string name="studio_tab_fonts">Phông chữ</string>
+    <string name="studio_tab_symbols">Ký tự</string>
+    <string name="studio_tab_aura">Phong cách</string>
+    <string name="studio_tab_vars">Biến động</string>
+    <string name="studio_tab_buttons">Nút bấm</string>
+    <string name="studio_tab_pro">Nâng cao</string>
+    <string name="studio_aura_hint">Trang trí thẩm mỹ 1 chạm cho Tên, Chi tiết &amp; Trạng thái</string>
+    <string name="studio_more_types">Thêm</string>
 </resources>

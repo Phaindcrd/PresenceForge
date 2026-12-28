@@ -11,7 +11,6 @@
     <string name="status_connected_simulated">បានភ្ជាប់ (សាកល្បង)</string>
     <string name="status_paused">បានផ្អាក</string>
     <string name="status_error_prefix">កំហុស៖ %1$s</string>
-    <string name="connected_account_label">គណនី Discord៖ %1$s</string>
     <string name="connected_account_unavailable">បានភ្ជាប់តាម RPC (Discord SDK មិនបានត្រឡប់ឈ្មោះអ្នកប្រើទេ)</string>
     <string name="preview_approx_label">មើលជាមុនប្រហាក់ប្រហែល</string>
     <string name="preview_tab_popout">កាត</string>
@@ -40,11 +39,8 @@
     <string name="action_delete">លុប</string>
     <string name="section_core">សកម្មភាព និងអត្ថបទ</string>
     <string name="section_artwork">រូបភាព និងគម្រប</string>
-    <string name="section_links_buttons">តំណភ្ជាប់ និងប៊ូតុង (អតិបរមា 2)</string>
     <string name="section_timer">កម្មវិធីកំណត់ម៉ោង</string>
     <string name="section_party">ក្រុម និងឯកជនភាព</string>
-    <string name="label_supported_types">ប្រភេទសកម្មភាពដែលគាំទ្រ</string>
-    <string name="label_experimental_types">ប្រភេទ SDK សាកល្បង (មានកំណត់)</string>
     <string name="hint_experimental_warning">ចំណាំ៖ Discord Social SDK មិនមាន stream_url សម្រាប់ Streaming ទេ ហើយប្រភេទ RPC សាកល្បងខ្លះអាចត្រូវបានកំណត់ដោយ Discord។</string>
     <string name="label_status_source">ប្រភពបន្ទាត់ស្ថានភាព</string>
     <string name="field_name">ឈ្មោះ (ជួរខាងលើ)</string>
@@ -52,7 +48,6 @@
     <string name="field_state">ស្ថានភាព (ជួរទី 3, 2–128 តួអក្សរ)</string>
     <string name="field_details_url">តំណលម្អិត (https://)</string>
     <string name="field_state_url">តំណស្ថានភាព (https://)</string>
-    <string name="hint_artwork">ប្រើកូនសោរូបភាពអក្សរតូចពី Discord Developer Portal ឬតំណ https:// សាធារណៈ។</string>
     <string name="field_large_image">រូបភាពធំ (ចម្បង)</string>
     <string name="field_large_text">អត្ថបទរូបភាពធំ</string>
     <string name="field_large_url">តំណរូបភាពធំ (https://)</string>
@@ -175,7 +170,6 @@
     <string name="settings_font_label">ពុម្ពអក្សរកម្មវិធី</string>
     <string name="lib_img_load_error">មិនអាចផ្ទុករូបភាពបានទេ</string>
     <string name="connected_account_loading">កំពុងទាញយកគណនី Discord…</string>
-    <string name="experimental_info_cd">ព័ត៌មានប្រភេទ SDK សាកល្បង</string>
     <string name="timer_timezone_label">តំបន់ពេលវេលា៖ %1$s</string>
     <string name="timer_start_datetime">កាលបរិច្ឆេទ និងម៉ោងចាប់ផ្តើម</string>
     <string name="timer_end_datetime">កាលបរិច្ឆេទ និងម៉ោងបញ្ចប់</string>
@@ -345,10 +339,6 @@
     <string name="lib_preset_parse_error">មិនអាចអាន JSON សកម្មភាពរបស់ Preset បានទេ។</string>
     <string name="studio_default_preset_name">Preset របស់ខ្ញុំ</string>
     <string name="preview_online_prefix">អនឡាញ · </string>
-    <string name="preview_note_tooltips">ព័ត៌មានជំនួយ · %1$s</string>
-    <string name="preview_note_large">ធំ៖ %1$s</string>
-    <string name="preview_note_small">តូច៖ %1$s</string>
-    <string name="preview_note_invite_cover">បានកំណត់រូបគម្របអញ្ជើញ (បង្ហាញលើការអញ្ជើញ Discord មិនមែនកាតប្រវត្តិរូបទេ)</string>
     <string name="preview_note_local_artwork">រូបភាពក្នុងឧបករណ៍បង្ហាញតែក្នុងការមើលជាមុនប៉ុណ្ណោះ; សូមផ្ទុកឡើង https:// ឬ Discord Portal សម្រាប់ Discord។</string>
     <string name="preview_note_cleartext_url">URL រូបភាព http:// ត្រូវបានរារាំងក្នុងការមើលជាមុន; សូមប្រើ https://។</string>
     <string name="font_inter_name">Inter (ទំនើប)</string>
@@ -460,19 +450,14 @@
     <string name="oauth_not_linked_hint">មិនទាន់បានភ្ជាប់គណនី Discord</string>
     <string name="oauth_open_portal_btn">បើក Developer Portal OAuth2</string>
     <string name="oauth_sign_in_btn">ចូលប្រើដោយ Discord</string>
-    <string name="studio_artwork_quick_large">ជ្រើសរើសរូបភាពធំរហ័ស</string>
-    <string name="studio_artwork_quick_small">ជ្រើសរើសរូបភាពតូចរហ័ស</string>
     <string name="studio_artwork_tab_gifs">GIF មានចលនា</string>
     <string name="studio_artwork_tab_anime">រូបភាពអានីមេ</string>
     <string name="studio_artwork_tab_avatars">រូបតំណាង</string>
     <string name="studio_artwork_tab_minigifs">GIF តូច</string>
     <string name="studio_artwork_swap">ប្តូររូបធំ ↔ រូបតូច</string>
     <string name="section_text_style">រចនាប័ទ្មអក្សរ និងនិមិត្តសញ្ញា</string>
-    <string name="studio_style_target_label">វាលគោលដៅ</string>
-    <string name="studio_style_fonts_label">ពុម្ពអក្សរ Unicode</string>
     <string name="studio_style_frames_label">ស៊ុមតុបតែង</string>
     <string name="studio_style_symbols_label">និមិត្តសញ្ញារហ័ស</string>
-    <string name="studio_style_vars_label">អថេរផ្ទាល់</string>
     <string name="studio_style_plain_reset">ធម្មតា</string>
     <string name="section_advanced_rp">ការកំណត់ RP កម្រិតខ្ពស់</string>
     <string name="studio_platforms_label">វេទិកា Discord ដែលគាំទ្រ</string>
@@ -483,4 +468,15 @@
     <string name="oauth_dialog_step_public">2. បើក Public Client នៅក្នុង OAuth2 -&gt; General។</string>
     <string name="oauth_dialog_step_sdk">3. បើក Discord Social SDK នៅលើ Developer Portal ដើម្បីឱ្យ Rich Presence ដំណើរការល្អលើ Android។</string>
     <string name="oauth_profile_only_btn">តែប្រវត្តិរូបប៉ុណ្ណោះ (identify)</string>
+    <string name="studio_tab_large">រូបធំ</string>
+    <string name="studio_tab_small">រូបតូច</string>
+    <string name="studio_artwork_more_links">តំណ និងគម្របអញ្ជើញ</string>
+    <string name="studio_tab_fonts">ពុម្ពអក្សរ</string>
+    <string name="studio_tab_symbols">និមិត្តសញ្ញា</string>
+    <string name="studio_tab_aura">រចនាប័ទ្ម</string>
+    <string name="studio_tab_vars">អថេរ</string>
+    <string name="studio_tab_buttons">ប៊ូតុង</string>
+    <string name="studio_tab_pro">កម្រិតខ្ពស់</string>
+    <string name="studio_aura_hint">តុបតែងឈ្មោះ ព័ត៌មានលម្អិត និងស្ថានភាពដោយចុចតែម្តង</string>
+    <string name="studio_more_types">បន្ថែម</string>
 </resources>

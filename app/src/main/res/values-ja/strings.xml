@@ -11,7 +11,6 @@
     <string name="status_connected_simulated">接続済み（シミュレート）</string>
     <string name="status_paused">一時停止中</string>
     <string name="status_error_prefix">エラー: %1$s</string>
-    <string name="connected_account_label">Discord アカウント: %1$s</string>
     <string name="connected_account_unavailable">ローカル RPC 経由で接続済み（Discord SDK からユーザー名が返されませんでした）</string>
     <string name="preview_approx_label">おおよそのプレビュー</string>
     <string name="preview_tab_popout">ポップアウト</string>
@@ -40,11 +39,8 @@
     <string name="action_delete">削除</string>
     <string name="section_core">基本アクティビティとテキスト</string>
     <string name="section_artwork">アートワークと画像</string>
-    <string name="section_links_buttons">リンクとボタン（最大2つ）</string>
     <string name="section_timer">タイマー</string>
     <string name="section_party">パーティー人数と公開設定</string>
-    <string name="label_supported_types">対応アクティビティ種別</string>
-    <string name="label_experimental_types">実験的 SDK 種別（制限あり）</string>
     <string name="hint_experimental_warning">注: Discord Social SDK には Streaming 用の stream_url がなく、一部の実験的 RPC タイプは Discord クライアント側で制限または無視される場合があります。</string>
     <string name="label_status_source">ステータス行の表示元（メンバー一覧）</string>
     <string name="field_name">名前（1行目の表示名）</string>
@@ -52,7 +48,6 @@
     <string name="field_state">状態（3行目、2〜128文字）</string>
     <string name="field_details_url">詳細のクリック URL (https://)</string>
     <string name="field_state_url">状態のクリック URL (https://)</string>
-    <string name="hint_artwork">Discord Developer Portal の小文字アセットキー、または公開 https:// 画像 URL を使用してください。</string>
     <string name="field_large_image">大きい画像（メインアートワーク）</string>
     <string name="field_large_text">大きい画像のツールチップ</string>
     <string name="field_large_url">大きい画像のクリック URL (https://)</string>
@@ -175,7 +170,6 @@
     <string name="settings_font_label">アプリフォント</string>
     <string name="lib_img_load_error">画像を読み込めませんでした</string>
     <string name="connected_account_loading">Discord アカウントを取得中…</string>
-    <string name="experimental_info_cd">実験的 SDK 種別の説明</string>
     <string name="timer_timezone_label">タイムゾーン: %1$s</string>
     <string name="timer_start_datetime">開始日時</string>
     <string name="timer_end_datetime">終了日時</string>
@@ -346,10 +340,6 @@
     <string name="lib_preset_parse_error">プリセットのアクティビティ JSON を読み込めませんでした。</string>
     <string name="studio_default_preset_name">マイプリセット</string>
     <string name="preview_online_prefix">オンライン · </string>
-    <string name="preview_note_tooltips">ツールチップ · %1$s</string>
-    <string name="preview_note_large">大: %1$s</string>
-    <string name="preview_note_small">小: %1$s</string>
-    <string name="preview_note_invite_cover">招待カバー設定済み (Discord の招待に表示され、プロフィールカードには表示されません)</string>
     <string name="preview_note_local_artwork">ローカル画像はアプリ内プレビュー専用です。Discord で表示するには https:// または Discord Portal に登録してください。</string>
     <string name="preview_note_cleartext_url">http:// 画像 URL はプレビューでブロックされます。https:// を使用してください。</string>
     <string name="font_inter_name">Inter（モダン）</string>
@@ -461,19 +451,14 @@
     <string name="oauth_not_linked_hint">Discord アカウント未連携</string>
     <string name="oauth_open_portal_btn">Developer Portal OAuth2 を開く</string>
     <string name="oauth_sign_in_btn">Discord でサインイン</string>
-    <string name="studio_artwork_quick_large">大画像をクイック選択</string>
-    <string name="studio_artwork_quick_small">小画像をクイック選択</string>
     <string name="studio_artwork_tab_gifs">アニメGIF</string>
     <string name="studio_artwork_tab_anime">イラスト</string>
     <string name="studio_artwork_tab_avatars">アバター</string>
     <string name="studio_artwork_tab_minigifs">ミニGIF</string>
     <string name="studio_artwork_swap">大画像 ↔ 小画像を入れ替え</string>
     <string name="section_text_style">テキスト装飾・記号</string>
-    <string name="studio_style_target_label">適用先フィールド</string>
-    <string name="studio_style_fonts_label">Unicodeフォント</string>
     <string name="studio_style_frames_label">装飾フレーム</string>
     <string name="studio_style_symbols_label">クイック記号</string>
-    <string name="studio_style_vars_label">動的変数</string>
     <string name="studio_style_plain_reset">標準</string>
     <string name="section_advanced_rp">高度なRP設定</string>
     <string name="studio_platforms_label">対応Discordプラットフォーム</string>
@@ -484,4 +469,15 @@
     <string name="oauth_dialog_step_public">2. OAuth2 -&gt; General で Public Client をオンにします。</string>
     <string name="oauth_dialog_step_sdk">3. AndroidでRich Presenceを安定表示するため、Developer PortalでDiscord Social SDKを有効にします。</string>
     <string name="oauth_profile_only_btn">プロフィールのみ (identify)</string>
+    <string name="studio_tab_large">大画像</string>
+    <string name="studio_tab_small">小画像</string>
+    <string name="studio_artwork_more_links">URLと招待カバー</string>
+    <string name="studio_tab_fonts">フォント</string>
+    <string name="studio_tab_symbols">記号</string>
+    <string name="studio_tab_aura">オーラ</string>
+    <string name="studio_tab_vars">変数</string>
+    <string name="studio_tab_buttons">ボタン</string>
+    <string name="studio_tab_pro">詳細</string>
+    <string name="studio_aura_hint">名前・詳細・状態を一括でデコレーション</string>
+    <string name="studio_more_types">その他</string>
 </resources>

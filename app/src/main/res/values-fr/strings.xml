@@ -11,7 +11,6 @@
     <string name="status_connected_simulated">Connecté (Mode simulé)</string>
     <string name="status_paused">En pause</string>
     <string name="status_error_prefix">Erreur : %1$s</string>
-    <string name="connected_account_label">Compte Discord : %1$s</string>
     <string name="connected_account_unavailable">Connecté via RPC local (le SDK Discord n’a pas renvoyé de nom d’utilisateur)</string>
     <string name="preview_approx_label">Aperçu approximatif</string>
     <string name="preview_tab_popout">Carte</string>
@@ -40,11 +39,8 @@
     <string name="action_delete">Supprimer</string>
     <string name="section_core">Activité et texte principal</string>
     <string name="section_artwork">Visuels et images</string>
-    <string name="section_links_buttons">Liens et boutons (Max 2)</string>
     <string name="section_timer">Minuteur</string>
     <string name="section_party">Groupe et confidentialité</string>
-    <string name="label_supported_types">Types d’activité pris en charge</string>
-    <string name="label_experimental_types">Types SDK expérimentaux (limités)</string>
     <string name="hint_experimental_warning">Note : le Discord Social SDK n’a pas de champ stream_url pour Streaming et certains types RPC expérimentaux peuvent être limités par Discord.</string>
     <string name="label_status_source">Source de ligne de statut</string>
     <string name="field_name">Nom (ligne supérieure)</string>
@@ -52,7 +48,6 @@
     <string name="field_state">État (ligne 3, 2–128 car.)</string>
     <string name="field_details_url">URL des détails (https://)</string>
     <string name="field_state_url">URL de l’état (https://)</string>
-    <string name="hint_artwork">Utilisez une clé d’asset en minuscules du Discord Developer Portal ou une URL https:// publique.</string>
     <string name="field_large_image">Grande image (principale)</string>
     <string name="field_large_text">Info-bulle grande image</string>
     <string name="field_large_url">URL grande image (https://)</string>
@@ -175,7 +170,6 @@
     <string name="settings_font_label">Police de l’application</string>
     <string name="lib_img_load_error">Impossible de charger l’image</string>
     <string name="connected_account_loading">Récupération du compte Discord…</string>
-    <string name="experimental_info_cd">Infos sur les types SDK expérimentaux</string>
     <string name="timer_timezone_label">Fuseau horaire : %1$s</string>
     <string name="timer_start_datetime">Date et heure de début</string>
     <string name="timer_end_datetime">Date et heure de fin</string>
@@ -345,10 +339,6 @@
     <string name="lib_preset_parse_error">Impossible d\'analyser le JSON d\'activité du préréglage.</string>
     <string name="studio_default_preset_name">Mon préréglage</string>
     <string name="preview_online_prefix">En ligne · </string>
-    <string name="preview_note_tooltips">Info-bulles · %1$s</string>
-    <string name="preview_note_large">Grande : %1$s</string>
-    <string name="preview_note_small">Petite : %1$s</string>
-    <string name="preview_note_invite_cover">Couverture d\'invitation configurée (visible sur les invitations Discord, pas sur la fiche profil)</string>
     <string name="preview_note_local_artwork">Image locale visible uniquement dans l\'aperçu ; hébergez-la en https:// ou sur Discord Portal pour Discord.</string>
     <string name="preview_note_cleartext_url">Les URL d\'image http:// sont bloquées dans l\'aperçu ; préférez https://.</string>
     <string name="font_inter_name">Inter (Moderne)</string>
@@ -460,19 +450,14 @@
     <string name="oauth_not_linked_hint">Compte Discord non lié</string>
     <string name="oauth_open_portal_btn">Ouvrir Developer Portal OAuth2</string>
     <string name="oauth_sign_in_btn">Se connecter avec Discord</string>
-    <string name="studio_artwork_quick_large">Grande image rapide</string>
-    <string name="studio_artwork_quick_small">Petite image rapide</string>
     <string name="studio_artwork_tab_gifs">GIF animés</string>
     <string name="studio_artwork_tab_anime">Images animées</string>
     <string name="studio_artwork_tab_avatars">Portraits</string>
     <string name="studio_artwork_tab_minigifs">Mini GIF</string>
     <string name="studio_artwork_swap">Inverser grande ↔ petite</string>
     <string name="section_text_style">Style de texte et symboles</string>
-    <string name="studio_style_target_label">Champ cible</string>
-    <string name="studio_style_fonts_label">Police Unicode</string>
     <string name="studio_style_frames_label">Cadre esthétique</string>
     <string name="studio_style_symbols_label">Symboles rapides</string>
-    <string name="studio_style_vars_label">Variables dynamiques</string>
     <string name="studio_style_plain_reset">Texte brut</string>
     <string name="section_advanced_rp">RP avancé</string>
     <string name="studio_platforms_label">Plateformes Discord prises en charge</string>
@@ -483,4 +468,15 @@
     <string name="oauth_dialog_step_public">2. Activez Public Client dans OAuth2 -&gt; General.</string>
     <string name="oauth_dialog_step_sdk">3. Activez Discord Social SDK sur le Developer Portal pour synchroniser Rich Presence sur Android.</string>
     <string name="oauth_profile_only_btn">Profil uniquement (identify)</string>
+    <string name="studio_tab_large">Grande</string>
+    <string name="studio_tab_small">Petite</string>
+    <string name="studio_artwork_more_links">Liens et couverture</string>
+    <string name="studio_tab_fonts">Polices</string>
+    <string name="studio_tab_symbols">Symboles</string>
+    <string name="studio_tab_aura">Ambiance</string>
+    <string name="studio_tab_vars">Variables</string>
+    <string name="studio_tab_buttons">Boutons</string>
+    <string name="studio_tab_pro">Avancé</string>
+    <string name="studio_aura_hint">Style esthétique en un geste sur Nom, Détails et État</string>
+    <string name="studio_more_types">Plus</string>
 </resources>

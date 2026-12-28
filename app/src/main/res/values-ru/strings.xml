@@ -11,7 +11,6 @@
     <string name="status_connected_simulated">Подключено (Симуляция)</string>
     <string name="status_paused">Пауза</string>
     <string name="status_error_prefix">Ошибка: %1$s</string>
-    <string name="connected_account_label">Аккаунт Discord: %1$s</string>
     <string name="connected_account_unavailable">Подключено через локальный RPC (Discord SDK не вернул имя пользователя)</string>
     <string name="preview_approx_label">Примерный предпросмотр</string>
     <string name="preview_tab_popout">Карточка</string>
@@ -40,11 +39,8 @@
     <string name="action_delete">Удалить</string>
     <string name="section_core">Активность и текст</string>
     <string name="section_artwork">Обложки и изображения</string>
-    <string name="section_links_buttons">Ссылки и кнопки (макс. 2)</string>
     <string name="section_timer">Таймер</string>
     <string name="section_party">Группа и приватность</string>
-    <string name="label_supported_types">Поддерживаемые типы</string>
-    <string name="label_experimental_types">Экспериментальные типы SDK (ограничено)</string>
     <string name="hint_experimental_warning">Примечание: Discord Social SDK не содержит поля stream_url для Streaming, а экспериментальные типы RPC могут ограничиваться клиентом Discord.</string>
     <string name="label_status_source">Источник строки статуса</string>
     <string name="field_name">Название (верхняя строка)</string>
@@ -52,7 +48,6 @@
     <string name="field_state">Состояние (строка 3, 2–128 симв.)</string>
     <string name="field_details_url">URL деталей (https://)</string>
     <string name="field_state_url">URL состояния (https://)</string>
-    <string name="hint_artwork">Укажите ключ ресурса в нижнем регистре из Discord Developer Portal или публичную ссылку https://.</string>
     <string name="field_large_image">Большое изображение</string>
     <string name="field_large_text">Подсказка большого изображения</string>
     <string name="field_large_url">URL большого изображения (https://)</string>
@@ -175,7 +170,6 @@
     <string name="settings_font_label">Шрифт приложения</string>
     <string name="lib_img_load_error">Не удалось загрузить изображение</string>
     <string name="connected_account_loading">Получение аккаунта Discord…</string>
-    <string name="experimental_info_cd">Справка по экспериментальным типам SDK</string>
     <string name="timer_timezone_label">Часовой пояс: %1$s</string>
     <string name="timer_start_datetime">Дата и время начала</string>
     <string name="timer_end_datetime">Дата и время окончания</string>
@@ -345,10 +339,6 @@
     <string name="lib_preset_parse_error">Не удалось разобрать JSON активности пресета.</string>
     <string name="studio_default_preset_name">Мой пресет</string>
     <string name="preview_online_prefix">В сети · </string>
-    <string name="preview_note_tooltips">Подсказки · %1$s</string>
-    <string name="preview_note_large">Большая: %1$s</string>
-    <string name="preview_note_small">Малая: %1$s</string>
-    <string name="preview_note_invite_cover">Обложка приглашения задана (видна в приглашениях Discord, не в карточке профиля)</string>
     <string name="preview_note_local_artwork">Локальное изображение видно только в предпросмотре; загрузите на https:// или Discord Portal для Discord.</string>
     <string name="preview_note_cleartext_url">URL изображений http:// заблокированы в предпросмотре; используйте https://.</string>
     <string name="font_inter_name">Inter (Современный)</string>
@@ -460,19 +450,14 @@
     <string name="oauth_not_linked_hint">Аккаунт Discord не привязан</string>
     <string name="oauth_open_portal_btn">Открыть Developer Portal OAuth2</string>
     <string name="oauth_sign_in_btn">Войти через Discord</string>
-    <string name="studio_artwork_quick_large">Быстрый выбор большой картинки</string>
-    <string name="studio_artwork_quick_small">Быстрый выбор малой иконки</string>
     <string name="studio_artwork_tab_gifs">Аним. GIF</string>
     <string name="studio_artwork_tab_anime">Аниме-арты</string>
     <string name="studio_artwork_tab_avatars">Аватары</string>
     <string name="studio_artwork_tab_minigifs">Мини-GIF</string>
     <string name="studio_artwork_swap">Поменять большую ↔ малую</string>
     <string name="section_text_style">Стиль текста и символы</string>
-    <string name="studio_style_target_label">Целевое поле</string>
-    <string name="studio_style_fonts_label">Шрифт Unicode</string>
     <string name="studio_style_frames_label">Декоративная рамка</string>
     <string name="studio_style_symbols_label">Быстрые символы</string>
-    <string name="studio_style_vars_label">Динамические переменные</string>
     <string name="studio_style_plain_reset">Обычный</string>
     <string name="section_advanced_rp">Расширенный RP</string>
     <string name="studio_platforms_label">Поддерживаемые платформы Discord</string>
@@ -483,4 +468,15 @@
     <string name="oauth_dialog_step_public">2. Включите Public Client в разделе OAuth2 -&gt; General.</string>
     <string name="oauth_dialog_step_sdk">3. Включите Discord Social SDK в Developer Portal для стабильной синхронизации Rich Presence на Android.</string>
     <string name="oauth_profile_only_btn">Только профиль (identify)</string>
+    <string name="studio_tab_large">Большое</string>
+    <string name="studio_tab_small">Малое</string>
+    <string name="studio_artwork_more_links">Ссылки и обложка</string>
+    <string name="studio_tab_fonts">Шрифты</string>
+    <string name="studio_tab_symbols">Символы</string>
+    <string name="studio_tab_aura">Стиль</string>
+    <string name="studio_tab_vars">Переменные</string>
+    <string name="studio_tab_buttons">Кнопки</string>
+    <string name="studio_tab_pro">Про</string>
+    <string name="studio_aura_hint">Эстетичное оформление имени, деталей и статуса в одно касание</string>
+    <string name="studio_more_types">Ещё</string>
 </resources>

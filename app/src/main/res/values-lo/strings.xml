@@ -11,7 +11,6 @@
     <string name="status_connected_simulated">ເຊື່ອມຕໍ່ແລ້ວ (ຈຳລອງ)</string>
     <string name="status_paused">ຢຸດຊົ່ວຄາວ</string>
     <string name="status_error_prefix">ຂໍ້ຜິດພາດ: %1$s</string>
-    <string name="connected_account_label">ບັນຊີ Discord: %1$s</string>
     <string name="connected_account_unavailable">ເຊື່ອມຕໍ່ຜ່ານ RPC ແລ້ວ (Discord SDK ບໍ່ໄດ້ສົ່ງຊື່ຜູ້ໃຊ້)</string>
     <string name="preview_approx_label">ຕົວຢ່າງໂດຍປະມານ</string>
     <string name="preview_tab_popout">ກາດ</string>
@@ -40,11 +39,8 @@
     <string name="action_delete">ລຶບ</string>
     <string name="section_core">ກິດຈະກຳ ແລະ ຂໍ້ຄວາມ</string>
     <string name="section_artwork">ຮູບພາບ ແລະ ໜ້າປົກ</string>
-    <string name="section_links_buttons">ລິ້ງ ແລະ ປຸ່ມ (ສູງສຸດ 2)</string>
     <string name="section_timer">ໂມງຈັບເວລາ</string>
     <string name="section_party">ກຸ່ມ ແລະ ຄວາມເປັນສ່ວນຕົວ</string>
-    <string name="label_supported_types">ປະເພດກິດຈະກຳທີ່ຮອງຮັບ</string>
-    <string name="label_experimental_types">ປະເພດ SDK ທົດລອງ (ຈຳກັດ)</string>
     <string name="hint_experimental_warning">ໝາຍເຫດ: Discord Social SDK ບໍ່ມີຊ່ອງ stream_url ສຳລັບ Streaming ແລະ ບາງປະເພດ RPC ທົດລອງອາດຖືກຈຳກັດໂດຍ Discord.</string>
     <string name="label_status_source">ແຫຼ່ງຂໍ້ຄວາມສະຖານະ</string>
     <string name="field_name">ຊື່ (ແຖວເທິງ)</string>
@@ -52,7 +48,6 @@
     <string name="field_state">ສະຖານະ (ແຖວ 3, 2–128 ຕົວ)</string>
     <string name="field_details_url">ລິ້ງລາຍລະອຽດ (https://)</string>
     <string name="field_state_url">ລິ້ງສະຖານະ (https://)</string>
-    <string name="hint_artwork">ໃຊ້ຊື່ຄີຮູບພາບຕົວພິມນ້ອຍຈາກ Discord Developer Portal ຫຼື ລິ້ງ https:// ສາທາລະນະ.</string>
     <string name="field_large_image">ຮູບໃຫຍ່ (ຮູບຫຼັກ)</string>
     <string name="field_large_text">ຂໍ້ຄວາມຮູບໃຫຍ່</string>
     <string name="field_large_url">ລິ້ງຮູບໃຫຍ່ (https://)</string>
@@ -175,7 +170,6 @@
     <string name="settings_font_label">ຟອນຂອງແອັບ</string>
     <string name="lib_img_load_error">ບໍ່ສາມາດໂຫຼດຮູບພາບໄດ້</string>
     <string name="connected_account_loading">ກຳລັງດຶງບັນຊີ Discord…</string>
-    <string name="experimental_info_cd">ຂໍ້ມູນປະເພດ SDK ທົດລອງ</string>
     <string name="timer_timezone_label">ເຂດເວລາ: %1$s</string>
     <string name="timer_start_datetime">ວັນທີ ແລະ ເວລາເລີ່ມ</string>
     <string name="timer_end_datetime">ວັນທີ ແລະ ເວລາສິ້ນສຸດ</string>
@@ -345,10 +339,6 @@
     <string name="lib_preset_parse_error">ບໍ່ສາມາດອ່ານ JSON ກິດຈະກຳຂອງ Preset ໄດ້.</string>
     <string name="studio_default_preset_name">Preset ຂອງຂ້ອຍ</string>
     <string name="preview_online_prefix">ອອນລາຍ · </string>
-    <string name="preview_note_tooltips">ຄຳອະທິບາຍ · %1$s</string>
-    <string name="preview_note_large">ໃຫຍ່: %1$s</string>
-    <string name="preview_note_small">ນ້ອຍ: %1$s</string>
-    <string name="preview_note_invite_cover">ຕັ້ງຄ່າໜ້າປົກຄຳເຊີນແລ້ວ (ສະແດງໃນຄຳເຊີນ Discord ບໍ່ແມ່ນບັດໂປຣໄຟລ໌)</string>
     <string name="preview_note_local_artwork">ຮູບໃນເຄື່ອງສະແດງສະເພາະໃນຕົວຢ່າງແອັບ; ອັບໂຫຼດຂຶ້ນ https:// ຫຼື Discord Portal ສຳລັບ Discord.</string>
     <string name="preview_note_cleartext_url">URL ຮູບ http:// ຖືກບລັອກໃນຕົວຢ່າງແອັບ; ໃຊ້ https:// ແທນ.</string>
     <string name="font_inter_name">Inter (ທັນສະໄໝ)</string>
@@ -460,19 +450,14 @@
     <string name="oauth_not_linked_hint">ຍັງບໍ່ໄດ້ເຊື່ອມຕໍ່ບັນຊີ Discord</string>
     <string name="oauth_open_portal_btn">ເປີດ Developer Portal OAuth2</string>
     <string name="oauth_sign_in_btn">ເຂົ້າສູ່ລະບົບດ້ວຍ Discord</string>
-    <string name="studio_artwork_quick_large">ເລືອກຮູບໃຫຍ່ດ່ວນ</string>
-    <string name="studio_artwork_quick_small">ເລືອກຮູບນ້ອຍດ່ວນ</string>
     <string name="studio_artwork_tab_gifs">GIF ເຄື່ອນໄຫວ</string>
     <string name="studio_artwork_tab_anime">ຮູບອານິເມ</string>
     <string name="studio_artwork_tab_avatars">ອະວາຕາ</string>
     <string name="studio_artwork_tab_minigifs">GIF ນ້ອຍ</string>
     <string name="studio_artwork_swap">ສະຫຼັບຮູບໃຫຍ່ ↔ ຮູບນ້ອຍ</string>
     <string name="section_text_style">ຮູບແບບຂໍ້ຄວາມ ແລະ ສັນຍາລັກ</string>
-    <string name="studio_style_target_label">ຊ່ອງທີ່ໃຊ້</string>
-    <string name="studio_style_fonts_label">ຟອນ Unicode</string>
     <string name="studio_style_frames_label">ກອບຕົກແຕ່ງ</string>
     <string name="studio_style_symbols_label">ສັນຍາລັກດ່ວນ</string>
-    <string name="studio_style_vars_label">ຕົວແປສົດ</string>
     <string name="studio_style_plain_reset">ທຳມະດາ</string>
     <string name="section_advanced_rp">ການຕັ້ງຄ່າ RP ຂັ້ນສູງ</string>
     <string name="studio_platforms_label">ແພລດຟອມ Discord ທີ່ຮອງຮັບ</string>
@@ -483,4 +468,15 @@
     <string name="oauth_dialog_step_public">2. ເປີດ Public Client ໃນ OAuth2 -&gt; General.</string>
     <string name="oauth_dialog_step_sdk">3. ເປີດ Discord Social SDK ໃນ Developer Portal ເພື່ອໃຫ້ Rich Presence ສະແດງຜົນໝັ້ນຄົງໃນ Android.</string>
     <string name="oauth_profile_only_btn">ສະເພາະໂປຣໄຟລ໌ (identify)</string>
+    <string name="studio_tab_large">ຮູບໃຫຍ່</string>
+    <string name="studio_tab_small">ຮູບນ້ອຍ</string>
+    <string name="studio_artwork_more_links">ລິ້ງ ແລະ ໜ້າປົກເຊີນ</string>
+    <string name="studio_tab_fonts">ຟອນ</string>
+    <string name="studio_tab_symbols">ສັນຍາລັກ</string>
+    <string name="studio_tab_aura">ສະໄຕລ໌</string>
+    <string name="studio_tab_vars">ຕົວແປ</string>
+    <string name="studio_tab_buttons">ປຸ່ມ</string>
+    <string name="studio_tab_pro">ຂັ້ນສູງ</string>
+    <string name="studio_aura_hint">ຕົກແຕ່ງຊື່, ລາຍລະອຽດ ແລະ ສະຖານະດ້ວຍການແຕະຄັ້ງດຽວ</string>
+    <string name="studio_more_types">ເພີ່ມເຕີມ</string>
 </resources>

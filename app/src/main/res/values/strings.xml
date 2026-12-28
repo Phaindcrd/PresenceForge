@@ -14,7 +14,6 @@
     <string name="status_connected_simulated">Connected (Simulated Mode)</string>
     <string name="status_paused">Paused</string>
     <string name="status_error_prefix">Error: %1$s</string>
-    <string name="connected_account_label">Discord account: %1$s</string>
     <string name="connected_account_unavailable">Connected via local RPC (Discord SDK did not return a username for this session)</string>
 
     <!-- Preview -->
@@ -49,13 +48,10 @@
     <!-- Studio Sections -->
     <string name="section_core">Core Activity &amp; Text</string>
     <string name="section_artwork">Artwork &amp; Images</string>
-    <string name="section_links_buttons">Clickable Links &amp; Buttons (Max 2)</string>
     <string name="section_timer">Timer</string>
     <string name="section_party">Party Size &amp; Privacy</string>
 
     <!-- Studio Fields &amp; Hints -->
-    <string name="label_supported_types">Supported Activity Types</string>
-    <string name="label_experimental_types">Experimental SDK types (limited)</string>
     <string name="hint_experimental_warning">Note: Discord Social SDK has no stream_url field for Streaming, and RPC Custom/Hang types are not Discord account Custom Status or Voice Hang Status.</string>
     <string name="label_status_source">Status line source (member list)</string>
     <string name="field_name">Name (top line override)</string>
@@ -63,7 +59,6 @@
     <string name="field_state">State (line 3, 2–128 chars)</string>
     <string name="field_details_url">Details Click URL (https://)</string>
     <string name="field_state_url">State Click URL (https://)</string>
-    <string name="hint_artwork">Use a lowercase Discord Developer Portal Art Asset key OR a public https:// image/GIF URL. Default App Icon/Cover is set in Discord Developer Portal.</string>
     <string name="field_large_image">Large Image (main square artwork)</string>
     <string name="field_large_text">Large Image Tooltip (hover text)</string>
     <string name="field_large_url">Large Image Click URL (https://)</string>
@@ -199,7 +194,6 @@
     <string name="lib_img_load_error">Image could not be loaded</string>
 
     <string name="connected_account_loading">Fetching Discord account…</string>
-    <string name="experimental_info_cd">Experimental SDK types information</string>
     <string name="timer_timezone_label">Timezone: %1$s</string>
     <string name="timer_start_datetime">Start date &amp; time</string>
     <string name="timer_end_datetime">End date &amp; time</string>
@@ -374,10 +368,6 @@ Because presence is never just metadata. It\'s the quiet nod across a server tha
     <string name="lib_preset_parse_error">Preset activity JSON could not be parsed.</string>
     <string name="studio_default_preset_name">My Preset</string>
     <string name="preview_online_prefix">Online · </string>
-    <string name="preview_note_tooltips">Tooltips · %1$s</string>
-    <string name="preview_note_large">Large: %1$s</string>
-    <string name="preview_note_small">Small: %1$s</string>
-    <string name="preview_note_invite_cover">Invite cover configured (shown on Discord invites, not profile popout)</string>
     <string name="preview_note_local_artwork">Local image shown in app preview only; upload to https:// or Discord Portal for Discord.</string>
     <string name="preview_note_cleartext_url">http:// artwork URLs are blocked in app preview; prefer https://.</string>
     <string name="font_inter_name">Inter (Sans)</string>
@@ -489,19 +479,14 @@ Because presence is never just metadata. It\'s the quiet nod across a server tha
     <string name="oauth_not_linked_hint">Discord account not linked</string>
     <string name="oauth_open_portal_btn">Open Developer Portal OAuth2</string>
     <string name="oauth_sign_in_btn">Sign in with Discord</string>
-    <string name="studio_artwork_quick_large">Quick Large Artwork</string>
-    <string name="studio_artwork_quick_small">Quick Small Picture</string>
     <string name="studio_artwork_tab_gifs">GIFs</string>
     <string name="studio_artwork_tab_anime">Anime</string>
     <string name="studio_artwork_tab_avatars">Avatars</string>
     <string name="studio_artwork_tab_minigifs">Mini GIFs</string>
     <string name="studio_artwork_swap">Swap Large ↔ Small</string>
     <string name="section_text_style">Text Style &amp; Symbols</string>
-    <string name="studio_style_target_label">Target field</string>
-    <string name="studio_style_fonts_label">Unicode Font</string>
     <string name="studio_style_frames_label">Aesthetic Frame</string>
     <string name="studio_style_symbols_label">Quick Symbols</string>
-    <string name="studio_style_vars_label">Live Variables</string>
     <string name="studio_style_plain_reset">Plain</string>
     <string name="section_advanced_rp">Advanced RP</string>
     <string name="studio_platforms_label">Supported Discord Platforms</string>
@@ -512,4 +497,15 @@ Because presence is never just metadata. It\'s the quiet nod across a server tha
     <string name="oauth_dialog_step_public">2. Turn ON Public Client under OAuth2 -&gt; General.</string>
     <string name="oauth_dialog_step_sdk">3. Enable Discord Social SDK in Developer Portal so Rich Presence syncs reliably on Android.</string>
     <string name="oauth_profile_only_btn">Profile only (identify)</string>
+    <string name="studio_tab_large">Large</string>
+    <string name="studio_tab_small">Small</string>
+    <string name="studio_artwork_more_links">URLs &amp; Invite Cover</string>
+    <string name="studio_tab_fonts">Fonts</string>
+    <string name="studio_tab_symbols">Symbols</string>
+    <string name="studio_tab_aura">Aura</string>
+    <string name="studio_tab_vars">Variables</string>
+    <string name="studio_tab_buttons">Buttons</string>
+    <string name="studio_tab_pro">Pro</string>
+    <string name="studio_aura_hint">One-tap aesthetic style across Name, Details &amp; State</string>
+    <string name="studio_more_types">More</string>
 </resources>

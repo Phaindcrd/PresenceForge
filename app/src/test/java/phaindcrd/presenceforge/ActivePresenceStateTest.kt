@@ -214,7 +214,7 @@ class ActivePresenceStateTest {
         assertEquals(
             PreviewStatusBadge.ERROR,
             ActivePresenceStateResolver.resolvePreviewBadge(
-                KeeperSnapshot(status = KeeperPublishStatus.ERROR, lastError = "Timeout"),
+                KeeperSnapshot(status = KeeperPublishStatus.ERROR, statusMessage = "Timeout"),
                 countUpDraft
             )
         )

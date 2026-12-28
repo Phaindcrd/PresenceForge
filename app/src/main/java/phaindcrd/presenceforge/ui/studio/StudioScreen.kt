@@ -18,6 +18,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Login
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.automirrored.rounded.Redo
 import androidx.compose.material.icons.automirrored.rounded.Undo
 import androidx.compose.material.icons.rounded.*
@@ -350,7 +352,7 @@ fun StudioScreen(
                                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
                                     modifier = Modifier.height(30.dp)
                                 ) {
-                                    Icon(Icons.Rounded.Login, contentDescription = null, modifier = Modifier.size(14.dp))
+                                    Icon(Icons.AutoMirrored.Rounded.Login, contentDescription = null, modifier = Modifier.size(14.dp))
                                     Spacer(Modifier.width(4.dp))
                                     Text(stringResource(R.string.oauth_connect_btn), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold, maxLines = 1)
                                 }
@@ -1459,7 +1461,7 @@ fun StudioScreen(
                         )
                         PresenceOutlinedButton(
                             text = stringResource(R.string.oauth_open_portal_btn),
-                            leadingIcon = Icons.Rounded.OpenInNew,
+                            leadingIcon = Icons.AutoMirrored.Rounded.OpenInNew,
                             onClick = {
                                 val portalUrl = DiscordOAuthProtocol.buildPortalOAuth2Url(state.userPrefs.appId)
                                 runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(portalUrl))) }
@@ -1493,7 +1495,7 @@ fun StudioScreen(
             confirmButton = {
                 PresencePrimaryButton(
                     text = stringResource(R.string.oauth_sign_in_btn),
-                    leadingIcon = Icons.Rounded.Login,
+                    leadingIcon = Icons.AutoMirrored.Rounded.Login,
                     compact = true,
                     onClick = {
                         showConnectDiscordDialog = false

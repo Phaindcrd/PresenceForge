@@ -2,6 +2,7 @@ package phaindcrd.presenceforge.engine
 
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicLong
 
 /**
  * Resolves the 46 built-in PresenceForge template artwork keys (`tpl_*`) and any validated
@@ -21,6 +22,11 @@ object BuiltInArtworkUrlResolver {
     private val safeKeyRegex = Regex("^[a-z0-9][a-z0-9_-]{1,63}$")
     private val safeRelPathRegex = Regex("^[a-z0-9][a-z0-9/_-]*\\.(png|gif|webp|avif)$")
     private val dynamicMappings = ConcurrentHashMap<String, String>()
+    private val dynamicVersionCounter = AtomicLong(0L)
+
+    /** Monotonically incremented whenever dynamic manifest entries are registered or cleared. */
+    val dynamicVersion: Long
+        get() = dynamicVersionCounter.get()
 
     val supportedKeys: Set<String> = linkedSetOf(
         "tpl_gaming_ranked",
@@ -304,11 +310,13 @@ object BuiltInArtworkUrlResolver {
         }
         dynamicMappings.clear()
         dynamicMappings.putAll(validated)
+        dynamicVersionCounter.incrementAndGet()
         return validated.size
     }
 
     fun clearDynamicEntries() {
         dynamicMappings.clear()
+        dynamicVersionCounter.incrementAndGet()
     }
 
     fun dynamicKeys(): Set<String> = dynamicMappings.keys.toSet()

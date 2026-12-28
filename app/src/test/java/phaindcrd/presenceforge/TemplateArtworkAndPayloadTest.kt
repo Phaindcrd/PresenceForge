@@ -119,4 +119,82 @@ class TemplateArtworkAndPayloadTest {
             )
         }
     }
+
+    @Test
+    fun managedImageFallbackPolicyPreventsOldArtworkFlashWhileLoadingAndPreservesOfflineFallback() {
+        // Remote HTTPS template artwork must NOT paint legacy tpl_* fallback while loading (prevents old-image flash)
+        assertFalse(
+            phaindcrd.presenceforge.ui.components.ManagedImageFallbackPolicy.shouldShowFallbackWhileLoading(
+                kind = phaindcrd.presenceforge.ui.components.ImageSourceKind.REMOTE_HTTPS,
+                hasFallbackDrawable = true,
+                allowFallbackWhileLoading = false
+            )
+        )
+        assertFalse(
+            phaindcrd.presenceforge.ui.components.ManagedImageFallbackPolicy.shouldShowFallbackWhileLoading(
+                kind = phaindcrd.presenceforge.ui.components.ImageSourceKind.LOCAL_URI,
+                hasFallbackDrawable = true,
+                allowFallbackWhileLoading = false
+            )
+        )
+        // Explicit opt-in still works when a caller genuinely wants a loading drawable
+        assertTrue(
+            phaindcrd.presenceforge.ui.components.ManagedImageFallbackPolicy.shouldShowFallbackWhileLoading(
+                kind = phaindcrd.presenceforge.ui.components.ImageSourceKind.REMOTE_HTTPS,
+                hasFallbackDrawable = true,
+                allowFallbackWhileLoading = true
+            )
+        )
+        // Offline / error state preserves legitimate fallbackDrawableRes when retry UI is not requested
+        assertTrue(
+            phaindcrd.presenceforge.ui.components.ManagedImageFallbackPolicy.shouldShowFallbackOnError(
+                hasFallbackDrawable = true,
+                showRetryOnError = false
+            )
+        )
+        assertFalse(
+            phaindcrd.presenceforge.ui.components.ManagedImageFallbackPolicy.shouldShowFallbackOnError(
+                hasFallbackDrawable = true,
+                showRetryOnError = true
+            )
+        )
+        assertFalse(
+            phaindcrd.presenceforge.ui.components.ManagedImageFallbackPolicy.shouldShowFallbackOnError(
+                hasFallbackDrawable = false,
+                showRetryOnError = false
+            )
+        )
+        // Legacy saved user presets referencing tpl_* keys directly still resolve their bundled drawable
+        val legacyRes = phaindcrd.presenceforge.ui.components.ManagedImageFallbackPolicy.resolveBundledDrawableForKey(
+            effectiveSource = "tpl_gaming_ranked",
+            kind = phaindcrd.presenceforge.ui.components.ImageSourceKind.DISCORD_ASSET_KEY,
+            fallbackDrawableRes = null
+        )
+        assertEquals(TemplateArtworkResolver.resolveDrawableRes("tpl_gaming_ranked"), legacyRes)
+        assertNotNull(legacyRes)
+        // Resolved remote HTTPS URLs are never masked as bundled drawables
+        assertNull(
+            phaindcrd.presenceforge.ui.components.ManagedImageFallbackPolicy.resolveBundledDrawableForKey(
+                effectiveSource = "https://phaindcrd.github.io/PresenceForge-assets/assets/gif/anime/cpk_kaguya_peace.gif",
+                kind = phaindcrd.presenceforge.ui.components.ImageSourceKind.REMOTE_HTTPS,
+                fallbackDrawableRes = legacyRes
+            )
+        )
+    }
+
+    @Test
+    fun builtInArtworkUrlResolverIncrementsDynamicVersionOnSyncAndClear() {
+        val v0 = BuiltInArtworkUrlResolver.dynamicVersion
+        try {
+            BuiltInArtworkUrlResolver.registerDynamicEntries(
+                mapOf("gif_test_version" to "${BuiltInArtworkUrlResolver.BASE_URL}gif/anime/cpk_kaguya_peace.gif")
+            )
+            val v1 = BuiltInArtworkUrlResolver.dynamicVersion
+            assertTrue("dynamicVersion must increment on registerDynamicEntries", v1 > v0)
+        } finally {
+            BuiltInArtworkUrlResolver.clearDynamicEntries()
+        }
+        val v2 = BuiltInArtworkUrlResolver.dynamicVersion
+        assertTrue("dynamicVersion must increment on clearDynamicEntries", v2 > v0)
+    }
 }

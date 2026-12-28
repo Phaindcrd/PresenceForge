@@ -97,9 +97,9 @@ data class AestheticTemplate(
         val base = decoratedActivity(level, styleOverride)
         if (manifestGif == null) return base
         val explicitMatch = manifestGif.presetIds.any { it.equals(id, ignoreCase = true) }
-        val alreadyHosted = BuiltInArtworkUrlResolver.isBuiltInHostedKey(base.largeImage) ||
-            ImageUrlValidator.isLikelyAnimatedUrl(base.largeImage)
-        return if (explicitMatch || !alreadyHosted) base.copy(largeImage = manifestGif.id) else base
+        val matchesDeclaredKey = BuiltInArtworkUrlResolver.normalizeKey(base.largeImage) ==
+            BuiltInArtworkUrlResolver.normalizeKey(manifestGif.id)
+        return if (explicitMatch || matchesDeclaredKey) base.copy(largeImage = manifestGif.id) else base
     }
 }
 

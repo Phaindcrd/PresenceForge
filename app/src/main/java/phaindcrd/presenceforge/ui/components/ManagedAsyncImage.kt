@@ -45,12 +45,56 @@ object ImageSourceClassifier {
     }
 }
 
+object ManagedImageFallbackPolicy {
+    /**
+     * Prevents flashing an unrelated legacy `tpl_*` fallback drawable while a remote HTTPS or
+     * local image is loading. Callers must opt in explicitly via [allowFallbackWhileLoading]
+     * if they want the fallback painted during the loading phase.
+     */
+    fun shouldShowFallbackWhileLoading(
+        kind: ImageSourceKind,
+        hasFallbackDrawable: Boolean,
+        allowFallbackWhileLoading: Boolean = false
+    ): Boolean {
+        if (!hasFallbackDrawable) return false
+        return when (kind) {
+            ImageSourceKind.REMOTE_HTTPS, ImageSourceKind.LOCAL_URI -> allowFallbackWhileLoading
+            ImageSourceKind.EMPTY, ImageSourceKind.DISCORD_ASSET_KEY, ImageSourceKind.REMOTE_HTTP_CLEARTEXT -> true
+        }
+    }
+
+    /**
+     * Preserves legitimate offline/error fallback when a remote load fails and inline retry UI
+     * is not requested.
+     */
+    fun shouldShowFallbackOnError(
+        hasFallbackDrawable: Boolean,
+        showRetryOnError: Boolean
+    ): Boolean = hasFallbackDrawable && !showRetryOnError
+
+    /**
+     * Resolves a bundled local drawable resource only when the source is an explicit bundled
+     * `DISCORD_ASSET_KEY` (e.g. legacy `tpl_*` saved preset) or `EMPTY` key, never masking a
+     * resolved remote HTTPS artwork URL.
+     */
+    fun resolveBundledDrawableForKey(
+        effectiveSource: String,
+        kind: ImageSourceKind,
+        fallbackDrawableRes: Int?
+    ): Int? = when (kind) {
+        ImageSourceKind.DISCORD_ASSET_KEY -> TemplateArtworkResolver.resolveDrawableRes(effectiveSource) ?: fallbackDrawableRes
+        ImageSourceKind.EMPTY -> fallbackDrawableRes
+        else -> null
+    }
+}
+
 /**
  * Shared Coil image component with:
  * - Explicit target pixel sizing to prevent decoding full-res images into small thumbnails.
  * - Debounced remote HTTPS loading so typing URLs does not trigger continuous network requests.
  * - Graceful cleartext `http://` rejection aligned with `cleartextTrafficPermitted="false"`.
- * - Reduced-motion-aware crossfade, loading indicator, and optional inline Retry action.
+ * - Neutral loading surface for remote artwork (never flashing unrelated legacy fallback drawables),
+ *   while preserving offline/error fallback and optional inline Retry action.
  */
 @Composable
 fun ManagedAsyncImage(
@@ -62,12 +106,14 @@ fun ManagedAsyncImage(
     showRetryOnError: Boolean = false,
     remoteDebounceMs: Long = 300L,
     @androidx.annotation.DrawableRes fallbackDrawableRes: Int? = null,
-    @androidx.annotation.RawRes animatedPreviewRes: Int? = null
+    @androidx.annotation.RawRes animatedPreviewRes: Int? = null,
+    allowFallbackWhileLoading: Boolean = false
 ) {
     val semantic = LocalPresenceColors.current
     val reducedMotion = LocalReducedMotion.current
     val context = LocalContext.current
-    val effectiveSource = remember(source) {
+    val dynamicArtworkVersion = phaindcrd.presenceforge.engine.BuiltInArtworkUrlResolver.dynamicVersion
+    val effectiveSource = remember(source, dynamicArtworkVersion) {
         val trimmed = source.trim()
         if (ImageSourceClassifier.classify(trimmed) == ImageSourceKind.DISCORD_ASSET_KEY) {
             phaindcrd.presenceforge.engine.BuiltInArtworkUrlResolver.resolveDynamicPublicUrl(trimmed) ?: trimmed
@@ -78,11 +124,7 @@ fun ManagedAsyncImage(
     val kind = remember(effectiveSource) { ImageSourceClassifier.classify(effectiveSource) }
 
     val bundledDrawableRes = remember(effectiveSource, kind, fallbackDrawableRes) {
-        if (kind == ImageSourceKind.DISCORD_ASSET_KEY) {
-            TemplateArtworkResolver.resolveDrawableRes(effectiveSource) ?: fallbackDrawableRes
-        } else {
-            fallbackDrawableRes
-        }
+        ManagedImageFallbackPolicy.resolveBundledDrawableForKey(effectiveSource, kind, fallbackDrawableRes)
     }
 
     // If an explicit in-app animated preview raw GIF resource is supplied and motion is enabled,
@@ -246,7 +288,12 @@ fun ManagedAsyncImage(
         contentScale = contentScale,
         modifier = modifier,
         loading = {
-            if (fallbackDrawableRes != null) {
+            if (ManagedImageFallbackPolicy.shouldShowFallbackWhileLoading(
+                    kind = kind,
+                    hasFallbackDrawable = fallbackDrawableRes != null,
+                    allowFallbackWhileLoading = allowFallbackWhileLoading
+                ) && fallbackDrawableRes != null
+            ) {
                 Image(
                     painter = painterResource(id = fallbackDrawableRes),
                     contentDescription = contentDescription,
@@ -258,16 +305,22 @@ fun ManagedAsyncImage(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier.fillMaxSize().background(semantic.elevatedSurface)
                 ) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(18.dp),
-                        strokeWidth = 2.dp,
-                        color = MaterialTheme.colorScheme.primary
-                    )
+                    if (targetSizePx >= 128) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(18.dp),
+                            strokeWidth = 2.dp,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
                 }
             }
         },
         error = {
-            if (fallbackDrawableRes != null && !showRetryOnError) {
+            if (ManagedImageFallbackPolicy.shouldShowFallbackOnError(
+                    hasFallbackDrawable = fallbackDrawableRes != null,
+                    showRetryOnError = showRetryOnError
+                ) && fallbackDrawableRes != null
+            ) {
                 Image(
                     painter = painterResource(id = fallbackDrawableRes),
                     contentDescription = contentDescription,

@@ -451,7 +451,7 @@
     <string name="oauth_open_portal_btn">Developer Portal OAuth2 खोलें</string>
     <string name="oauth_sign_in_btn">Discord से साइन इन करें</string>
     <string name="studio_artwork_tab_gifs">एनिमेटेड GIF</string>
-    <string name="studio_artwork_tab_anime">एनीमे कला</string>
+    <string name="studio_artwork_tab_anime">स्थिर</string>
     <string name="studio_artwork_tab_avatars">अवतार</string>
     <string name="studio_artwork_tab_minigifs">मिनी GIF</string>
     <string name="studio_artwork_swap">बड़ी ↔ छोटी बदलें</string>
@@ -479,4 +479,8 @@
     <string name="studio_tab_pro">प्रो</string>
     <string name="studio_aura_hint">नाम, विवरण और स्थिति पर एक-टैप सौंदर्य शैली</string>
     <string name="studio_more_types">अधिक</string>
+    <string name="studio_timer_quick_presets">त्वरित प्रीसेट</string>
+    <string name="studio_btn_quick_presets">त्वरित लिंक</string>
+    <string name="studio_party_quick_presets">त्वरित पार्टी</string>
+    <string name="studio_style_live_preview">चयनित टेक्स्ट</string>
 </resources>

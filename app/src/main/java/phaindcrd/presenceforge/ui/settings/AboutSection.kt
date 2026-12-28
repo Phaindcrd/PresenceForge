@@ -192,7 +192,7 @@ fun AboutSection() {
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         PresenceStatusBadge(
-                            label = "v${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
+                            label = "v${BuildConfig.VERSION_NAME}",
                             color = primary
                         )
                         PresenceStatusBadge(
@@ -313,7 +313,7 @@ fun AboutSection() {
             Spacer(Modifier.height(8.dp))
             AboutRow(
                 label = stringResource(R.string.about_version_label),
-                value = "v${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})"
+                value = "v${BuildConfig.VERSION_NAME}"
             )
             AboutRow(
                 label = stringResource(R.string.about_build_type_label),

@@ -217,4 +217,40 @@ class TemplateArtworkAndPayloadTest {
             assertTrue("Container must expand to accommodate bottom-right overhang", spec.containerSizeDp > spec.largeSizeDp)
         }
     }
+
+    @Test
+    fun inAppPreviewAndDiscordPayloadResolveIdenticalUrlsForAllTemplatesAndDynamicUpdates() {
+        // 1. Every single template must render the exact same URL in PresenceForge preview as Discord receives
+        BuiltInTemplates.all.forEach { tpl ->
+            val collidingPortal = mapOf(
+                tpl.activity.largeImage to "https://cdn.discordapp.com/app-assets/1/wrong.png",
+                tpl.activity.smallImage to "https://cdn.discordapp.com/app-assets/1/wrong_small.png"
+            )
+            val preview = phaindcrd.presenceforge.ui.preview.PresencePreviewFormatter.format(
+                activity = tpl.activity,
+                portalAssetUrls = collidingPortal
+            )
+            assertEquals(
+                "Template ${tpl.id} largeImage mismatch between in-app preview and Discord payload",
+                DiscordAssetSanitizer.sanitizeForDiscordPayload(tpl.activity.largeImage),
+                preview.largeImageSource
+            )
+            assertEquals(
+                "Template ${tpl.id} smallImage mismatch between in-app preview and Discord payload",
+                DiscordAssetSanitizer.sanitizeForDiscordPayload(tpl.activity.smallImage),
+                preview.smallImageSource
+            )
+        }
+
+        // 2. Dynamic manifest path update must be reflected identically in both UI resolver and Discord payload sanitizer
+        val updatedUrl = "${BuiltInArtworkUrlResolver.BASE_URL}gif/romantic-soft/sakura_rain_petals_v2.gif"
+        try {
+            BuiltInArtworkUrlResolver.registerDynamicEntries(mapOf("gif_soft_sakura_rain" to updatedUrl))
+            assertEquals(updatedUrl, BuiltInArtworkUrlResolver.resolveDynamicPublicUrl("gif_soft_sakura_rain"))
+            assertEquals(updatedUrl, BuiltInArtworkUrlResolver.resolvePublicUrl("gif_soft_sakura_rain"))
+            assertEquals(updatedUrl, DiscordAssetSanitizer.sanitizeForDiscordPayload("gif_soft_sakura_rain"))
+        } finally {
+            BuiltInArtworkUrlResolver.clearDynamicEntries()
+        }
+    }
 }

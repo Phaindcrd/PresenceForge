@@ -480,7 +480,7 @@ Because presence is never just metadata. It\'s the quiet nod across a server tha
     <string name="oauth_open_portal_btn">Open Developer Portal OAuth2</string>
     <string name="oauth_sign_in_btn">Sign in with Discord</string>
     <string name="studio_artwork_tab_gifs">GIFs</string>
-    <string name="studio_artwork_tab_anime">Anime</string>
+    <string name="studio_artwork_tab_anime">Static</string>
     <string name="studio_artwork_tab_avatars">Avatars</string>
     <string name="studio_artwork_tab_minigifs">Mini GIFs</string>
     <string name="studio_artwork_swap">Swap Large ↔ Small</string>
@@ -508,4 +508,8 @@ Because presence is never just metadata. It\'s the quiet nod across a server tha
     <string name="studio_tab_pro">Pro</string>
     <string name="studio_aura_hint">One-tap aesthetic style across Name, Details &amp; State</string>
     <string name="studio_more_types">More</string>
+    <string name="studio_timer_quick_presets">Quick presets</string>
+    <string name="studio_btn_quick_presets">Quick links</string>
+    <string name="studio_party_quick_presets">Quick party</string>
+    <string name="studio_style_live_preview">Selected text</string>
 </resources>

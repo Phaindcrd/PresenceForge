@@ -451,7 +451,7 @@
     <string name="oauth_open_portal_btn">បើក Developer Portal OAuth2</string>
     <string name="oauth_sign_in_btn">ចូលប្រើដោយ Discord</string>
     <string name="studio_artwork_tab_gifs">GIF មានចលនា</string>
-    <string name="studio_artwork_tab_anime">រូបភាពអានីមេ</string>
+    <string name="studio_artwork_tab_anime">រូបភាពឋិតិវន្ត</string>
     <string name="studio_artwork_tab_avatars">រូបតំណាង</string>
     <string name="studio_artwork_tab_minigifs">GIF តូច</string>
     <string name="studio_artwork_swap">ប្តូររូបធំ ↔ រូបតូច</string>
@@ -479,4 +479,8 @@
     <string name="studio_tab_pro">កម្រិតខ្ពស់</string>
     <string name="studio_aura_hint">តុបតែងឈ្មោះ ព័ត៌មានលម្អិត និងស្ថានភាពដោយចុចតែម្តង</string>
     <string name="studio_more_types">បន្ថែម</string>
+    <string name="studio_timer_quick_presets">ការកំណត់រហ័ស</string>
+    <string name="studio_btn_quick_presets">តំណរហ័ស</string>
+    <string name="studio_party_quick_presets">ក្រុមរហ័ស</string>
+    <string name="studio_style_live_preview">អត្ថបទដែលបានជ្រើស</string>
 </resources>

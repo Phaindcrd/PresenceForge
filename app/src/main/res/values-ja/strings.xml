@@ -452,7 +452,7 @@
     <string name="oauth_open_portal_btn">Developer Portal OAuth2 を開く</string>
     <string name="oauth_sign_in_btn">Discord でサインイン</string>
     <string name="studio_artwork_tab_gifs">アニメGIF</string>
-    <string name="studio_artwork_tab_anime">イラスト</string>
+    <string name="studio_artwork_tab_anime">静止画</string>
     <string name="studio_artwork_tab_avatars">アバター</string>
     <string name="studio_artwork_tab_minigifs">ミニGIF</string>
     <string name="studio_artwork_swap">大画像 ↔ 小画像を入れ替え</string>
@@ -480,4 +480,8 @@
     <string name="studio_tab_pro">詳細</string>
     <string name="studio_aura_hint">名前・詳細・状態を一括でデコレーション</string>
     <string name="studio_more_types">その他</string>
+    <string name="studio_timer_quick_presets">クイック設定</string>
+    <string name="studio_btn_quick_presets">クイックリンク</string>
+    <string name="studio_party_quick_presets">クイック人数</string>
+    <string name="studio_style_live_preview">選択中のテキスト</string>
 </resources>

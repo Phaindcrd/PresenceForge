@@ -480,7 +480,7 @@ Bởi sự hiện diện chưa bao giờ chỉ là vài dòng chữ vô tri. Đ�
     <string name="oauth_open_portal_btn">Mở Developer Portal OAuth2</string>
     <string name="oauth_sign_in_btn">Đăng nhập bằng Discord</string>
     <string name="studio_artwork_tab_gifs">Ảnh GIF</string>
-    <string name="studio_artwork_tab_anime">Ảnh Anime</string>
+    <string name="studio_artwork_tab_anime">Ảnh tĩnh</string>
     <string name="studio_artwork_tab_avatars">Avatar</string>
     <string name="studio_artwork_tab_minigifs">GIF nhỏ</string>
     <string name="studio_artwork_swap">Đổi ảnh lớn ↔ ảnh nhỏ</string>
@@ -508,4 +508,8 @@ Bởi sự hiện diện chưa bao giờ chỉ là vài dòng chữ vô tri. Đ�
     <string name="studio_tab_pro">Nâng cao</string>
     <string name="studio_aura_hint">Trang trí thẩm mỹ 1 chạm cho Tên, Chi tiết &amp; Trạng thái</string>
     <string name="studio_more_types">Thêm</string>
+    <string name="studio_timer_quick_presets">Đặt nhanh</string>
+    <string name="studio_btn_quick_presets">Mẫu liên kết</string>
+    <string name="studio_party_quick_presets">Nhóm nhanh</string>
+    <string name="studio_style_live_preview">Văn bản đang chọn</string>
 </resources>

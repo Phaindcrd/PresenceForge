@@ -451,7 +451,7 @@
     <string name="oauth_open_portal_btn">ເປີດ Developer Portal OAuth2</string>
     <string name="oauth_sign_in_btn">ເຂົ້າສູ່ລະບົບດ້ວຍ Discord</string>
     <string name="studio_artwork_tab_gifs">GIF ເຄື່ອນໄຫວ</string>
-    <string name="studio_artwork_tab_anime">ຮູບອານິເມ</string>
+    <string name="studio_artwork_tab_anime">ຮູບພາບນິ້ງ</string>
     <string name="studio_artwork_tab_avatars">ອະວາຕາ</string>
     <string name="studio_artwork_tab_minigifs">GIF ນ້ອຍ</string>
     <string name="studio_artwork_swap">ສະຫຼັບຮູບໃຫຍ່ ↔ ຮູບນ້ອຍ</string>
@@ -479,4 +479,8 @@
     <string name="studio_tab_pro">ຂັ້ນສູງ</string>
     <string name="studio_aura_hint">ຕົກແຕ່ງຊື່, ລາຍລະອຽດ ແລະ ສະຖານະດ້ວຍການແຕະຄັ້ງດຽວ</string>
     <string name="studio_more_types">ເພີ່ມເຕີມ</string>
+    <string name="studio_timer_quick_presets">ຕັ້ງຄ່າໄວ</string>
+    <string name="studio_btn_quick_presets">ລິ້ງໄວ</string>
+    <string name="studio_party_quick_presets">ກຸ່ມໄວ</string>
+    <string name="studio_style_live_preview">ຂໍ້ຄວາມທີ່ເລືອກ</string>
 </resources>

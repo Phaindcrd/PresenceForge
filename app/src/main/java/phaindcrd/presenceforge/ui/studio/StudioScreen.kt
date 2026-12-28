@@ -432,9 +432,23 @@ fun StudioScreen(
                             if (largePickerGifs) BuiltInArtworkUrlResolver.builtInHostedAnimatedKeys.toList()
                             else BuiltInArtworkUrlResolver.curatedStaticAnimeKeys
                         }
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            FilterChip(selected = largePickerGifs, onClick = { largePickerGifs = true }, label = { Text(stringResource(R.string.studio_artwork_tab_gifs)) })
-                            FilterChip(selected = !largePickerGifs, onClick = { largePickerGifs = false }, label = { Text(stringResource(R.string.studio_artwork_tab_anime)) })
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                FilterChip(selected = largePickerGifs, onClick = { largePickerGifs = true }, label = { Text(stringResource(R.string.studio_artwork_tab_gifs)) })
+                                FilterChip(selected = !largePickerGifs, onClick = { largePickerGifs = false }, label = { Text(stringResource(R.string.studio_artwork_tab_anime)) })
+                            }
+                            if (a.largeImage.isNotBlank()) {
+                                IconButton(
+                                    onClick = { viewModel.updateActivity { it.copy(largeImage = "") } },
+                                    modifier = Modifier.size(32.dp)
+                                ) {
+                                    Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.action_delete), tint = semantic.mutedText, modifier = Modifier.size(16.dp))
+                                }
+                            }
                         }
                         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             items(largeKeys, key = { "lg_$it" }) { key ->
@@ -515,22 +529,32 @@ fun StudioScreen(
                                 FilterChip(selected = smallPickerAvatars, onClick = { smallPickerAvatars = true }, label = { Text(stringResource(R.string.studio_artwork_tab_avatars)) })
                                 FilterChip(selected = !smallPickerAvatars, onClick = { smallPickerAvatars = false }, label = { Text(stringResource(R.string.studio_artwork_tab_minigifs)) })
                             }
-                            TextButton(
-                                onClick = {
-                                    viewModel.updateActivity {
-                                        it.copy(
-                                            largeImage = it.smallImage,
-                                            smallImage = it.largeImage,
-                                            largeText = it.smallText,
-                                            smallText = it.largeText
-                                        )
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                TextButton(
+                                    onClick = {
+                                        viewModel.updateActivity {
+                                            it.copy(
+                                                largeImage = it.smallImage,
+                                                smallImage = it.largeImage,
+                                                largeText = it.smallText,
+                                                smallText = it.largeText
+                                            )
+                                        }
+                                    },
+                                    contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp)
+                                ) {
+                                    Icon(Icons.Rounded.SwapVert, contentDescription = null, modifier = Modifier.size(15.dp))
+                                    Spacer(Modifier.width(3.dp))
+                                    Text(stringResource(R.string.studio_artwork_swap), style = MaterialTheme.typography.labelSmall)
+                                }
+                                if (a.smallImage.isNotBlank()) {
+                                    IconButton(
+                                        onClick = { viewModel.updateActivity { it.copy(smallImage = "") } },
+                                        modifier = Modifier.size(30.dp)
+                                    ) {
+                                        Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.action_delete), tint = semantic.mutedText, modifier = Modifier.size(16.dp))
                                     }
-                                },
-                                contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp)
-                            ) {
-                                Icon(Icons.Rounded.SwapVert, contentDescription = null, modifier = Modifier.size(15.dp))
-                                Spacer(Modifier.width(3.dp))
-                                Text(stringResource(R.string.studio_artwork_swap), style = MaterialTheme.typography.labelSmall)
+                                }
                             }
                         }
                         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -581,6 +605,13 @@ fun StudioScreen(
                         stringResource(R.string.field_large_text),
                         stringResource(R.string.field_small_text)
                     )
+                    val currentTargetValue = when (targetFieldIdx) {
+                        0 -> a.name
+                        1 -> a.details
+                        2 -> a.state
+                        3 -> a.largeText
+                        else -> a.smallText
+                    }
                     fun transformTarget(fn: (String, Int) -> String) {
                         viewModel.updateActivity { cur ->
                             when (targetFieldIdx) {
@@ -612,6 +643,45 @@ fun StudioScreen(
                                     onClick = { targetFieldIdx = idx },
                                     label = { Text(targetLabels[idx], maxLines = 1) }
                                 )
+                            }
+                        }
+                        // Inline live target text HUD so styling changes are visible immediately without scrolling up
+                        Surface(
+                            color = semantic.elevatedSurface,
+                            shape = MaterialTheme.shapes.small,
+                            border = BorderStroke(1.dp, semantic.border),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                                    Text(
+                                        text = "${stringResource(R.string.studio_style_live_preview)} · ${targetLabels[targetFieldIdx]}",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = semantic.mutedText,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                    Text(
+                                        text = currentTargetValue.ifBlank { stringResource(R.string.studio_payload_empty) },
+                                        style = MaterialTheme.typography.bodySmall,
+                                        fontWeight = FontWeight.Medium,
+                                        color = if (currentTargetValue.isBlank()) semantic.mutedText else MaterialTheme.colorScheme.onSurface,
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                                if (currentTargetValue.isNotBlank()) {
+                                    IconButton(
+                                        onClick = { clipboard.setText(AnnotatedString(currentTargetValue)) },
+                                        modifier = Modifier.size(30.dp)
+                                    ) {
+                                        Icon(Icons.Rounded.ContentCopy, contentDescription = stringResource(R.string.lib_copy), tint = semantic.mutedText, modifier = Modifier.size(15.dp))
+                                    }
+                                }
                             }
                         }
                     }
@@ -721,7 +791,7 @@ fun StudioScreen(
                 }
             }
 
-            // CARD 4 — Timing, Links, Party & Pro (consolidated cleanly into 4 sub-tabs)
+            // CARD 4 — Timing, Links, Party & Pro (consolidated cleanly into 4 sub-tabs with quick presets)
             item(key = "advanced_rp", contentType = "section") {
                 CollapsibleSection(
                     title = stringResource(R.string.section_advanced_rp),
@@ -742,6 +812,39 @@ fun StudioScreen(
                     when (proSubTab) {
                         0 -> {
                             val tzLabel = remember { TimerScheduleHelper.currentTimeZoneLabel() }
+                            Text(stringResource(R.string.studio_timer_quick_presets), style = MaterialTheme.typography.labelSmall, color = semantic.mutedText)
+                            LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                item("tm_now") {
+                                    AssistChip(
+                                        onClick = { viewModel.updateActivity { it.copy(timeMode = TimeMode.COUNT_UP_NOW, startEpoch = null, endEpoch = null) } },
+                                        label = { Text("Elapsed") }
+                                    )
+                                }
+                                item("tm_pomo") {
+                                    AssistChip(
+                                        onClick = { viewModel.updateActivity { it.copy(timeMode = TimeMode.COUNTDOWN_DURATION, durationSec = 1500L, startEpoch = null, endEpoch = null) } },
+                                        label = { Text("25m") }
+                                    )
+                                }
+                                item("tm_1h") {
+                                    AssistChip(
+                                        onClick = { viewModel.updateActivity { it.copy(timeMode = TimeMode.COUNTDOWN_DURATION, durationSec = 3600L, startEpoch = null, endEpoch = null) } },
+                                        label = { Text("1h") }
+                                    )
+                                }
+                                item("tm_loop") {
+                                    AssistChip(
+                                        onClick = { viewModel.updateActivity { it.copy(timeMode = TimeMode.LOOPING, durationSec = 900L, startEpoch = null, endEpoch = null) } },
+                                        label = { Text("Loop 15m") }
+                                    )
+                                }
+                                item("tm_off") {
+                                    AssistChip(
+                                        onClick = { viewModel.updateActivity { it.copy(timeMode = TimeMode.NONE, startEpoch = null, endEpoch = null) } },
+                                        label = { Text("Off") }
+                                    )
+                                }
+                            }
                             Text(stringResource(R.string.timer_timezone_label, tzLabel), style = MaterialTheme.typography.labelSmall, color = semantic.mutedText)
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 TimeMode.entries.forEach { m ->
@@ -824,7 +927,6 @@ fun StudioScreen(
                             }
                         }
                         1 -> {
-                            Text(stringResource(R.string.hint_buttons_other_users), style = MaterialTheme.typography.labelSmall, color = semantic.warning)
                             val b1 = a.buttons.getOrNull(0) ?: ActivityButtonModel()
                             val b2 = a.buttons.getOrNull(1) ?: ActivityButtonModel()
                             fun saveBtns(f: ActivityButtonModel, s: ActivityButtonModel) {
@@ -835,6 +937,29 @@ fun StudioScreen(
                                 }
                                 viewModel.updateActivity { it.copy(buttons = next) }
                             }
+                            fun applyQuickButton(label: String, url: String) {
+                                if (b1.label.isBlank() && b1.url.isBlank()) {
+                                    saveBtns(ActivityButtonModel(label, url), b2)
+                                } else {
+                                    saveBtns(b1, ActivityButtonModel(label, url))
+                                }
+                            }
+                            Text(stringResource(R.string.studio_btn_quick_presets), style = MaterialTheme.typography.labelSmall, color = semantic.mutedText)
+                            LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                item("btn_gh") { AssistChip(onClick = { applyQuickButton("GitHub", "https://github.com/") }, label = { Text("GitHub") }) }
+                                item("btn_sp") { AssistChip(onClick = { applyQuickButton("Spotify", "https://open.spotify.com/") }, label = { Text("Spotify") }) }
+                                item("btn_yt") { AssistChip(onClick = { applyQuickButton("YouTube", "https://youtube.com/") }, label = { Text("YouTube") }) }
+                                item("btn_dc") { AssistChip(onClick = { applyQuickButton("Discord", "https://discord.gg/") }, label = { Text("Discord") }) }
+                                if (a.buttons.isNotEmpty()) {
+                                    item("btn_clr") {
+                                        AssistChip(
+                                            onClick = { viewModel.updateActivity { it.copy(buttons = emptyList()) } },
+                                            label = { Text(stringResource(R.string.action_reset)) }
+                                        )
+                                    }
+                                }
+                            }
+                            Text(stringResource(R.string.hint_buttons_other_users), style = MaterialTheme.typography.labelSmall, color = semantic.warning)
                             CountedField(stringResource(R.string.field_btn1_label), b1.label, DiscordLimits.BUTTON_LABEL_MAX) { v -> saveBtns(b1.copy(label = v), b2) }
                             CountedField(stringResource(R.string.field_btn1_url), b1.url, DiscordLimits.BUTTON_URL_MAX) { v -> saveBtns(b1.copy(url = v), b2) }
                             CountedField(stringResource(R.string.field_btn2_label), b2.label, DiscordLimits.BUTTON_LABEL_MAX) { v -> saveBtns(b1, b2.copy(label = v)) }
@@ -843,7 +968,35 @@ fun StudioScreen(
                             CountedField(stringResource(R.string.field_state_url), a.stateUrl, DiscordLimits.FIELD_URL_MAX) { v -> viewModel.updateActivity { it.copy(stateUrl = v) } }
                         }
                         2 -> {
-                            CountedField(stringResource(R.string.field_party_id), a.partyId, 128) { v -> viewModel.updateActivity { it.copy(partyId = v) } }
+                            Text(stringResource(R.string.studio_party_quick_presets), style = MaterialTheme.typography.labelSmall, color = semantic.mutedText)
+                            LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                item("pty_duo") { AssistChip(onClick = { viewModel.updateActivity { it.copy(partyCur = 1, partyMax = 2) } }, label = { Text("Duo 1/2") }) }
+                                item("pty_trio") { AssistChip(onClick = { viewModel.updateActivity { it.copy(partyCur = 1, partyMax = 3) } }, label = { Text("Trio 1/3") }) }
+                                item("pty_squad") { AssistChip(onClick = { viewModel.updateActivity { it.copy(partyCur = 1, partyMax = 4) } }, label = { Text("Squad 1/4") }) }
+                                item("pty_5") { AssistChip(onClick = { viewModel.updateActivity { it.copy(partyCur = 1, partyMax = 5) } }, label = { Text("5-Stack 1/5") }) }
+                                if (a.partyCur != null || a.partyMax != null || a.partyId.isNotBlank()) {
+                                    item("pty_clr") {
+                                        AssistChip(
+                                            onClick = { viewModel.updateActivity { it.copy(partyId = "", partyCur = null, partyMax = null) } },
+                                            label = { Text(stringResource(R.string.action_reset)) }
+                                        )
+                                    }
+                                }
+                            }
+                            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Box(modifier = Modifier.weight(1f)) {
+                                    CountedField(stringResource(R.string.field_party_id), a.partyId, 128) { v -> viewModel.updateActivity { it.copy(partyId = v) } }
+                                }
+                                IconButton(
+                                    onClick = {
+                                        val suffix = (System.currentTimeMillis() % 1_000_000L).toString().padStart(6, '0')
+                                        viewModel.updateActivity { it.copy(partyId = "pf_$suffix") }
+                                    },
+                                    modifier = Modifier.size(40.dp)
+                                ) {
+                                    Icon(Icons.Rounded.Casino, contentDescription = stringResource(R.string.field_party_id), tint = MaterialTheme.colorScheme.primary)
+                                }
+                            }
                             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                 OutlinedTextField(value = a.partyCur?.toString().orEmpty(), onValueChange = { r -> viewModel.updateActivity { it.copy(partyCur = r.filter { c -> c in '0'..'9' }.toIntOrNull()) } }, label = { Text(stringResource(R.string.field_party_cur)) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true, modifier = Modifier.weight(1f))
                                 OutlinedTextField(value = a.partyMax?.toString().orEmpty(), onValueChange = { r -> viewModel.updateActivity { it.copy(partyMax = r.filter { c -> c in '0'..'9' }.toIntOrNull()) } }, label = { Text(stringResource(R.string.field_party_max)) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true, modifier = Modifier.weight(1f))
@@ -856,11 +1009,13 @@ fun StudioScreen(
                         }
                         else -> {
                             Text(stringResource(R.string.studio_platforms_label), style = MaterialTheme.typography.labelSmall, color = semantic.mutedText)
-                            val platforms = listOf(
-                                "Desktop" to ActivityModel.PLATFORM_DESKTOP,
-                                "Android" to ActivityModel.PLATFORM_ANDROID,
-                                "iOS" to ActivityModel.PLATFORM_IOS
-                            )
+                            val platforms = remember {
+                                listOf(
+                                    "Desktop" to ActivityModel.PLATFORM_DESKTOP,
+                                    "Android" to ActivityModel.PLATFORM_ANDROID,
+                                    "iOS" to ActivityModel.PLATFORM_IOS
+                                )
+                            }
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 platforms.forEach { (label, bit) ->
                                     val enabled = (a.supportedPlatformsMask and bit) != 0
@@ -880,9 +1035,27 @@ fun StudioScreen(
                             Text(stringResource(R.string.studio_join_secret_hint), style = MaterialTheme.typography.labelSmall, color = semantic.mutedText)
 
                             val emptyLabel = stringResource(R.string.studio_payload_empty)
-                            val resolvedLarge = remember(a.largeImage) { DiscordAssetSanitizer.sanitizeForDiscordPayload(a.largeImage).ifBlank { emptyLabel } }
-                            val resolvedSmall = remember(a.smallImage) { DiscordAssetSanitizer.sanitizeForDiscordPayload(a.smallImage).ifBlank { emptyLabel } }
-                            Text(stringResource(R.string.studio_payload_preview_label), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
+                            val dynamicVer = BuiltInArtworkUrlResolver.dynamicVersion
+                            val resolvedLarge = remember(a.largeImage, dynamicVer) { DiscordAssetSanitizer.sanitizeForDiscordPayload(a.largeImage).ifBlank { emptyLabel } }
+                            val resolvedSmall = remember(a.smallImage, dynamicVer) { DiscordAssetSanitizer.sanitizeForDiscordPayload(a.smallImage).ifBlank { emptyLabel } }
+                            var payloadCopied by remember(resolvedLarge, resolvedSmall, a.type, a.statusDisplay) { mutableStateOf(false) }
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(stringResource(R.string.studio_payload_preview_label), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
+                                TextButton(
+                                    onClick = {
+                                        val summary = "type=${a.type.name}\ndisplay=${a.statusDisplay.name}\nname=${a.name}\ndetails=${a.details}\nstate=${a.state}\nlarge_image=$resolvedLarge\nsmall_image=$resolvedSmall"
+                                        clipboard.setText(AnnotatedString(summary))
+                                        payloadCopied = true
+                                    },
+                                    contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp)
+                                ) {
+                                    Text(stringResource(if (payloadCopied) R.string.oauth_copied_btn else R.string.lib_copy), style = MaterialTheme.typography.labelSmall)
+                                }
+                            }
                             Surface(
                                 color = semantic.elevatedSurface,
                                 shape = MaterialTheme.shapes.small,

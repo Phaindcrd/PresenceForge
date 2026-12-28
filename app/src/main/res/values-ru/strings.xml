@@ -451,7 +451,7 @@
     <string name="oauth_open_portal_btn">Открыть Developer Portal OAuth2</string>
     <string name="oauth_sign_in_btn">Войти через Discord</string>
     <string name="studio_artwork_tab_gifs">Аним. GIF</string>
-    <string name="studio_artwork_tab_anime">Аниме-арты</string>
+    <string name="studio_artwork_tab_anime">Статичные</string>
     <string name="studio_artwork_tab_avatars">Аватары</string>
     <string name="studio_artwork_tab_minigifs">Мини-GIF</string>
     <string name="studio_artwork_swap">Поменять большую ↔ малую</string>
@@ -479,4 +479,8 @@
     <string name="studio_tab_pro">Про</string>
     <string name="studio_aura_hint">Эстетичное оформление имени, деталей и статуса в одно касание</string>
     <string name="studio_more_types">Ещё</string>
+    <string name="studio_timer_quick_presets">Быстрые пресеты</string>
+    <string name="studio_btn_quick_presets">Быстрые ссылки</string>
+    <string name="studio_party_quick_presets">Быстрая группа</string>
+    <string name="studio_style_live_preview">Выбранный текст</string>
 </resources>

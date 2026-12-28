@@ -452,7 +452,7 @@
     <string name="oauth_open_portal_btn">打开 Developer Portal OAuth2</string>
     <string name="oauth_sign_in_btn">使用 Discord 登录</string>
     <string name="studio_artwork_tab_gifs">动态 GIF</string>
-    <string name="studio_artwork_tab_anime">动漫静图</string>
+    <string name="studio_artwork_tab_anime">静态图</string>
     <string name="studio_artwork_tab_avatars">角色头像</string>
     <string name="studio_artwork_tab_minigifs">迷你 GIF</string>
     <string name="studio_artwork_swap">互换大图 ↔ 小图</string>
@@ -480,4 +480,8 @@
     <string name="studio_tab_pro">高级</string>
     <string name="studio_aura_hint">一键为名称、详情与状态应用氛围装饰</string>
     <string name="studio_more_types">更多</string>
+    <string name="studio_timer_quick_presets">快捷预设</string>
+    <string name="studio_btn_quick_presets">快捷链接</string>
+    <string name="studio_party_quick_presets">快捷组队</string>
+    <string name="studio_style_live_preview">当前所选文本</string>
 </resources>

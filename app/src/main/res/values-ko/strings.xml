@@ -452,7 +452,7 @@
     <string name="oauth_open_portal_btn">Developer Portal OAuth2 열기</string>
     <string name="oauth_sign_in_btn">Discord로 로그인</string>
     <string name="studio_artwork_tab_gifs">애니 GIF</string>
-    <string name="studio_artwork_tab_anime">애니 이미지</string>
+    <string name="studio_artwork_tab_anime">정적 이미지</string>
     <string name="studio_artwork_tab_avatars">아바타</string>
     <string name="studio_artwork_tab_minigifs">미니 GIF</string>
     <string name="studio_artwork_swap">큰 이미지 ↔ 작은 이미지 전환</string>
@@ -480,4 +480,8 @@
     <string name="studio_tab_pro">고급</string>
     <string name="studio_aura_hint">이름, 세부 정보, 상태를 한 번에 감성 스타일로 꾸미기</string>
     <string name="studio_more_types">더보기</string>
+    <string name="studio_timer_quick_presets">빠른 프리셋</string>
+    <string name="studio_btn_quick_presets">빠른 링크</string>
+    <string name="studio_party_quick_presets">빠른 파티</string>
+    <string name="studio_style_live_preview">선택한 텍스트</string>
 </resources>

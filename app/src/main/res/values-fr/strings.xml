@@ -451,7 +451,7 @@
     <string name="oauth_open_portal_btn">Ouvrir Developer Portal OAuth2</string>
     <string name="oauth_sign_in_btn">Se connecter avec Discord</string>
     <string name="studio_artwork_tab_gifs">GIF animés</string>
-    <string name="studio_artwork_tab_anime">Images animées</string>
+    <string name="studio_artwork_tab_anime">Statiques</string>
     <string name="studio_artwork_tab_avatars">Portraits</string>
     <string name="studio_artwork_tab_minigifs">Mini GIF</string>
     <string name="studio_artwork_swap">Inverser grande ↔ petite</string>
@@ -479,4 +479,8 @@
     <string name="studio_tab_pro">Avancé</string>
     <string name="studio_aura_hint">Style esthétique en un geste sur Nom, Détails et État</string>
     <string name="studio_more_types">Plus</string>
+    <string name="studio_timer_quick_presets">Réglages rapides</string>
+    <string name="studio_btn_quick_presets">Liens rapides</string>
+    <string name="studio_party_quick_presets">Groupe rapide</string>
+    <string name="studio_style_live_preview">Texte sélectionné</string>
 </resources>

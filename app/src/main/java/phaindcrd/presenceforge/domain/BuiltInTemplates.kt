@@ -2345,7 +2345,7 @@ object BuiltInTemplates {
             title = "Dark Academia Library",
             folder = "Emo & Dark",
             description = "Snowy parchment letters, candle glow & quiet study chapters",
-            iconCategory = TemplateIconCategory.STUDY,
+            iconCategory = TemplateIconCategory.STUDYING,
             primaryArtworkRes = R.drawable.tpl_study,
             tags = listOf("dark academia", "study", "books", "snow", "aesthetic", "anime"),
             activity = ActivityModel(
@@ -2433,7 +2433,7 @@ object BuiltInTemplates {
             title = "Golden Hour Study Desk",
             folder = "Lo-Fi & Night",
             description = "Amber sunset breeze, notebook sketches & warm chillhop",
-            iconCategory = TemplateIconCategory.STUDY,
+            iconCategory = TemplateIconCategory.STUDYING,
             primaryArtworkRes = R.drawable.tpl_cozy,
             tags = listOf("lofi", "sunset", "golden hour", "study", "cozy", "gif"),
             activity = ActivityModel(
@@ -2455,7 +2455,7 @@ object BuiltInTemplates {
             title = "Last Braincell Buffering",
             folder = "Meme & Chaos",
             description = "Chaotic Bocchi panic GIF for 1% mental battery days",
-            iconCategory = TemplateIconCategory.AFK,
+            iconCategory = TemplateIconCategory.BREAK,
             primaryArtworkRes = R.drawable.tpl_afk_short,
             tags = listOf("meme", "bocchi", "panic", "chaos", "funny", "gif"),
             activity = ActivityModel(
@@ -2477,7 +2477,7 @@ object BuiltInTemplates {
             title = "Unbothered Vibe Check",
             folder = "Meme & Chaos",
             description = "Dancing Gojo meme loop for peak carefree Discord status",
-            iconCategory = TemplateIconCategory.SOCIAL,
+            iconCategory = TemplateIconCategory.AESTHETIC,
             primaryArtworkRes = R.drawable.tpl_chill,
             tags = listOf("meme", "gojo", "dance", "viral", "funny", "gif"),
             activity = ActivityModel(
@@ -2499,7 +2499,7 @@ object BuiltInTemplates {
             title = "Main Character Delulu",
             folder = "Meme & Chaos",
             description = "Smug Anya stage GIF for unapologetic main-character lore",
-            iconCategory = TemplateIconCategory.SOCIAL,
+            iconCategory = TemplateIconCategory.AESTHETIC,
             primaryArtworkRes = R.drawable.tpl_anime_binge,
             tags = listOf("meme", "anya", "heh", "delulu", "viral", "gif"),
             activity = ActivityModel(

@@ -89,8 +89,6 @@
     <!-- Thư viện -->
     <string name="lib_tab_presets">Preset</string>
     <string name="lib_tab_templates">Mẫu sẵn</string>
-    <string name="lib_tab_images">Hình ảnh</string>
-    <string name="lib_tab_style">Kiểu chữ</string>
     <string name="lib_search_hint">Tìm kiếm preset hoặc thẻ</string>
     <string name="lib_favorites">Yêu thích</string>
     <string name="lib_export_json">Xuất JSON</string>
@@ -101,17 +99,6 @@
     <string name="lib_qr_title">Mã QR Preset</string>
     <string name="lib_import_title">Nhập Preset từ JSON</string>
     <string name="lib_import_hint">Dán chuỗi JSON đã xuất</string>
-    <string name="lib_img_header">URL ảnh (PNG/JPG/GIF/WebP/AVIF) hoặc Asset Key</string>
-    <string name="lib_img_label">Tên gợi nhớ</string>
-    <string name="lib_img_value">URL https:// hoặc asset key</string>
-    <string name="lib_img_gh_raw">Tự đổi link GitHub blob sang raw</string>
-    <string name="lib_img_validate">Kiểm tra URL</string>
-    <string name="lib_img_checking">Đang kiểm tra…</string>
-    <string name="lib_img_crop_title">Cắt ảnh 1:1 (PNG 1024×1024)</string>
-    <string name="lib_img_crop_btn">Chọn &amp; Cắt ảnh</string>
-    <string name="lib_img_set_large">Ảnh lớn</string>
-    <string name="lib_img_set_small">Ảnh nhỏ</string>
-    <string name="lib_style_hint">Nhập văn bản cần tạo kiểu (bấm Sao chép)</string>
     <string name="lib_copy">Sao chép</string>
 
     <!-- Cài đặt -->
@@ -130,10 +117,6 @@
     <string name="settings_refresh_rate_label">Tần số quét (Refresh Rate)</string>
     <string name="settings_refresh_auto">Tự động (Tối đa: %1$s Hz)</string>
     <string name="settings_refresh_hz">%1$d Hz</string>
-    <string name="settings_refresh_helper">Màn hình hỗ trợ: %1$s Hz</string>
-    <string name="settings_extras_section">Công cụ phụ (Tùy chọn)</string>
-    <string name="settings_open_auto">Tự động hóa</string>
-    <string name="settings_open_quests">Theo dõi Quest ngoại tuyến</string>
     <string name="settings_data_section">Dữ liệu &amp; Quyền riêng tư</string>
     <string name="settings_restore_json">Khôi phục JSON</string>
     <string name="settings_privacy_btn">Chính sách riêng tư trên thiết bị</string>
@@ -207,8 +190,6 @@
     <string name="cust_corner_label">Bo góc toàn ứng dụng: %1$ddp</string>
     <string name="cust_reset_title">Đặt lại tỉ lệ &amp; bo góc?</string>
     <string name="cust_reset_body">Khôi phục Tỉ lệ giao diện (100%) và Bo góc toàn ứng dụng (14dp) về mặc định.</string>
-    <string name="lib_img_search_title">Tìm ảnh tham khảo (Mở trình duyệt)</string>
-    <string name="lib_img_search_hint">Từ khóa (vd: cyberpunk neon)</string>
     <string name="easter_egg_title">⚡ Lõi Forge Đã Ép Xung</string>
     <string name="easter_egg_body">Chế tác bởi Phaindcrd. Cảm ơn bạn đã khám phá PresenceForge!</string>
 
@@ -217,18 +198,6 @@
     <string name="status_clearing">Đang tắt…</string>
     <string name="settings_font_label">Phông chữ ứng dụng</string>
     <string name="lib_img_load_error">Không thể tải hình ảnh</string>
-    <string name="lib_img_local_note">Ảnh PNG 1024×1024 được lưu cục bộ để xem trước hoặc tải lên Discord Developer Portal.</string>
-    <string name="lib_img_empty">Chưa có ảnh nào. Hãy thêm URL HTTPS, khóa asset Discord hoặc chọn ảnh từ máy.</string>
-    <string name="lib_img_badge_url">HTTPS</string>
-    <string name="lib_img_badge_local">PNG cục bộ</string>
-    <string name="lib_img_badge_key">Khóa Portal</string>
-    <string name="style_group_preview_title">Kiểu chữ Xem trước</string>
-    <string name="style_group_preview_desc">Chỉ áp dụng cho thẻ Xem trước cục bộ (không làm thay đổi văn bản gửi lên Discord).</string>
-    <string name="style_group_discord_title">Biến đổi văn bản Discord</string>
-    <string name="style_group_discord_desc">Các kiểu chữ an toàn có thể sao chép hoặc áp dụng trực tiếp vào tên Rich Presence.</string>
-    <string name="style_active_badge">Đang chọn</string>
-    <string name="style_use_in_studio">Dùng ở Studio</string>
-    <string name="style_separators_title">Ký tự ngăn cách gọn gàng</string>
 
     <string name="connected_account_loading">Đang lấy tài khoản Discord…</string>
     <string name="experimental_info_cd">Thông tin loại SDK thử nghiệm</string>
@@ -245,12 +214,6 @@
     <string name="notif_action_resume">Tiếp tục</string>
     <string name="notif_action_clear">Tắt</string>
     <string name="notif_action_next">Tiếp theo</string>
-    <string name="lib_portal_title">Ảnh từ Discord Developer Portal</string>
-    <string name="lib_portal_subtitle">Các Art Assets đã tải lên theo Application ID của bạn</string>
-    <string name="lib_portal_refresh">Làm mới</string>
-    <string name="lib_portal_idle">Nhấn Làm mới để tải danh sách ảnh từ Discord Developer Portal.</string>
-    <string name="lib_portal_loading">Đang tải ảnh từ Portal…</string>
-    <string name="lib_portal_empty">Không tìm thấy ảnh nào cho Application ID này. Hãy tải ảnh PNG 1024×1024 tại Discord Developer Portal → Rich Presence → Art Assets.</string>
     <string name="update_section_title">Cập nhật ứng dụng</string>
     <string name="update_current_version">Phiên bản hiện tại: v%1$s</string>
     <string name="update_check_btn">Kiểm tra cập nhật</string>
@@ -338,7 +301,6 @@ Bởi sự hiện diện chưa bao giờ chỉ là vài dòng chữ vô tri. Đ�
     <string name="update_no_releases">Chưa có bản phát hành nào trên GitHub (hiện tại: v%1$s).</string>
     <string name="update_egg_popup_headline">Bấm lì thật sự luôn đó hả?</string>
     <string name="update_egg_popup_secret_note">Đây là phiên bản mới nhất – cập nhật bí mật dành riêng cho mày đây.</string>
-    <string name="lib_img_zoom_label">Thu phóng cắt: %1$s</string>
     <string name="lib_template_discord_note">Ảnh mẫu chỉ hiển thị ở bản xem trước cục bộ. Để hiện ảnh trên Discord Rich Presence thật, hãy chọn ảnh đã tải lên Discord Developer Portal hoặc dùng đường dẫn ảnh https:// công khai.</string>
     <string name="update_egg_no_browser">Không tìm thấy trình duyệt hoặc ứng dụng YouTube để mở liên kết.</string>
 
@@ -350,7 +312,6 @@ Bởi sự hiện diện chưa bao giờ chỉ là vài dòng chữ vô tri. Đ�
     <string name="lib_duplicate">Nhân bản</string>
     <string name="lib_apply">Áp dụng</string>
     <string name="lib_delete_preset_confirm">Xóa preset \"%1$s\"? Thao tác này không thể hoàn tác.</string>
-    <string name="lib_delete_image_confirm">Xóa ảnh đã lưu \"%1$s\"?</string>
     <string name="diag_run_checks">Kiểm tra</string>
     <string name="diag_running">Đang kiểm tra…</string>
     <string name="diag_view_logs">Nhật ký sự kiện (%1$d)</string>
@@ -521,15 +482,18 @@ Bởi sự hiện diện chưa bao giờ chỉ là vài dòng chữ vô tri. Đ�
     <string name="lib_badge_gif">GIF</string>
     <string name="lib_tpl_attribution">Ảnh minh họa: %1$s</string>
     <string name="lib_tpl_animated_note">Bản xem trước GIF trong ứng dụng tôn trọng chế độ giảm chuyển động. Discord sẽ hiển thị ảnh HTTPS công khai hoặc URL GIF/WebP HTTPS do bạn nhập.</string>
-    <string name="style_curated_symbols_title">Ký tự Unicode tuyển chọn (chạm để chép)</string>
-    <string name="lib_badge_discord_gif">GIF Discord</string>
     <string name="lib_tpl_discord_asset_target">Ảnh gửi lên Discord: %1$s</string>
     <string name="deco_style_override_label">Phong cách trang trí</string>
     <string name="deco_style_default">Mặc định của mẫu</string>
     <string name="deco_plain_fallback_toggle">Văn bản thuần dự phòng (bỏ ký tự đặc biệt)</string>
-    <string name="lib_public_catalog_title">Danh mục ảnh công khai</string>
-    <string name="lib_public_catalog_subtitle">Ảnh HTTPS &amp; GIF cá nhân lưu trên PresenceForge-assets</string>
-    <string name="lib_public_catalog_gif_pending">Chưa có GIF cá nhân nào trong manifest — đang hiển thị 46 ảnh PNG sẵn có</string>
-    <string name="lib_public_catalog_synced">Đã đồng bộ %1$d ảnh công khai (%2$d GIF động)</string>
-    <string name="lib_public_catalog_offline">Chế độ ngoại tuyến: sẵn có 46 ảnh PNG mặc định</string>
+    <string name="oauth_connect_btn">Kết nối Discord</string>
+    <string name="oauth_copied_btn">Đã sao chép</string>
+    <string name="oauth_dialog_body">Đăng nhập qua Discord OAuth2 chính thức (chỉ đọc quyền identify) để hiển thị đúng tên và ảnh đại diện Discord của bạn. PresenceForge không bao giờ yêu cầu mật khẩu hay user token.</string>
+    <string name="oauth_dialog_step_redirect">Thiết lập một lần: thêm Redirect URI này trong Discord Developer Portal → OAuth2</string>
+    <string name="oauth_dialog_title">Kết nối tài khoản Discord</string>
+    <string name="oauth_disconnect_cd">Ngắt kết nối tài khoản Discord</string>
+    <string name="oauth_linking_progress">Đang liên kết tài khoản Discord…</string>
+    <string name="oauth_not_linked_hint">Chưa liên kết tài khoản Discord</string>
+    <string name="oauth_open_portal_btn">Mở Developer Portal OAuth2</string>
+    <string name="oauth_sign_in_btn">Đăng nhập bằng Discord</string>
 </resources>

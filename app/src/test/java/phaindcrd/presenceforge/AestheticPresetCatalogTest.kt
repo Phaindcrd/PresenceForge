@@ -93,8 +93,24 @@ class AestheticPresetCatalogTest {
         assertEquals(setOf("y2k_chrome_heart", "villain_crimson_throne"), favs.map { it.id }.toSet())
 
         val animated = BuiltInTemplates.filter(animatedOnly = true)
-        assertTrue("Expected >= 40 hosted animated Discord GIF presets, found ${animated.size}", animated.size >= 40)
+        assertTrue("Expected >= 50 hosted animated Discord GIF presets, found ${animated.size}", animated.size >= 50)
         assertTrue(animated.all { it.hasAnimatedPreview && it.hasHostedDiscordGif })
+
+        val distinctGifs = animated.map { it.activity.largeImage }.toSet()
+        assertTrue("Expected >= 50 distinct animated GIFs to avoid repetition, found ${distinctGifs.size}", distinctGifs.size >= 50)
+
+        val distinctStaticAnime = BuiltInTemplates.all
+            .filter { !it.hasHostedDiscordGif }
+            .map { it.activity.largeImage }
+            .filter { it.startsWith("anime_") }
+            .toSet()
+        assertTrue("Expected >= 14 distinct static anime PNGs, found ${distinctStaticAnime.size}", distinctStaticAnime.size >= 14)
+
+        val distinctBadges = BuiltInTemplates.all
+            .map { it.activity.smallImage }
+            .filter { it.startsWith("badge_") }
+            .toSet()
+        assertTrue("Expected >= 12 distinct small status badges, found ${distinctBadges.size}", distinctBadges.size >= 12)
     }
 
     @Test

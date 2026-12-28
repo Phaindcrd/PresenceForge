@@ -1,8 +1,5 @@
 package phaindcrd.presenceforge.ui.library
 
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.PickVisualMediaRequest
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -32,43 +29,28 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import phaindcrd.presenceforge.R
-import phaindcrd.presenceforge.data.db.ImageAssetEntity
 import phaindcrd.presenceforge.data.db.PresetEntity
 import phaindcrd.presenceforge.domain.*
 import phaindcrd.presenceforge.engine.ActivityModel
 import phaindcrd.presenceforge.engine.ActivityType
-import phaindcrd.presenceforge.ui.components.ImageSourceClassifier
-import phaindcrd.presenceforge.ui.components.ImageSourceKind
+import phaindcrd.presenceforge.service.PresenceKeeperService
 import phaindcrd.presenceforge.ui.components.ManagedAsyncImage
 import phaindcrd.presenceforge.ui.preview.LivePreviewCard
-import phaindcrd.presenceforge.domain.ActivePresenceStateResolver
-import phaindcrd.presenceforge.domain.PresetStatusBadge
-import phaindcrd.presenceforge.service.PresenceKeeperService
-import phaindcrd.presenceforge.ui.preview.previewFontFamilyOverride
-import phaindcrd.presenceforge.ui.preview.previewFontStyle
-import phaindcrd.presenceforge.ui.preview.previewFontWeight
-import phaindcrd.presenceforge.ui.preview.previewLetterSpacing
 import phaindcrd.presenceforge.ui.theme.*
-import java.util.Locale
 
-private val PreviewOnlyTextStyles = PresenceTextStyle.entries.filter { !it.isDiscordPublishable }
-private val DiscordPublishableTextStyles = PresenceTextStyle.entries.filter { it.isDiscordPublishable }
 private val SelectableDecorationStyles = AestheticDecorationStyle.entries.filter { it != AestheticDecorationStyle.NONE }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -79,19 +61,17 @@ fun LibraryScreen(
     onLoadTemplate: (String, ActivityModel, Boolean) -> Unit,
     activeTemplateId: String? = null,
     activePresetId: Long? = null,
-    onApplyImageToStudio: (String, Boolean) -> Unit,
-    onApplyStyledTextToStudio: (String) -> Unit = {},
     viewModel: LibraryViewModel = hiltViewModel()
 ) {
     val semantic = LocalPresenceColors.current
     val reducedMotion = LocalReducedMotion.current
     val ui by viewModel.uiState.collectAsStateWithLifecycle()
     val presets by viewModel.presets.collectAsStateWithLifecycle()
-    val images by viewModel.imageAssets.collectAsStateWithLifecycle()
     val qrPreview by viewModel.qrPreview.collectAsStateWithLifecycle()
     val clipboard = LocalClipboardManager.current
 
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
+    val safeTab = selectedTab.coerceIn(0, 1)
     var templateQuery by rememberSaveable { mutableStateOf("") }
     var templateCategoryKey by rememberSaveable { mutableStateOf("ALL") }
     var templateFavoritesOnly by rememberSaveable { mutableStateOf(false) }
@@ -109,17 +89,15 @@ fun LibraryScreen(
         PillSegmentRow(
             items = listOf(
                 stringResource(R.string.lib_tab_presets),
-                stringResource(R.string.lib_tab_templates),
-                stringResource(R.string.lib_tab_images),
-                stringResource(R.string.lib_tab_style)
+                stringResource(R.string.lib_tab_templates)
             ),
-            selectedIndex = selectedTab,
+            selectedIndex = safeTab,
             onSelect = { selectedTab = it }
         )
         ui.statusMessage?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = semantic.mutedText, modifier = Modifier.padding(top = 6.dp)) }
 
         AnimatedContent(
-            targetState = selectedTab,
+            targetState = safeTab,
             transitionSpec = {
                 if (reducedMotion) {
                     EnterTransition.None togetherWith ExitTransition.None
@@ -295,7 +273,7 @@ fun LibraryScreen(
                         }
                     }
                 }
-                1 -> {
+                else -> {
                     val loadedManifest = (ui.publicArtworkState as? PublicArtworkCatalogState.Loaded)?.manifest
                     val animatedIndex = remember(loadedManifest) {
                         ArtworkManifestCatalog.buildAnimatedIndex(loadedManifest)
@@ -460,31 +438,42 @@ fun LibraryScreen(
                                                 )
                                                 if (isHostedDiscordGif || tpl.hasAnimatedPreview) {
                                                     Text(
-                                                        text = stringResource(
-                                                            if (isHostedDiscordGif) R.string.lib_badge_discord_gif else R.string.lib_badge_gif
+                                                        text = stringResource(R.string.lib_badge_gif),
+                                                        style = MaterialTheme.typography.labelSmall.copy(
+                                                            fontSize = 9.sp,
+                                                            lineHeight = 10.sp,
+                                                            letterSpacing = 0.6.sp
                                                         ),
-                                                        style = MaterialTheme.typography.labelSmall,
-                                                        fontWeight = FontWeight.Bold,
-                                                        color = MaterialTheme.colorScheme.onPrimary,
+                                                        fontWeight = FontWeight.ExtraBold,
+                                                        color = Color.White,
+                                                        maxLines = 1,
                                                         modifier = Modifier
                                                             .align(Alignment.TopStart)
                                                             .padding(3.dp)
                                                             .background(
-                                                                if (isHostedDiscordGif) semantic.success.copy(alpha = 0.92f) else MaterialTheme.colorScheme.primary.copy(alpha = 0.88f),
+                                                                Color(0xD90B1220),
+                                                                MaterialTheme.shapes.extraSmall
+                                                            )
+                                                            .border(
+                                                                0.75.dp,
+                                                                if (isHostedDiscordGif) semantic.success else MaterialTheme.colorScheme.primary,
                                                                 MaterialTheme.shapes.extraSmall
                                                             )
                                                             .padding(horizontal = 4.dp, vertical = 1.dp)
                                                     )
                                                 }
-                                                tpl.secondaryArtworkRes?.let { badgeRes ->
-                                                    Image(
-                                                        painter = painterResource(id = badgeRes),
-                                                        contentDescription = null,
+                                                if (decorated.smallImage.isNotBlank() || tpl.secondaryArtworkRes != null) {
+                                                    ManagedAsyncImage(
+                                                        source = decorated.smallImage,
+                                                        contentDescription = decorated.smallText.ifBlank { null },
                                                         contentScale = ContentScale.Crop,
+                                                        targetSizePx = 64,
+                                                        fallbackDrawableRes = tpl.secondaryArtworkRes,
                                                         modifier = Modifier
-                                                            .size(20.dp)
+                                                            .size(22.dp)
                                                             .align(Alignment.BottomEnd)
                                                             .clip(CircleShape)
+                                                            .background(semantic.cardSurface, CircleShape)
                                                             .border(2.dp, semantic.cardSurface, CircleShape)
                                                     )
                                                 }
@@ -541,21 +530,6 @@ fun LibraryScreen(
                         }
                     }
                 }
-                2 -> ImageManagerPane(
-                    images = images, ui = ui,
-                    onValidate = viewModel::validateImageUrl,
-                    onSave = viewModel::saveImageAsset,
-                    onDelete = viewModel::deleteImageAsset,
-                    onCrop = viewModel::cropGalleryImage,
-                    onRefreshPortal = { viewModel.loadPortalAssets(true) },
-                    onRefreshPublicCatalog = viewModel::refreshPublicArtworkCatalog,
-                    onApply = onApplyImageToStudio
-                )
-                else -> StyleHelperPane(
-                    selectedStyle = PresenceTextStyle.fromKey(ui.selectedPreviewStyleKey),
-                    onSelectPreviewStyle = viewModel::selectPreviewTextStyle,
-                    onApplyToStudio = onApplyStyledTextToStudio
-                )
             }
         }
     }
@@ -824,469 +798,3 @@ private fun PresetEditorDialog(
     )
 }
 
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun ImageManagerPane(
-    images: List<ImageAssetEntity>,
-    ui: LibraryUiState,
-    onValidate: (String, Boolean) -> Unit,
-    onSave: (String, String, Boolean, String) -> Unit,
-    onDelete: (ImageAssetEntity) -> Unit,
-    onCrop: (android.net.Uri, Float) -> Unit,
-    onRefreshPortal: () -> Unit,
-    onRefreshPublicCatalog: () -> Unit,
-    onApply: (String, Boolean) -> Unit
-) {
-    val semantic = LocalPresenceColors.current
-    var label by remember { mutableStateOf("") }
-    var urlOrKey by remember { mutableStateOf("") }
-    var ghRaw by remember { mutableStateOf(false) }
-    var zoom by remember { mutableFloatStateOf(1f) }
-    var previewAsset by remember { mutableStateOf<ImageAssetEntity?>(null) }
-    var previewPublicEntry by remember { mutableStateOf<ManifestArtworkEntry?>(null) }
-    var deletingImage by remember { mutableStateOf<ImageAssetEntity?>(null) }
-    val context = LocalContext.current
-    var searchKeyword by remember { mutableStateOf("") }
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        if (uri != null) onCrop(uri, zoom)
-    }
-
-    val resolvedPreviewSource = remember(urlOrKey, ghRaw) {
-        if (ghRaw) GitHubRawHostAdapter.convertToRawUrl(urlOrKey).getOrElse { urlOrKey.trim() } else urlOrKey.trim()
-    }
-
-    LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(vertical = 10.dp)) {
-        item(key = "img_public_catalog") {
-            ThemedCard {
-                Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(stringResource(R.string.lib_public_catalog_title), fontWeight = FontWeight.SemiBold)
-                        Text(stringResource(R.string.lib_public_catalog_subtitle), style = MaterialTheme.typography.labelSmall, color = semantic.mutedText)
-                    }
-                    OutlinedButton(onClick = onRefreshPublicCatalog, shape = MaterialTheme.shapes.small) {
-                        Text(stringResource(R.string.lib_portal_refresh), maxLines = 1)
-                    }
-                }
-                Spacer(Modifier.height(8.dp))
-                when (val ps = ui.publicArtworkState) {
-                    PublicArtworkCatalogState.Idle,
-                    PublicArtworkCatalogState.Loading -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
-                        Text(stringResource(R.string.lib_portal_loading), style = MaterialTheme.typography.bodySmall, color = semantic.mutedText)
-                    }
-                    is PublicArtworkCatalogState.Loaded -> {
-                        val animatedCount = remember(ps.manifest) { ps.manifest.assets.count { it.isAnimatedGifOrWebp } }
-                        val ordered = remember(ps.manifest) {
-                            ps.manifest.assets.sortedByDescending { it.isAnimatedGifOrWebp }
-                        }
-                        Text(
-                            text = when {
-                                !ps.fromRemoteManifest -> stringResource(R.string.lib_public_catalog_offline)
-                                animatedCount == 0 -> stringResource(R.string.lib_public_catalog_gif_pending)
-                                else -> stringResource(R.string.lib_public_catalog_synced, ps.manifest.assets.size, animatedCount)
-                            },
-                            style = MaterialTheme.typography.labelSmall,
-                            color = if (animatedCount > 0) semantic.success else semantic.mutedText
-                        )
-                        Spacer(Modifier.height(8.dp))
-                        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            items(ordered, key = { it.id }) { entry ->
-                                val fallbackRes = remember(entry.id) { TemplateArtworkResolver.resolveDrawableRes(entry.id) }
-                                Column(
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                                    modifier = Modifier
-                                        .width(84.dp)
-                                        .clippedClickable(shape = MaterialTheme.shapes.small, role = Role.Button) { previewPublicEntry = entry }
-                                        .padding(4.dp)
-                                ) {
-                                    Box(modifier = Modifier.size(60.dp)) {
-                                        ManagedAsyncImage(
-                                            source = if (fallbackRes != null) entry.id else entry.publicUrl,
-                                            contentDescription = entry.id,
-                                            targetSizePx = 160,
-                                            fallbackDrawableRes = fallbackRes,
-                                            modifier = Modifier.fillMaxSize().clip(MaterialTheme.shapes.small)
-                                        )
-                                        if (entry.isAnimatedGifOrWebp) {
-                                            Text(
-                                                text = stringResource(R.string.lib_badge_discord_gif),
-                                                style = MaterialTheme.typography.labelSmall,
-                                                fontWeight = FontWeight.Bold,
-                                                color = MaterialTheme.colorScheme.onPrimary,
-                                                modifier = Modifier
-                                                    .align(Alignment.TopStart)
-                                                    .padding(2.dp)
-                                                    .background(semantic.success.copy(alpha = 0.92f), MaterialTheme.shapes.extraSmall)
-                                                    .padding(horizontal = 3.dp, vertical = 1.dp)
-                                            )
-                                        }
-                                    }
-                                    Text(entry.id, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        item(key = "img_portal_assets") {
-            ThemedCard {
-                Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(stringResource(R.string.lib_portal_title), fontWeight = FontWeight.SemiBold)
-                        Text(stringResource(R.string.lib_portal_subtitle), style = MaterialTheme.typography.labelSmall, color = semantic.mutedText)
-                    }
-                    OutlinedButton(onClick = onRefreshPortal, shape = MaterialTheme.shapes.small) {
-                        Text(stringResource(R.string.lib_portal_refresh), maxLines = 1)
-                    }
-                }
-                Spacer(Modifier.height(8.dp))
-                when (val ps = ui.portalAssetsState) {
-                    PortalAssetsResult.Idle -> Text(stringResource(R.string.lib_portal_idle), style = MaterialTheme.typography.bodySmall, color = semantic.mutedText)
-                    PortalAssetsResult.Loading -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
-                        Text(stringResource(R.string.lib_portal_loading), style = MaterialTheme.typography.bodySmall, color = semantic.mutedText)
-                    }
-                    is PortalAssetsResult.Error -> Text(ps.message, style = MaterialTheme.typography.bodySmall, color = semantic.error)
-                    is PortalAssetsResult.Success -> {
-                        if (ps.assets.isEmpty()) {
-                            Text(stringResource(R.string.lib_portal_empty), style = MaterialTheme.typography.bodySmall, color = semantic.mutedText)
-                        } else {
-                            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                items(ps.assets, key = { it.id }) { asset ->
-                                    Column(
-                                        horizontalAlignment = Alignment.CenterHorizontally,
-                                        verticalArrangement = Arrangement.spacedBy(4.dp),
-                                        modifier = Modifier
-                                            .width(84.dp)
-                                            .clippedClickable(shape = MaterialTheme.shapes.small, role = Role.Button) { onApply(asset.key, true) }
-                                            .padding(4.dp)
-                                    ) {
-                                        ManagedAsyncImage(
-                                            source = asset.previewUrl,
-                                            contentDescription = asset.key,
-                                            targetSizePx = 160,
-                                            showRetryOnError = true,
-                                            modifier = Modifier.size(60.dp).clip(MaterialTheme.shapes.small)
-                                        )
-                                        Text(asset.key, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        item(key = "img_add_card") {
-            ThemedCard {
-                Text(stringResource(R.string.lib_img_header), fontWeight = FontWeight.SemiBold)
-                Spacer(Modifier.height(8.dp))
-                OutlinedTextField(value = label, onValueChange = { label = it }, label = { Text(stringResource(R.string.lib_img_label)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                Spacer(Modifier.height(6.dp))
-                OutlinedTextField(value = urlOrKey, onValueChange = { urlOrKey = it }, label = { Text(stringResource(R.string.lib_img_value)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-                    Text(stringResource(R.string.lib_img_gh_raw), style = MaterialTheme.typography.bodySmall, color = semantic.mutedText, modifier = Modifier.weight(1f))
-                    Switch(checked = ghRaw, onCheckedChange = { ghRaw = it })
-                }
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    OutlinedButton(onClick = { onValidate(urlOrKey, ghRaw) }, enabled = !ui.isValidatingUrl, shape = MaterialTheme.shapes.small) {
-                        Text(stringResource(if (ui.isValidatingUrl) R.string.lib_img_checking else R.string.lib_img_validate), maxLines = 1)
-                    }
-                    Button(
-                        onClick = { onSave(label, urlOrKey, ghRaw, ui.urlCheckResult?.mimeType.orEmpty()); label = ""; urlOrKey = "" },
-                        enabled = urlOrKey.isNotBlank(),
-                        shape = MaterialTheme.shapes.small
-                    ) { Text(stringResource(R.string.action_save), maxLines = 1) }
-                }
-                ui.urlCheckResult?.let { Text(it.message, color = if (it.ok) semantic.success else semantic.error, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp)) }
-                if (ImageSourceClassifier.isRenderableByCoil(resolvedPreviewSource)) {
-                    Spacer(Modifier.height(8.dp))
-                    ManagedAsyncImage(resolvedPreviewSource, label.ifBlank { null }, targetSizePx = 256, showRetryOnError = true, modifier = Modifier.size(92.dp).clip(MaterialTheme.shapes.small))
-                }
-            }
-        }
-        // Dedicated 1:1 Cropper card – separated from external image search so Pixabay never crowds buttons
-        item(key = "img_crop_card") {
-            ThemedCard {
-                Text(stringResource(R.string.lib_img_crop_title), fontWeight = FontWeight.SemiBold)
-                Spacer(Modifier.height(2.dp))
-                Text(stringResource(R.string.lib_img_local_note), style = MaterialTheme.typography.labelSmall, color = semantic.mutedText)
-                Spacer(Modifier.height(6.dp))
-                Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-                    Text(stringResource(R.string.lib_img_zoom_label, String.format(Locale.ROOT, "%.1fx", zoom)), style = MaterialTheme.typography.labelSmall, color = semantic.mutedText)
-                    if (zoom > 1.05f) {
-                        TextButton(onClick = { zoom = 1f }, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)) {
-                            Text("1.0x")
-                        }
-                    }
-                }
-                Slider(value = zoom, onValueChange = { zoom = it }, valueRange = 1f..3f)
-                Spacer(Modifier.height(4.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Button(
-                        onClick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
-                        enabled = !ui.isCroppingImage,
-                        shape = MaterialTheme.shapes.small,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        if (ui.isCroppingImage) {
-                            CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
-                            Spacer(Modifier.width(8.dp))
-                        }
-                        Text(stringResource(R.string.lib_img_crop_btn), maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
-                    }
-                }
-            }
-        }
-        // Dedicated External Image Search card – FlowRow ensures Wikimedia Commons, Unsplash, and Pixabay never wrap awkwardly
-        item(key = "img_external_search_card") {
-            ThemedCard {
-                Text(stringResource(R.string.lib_img_search_title), fontWeight = FontWeight.SemiBold)
-                Spacer(Modifier.height(6.dp))
-                OutlinedTextField(
-                    value = searchKeyword,
-                    onValueChange = { searchKeyword = it },
-                    label = { Text(stringResource(R.string.lib_img_search_hint)) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
-                )
-                Spacer(Modifier.height(8.dp))
-                FlowRow(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    ExternalImageSearchLauncher.Source.entries.forEach { src ->
-                        AssistChip(
-                            onClick = { ExternalImageSearchLauncher.openInBrowser(context, src, searchKeyword) },
-                            shape = MaterialTheme.shapes.small,
-                            label = {
-                                Text(
-                                    text = src.label,
-                                    maxLines = 1,
-                                    softWrap = false,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                        )
-                    }
-                }
-            }
-        }
-        if (images.isEmpty()) {
-            item(key = "img_empty") { Text(stringResource(R.string.lib_img_empty), color = semantic.mutedText, style = MaterialTheme.typography.bodySmall) }
-        }
-        items(images, key = { it.id }, contentType = { "image" }) { img ->
-            val kind = remember(img.value) { ImageSourceClassifier.classify(img.value) }
-            val kindBadge = when (kind) {
-                ImageSourceKind.REMOTE_HTTPS, ImageSourceKind.REMOTE_HTTP_CLEARTEXT -> stringResource(R.string.lib_img_badge_url)
-                ImageSourceKind.LOCAL_URI -> stringResource(R.string.lib_img_badge_local)
-                else -> stringResource(R.string.lib_img_badge_key)
-            }
-            ThemedCard {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    ManagedAsyncImage(
-                        source = img.value, contentDescription = img.label, targetSizePx = 160, showRetryOnError = true,
-                        modifier = Modifier.size(50.dp).clip(MaterialTheme.shapes.small).clippedClickable(shape = MaterialTheme.shapes.small, role = Role.Image) { previewAsset = img }
-                    )
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text(img.label, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-                            Text(
-                                text = kindBadge, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.background(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.shapes.extraSmall).padding(horizontal = 6.dp, vertical = 1.dp)
-                            )
-                        }
-                        Text(img.value, style = MaterialTheme.typography.labelSmall, color = semantic.mutedText, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
-                }
-                Spacer(Modifier.height(6.dp))
-                FlowRow(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.End),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    TextButton(onClick = { onApply(img.value, true) }) { Text(stringResource(R.string.lib_img_set_large), maxLines = 1) }
-                    TextButton(onClick = { onApply(img.value, false) }) { Text(stringResource(R.string.lib_img_set_small), maxLines = 1) }
-                    IconButton(onClick = { deletingImage = img }) { Icon(Icons.Rounded.Delete, stringResource(R.string.action_delete)) }
-                }
-            }
-        }
-    }
-
-    previewPublicEntry?.let { entry ->
-        val fallbackRes = remember(entry.id) { TemplateArtworkResolver.resolveDrawableRes(entry.id) }
-        AlertDialog(
-            onDismissRequest = { previewPublicEntry = null },
-            title = { Text(entry.id, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-            text = {
-                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                    ManagedAsyncImage(
-                        source = if (fallbackRes != null) entry.id else entry.publicUrl,
-                        contentDescription = entry.id,
-                        contentScale = ContentScale.Fit,
-                        targetSizePx = 512,
-                        fallbackDrawableRes = fallbackRes,
-                        showRetryOnError = true,
-                        modifier = Modifier.fillMaxWidth().height(200.dp).clip(MaterialTheme.shapes.medium)
-                    )
-                    Text(
-                        text = stringResource(R.string.lib_tpl_discord_asset_target, entry.publicUrl),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                    Text(
-                        text = stringResource(R.string.lib_tpl_attribution, entry.attribution),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = semantic.mutedText
-                    )
-                }
-            },
-            confirmButton = {
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    TextButton(onClick = { onApply(entry.id, false); previewPublicEntry = null }) { Text(stringResource(R.string.lib_img_set_small)) }
-                    Button(onClick = { onApply(entry.id, true); previewPublicEntry = null }) { Text(stringResource(R.string.lib_img_set_large)) }
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { previewPublicEntry = null }) { Text(stringResource(R.string.action_close)) }
-            }
-        )
-    }
-
-    previewAsset?.let { asset ->
-        AlertDialog(
-            onDismissRequest = { previewAsset = null },
-            title = { Text(asset.label) },
-            text = {
-                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                    ManagedAsyncImage(
-                        source = asset.value, contentDescription = asset.label, contentScale = ContentScale.Fit, targetSizePx = 720, showRetryOnError = true,
-                        modifier = Modifier.fillMaxWidth().height(240.dp).clip(MaterialTheme.shapes.medium)
-                    )
-                    Text(asset.value, style = MaterialTheme.typography.labelSmall, color = semantic.mutedText, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                }
-            },
-            confirmButton = { TextButton(onClick = { previewAsset = null }) { Text(stringResource(R.string.action_close)) } }
-        )
-    }
-
-    deletingImage?.let { asset ->
-        AlertDialog(
-            onDismissRequest = { deletingImage = null },
-            title = { Text(stringResource(R.string.action_delete)) },
-            text = { Text(stringResource(R.string.lib_delete_image_confirm, asset.label)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    onDelete(asset)
-                    deletingImage = null
-                }) { Text(stringResource(R.string.action_delete), color = semantic.error) }
-            },
-            dismissButton = {
-                TextButton(onClick = { deletingImage = null }) { Text(stringResource(R.string.action_cancel)) }
-            }
-        )
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun StyleHelperPane(
-    selectedStyle: PresenceTextStyle,
-    onSelectPreviewStyle: (PresenceTextStyle) -> Unit,
-    onApplyToStudio: (String) -> Unit
-) {
-    val semantic = LocalPresenceColors.current
-    val clipboard = LocalClipboardManager.current
-    var sample by rememberSaveable { mutableStateOf("PresenceForge – Custom Status") }
-
-    LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(vertical = 10.dp)) {
-        item(key = "style_input") {
-            OutlinedTextField(value = sample, onValueChange = { sample = it }, label = { Text(stringResource(R.string.lib_style_hint)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-        }
-        item(key = "style_preview_header") {
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.padding(top = 4.dp)) {
-                Text(stringResource(R.string.style_group_preview_title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                Text(stringResource(R.string.style_group_preview_desc), style = MaterialTheme.typography.bodySmall, color = semantic.mutedText)
-            }
-        }
-        items(PreviewOnlyTextStyles, key = { it.name }, contentType = { "style_preview" }) { style ->
-            val isSelected = selectedStyle == style
-            val shape = MaterialTheme.shapes.medium
-            Surface(
-                color = if (isSelected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f) else semantic.cardSurface,
-                shape = shape,
-                border = BorderStroke(if (isSelected) 1.5.dp else 1.dp, if (isSelected) MaterialTheme.colorScheme.primary else semantic.border),
-                modifier = Modifier.fillMaxWidth().semantics { selected = isSelected }.clippedClickable(shape = shape, role = Role.RadioButton) { onSelectPreviewStyle(style) }
-            ) {
-                Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(stringResource(style.labelRes), style = MaterialTheme.typography.labelSmall, color = if (isSelected) MaterialTheme.colorScheme.primary else semantic.mutedText, fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium)
-                        Text(
-                            text = sample.ifBlank { "PresenceForge" },
-                            style = MaterialTheme.typography.bodyLarge,
-                            fontWeight = previewFontWeight(style, FontWeight.Normal),
-                            fontStyle = previewFontStyle(style),
-                            fontFamily = previewFontFamilyOverride(style),
-                            letterSpacing = previewLetterSpacing(style),
-                            maxLines = 2, overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                    if (isSelected) {
-                        Text(stringResource(R.string.style_active_badge), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 10.dp))
-                    }
-                }
-            }
-        }
-        item(key = "style_discord_header") {
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.padding(top = 8.dp)) {
-                Text(stringResource(R.string.style_group_discord_title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                Text(stringResource(R.string.style_group_discord_desc), style = MaterialTheme.typography.bodySmall, color = semantic.mutedText)
-            }
-        }
-        items(DiscordPublishableTextStyles, key = { it.name }, contentType = { "style_discord" }) { style ->
-            val out = remember(sample, style) { StyleHelper.transformText(sample.ifBlank { "PresenceForge" }, style) }
-            val isSelected = selectedStyle == style
-            val shape = MaterialTheme.shapes.medium
-            Surface(
-                color = if (isSelected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f) else semantic.cardSurface,
-                shape = shape,
-                border = BorderStroke(if (isSelected) 1.5.dp else 1.dp, if (isSelected) MaterialTheme.colorScheme.primary else semantic.border),
-                modifier = Modifier.fillMaxWidth().semantics { selected = isSelected }.clippedClickable(shape = shape, role = Role.RadioButton) { onSelectPreviewStyle(style) }
-            ) {
-                Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-                        Text(stringResource(style.labelRes), style = MaterialTheme.typography.labelSmall, color = if (isSelected) MaterialTheme.colorScheme.primary else semantic.mutedText, fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium)
-                        if (isSelected) Text(stringResource(R.string.style_active_badge), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
-                    }
-                    Text(out, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        PresenceOutlinedButton(text = stringResource(R.string.lib_copy), onClick = { clipboard.setText(AnnotatedString(out)) })
-                        PresenceSecondaryButton(text = stringResource(R.string.style_use_in_studio), onClick = { onApplyToStudio(out) })
-                    }
-                }
-            }
-        }
-        item(key = "style_separators") {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 4.dp)) {
-                Text(stringResource(R.string.style_separators_title), style = MaterialTheme.typography.labelMedium, color = semantic.mutedText)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    StyleHelper.separators.forEach { s -> AssistChip(onClick = { clipboard.setText(AnnotatedString(s)) }, label = { Text(s) }) }
-                }
-                Spacer(Modifier.height(4.dp))
-                Text(stringResource(R.string.style_curated_symbols_title), style = MaterialTheme.typography.labelMedium, color = semantic.mutedText)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    UnicodeDecorationEngine.curatedSymbols.forEach { sym ->
-                        AssistChip(onClick = { clipboard.setText(AnnotatedString(sym)) }, label = { Text(sym) })
-                    }
-                }
-            }
-        }
-    }
-}

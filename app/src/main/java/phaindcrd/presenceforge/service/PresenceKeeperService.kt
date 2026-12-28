@@ -252,6 +252,11 @@ class PresenceKeeperService : Service() {
             else -> Unit
         }
 
+        val linkedFallback = if (session.connectedUser == null && !session.isSimulatedMode) {
+            runCatching { appPreferences.prefs.first().activeLinkedDiscordUser }.getOrNull()
+        } else null
+        val effectiveUser = session.connectedUser ?: linkedFallback
+
         val snap = KeeperSnapshot(
             running = keepForeground,
             paused = paused,
@@ -273,8 +278,8 @@ class PresenceKeeperService : Service() {
             errorKind = session.errorKind,
             publishedActivity = session.activeActivity,
             publishedSource = session.publishedSource,
-            connectedUser = session.connectedUser,
-            userLookupState = session.userLookupState,
+            connectedUser = effectiveUser,
+            userLookupState = if (effectiveUser != null) UserLookupState.LOADED else session.userLookupState,
             isSimulatedMode = session.isSimulatedMode
         )
         _snapshot.value = snap

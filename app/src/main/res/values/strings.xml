@@ -89,8 +89,6 @@
     <!-- Library -->
     <string name="lib_tab_presets">Presets</string>
     <string name="lib_tab_templates">Templates</string>
-    <string name="lib_tab_images">Images</string>
-    <string name="lib_tab_style">Style</string>
     <string name="lib_search_hint">Search presets or tags</string>
     <string name="lib_favorites">Favorites</string>
     <string name="lib_export_json">Export JSON</string>
@@ -101,17 +99,6 @@
     <string name="lib_qr_title">Preset QR Code</string>
     <string name="lib_import_title">Import Preset JSON</string>
     <string name="lib_import_hint">Paste exported JSON</string>
-    <string name="lib_img_header">Image URL (PNG/JPG/GIF/WebP/AVIF) or Asset Key</string>
-    <string name="lib_img_label">Label</string>
-    <string name="lib_img_value">https:// URL or asset key</string>
-    <string name="lib_img_gh_raw">Auto-convert GitHub blob to raw</string>
-    <string name="lib_img_validate">Validate</string>
-    <string name="lib_img_checking">Checking…</string>
-    <string name="lib_img_crop_title">1:1 Cropper (1024×1024 PNG)</string>
-    <string name="lib_img_crop_btn">Pick &amp; Crop Photo</string>
-    <string name="lib_img_set_large">Large</string>
-    <string name="lib_img_set_small">Small</string>
-    <string name="lib_style_hint">Type text to stylize (tap Copy)</string>
     <string name="lib_copy">Copy</string>
 
     <!-- Settings -->
@@ -130,10 +117,6 @@
     <string name="settings_refresh_rate_label">Refresh Rate</string>
     <string name="settings_refresh_auto">Auto (Max: %1$s Hz)</string>
     <string name="settings_refresh_hz">%1$d Hz</string>
-    <string name="settings_refresh_helper">Supported by this screen: %1$s Hz</string>
-    <string name="settings_extras_section">Additional Tools (Optional)</string>
-    <string name="settings_open_auto">Automations</string>
-    <string name="settings_open_quests">Offline Quests</string>
     <string name="settings_data_section">Data &amp; Privacy</string>
     <string name="settings_restore_json">Restore JSON</string>
     <string name="settings_privacy_btn">On-Device Privacy Policy</string>
@@ -207,8 +190,6 @@
     <string name="cust_corner_label">Global Corner Radius: %1$ddp</string>
     <string name="cust_reset_title">Reset Interface Settings?</string>
     <string name="cust_reset_body">Restores Global UI Scale (100%) and Global Corner Radius (14dp) to defaults.</string>
-    <string name="lib_img_search_title">Find Reference Images (Browser)</string>
-    <string name="lib_img_search_hint">Keyword (e.g. cyberpunk neon)</string>
     <string name="easter_egg_title">⚡ Forge Core Overclocked</string>
     <string name="easter_egg_body">Crafted with care by Phaindcrd. Thanks for exploring PresenceForge!</string>
 
@@ -217,18 +198,6 @@
     <string name="status_clearing">Clearing…</string>
     <string name="settings_font_label">App Font</string>
     <string name="lib_img_load_error">Image could not be loaded</string>
-    <string name="lib_img_local_note">Cropped 1024×1024 PNGs are saved locally for preview or upload to Discord Developer Portal.</string>
-    <string name="lib_img_empty">No saved images yet. Add an HTTPS URL, Discord asset key, or import a photo.</string>
-    <string name="lib_img_badge_url">HTTPS</string>
-    <string name="lib_img_badge_local">Local PNG</string>
-    <string name="lib_img_badge_key">Portal Key</string>
-    <string name="style_group_preview_title">Preview Typography</string>
-    <string name="style_group_preview_desc">Applies to your Local Preview card only (does not alter text sent to Discord).</string>
-    <string name="style_group_discord_title">Discord Text Transforms</string>
-    <string name="style_group_discord_desc">Safe text styles you can copy or apply directly to your Rich Presence name.</string>
-    <string name="style_active_badge">Selected</string>
-    <string name="style_use_in_studio">Use in Studio</string>
-    <string name="style_separators_title">Clean Text Separators</string>
 
     <string name="connected_account_loading">Fetching Discord account…</string>
     <string name="experimental_info_cd">Experimental SDK types information</string>
@@ -245,12 +214,6 @@
     <string name="notif_action_resume">Resume</string>
     <string name="notif_action_clear">Clear</string>
     <string name="notif_action_next">Next</string>
-    <string name="lib_portal_title">Discord Developer Portal Assets</string>
-    <string name="lib_portal_subtitle">Art assets uploaded under your configured Application ID</string>
-    <string name="lib_portal_refresh">Refresh</string>
-    <string name="lib_portal_idle">Tap Refresh to load assets from your Discord Developer Portal.</string>
-    <string name="lib_portal_loading">Loading Portal assets…</string>
-    <string name="lib_portal_empty">No art assets found for this Application ID. Upload 1024×1024 PNGs in Discord Developer Portal → Rich Presence → Art Assets.</string>
     <string name="update_section_title">App Updates</string>
     <string name="update_current_version">Current version: v%1$s</string>
     <string name="update_check_btn">Check for updates</string>
@@ -338,7 +301,6 @@ Because presence is never just metadata. It\'s the quiet nod across a server tha
     <string name="update_no_releases">No GitHub releases published yet (current: v%1$s).</string>
     <string name="update_egg_popup_headline">You really kept tapping, huh?</string>
     <string name="update_egg_popup_secret_note">This is the latest version – a secret update made just for you.</string>
-    <string name="lib_img_zoom_label">Crop zoom: %1$s</string>
     <string name="lib_template_discord_note">Template icons preview locally. To show artwork on real Discord Rich Presence, pick an asset uploaded to your Discord Developer Portal or use a public https:// image URL.</string>
     <string name="update_egg_no_browser">No browser or YouTube app found to open this link.</string>
 
@@ -350,7 +312,6 @@ Because presence is never just metadata. It\'s the quiet nod across a server tha
     <string name="lib_duplicate">Duplicate</string>
     <string name="lib_apply">Apply</string>
     <string name="lib_delete_preset_confirm">Delete preset \"%1$s\"? This cannot be undone.</string>
-    <string name="lib_delete_image_confirm">Delete saved image \"%1$s\"?</string>
     <string name="diag_run_checks">Run checks</string>
     <string name="diag_running">Checking…</string>
     <string name="diag_view_logs">Event log (%1$d)</string>
@@ -521,15 +482,18 @@ Because presence is never just metadata. It\'s the quiet nod across a server tha
     <string name="lib_badge_gif">GIF</string>
     <string name="lib_tpl_attribution">Artwork: %1$s</string>
     <string name="lib_tpl_animated_note">In-app animated GIF preview respects reduced motion. Discord displays the mapped public HTTPS artwork or your custom HTTPS GIF/WebP URL.</string>
-    <string name="style_curated_symbols_title">Curated Unicode symbols (tap to copy)</string>
-    <string name="lib_badge_discord_gif">Discord GIF</string>
     <string name="lib_tpl_discord_asset_target">Discord image payload: %1$s</string>
     <string name="deco_style_override_label">Decoration style</string>
     <string name="deco_style_default">Preset default</string>
     <string name="deco_plain_fallback_toggle">Plain-text fallback (no special symbols)</string>
-    <string name="lib_public_catalog_title">Public Artwork Catalog</string>
-    <string name="lib_public_catalog_subtitle">HTTPS artwork &amp; personal GIFs hosted on PresenceForge-assets</string>
-    <string name="lib_public_catalog_gif_pending">No personal GIFs published in manifest yet — showing 46 built-in PNGs</string>
-    <string name="lib_public_catalog_synced">Synced %1$d public asset(s) (%2$d animated GIF)</string>
-    <string name="lib_public_catalog_offline">Offline fallback: 46 built-in PNGs available</string>
+    <string name="oauth_connect_btn">Connect Discord</string>
+    <string name="oauth_copied_btn">Copied</string>
+    <string name="oauth_dialog_body">Sign in with official Discord OAuth2 (read-only identify scope) to display your real Discord name and avatar. PresenceForge never asks for your password or user token.</string>
+    <string name="oauth_dialog_step_redirect">One-time setup: add this Redirect URI in Discord Developer Portal → OAuth2</string>
+    <string name="oauth_dialog_title">Connect Discord account</string>
+    <string name="oauth_disconnect_cd">Disconnect Discord account</string>
+    <string name="oauth_linking_progress">Linking Discord account…</string>
+    <string name="oauth_not_linked_hint">Discord account not linked</string>
+    <string name="oauth_open_portal_btn">Open Developer Portal OAuth2</string>
+    <string name="oauth_sign_in_btn">Sign in with Discord</string>
 </resources>

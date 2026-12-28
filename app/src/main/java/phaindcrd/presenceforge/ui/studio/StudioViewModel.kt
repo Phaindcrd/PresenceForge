@@ -35,7 +35,8 @@ data class StudioUiState(
     val portalAssetUrls: Map<String, String> = emptyMap(),
     val activeTemplateId: String? = null,
     val activePresetId: Long? = null,
-    val activePresetTitle: String? = null
+    val activePresetTitle: String? = null,
+    val oauthState: DiscordOAuthState = DiscordOAuthState.Idle
 ) {
     val isBusy: Boolean
         get() = keeper.status == KeeperPublishStatus.CONNECTING ||
@@ -63,6 +64,7 @@ class StudioViewModel @Inject constructor(
     private val presetDao: PresetDao,
     private val appPreferences: AppPreferences,
     private val automationCoordinator: AutomationCoordinator,
+    private val discordOAuthManager: DiscordOAuthManager,
     private val json: Json
 ) : ViewModel() {
 
@@ -116,6 +118,11 @@ class StudioViewModel @Inject constructor(
             }
         }
         viewModelScope.launch {
+            discordOAuthManager.oauthState.collect { st ->
+                _uiState.update { it.copy(oauthState = st) }
+            }
+        }
+        viewModelScope.launch {
             presetDao.observeAll().collect { presets ->
                 _uiState.update { cur ->
                     val selId = cur.activePresetId ?: return@update cur
@@ -148,8 +155,34 @@ class StudioViewModel @Inject constructor(
         ).sanitized()
     }
 
+    fun beginDiscordOAuth(): android.net.Uri? {
+        val appId = _uiState.value.userPrefs.appId
+        if (!AppIdValidator.isConfigured(appId)) {
+            _uiState.update { it.copy(showMissingAppIdDialog = true) }
+            return null
+        }
+        return discordOAuthManager.beginAuthorization(appId)
+    }
+
     fun refreshConnectedAccount() {
-        PresenceKeeperService.sendAction(context, PresenceKeeperService.ACTION_REFRESH_ACCOUNT)
+        if (_uiState.value.keeper.status == KeeperPublishStatus.LIVE) {
+            PresenceKeeperService.sendAction(context, PresenceKeeperService.ACTION_REFRESH_ACCOUNT)
+        }
+        if (_uiState.value.userPrefs.activeLinkedDiscordUser != null) {
+            viewModelScope.launch {
+                discordOAuthManager.refreshLinkedAccount()
+            }
+        }
+    }
+
+    fun disconnectDiscordAccount() {
+        viewModelScope.launch {
+            discordOAuthManager.disconnectAccount()
+        }
+    }
+
+    fun clearOAuthError() {
+        discordOAuthManager.clearError()
     }
 
     private fun refreshPortalAssetPreviews(appId: Long) = viewModelScope.launch {

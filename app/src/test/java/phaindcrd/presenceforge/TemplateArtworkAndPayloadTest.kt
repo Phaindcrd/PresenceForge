@@ -20,7 +20,7 @@ class TemplateArtworkAndPayloadTest {
 
     @Test
     fun allBuiltInTemplatesResolvePublicGitHubPagesUrlsWithoutMutatingModel() {
-        assertEquals(103, BuiltInTemplates.all.size)
+        assertEquals(110, BuiltInTemplates.all.size)
         BuiltInTemplates.all.forEach { tpl ->
             val originalLarge = tpl.activity.largeImage
             val originalSmall = tpl.activity.smallImage
@@ -38,14 +38,14 @@ class TemplateArtworkAndPayloadTest {
             // Original key in model stays unchanged
             assertEquals(originalLarge, tpl.activity.largeImage)
 
-            if (tpl.secondaryArtworkRes != null) {
-                assertTrue("Two-image template ${tpl.id} missing smallImage", originalSmall.isNotBlank())
-                assertNotNull(TemplateArtworkResolver.resolveDrawableRes(originalSmall))
-                assertTrue(TemplateArtworkResolver.isBundledTemplateKey(originalSmall))
-                assertEquals(
-                    "${BuiltInArtworkUrlResolver.BASE_URL}${originalSmall.lowercase()}.png",
-                    DiscordAssetSanitizer.sanitizeForDiscordPayload(originalSmall)
+            if (originalSmall.isNotBlank()) {
+                assertTrue(
+                    "Template ${tpl.id} smallImage '$originalSmall' must be known public artwork",
+                    BuiltInArtworkUrlResolver.isKnownPublicArtworkKey(originalSmall)
                 )
+                val expectedSmallUrl = BuiltInArtworkUrlResolver.resolvePublicUrl(originalSmall)
+                assertNotNull("Template ${tpl.id} failed to resolve public URL for smallImage '$originalSmall'", expectedSmallUrl)
+                assertEquals(expectedSmallUrl, DiscordAssetSanitizer.sanitizeForDiscordPayload(originalSmall))
                 assertEquals(originalSmall, tpl.activity.smallImage)
             }
         }

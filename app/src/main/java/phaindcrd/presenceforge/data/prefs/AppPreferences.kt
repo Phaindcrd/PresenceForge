@@ -83,6 +83,26 @@ data class PersistedAutomationPrefs(
 )
 
 @Immutable
+data class LinkedDiscordAccountPrefs(
+    val appId: Long = 0L,
+    val displayName: String = "",
+    val username: String = "",
+    val userId: String = "",
+    val avatarUrl: String = ""
+) {
+    fun toConnectedUserForApp(currentAppId: Long): phaindcrd.presenceforge.engine.ConnectedDiscordUser? {
+        if (currentAppId <= 0L || appId != currentAppId) return null
+        if (displayName.isBlank() && username.isBlank()) return null
+        return phaindcrd.presenceforge.engine.ConnectedDiscordUser(
+            displayName = displayName,
+            username = username,
+            userId = userId,
+            avatarUrl = avatarUrl
+        )
+    }
+}
+
+@Immutable
 data class UserPrefs(
     val appId: Long = DEFAULT_APP_ID,
     val useRealSdk: Boolean = DiscordSdkAndroidBridge.isSdkBundled,
@@ -97,8 +117,12 @@ data class UserPrefs(
     val refreshRateHz: Int = 0,
     val customization: CustomizationPrefs = CustomizationPrefs(),
     val automation: PersistedAutomationPrefs = PersistedAutomationPrefs(),
-    val favoriteTemplateIds: Set<String> = emptySet()
+    val favoriteTemplateIds: Set<String> = emptySet(),
+    val linkedDiscordAccount: LinkedDiscordAccountPrefs = LinkedDiscordAccountPrefs()
 ) {
+    val activeLinkedDiscordUser: phaindcrd.presenceforge.engine.ConnectedDiscordUser?
+        get() = linkedDiscordAccount.toConnectedUserForApp(appId)
+
     companion object { const val DEFAULT_APP_ID = 0L }
 }
 
@@ -119,6 +143,12 @@ class AppPreferences(private val context: Context) {
     private val keyGlobalCorner = intPreferencesKey("cust_global_corner_dp")
     private val keyPreviewTextStyle = stringPreferencesKey("cust_preview_text_style")
     private val keyFavoriteTemplates = stringSetPreferencesKey("favorite_template_ids")
+
+    private val keyLinkedAppId = longPreferencesKey("linked_discord_app_id")
+    private val keyLinkedDisplayName = stringPreferencesKey("linked_discord_display_name")
+    private val keyLinkedUsername = stringPreferencesKey("linked_discord_username")
+    private val keyLinkedUserId = stringPreferencesKey("linked_discord_user_id")
+    private val keyLinkedAvatarUrl = stringPreferencesKey("linked_discord_avatar_url")
 
     private val keyAutoEnabled = booleanPreferencesKey("auto_enabled")
     private val keyAutoNowPlaying = booleanPreferencesKey("auto_now_playing")
@@ -167,7 +197,14 @@ class AppPreferences(private val context: Context) {
                     fallbackPolicyKey = d[keyAutoFallbackPolicy] ?: "KEEP_CURRENT",
                     fallbackPresetId = d[keyAutoFallbackPresetId] ?: 0L
                 ),
-                favoriteTemplateIds = d[keyFavoriteTemplates].orEmpty()
+                favoriteTemplateIds = d[keyFavoriteTemplates].orEmpty(),
+                linkedDiscordAccount = LinkedDiscordAccountPrefs(
+                    appId = d[keyLinkedAppId] ?: 0L,
+                    displayName = d[keyLinkedDisplayName].orEmpty(),
+                    username = d[keyLinkedUsername].orEmpty(),
+                    userId = d[keyLinkedUserId].orEmpty(),
+                    avatarUrl = d[keyLinkedAvatarUrl].orEmpty()
+                )
             )
         }
         .distinctUntilChanged()
@@ -182,7 +219,40 @@ class AppPreferences(private val context: Context) {
         }
     }
 
-    suspend fun setAppId(appId: Long) { context.dataStore.edit { it[keyAppId] = appId.coerceAtLeast(0L) } }
+    suspend fun setLinkedDiscordAccount(appId: Long, user: phaindcrd.presenceforge.engine.ConnectedDiscordUser) {
+        context.dataStore.edit { d ->
+            d[keyLinkedAppId] = appId.coerceAtLeast(0L)
+            d[keyLinkedDisplayName] = sanitizeDisplayName(user.displayName)
+            d[keyLinkedUsername] = sanitizeDisplayName(user.username)
+            d[keyLinkedUserId] = user.userId.trim().take(32)
+            d[keyLinkedAvatarUrl] = user.avatarUrl.trim().take(300)
+        }
+    }
+
+    suspend fun clearLinkedDiscordAccount() {
+        context.dataStore.edit { d ->
+            d.remove(keyLinkedAppId)
+            d.remove(keyLinkedDisplayName)
+            d.remove(keyLinkedUsername)
+            d.remove(keyLinkedUserId)
+            d.remove(keyLinkedAvatarUrl)
+        }
+    }
+
+    suspend fun setAppId(appId: Long) {
+        val safeId = appId.coerceAtLeast(0L)
+        context.dataStore.edit { d ->
+            val prevId = d[keyAppId] ?: UserPrefs.DEFAULT_APP_ID
+            d[keyAppId] = safeId
+            if (prevId != safeId && (d[keyLinkedAppId] ?: 0L) != safeId) {
+                d.remove(keyLinkedAppId)
+                d.remove(keyLinkedDisplayName)
+                d.remove(keyLinkedUsername)
+                d.remove(keyLinkedUserId)
+                d.remove(keyLinkedAvatarUrl)
+            }
+        }
+    }
     suspend fun setUseRealSdk(useReal: Boolean) { context.dataStore.edit { it[keyUseRealSdk] = useReal } }
     suspend fun setShowRichPresence(show: Boolean) { context.dataStore.edit { it[keyShowRichPresence] = show } }
     suspend fun setRestoreOnBoot(enabled: Boolean) { context.dataStore.edit { it[keyRestoreOnBoot] = enabled } }

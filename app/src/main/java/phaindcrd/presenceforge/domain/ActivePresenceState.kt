@@ -91,40 +91,36 @@ enum class RuleStatusBadge {
 object ActivePresenceStateResolver {
 
     /**
-     * Resolves the honest Discord account identity state from [KeeperSnapshot].
-     * Never invents or guesses a Discord account when IPC lookup fails or simulation is active.
+     * Resolves the honest Discord account identity state from [KeeperSnapshot] and an optional
+     * verified OAuth2 (`scope=identify`) linked profile for the active Application ID.
+     * Never invents or guesses a Discord account when neither SDK IPC nor OAuth2 is verified.
      */
-    fun resolveAccountIdentity(keeper: KeeperSnapshot): AccountIdentityInfo {
+    fun resolveAccountIdentity(
+        keeper: KeeperSnapshot,
+        linkedAccount: ConnectedDiscordUser? = null
+    ): AccountIdentityInfo {
         if (keeper.isSimulatedMode && keeper.status != KeeperPublishStatus.OFF) {
             return AccountIdentityInfo(AccountIdentityStatus.SIMULATED)
+        }
+        val ipcUser = keeper.connectedUser
+        if (ipcUser != null) {
+            return AccountIdentityInfo(AccountIdentityStatus.VERIFIED, ipcUser)
+        }
+        if (linkedAccount != null) {
+            return AccountIdentityInfo(AccountIdentityStatus.VERIFIED, linkedAccount)
         }
         return when (keeper.status) {
             KeeperPublishStatus.OFF,
             KeeperPublishStatus.PAUSED,
             KeeperPublishStatus.CLEARING -> AccountIdentityInfo(AccountIdentityStatus.DISCONNECTED)
             KeeperPublishStatus.CONNECTING,
-            KeeperPublishStatus.PUBLISHING -> {
-                val existing = keeper.connectedUser
-                if (existing != null) {
-                    AccountIdentityInfo(AccountIdentityStatus.VERIFIED, existing)
-                } else {
+            KeeperPublishStatus.PUBLISHING -> AccountIdentityInfo(AccountIdentityStatus.LOADING)
+            KeeperPublishStatus.ERROR -> AccountIdentityInfo(AccountIdentityStatus.UNAVAILABLE)
+            KeeperPublishStatus.LIVE -> {
+                if (keeper.userLookupState == UserLookupState.LOADING) {
                     AccountIdentityInfo(AccountIdentityStatus.LOADING)
-                }
-            }
-            KeeperPublishStatus.ERROR -> {
-                val existing = keeper.connectedUser
-                if (existing != null) {
-                    AccountIdentityInfo(AccountIdentityStatus.VERIFIED, existing)
                 } else {
                     AccountIdentityInfo(AccountIdentityStatus.UNAVAILABLE)
-                }
-            }
-            KeeperPublishStatus.LIVE -> {
-                val user = keeper.connectedUser
-                when {
-                    user != null -> AccountIdentityInfo(AccountIdentityStatus.VERIFIED, user)
-                    keeper.userLookupState == UserLookupState.LOADING -> AccountIdentityInfo(AccountIdentityStatus.LOADING)
-                    else -> AccountIdentityInfo(AccountIdentityStatus.UNAVAILABLE)
                 }
             }
         }

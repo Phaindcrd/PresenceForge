@@ -178,22 +178,11 @@ fun PresenceForgeNavHost(studioViewModel: StudioViewModel = hiltViewModel()) {
                         navigateToTab(CoreTab.STUDIO)
                     },
                     activeTemplateId = activeMarkers.first,
-                    activePresetId = activeMarkers.second,
-                    onApplyImageToStudio = { v, large ->
-                        studioViewModel.updateActivity { if (large) it.copy(largeImage = v) else it.copy(smallImage = v) }
-                        navigateToTab(CoreTab.STUDIO)
-                    },
-                    onApplyStyledTextToStudio = { styledText ->
-                        studioViewModel.updateActivity { it.copy(name = styledText) }
-                        navigateToTab(CoreTab.STUDIO)
-                    }
+                    activePresetId = activeMarkers.second
                 )
             }
             composable(CoreTab.SETTINGS.route) {
-                SettingsScreen(
-                    onOpenAutomations = { navController.navigate("auto") },
-                    onOpenQuests = { navController.navigate("quests") }
-                )
+                SettingsScreen()
             }
             composable("auto") { AutoScreen() }
             composable("quests") { QuestsScreen() }

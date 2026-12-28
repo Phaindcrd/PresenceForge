@@ -1,5 +1,6 @@
 package phaindcrd.presenceforge
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -9,11 +10,15 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import phaindcrd.presenceforge.data.prefs.AppPreferences
 import phaindcrd.presenceforge.data.prefs.CustomizationPrefs
+import phaindcrd.presenceforge.domain.DiscordOAuthManager
+import phaindcrd.presenceforge.domain.DiscordOAuthProtocol
 import phaindcrd.presenceforge.engine.DiscordSdkAndroidBridge
 import phaindcrd.presenceforge.service.KeeperPublishStatus
 import phaindcrd.presenceforge.service.PresenceKeeperService
@@ -39,11 +44,13 @@ private data class RootThemeState(
 class MainActivity : AppCompatActivity() {
 
     @Inject lateinit var appPreferences: AppPreferences
+    @Inject lateinit var discordOAuthManager: DiscordOAuthManager
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         DiscordSdkAndroidBridge.attachActivity(this)
+        handleOAuthIntentIfPresent(intent)
 
         setContent {
             val rootTheme by remember(appPreferences) {
@@ -73,6 +80,24 @@ class MainActivity : AppCompatActivity() {
             ) {
                 PresenceForgeNavHost()
             }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleOAuthIntentIfPresent(intent)
+    }
+
+    private fun handleOAuthIntentIfPresent(intent: Intent?) {
+        val data = intent?.data ?: return
+        if (data.scheme.equals(DiscordOAuthProtocol.REDIRECT_SCHEME, ignoreCase = true) &&
+            data.host.equals(DiscordOAuthProtocol.REDIRECT_HOST, ignoreCase = true)
+        ) {
+            lifecycleScope.launch {
+                discordOAuthManager.handleRedirectUri(data)
+            }
+            intent.data = null
         }
     }
 

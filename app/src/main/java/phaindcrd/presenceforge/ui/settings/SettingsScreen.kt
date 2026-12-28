@@ -67,8 +67,6 @@ private const val DISCORD_DEV_PORTAL_URL = "https://discord.com/developers/appli
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun SettingsScreen(
-    onOpenAutomations: () -> Unit = {},
-    onOpenQuests: () -> Unit = {},
     viewModel: SettingsViewModel = hiltViewModel()
 ) {
     val semantic = LocalPresenceColors.current
@@ -545,19 +543,7 @@ fun SettingsScreen(
             }
         }
 
-        // 5. Optional Extras
-        item(key = "settings_extras") {
-            ThemedCard {
-                Text(stringResource(R.string.settings_extras_section), fontWeight = FontWeight.SemiBold)
-                Spacer(Modifier.height(8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = onOpenAutomations, shape = MaterialTheme.shapes.small, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.settings_open_auto), maxLines = 1, overflow = TextOverflow.Ellipsis) }
-                    OutlinedButton(onClick = onOpenQuests, shape = MaterialTheme.shapes.small, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.settings_open_quests), maxLines = 1, overflow = TextOverflow.Ellipsis) }
-                }
-            }
-        }
-
-        // 6. Data & Privacy
+        // 5. Data & Privacy
         item(key = "settings_data") {
             ThemedCard {
                 Text(stringResource(R.string.settings_data_section), fontWeight = FontWeight.SemiBold)

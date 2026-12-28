@@ -20,7 +20,10 @@ The Android manifest sets `android:allowBackup="false"`. This setting does not g
 
 When you publish an activity, PresenceForge sends configured activity fields to Discord through its Discord Social SDK integration (`Client::UpdateRichPresence`). Depending on your configuration, these may include activity name, details, state, timestamps, artwork keys or public HTTPS URLs, party information, and button labels or URLs.
 
-When a session is live, PresenceForge also queries `Client::GetDiscordClientConnectedUser` over local Discord IPC so Studio and Live Preview can show which signed-in Discord account is currently applying your Rich Presence (`DisplayName`, `@username`, masked numeric ID, and Discord profile avatar URL). This identity is kept in memory for the active session and is never uploaded to any app-owned server or written into backup exports.
+To display which Discord account is active (`DisplayName`, `@username`, masked numeric ID, and Discord profile avatar URL), PresenceForge supports two official mechanisms:
+
+1. **Local Discord IPC:** When a session is live, PresenceForge queries `Client::GetDiscordClientConnectedUser` over local Discord IPC.
+2. **Optional Discord OAuth2 PKCE (`S256`, `scope=identify`):** If you choose **Connect Discord** in Studio, PresenceForge opens Discord's official authorization screen with read-only `identify` scope and redirect URI `presenceforge://oauth/callback`, exchanges the PKCE code directly with `https://discord.com/api/v10/oauth2/token`, and fetches your public profile from `https://discord.com/api/v10/users/@me`. OAuth tokens are encrypted on-device with Android Keystore (`AES/GCM/NoPadding`) inside app-private storage (`android:allowBackup="false"`), are never uploaded to any app-owned server, are never written into backup exports, and are deleted immediately when you tap **Disconnect** or switch Application IDs.
 
 Discord processes information it receives under its own terms and privacy practices. PresenceForge cannot control how Discord handles information after transmission.
 
@@ -31,10 +34,10 @@ The documented workflow never asks for your Discord password or user token.
 Depending on the features you use, PresenceForge may connect to:
 
 - **GitHub Releases API:** Checks `https://api.github.com/repos/Phaindcrd/PresenceForge/releases/latest` for the latest published release (bounded response size; allows up to 2 redirects strictly within `https://api.github.com` on the default HTTPS port without URL credentials). The request includes an app-version `User-Agent`.
-- **Discord application assets API & CDN:** Retrieves application asset metadata from `https://discord.com/api/v10/oauth2/applications/{appId}/assets` (redirects disabled, bounded response size) and loads asset previews or verified connected-user avatars over HTTPS from `https://cdn.discordapp.com/...` through `SafeImageHttpClient`.
+- **Discord OAuth2 & Application Assets API / CDN:** Optionally connects to `https://discord.com/api/v10/oauth2/token` and `https://discord.com/api/v10/users/@me` (redirects disabled, bounded response size) when you link your Discord account via OAuth2 PKCE (`identify`), retrieves application asset metadata from `https://discord.com/api/v10/oauth2/applications/{appId}/assets`, and loads asset previews or verified Discord avatars over HTTPS from `https://cdn.discordapp.com/...` through `SafeImageHttpClient`.
 - **Public PresenceForge artwork & animated GIF catalog (`Phaindcrd/PresenceForge-assets` on GitHub Pages):**
   - Baseline static `tpl_*` keys render bundled Android drawable resources locally without network requests in-app, and resolve to public HTTPS PNG URLs (`https://phaindcrd.github.io/PresenceForge-assets/assets/<key>.png`) when published to Discord.
-  - Curated animated GIF presets (`gif_*`), owner-supplied preset artwork (`cpk_*`), and optional catalog sync (`manifest.json`) are fetched over HTTPS from `https://phaindcrd.github.io/PresenceForge-assets/` through `SafeImageHttpClient` for both in-app preview and Discord Rich Presence delivery.
+  - Curated animated anime GIFs (`gif_*`), static anime scenes (`anime_*`), small circular status badges (`badge_*`), legacy frames (`cpk_*`), and optional catalog sync (`manifest.json`) are fetched over HTTPS from `https://phaindcrd.github.io/PresenceForge-assets/` through `SafeImageHttpClient` for both in-app preview and Discord Rich Presence delivery.
   - Those external requests are governed by GitHub's and Discord's privacy policies.
 - **User-provided image URLs (validation and in-app preview):**
   - *URL validation:* Sends an HTTPS `HEAD` request with redirects disabled (`instanceFollowRedirects = false`), bypassing local proxies (`Proxy.NO_PROXY`), rejecting non-public IPv4/IPv6 addresses, URL credentials, and non-443 ports, and verifying the connected peer IP before the TLS handshake.

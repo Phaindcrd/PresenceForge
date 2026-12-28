@@ -515,7 +515,8 @@ class PresenceSessionController(
 
         if (useRealSdk && gatewayToken != null) {
             val tokenHash = gatewayToken.hashCode()
-            val alreadyConnected = !needsInit &&
+            val alreadyConnected = !force &&
+                !needsInit &&
                 gatewayConnectedAppId == appId &&
                 gatewayConnectedTokenHash == tokenHash &&
                 engine.state.value !is EngineState.Error

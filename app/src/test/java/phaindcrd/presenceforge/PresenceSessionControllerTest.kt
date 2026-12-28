@@ -423,7 +423,14 @@ class PresenceSessionControllerTest {
         assertEquals("Gateway User (@gw_user)", controller.state.value.connectedUser?.formattedLabel)
         assertTrue(notes.any { it.contains("ready", ignoreCase = true) })
 
-        // When gateway connect fails, publish still runs cleanly (local RPC fallback)
+        // Subsequent non-forced live edit reuses the active gateway connection (fast update path)
+        calls.clear()
+        controller.requestPublish(ActivityModel(name = "GatewayRP v2"), force = false)
+        advanceUntilIdle()
+        assertEquals(PresencePhase.PUBLISHED, controller.state.value.phase)
+        assertEquals(listOf("publish:GatewayRP v2"), calls)
+
+        // When forced re-publish runs and gateway connect fails, publish still runs cleanly (local RPC fallback)
         calls.clear()
         notes.clear()
         failGateway = true

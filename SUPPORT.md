@@ -1,34 +1,46 @@
-# Support and Troubleshooting
+<div align="center">
+  <sub><a href="README.md">README</a> &nbsp;&middot;&nbsp; <a href="SECURITY.md">Security</a> &nbsp;&middot;&nbsp; <a href="PRIVACY.md">Privacy</a> &nbsp;&middot;&nbsp; <a href="CONTRIBUTING.md">Contributing</a> &nbsp;&middot;&nbsp; <strong>Support</strong> &nbsp;&middot;&nbsp; <a href="CHANGELOG.md">Changelog</a></sub>
+</div>
 
-## Choosing the right channel
+# Support & Troubleshooting
 
-- **Configuration & Rich Presence visibility issues:** Follow the troubleshooting checklist below first.
-- **Bug reports:** Open a [Bug Report](https://github.com/Phaindcrd/PresenceForge/issues/new?template=bug_report.yml) on GitHub after checking existing issues.
-- **Feature requests:** Open a [Feature Request](https://github.com/Phaindcrd/PresenceForge/issues/new?template=feature_request.yml) on GitHub.
-- **Security vulnerabilities:** Do **not** open a public issue; follow [SECURITY.md](SECURITY.md) for private reporting.
+## Choosing the Right Channel
 
-## Discord Rich Presence troubleshooting
+| Need | Where to Go |
+| :--- | :--- |
+| **Rich Presence setup or visibility issue** | Check the troubleshooting table below first |
+| **Reproducible bug** | Open a [Bug Report](https://github.com/Phaindcrd/PresenceForge/issues/new?template=bug_report.yml) |
+| **Enhancement or feature idea** | Open a [Feature Request](https://github.com/Phaindcrd/PresenceForge/issues/new?template=feature_request.yml) |
+| **Security vulnerability** | Follow private disclosure in [SECURITY.md](SECURITY.md) |
 
-If an activity does not appear as expected:
+---
 
-1. Confirm that the official **Discord** Android app (`com.discord`) is installed and signed in.
-2. Check **Discord Settings → Activity Privacy** and verify that your Discord status is not set to **Invisible**.
-3. Verify that your numeric **Discord Application ID** in PresenceForge **Settings** is correct.
-4. Open **Settings → Diagnostics** in PresenceForge to check Discord app detection, SDK binding, Android permissions, artwork validation, and recent redacted logs.
-5. If using Media / Now Playing or Foreground App automation rules, confirm that **Notification Access** or **Usage Access** is enabled in Android Settings.
-6. If using custom artwork, note that locally cropped images (`local_covers` / `library_images`) preview only on-device; other Discord users require a public HTTPS image URL or an uploaded Discord Developer Portal asset key.
+## Discord Rich Presence Troubleshooting
 
-Discord applies its own privacy settings, activity-type rules, and client display limits. PresenceForge cannot guarantee that every published activity will be visible to every viewer.
+| Symptom | Recommended Check |
+| :--- | :--- |
+| **Activity does not appear on Discord** | 1. Verify the official **Discord** Android app (`com.discord`) is installed and signed in.<br/>2. Confirm your Discord status is **not Invisible** and **Activity Privacy** is enabled.<br/>3. Verify your numeric **Discord Application ID** in **Settings** and connect via **OAuth2 (`presenceforge://oauth/callback`)** in **Studio**. |
+| **Account name / avatar shows as unlinked** | Tap **Connect Discord** in **Studio** after registering `presenceforge://oauth/callback` under **OAuth2 &rarr; Redirects** in the Discord Developer Portal. |
+| **Custom local image is not visible to other users** | Locally cropped images (`local_covers` / `library_images`) preview only on-device for privacy. For public Discord visibility, pick a hosted artwork asset, enter a public HTTPS image URL, or use a Discord Developer Portal asset key. |
+| **Automation rule (Media / Foreground App) does not fire** | Open **Settings &rarr; Diagnostics** and confirm **Notification Access** (for Now Playing) or **Usage Access** (for Foreground App) is enabled in Android Settings, and exempt PresenceForge from aggressive battery optimization. |
+| **Presence stops after screen-off** | Disable battery optimization for PresenceForge in Android Settings and ensure foreground notifications remain enabled (`POST_NOTIFICATIONS` on Android 13+). |
 
-## What to include in a bug report
+> [!NOTE]
+> Discord enforces its own activity privacy settings, display policies, and client rendering limits. PresenceForge cannot guarantee that every published activity is displayed identically on every Discord client.
 
-- Tap **Settings → About → Copy info** inside PresenceForge to copy non-sensitive build metadata (version, package ID, SDK bundled state, Android API level) without exposing tokens or Application IDs.
-- Your device model and how the APK was built or installed.
-- Minimal steps to reproduce, plus expected vs. actual behavior.
-- Sanitized diagnostics output or screenshots with any private information removed.
+---
 
-**Never post** passwords, Discord user tokens, access tokens, signing keys, or sensitive personal information.
+## Submitting a Useful Bug Report
 
-## Response expectations
+1. Open **Settings &rarr; About &rarr; Copy info** to copy non-sensitive build metadata (version, package ID, SDK bundled status, Android API level).
+2. Open **Settings &rarr; Diagnostics** to run health checks and optionally copy redacted diagnostics logs.
+3. Include your device model, Android version, minimal steps to reproduce, and expected vs. actual behavior.
 
-Issues are reviewed on a best-effort basis by the repository maintainer. Response times and fixes are not guaranteed.
+> [!CAUTION]
+> **Never post** passwords, Discord user tokens, OAuth access tokens, signing keys, or private account data in public issues.
+
+---
+
+## Response Expectations
+
+Issues are reviewed on a best-effort basis by the repository maintainer; response times and fixes are not guaranteed.

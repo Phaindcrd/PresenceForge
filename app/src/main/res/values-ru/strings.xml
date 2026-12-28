@@ -483,4 +483,17 @@
     <string name="studio_btn_quick_presets">Быстрые ссылки</string>
     <string name="studio_party_quick_presets">Быстрая группа</string>
     <string name="studio_style_live_preview">Выбранный текст</string>
+    <string name="diag_egg_hint_1">Диагностика в полном порядке… зачем вы всё ещё нажимаете?</string>
+    <string name="diag_egg_hint_2">Осторожно! Ещё одно нажатие перегрузит сканер…</string>
+    <string name="diag_egg_badge">ФОРСАЖ · 9999% СИНХР</string>
+    <string name="diag_egg_title">Режим форсажа диагностики открыт!</string>
+    <string name="diag_egg_subtitle">Все системы в норме — настоящий перфекционист.</string>
+    <string name="diag_egg_body">Вы запускали проверку так часто, что сканер вышел на предельную мощность. Ваш Discord Rich Presence заряжен на максимум.</string>
+    <string name="studio_style_dividers_label">Разделители</string>
+    <string name="studio_sym_cat_stars">Звёзды</string>
+    <string name="studio_sym_cat_hearts">Сердца</string>
+    <string name="studio_sym_cat_gothic">Готика</string>
+    <string name="studio_sym_cat_music_game">Музыка и игры</string>
+    <string name="studio_sym_cat_arrows">Стрелки</string>
+    <string name="studio_sym_cat_kaomoji">Каомодзи</string>
 </resources>

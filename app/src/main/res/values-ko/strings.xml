@@ -484,4 +484,17 @@
     <string name="studio_btn_quick_presets">빠른 링크</string>
     <string name="studio_party_quick_presets">빠른 파티</string>
     <string name="studio_style_live_preview">선택한 텍스트</string>
+    <string name="diag_egg_hint_1">진단 결과가 완벽한데요… 왜 계속 누르시는 거죠?</string>
+    <string name="diag_egg_hint_2">조심하세요! 한 번만 더 누르면 스캐너가 과부하됩니다…</string>
+    <string name="diag_egg_badge">오버드라이브 · 9999% 동기화</string>
+    <string name="diag_egg_title">진단 오버드라이브 잠금 해제!</string>
+    <string name="diag_egg_subtitle">모든 시스템 정상 — 인증된 완벽주의자.</string>
+    <string name="diag_egg_body">진단을 너무 열심히 돌려서 스캐너가 최대 출력에 도달했습니다. 이제 Discord Rich Presence가 완벽하게 빛날 준비가 됐어요.</string>
+    <string name="studio_style_dividers_label">구분선</string>
+    <string name="studio_sym_cat_stars">별</string>
+    <string name="studio_sym_cat_hearts">하트</string>
+    <string name="studio_sym_cat_gothic">고딕</string>
+    <string name="studio_sym_cat_music_game">음악 및 게임</string>
+    <string name="studio_sym_cat_arrows">화살표</string>
+    <string name="studio_sym_cat_kaomoji">이모티콘</string>
 </resources>

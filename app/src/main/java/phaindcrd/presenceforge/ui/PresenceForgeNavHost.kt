@@ -2,7 +2,6 @@ package phaindcrd.presenceforge.ui
 
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -47,6 +46,7 @@ import phaindcrd.presenceforge.ui.studio.StudioScreen
 import phaindcrd.presenceforge.ui.studio.StudioViewModel
 import phaindcrd.presenceforge.ui.theme.LocalPresenceColors
 import phaindcrd.presenceforge.ui.theme.LocalReducedMotion
+import phaindcrd.presenceforge.ui.theme.PresenceEmphasizedEasing
 
 private enum class CoreTab(val route: String, val index: Int, val labelRes: Int, val icon: ImageVector) {
     STUDIO("studio", 0, R.string.nav_studio, Icons.Rounded.Tune),
@@ -64,7 +64,7 @@ private enum class CoreTab(val route: String, val index: Int, val labelRes: Int,
     }
 }
 
-private const val NAV_ANIM_MS = 210
+private const val NAV_ANIM_MS = 200
 
 @Composable
 fun PresenceForgeNavHost(studioViewModel: StudioViewModel = hiltViewModel()) {
@@ -154,9 +154,9 @@ fun PresenceForgeNavHost(studioViewModel: StudioViewModel = hiltViewModel()) {
                     val fromIdx = CoreTab.indexOfRoute(initialState.destination.route)
                     val toIdx = CoreTab.indexOfRoute(targetState.destination.route)
                     val dir = if (toIdx >= fromIdx) 1 else -1
-                    fadeIn(tween(NAV_ANIM_MS, easing = FastOutSlowInEasing)) +
-                        slideInHorizontally(tween(NAV_ANIM_MS, easing = FastOutSlowInEasing)) { fullWidth ->
-                            (fullWidth * 0.08f * dir).toInt()
+                    fadeIn(tween(NAV_ANIM_MS, easing = PresenceEmphasizedEasing)) +
+                        slideInHorizontally(tween(NAV_ANIM_MS, easing = PresenceEmphasizedEasing)) { fullWidth ->
+                            (fullWidth * 0.06f * dir).toInt()
                         }
                 }
             },
@@ -167,9 +167,9 @@ fun PresenceForgeNavHost(studioViewModel: StudioViewModel = hiltViewModel()) {
                     val fromIdx = CoreTab.indexOfRoute(initialState.destination.route)
                     val toIdx = CoreTab.indexOfRoute(targetState.destination.route)
                     val dir = if (toIdx >= fromIdx) -1 else 1
-                    fadeOut(tween(NAV_ANIM_MS - 40, easing = FastOutSlowInEasing)) +
-                        slideOutHorizontally(tween(NAV_ANIM_MS, easing = FastOutSlowInEasing)) { fullWidth ->
-                            (fullWidth * 0.06f * dir).toInt()
+                    fadeOut(tween(NAV_ANIM_MS - 50, easing = PresenceEmphasizedEasing)) +
+                        slideOutHorizontally(tween(NAV_ANIM_MS, easing = PresenceEmphasizedEasing)) { fullWidth ->
+                            (fullWidth * 0.04f * dir).toInt()
                         }
                 }
             },
@@ -177,9 +177,9 @@ fun PresenceForgeNavHost(studioViewModel: StudioViewModel = hiltViewModel()) {
                 if (reducedMotion) {
                     EnterTransition.None
                 } else {
-                    fadeIn(tween(NAV_ANIM_MS, easing = FastOutSlowInEasing)) +
-                        slideInHorizontally(tween(NAV_ANIM_MS, easing = FastOutSlowInEasing)) { fullWidth ->
-                            -(fullWidth * 0.08f).toInt()
+                    fadeIn(tween(NAV_ANIM_MS, easing = PresenceEmphasizedEasing)) +
+                        slideInHorizontally(tween(NAV_ANIM_MS, easing = PresenceEmphasizedEasing)) { fullWidth ->
+                            -(fullWidth * 0.06f).toInt()
                         }
                 }
             },
@@ -187,9 +187,9 @@ fun PresenceForgeNavHost(studioViewModel: StudioViewModel = hiltViewModel()) {
                 if (reducedMotion) {
                     ExitTransition.None
                 } else {
-                    fadeOut(tween(NAV_ANIM_MS - 40, easing = FastOutSlowInEasing)) +
-                        slideOutHorizontally(tween(NAV_ANIM_MS, easing = FastOutSlowInEasing)) { fullWidth ->
-                            (fullWidth * 0.08f).toInt()
+                    fadeOut(tween(NAV_ANIM_MS - 50, easing = PresenceEmphasizedEasing)) +
+                        slideOutHorizontally(tween(NAV_ANIM_MS, easing = PresenceEmphasizedEasing)) { fullWidth ->
+                            (fullWidth * 0.06f).toInt()
                         }
                 }
             },

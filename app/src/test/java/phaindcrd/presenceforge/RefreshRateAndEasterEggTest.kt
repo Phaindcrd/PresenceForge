@@ -4,6 +4,8 @@ import android.media.AudioTrack
 import org.junit.Assert.*
 import org.junit.Test
 import phaindcrd.presenceforge.ui.settings.EasterEggTapCounter
+import phaindcrd.presenceforge.ui.settings.HealthCheckButtonOutcome
+import phaindcrd.presenceforge.ui.settings.HealthCheckEasterEggController
 import phaindcrd.presenceforge.ui.settings.StaticAudioTrackGuard
 import phaindcrd.presenceforge.ui.settings.UpdateButtonOutcome
 import phaindcrd.presenceforge.ui.settings.UpdateEasterEggController
@@ -58,6 +60,22 @@ class RefreshRateAndEasterEggTest {
         assertEquals(UpdateButtonOutcome.RunNormalUpdateCheck, ctrl.onCheckUpdatesClicked(10_000L))
         assertEquals(UpdateButtonOutcome.RunNormalUpdateCheck, ctrl.onCheckUpdatesClicked(11_000L))
         assertEquals(UpdateButtonOutcome.ShowEasterEggStage(1), ctrl.onCheckUpdatesClicked(12_000L))
+    }
+
+    @Test
+    fun healthCheckEasterEggControllerUnlocksOnSixthTapAndResetsCleanly() {
+        val ctrl = HealthCheckEasterEggController(hintStartTap = 4, openDialogTap = 6, resetTimeoutMs = 15_000L)
+        assertEquals(HealthCheckButtonOutcome.RunNormalChecks, ctrl.onRunChecksClicked(1_000L))
+        assertEquals(HealthCheckButtonOutcome.RunNormalChecks, ctrl.onRunChecksClicked(2_000L))
+        assertEquals(HealthCheckButtonOutcome.RunNormalChecks, ctrl.onRunChecksClicked(3_000L))
+        assertEquals(HealthCheckButtonOutcome.ShowHint(1), ctrl.onRunChecksClicked(4_000L))
+        assertEquals(HealthCheckButtonOutcome.ShowHint(2), ctrl.onRunChecksClicked(5_000L))
+        assertEquals(HealthCheckButtonOutcome.OpenEasterEggDialog, ctrl.onRunChecksClicked(6_000L))
+
+        // Counter resets automatically after opening the dialog
+        assertEquals(HealthCheckButtonOutcome.RunNormalChecks, ctrl.onRunChecksClicked(7_000L))
+        // And resets after inactivity timeout
+        assertEquals(HealthCheckButtonOutcome.RunNormalChecks, ctrl.onRunChecksClicked(30_000L))
     }
 
     @Test

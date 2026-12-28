@@ -5,6 +5,8 @@ import org.junit.Test
 import phaindcrd.presenceforge.data.prefs.AppPreferences
 import phaindcrd.presenceforge.domain.PresenceTextStyle
 import phaindcrd.presenceforge.domain.StyleHelper
+import phaindcrd.presenceforge.domain.UnicodeDecorationEngine
+import phaindcrd.presenceforge.domain.UnicodeFontStyle
 import phaindcrd.presenceforge.ui.components.ImageSourceClassifier
 import phaindcrd.presenceforge.ui.components.ImageSourceKind
 import phaindcrd.presenceforge.ui.theme.AppColorTheme
@@ -42,8 +44,25 @@ class StyleAndThemeTest {
         assertEquals("TIẾNG VIỆT", StyleHelper.transformText("tiếng việt", PresenceTextStyle.UPPERCASE))
         assertEquals("tiếng việt", StyleHelper.transformText("TIẾNG VIỆT", PresenceTextStyle.LOWERCASE))
         assertEquals("Presence Forge", StyleHelper.transformText("presence forge", PresenceTextStyle.TITLE_CASE))
+        assertEquals("P r e s e n c e  F o r g e", StyleHelper.transformText("Presence Forge", PresenceTextStyle.SPACED))
         assertNotEquals("PresenceForge", StyleHelper.transformText("PresenceForge", PresenceTextStyle.UNICODE_BOLD))
         assertEquals("Regular Text", StyleHelper.transformText("Regular Text", PresenceTextStyle.REGULAR))
+    }
+
+    @Test
+    fun all14UnicodeFontStylesTransformAndRoundTripToPlainFallback() {
+        assertEquals(14, UnicodeFontStyle.entries.size)
+        val sample = "Chilling Here 09"
+        for (style in UnicodeFontStyle.entries) {
+            val styled = StyleHelper.transform(sample, style)
+            assertNotEquals("Style $style should transform ASCII sample", sample, styled)
+            val plain = UnicodeDecorationEngine.toPlainFallback(styled)
+            assertEquals(
+                "Style $style must reverse cleanly via toPlainFallback",
+                sample.lowercase(),
+                plain.lowercase()
+            )
+        }
     }
 
     @Test

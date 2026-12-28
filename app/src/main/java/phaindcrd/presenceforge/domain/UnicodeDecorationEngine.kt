@@ -68,8 +68,8 @@ object UnicodeDecorationEngine {
 
     private val decorativeTrimChars: Set<Char> = setOf(
         '†', '✦', '✧', '♡', '☾', '☽', '⌁', '⋆', '▸', '◂', '·', '•',
-        '「', '」', '『', '』', '⟨', '⟩', '【', '】',
-        '༒', '⛧', '୨', '୧', '꧁', '꧂', '❦'
+        '「', '」', '『', '』', '⟨', '⟩', '【', '】', '〖', '〗', '《', '》', '〔', '〕', '⌜', '⌝', '»', '«',
+        '༒', '⛧', '୨', '୧', '꧁', '꧂', '❦', '⟡', '‧', '₊', '˚'
     )
 
     /**
@@ -275,9 +275,19 @@ object UnicodeDecorationEngine {
     }
 
     private fun mapMathOrFullwidthToAscii(cp: Int): Char? = when (cp) {
+        in 0x1D400..0x1D419 -> ('A'.code + (cp - 0x1D400)).toChar() // Serif Bold Upper
+        in 0x1D41A..0x1D433 -> ('a'.code + (cp - 0x1D41A)).toChar() // Serif Bold Lower
+        in 0x1D7CE..0x1D7D7 -> ('0'.code + (cp - 0x1D7CE)).toChar() // Serif Bold Digits
+        in 0x1D434..0x1D44D -> ('A'.code + (cp - 0x1D434)).toChar() // Serif Italic Upper
+        in 0x1D44E..0x1D467 -> ('a'.code + (cp - 0x1D44E)).toChar() // Serif Italic Lower
+        0x210E -> 'h' // Serif Italic h (Planck constant)
+        in 0x1D4D0..0x1D4E9 -> ('A'.code + (cp - 0x1D4D0)).toChar() // Bold Script Upper
+        in 0x1D4EA..0x1D503 -> ('a'.code + (cp - 0x1D4EA)).toChar() // Bold Script Lower
         in 0x1D504..0x1D51D -> ('A'.code + (cp - 0x1D504)).toChar() // Fraktur Upper
         in 0x1D51E..0x1D537 -> ('a'.code + (cp - 0x1D51E)).toChar() // Fraktur Lower
         0x212D -> 'C'; 0x210C -> 'H'; 0x2111 -> 'I'; 0x211C -> 'R'; 0x2128 -> 'Z'
+        in 0x1D56C..0x1D585 -> ('A'.code + (cp - 0x1D56C)).toChar() // Bold Fraktur Upper
+        in 0x1D586..0x1D59F -> ('a'.code + (cp - 0x1D586)).toChar() // Bold Fraktur Lower
         in 0x1D5D4..0x1D5ED -> ('A'.code + (cp - 0x1D5D4)).toChar() // Sans-Serif Bold Upper
         in 0x1D5EE..0x1D607 -> ('a'.code + (cp - 0x1D5EE)).toChar() // Sans-Serif Bold Lower
         in 0x1D7EC..0x1D7F5 -> ('0'.code + (cp - 0x1D7EC)).toChar() // Sans-Serif Bold Digits
@@ -292,6 +302,11 @@ object UnicodeDecorationEngine {
         in 0x1D552..0x1D56B -> ('a'.code + (cp - 0x1D552)).toChar() // Double-Struck Lower
         in 0x1D7D8..0x1D7E1 -> ('0'.code + (cp - 0x1D7D8)).toChar() // Double-Struck Digits
         0x2102 -> 'C'; 0x210D -> 'H'; 0x2115 -> 'N'; 0x2119 -> 'P'; 0x211A -> 'Q'; 0x211D -> 'R'; 0x2124 -> 'Z'
+        in 0x24B6..0x24CF -> ('A'.code + (cp - 0x24B6)).toChar() // Circled Upper
+        in 0x24D0..0x24E9 -> ('a'.code + (cp - 0x24D0)).toChar() // Circled Lower
+        0x24EA -> '0' // Circled Zero
+        in 0x2460..0x2468 -> ('1'.code + (cp - 0x2460)).toChar() // Circled 1..9
+        in 0x1F130..0x1F149 -> ('A'.code + (cp - 0x1F130)).toChar() // Squared Latin A..Z
         0x3000 -> ' '
         in 0xFF01..0xFF5E -> (cp - 0xFEE0).toChar() // Fullwidth ASCII
         else -> null

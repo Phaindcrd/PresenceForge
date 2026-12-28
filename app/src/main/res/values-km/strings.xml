@@ -483,4 +483,17 @@
     <string name="studio_btn_quick_presets">តំណរហ័ស</string>
     <string name="studio_party_quick_presets">ក្រុមរហ័ស</string>
     <string name="studio_style_live_preview">អត្ថបទដែលបានជ្រើស</string>
+    <string name="diag_egg_hint_1">ការពិនិត្យទាំងអស់ល្អឥតខ្ចោះហើយ… ហេតុអ្វីនៅតែចុចបន្ត?</string>
+    <string name="diag_egg_hint_2">ប្រយ័ត្ន! ចុចម្តងទៀតម៉ាស៊ីនស្កេនអាចលើសកម្លាំង…</string>
+    <string name="diag_egg_badge">លើសកម្លាំង · 9999% សមកាល</string>
+    <string name="diag_egg_title">បានដោះសោរបៀបពិនិត្យលើសកម្លាំង!</string>
+    <string name="diag_egg_subtitle">ប្រព័ន្ធទាំងអស់ដំណើរការល្អឥតខ្ចោះ។</string>
+    <string name="diag_egg_body">អ្នកបានចុចពិនិត្យច្រើនដងពេករហូតដល់ម៉ាស៊ីនស្កេនឡើងកម្លាំងអតិបរមា។ Rich Presence របស់អ្នកត្រៀមរួចរាល់ហើយ។</string>
+    <string name="studio_style_dividers_label">សញ្ញាបំបែក</string>
+    <string name="studio_sym_cat_stars">ផ្កាយ</string>
+    <string name="studio_sym_cat_hearts">បេះដូង</string>
+    <string name="studio_sym_cat_gothic">ហ្គោធិក</string>
+    <string name="studio_sym_cat_music_game">តន្ត្រី និងហ្គេម</string>
+    <string name="studio_sym_cat_arrows">ព្រួញ</string>
+    <string name="studio_sym_cat_kaomoji">កាអូម៉ូជី</string>
 </resources>

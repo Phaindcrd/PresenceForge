@@ -483,4 +483,17 @@
     <string name="studio_btn_quick_presets">ລິ້ງໄວ</string>
     <string name="studio_party_quick_presets">ກຸ່ມໄວ</string>
     <string name="studio_style_live_preview">ຂໍ້ຄວາມທີ່ເລືອກ</string>
+    <string name="diag_egg_hint_1">ການກວດສອບທຸກຢ່າງປົກກະຕິດີແລ້ວ… ເປັນຫຍັງຍັງກົດຢູ່?</string>
+    <string name="diag_egg_hint_2">ລະວັງ! ກົດອີກເທື່ອດຽວເຄື່ອງສະແກນອາດເກີນພິກັດ…</string>
+    <string name="diag_egg_badge">ເກີນພິກັດ · 9999% ຊິງຄ໌</string>
+    <string name="diag_egg_title">ປົດລັອກໂໝດກວດສອບເກີນພິກັດແລ້ວ!</string>
+    <string name="diag_egg_subtitle">ທຸກລະບົບພ້ອມໃຊ້ງານຢ່າງສົມບູນ.</string>
+    <string name="diag_egg_body">ທ່ານກົດກວດສອບຫຼາຍເທື່ອຈົນເຄື່ອງສະແກນພຸ່ງພະລັງສູງສຸດແລ້ວ. Rich Presence ຂອງທ່ານພ້ອມແລ້ວ.</string>
+    <string name="studio_style_dividers_label">ເຄື່ອງໝາຍຂັ້ນ</string>
+    <string name="studio_sym_cat_stars">ດວງດາວ</string>
+    <string name="studio_sym_cat_hearts">ຫົວໃຈ</string>
+    <string name="studio_sym_cat_gothic">ໂກທິກ</string>
+    <string name="studio_sym_cat_music_game">ເພງ ແລະ ເກມ</string>
+    <string name="studio_sym_cat_arrows">ລູກສອນ</string>
+    <string name="studio_sym_cat_kaomoji">ອີໂມຕິຄອນ</string>
 </resources>

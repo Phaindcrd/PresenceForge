@@ -253,4 +253,20 @@ class TemplateArtworkAndPayloadTest {
             BuiltInArtworkUrlResolver.clearDynamicEntries()
         }
     }
+
+    @Test
+    fun builtInTemplatesHaveHighArtworkDiversityAndZeroLargeSmallOverlap() {
+        val uniqueLarge = BuiltInTemplates.all.map { it.activity.largeImage }.toSet()
+        assertTrue(
+            "Expected >= 115 unique largeImage artworks across 150 templates, found ${uniqueLarge.size}",
+            uniqueLarge.size >= 115
+        )
+        BuiltInTemplates.all.forEach { tpl ->
+            assertNotEquals(
+                "Template ${tpl.id} must not reuse the same artwork for both largeImage and smallImage",
+                tpl.activity.largeImage,
+                tpl.activity.smallImage
+            )
+        }
+    }
 }

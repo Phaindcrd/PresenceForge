@@ -406,13 +406,25 @@ fun SettingsScreen(
                                 }) { Text("${CustomizationPrefs.DEFAULT_UI_SCALE_PCT}%") }
                             }
                         }
-                        Slider(
+                        PresenceSlider(
                             value = draftUiScale,
-                            onValueChange = { draftUiScale = (it / 5f).roundToInt() * 5f },
+                            onValueChange = { draftUiScale = it },
                             onValueChangeFinished = { viewModel.setGlobalUiScalePct(draftUiScale.roundToInt()) },
                             valueRange = CustomizationPrefs.MIN_UI_SCALE_PCT.toFloat()..CustomizationPrefs.MAX_UI_SCALE_PCT.toFloat(),
-                            steps = 39
+                            stepSize = 5f
                         )
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            listOf(85, 100, 115, 130).forEach { presetPct ->
+                                FilterChip(
+                                    selected = scalePct == presetPct,
+                                    onClick = {
+                                        draftUiScale = presetPct.toFloat()
+                                        viewModel.setGlobalUiScalePct(presetPct)
+                                    },
+                                    label = { Text("$presetPct%") }
+                                )
+                            }
+                        }
                         Text(
                             text = if (scalePct == 0) stringResource(R.string.cust_scale_zero_hint) else stringResource(R.string.cust_scale_hint),
                             style = MaterialTheme.typography.labelSmall,
@@ -430,13 +442,25 @@ fun SettingsScreen(
                                 }) { Text("${CustomizationPrefs.DEFAULT_CORNER_DP}dp") }
                             }
                         }
-                        Slider(
+                        PresenceSlider(
                             value = draftCorner,
-                            onValueChange = { draftCorner = it.roundToInt().toFloat() },
+                            onValueChange = { draftCorner = it },
                             onValueChangeFinished = { viewModel.setGlobalCornerRadiusDp(draftCorner.roundToInt()) },
                             valueRange = CustomizationPrefs.MIN_CORNER_DP.toFloat()..CustomizationPrefs.MAX_CORNER_DP.toFloat(),
-                            steps = CustomizationPrefs.MAX_CORNER_DP - CustomizationPrefs.MIN_CORNER_DP - 1
+                            stepSize = 1f
                         )
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            listOf(6, 14, 22).forEach { presetDp ->
+                                FilterChip(
+                                    selected = cornerDp == presetDp,
+                                    onClick = {
+                                        draftCorner = presetDp.toFloat()
+                                        viewModel.setGlobalCornerRadiusDp(presetDp)
+                                    },
+                                    label = { Text("${presetDp}dp") }
+                                )
+                            }
+                        }
                         Text(
                             text = stringResource(R.string.cust_corner_hint),
                             style = MaterialTheme.typography.labelSmall,

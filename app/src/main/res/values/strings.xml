@@ -512,4 +512,17 @@ Because presence is never just metadata. It\'s the quiet nod across a server tha
     <string name="studio_btn_quick_presets">Quick links</string>
     <string name="studio_party_quick_presets">Quick party</string>
     <string name="studio_style_live_preview">Selected text</string>
+    <string name="diag_egg_hint_1">Diagnostics look clean… why are you still tapping?</string>
+    <string name="diag_egg_hint_2">Careful! One more tap might overload the scanner…</string>
+    <string name="diag_egg_badge">OVERDRIVE · 9999% SYNC</string>
+    <string name="diag_egg_title">Diagnostics Overdrive Unlocked!</string>
+    <string name="diag_egg_subtitle">All systems nominal — certified perfectionist.</string>
+    <string name="diag_egg_body">You ran health checks so many times that the scanner hit maximum hype. Your Discord Rich Presence is officially blessed for 120 FPS vibes.</string>
+    <string name="studio_style_dividers_label">Dividers</string>
+    <string name="studio_sym_cat_stars">Stars</string>
+    <string name="studio_sym_cat_hearts">Hearts</string>
+    <string name="studio_sym_cat_gothic">Gothic</string>
+    <string name="studio_sym_cat_music_game">Music &amp; Game</string>
+    <string name="studio_sym_cat_arrows">Arrows</string>
+    <string name="studio_sym_cat_kaomoji">Kaomoji</string>
 </resources>

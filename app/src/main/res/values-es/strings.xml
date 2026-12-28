@@ -483,4 +483,17 @@
     <string name="studio_btn_quick_presets">Enlaces rápidos</string>
     <string name="studio_party_quick_presets">Grupo rápido</string>
     <string name="studio_style_live_preview">Texto seleccionado</string>
+    <string name="diag_egg_hint_1">Todo está en orden… ¿por qué sigues pulsando?</string>
+    <string name="diag_egg_hint_2">¡Cuidado! Un toque más y sobrecargarás el escáner…</string>
+    <string name="diag_egg_badge">SOBRECARGA · 9999% SINCRO</string>
+    <string name="diag_egg_title">¡Sobrecarga de diagnóstico desbloqueada!</string>
+    <string name="diag_egg_subtitle">Sistemas al máximo — nivel perfeccionista.</string>
+    <string name="diag_egg_body">Ejecutaste tantas comprobaciones que el escáner entró en modo turbo. Tu Rich Presence queda oficialmente bendecido.</string>
+    <string name="studio_style_dividers_label">Separadores</string>
+    <string name="studio_sym_cat_stars">Estrellas</string>
+    <string name="studio_sym_cat_hearts">Corazones</string>
+    <string name="studio_sym_cat_gothic">Gótico</string>
+    <string name="studio_sym_cat_music_game">Música y juego</string>
+    <string name="studio_sym_cat_arrows">Flechas</string>
+    <string name="studio_sym_cat_kaomoji">Emoticonos</string>
 </resources>

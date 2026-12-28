@@ -106,6 +106,8 @@ fun HealthCheckSection(
 
     var logsExpanded by rememberSaveable { mutableStateOf(false) }
     var diagBanner by remember { mutableStateOf<String?>(null) }
+    val healthEggController = remember { HealthCheckEasterEggController() }
+    var showHealthEasterEgg by rememberSaveable { mutableStateOf(false) }
 
     fun refreshRuntimeChecks() {
         discordInstalled = DiscordSdkAndroidBridge.isDiscordInstalled(context)
@@ -179,12 +181,19 @@ fun HealthCheckSection(
 
     fun buildSafeDiagnosticsHeader(): String = buildString {
         appendLine("PresenceForge Diagnostics (no tokens/credentials)")
-        appendLine("App: v${BuildConfig.VERSION_NAME} (code ${BuildConfig.VERSION_CODE}, ${BuildConfig.BUILD_TYPE})")
+        appendLine("App: v${BuildConfig.VERSION_NAME} (${BuildConfig.BUILD_TYPE})")
         appendLine("Android: ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")
         checks.forEach { c ->
             appendLine("[${c.status.name}] ${c.code}: ${c.summary}")
         }
     }.trim()
+
+    val eggHint1 = stringResource(R.string.diag_egg_hint_1)
+    val eggHint2 = stringResource(R.string.diag_egg_hint_2)
+
+    if (showHealthEasterEgg) {
+        HealthCheckEasterEggDialog(onDismiss = { showHealthEasterEgg = false })
+    }
 
     ThemedCard {
         Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
@@ -201,6 +210,16 @@ fun HealthCheckSection(
                 onClick = {
                     refreshRuntimeChecks()
                     onRunDiagnostics()
+                    when (val outcome = healthEggController.onRunChecksClicked()) {
+                        HealthCheckButtonOutcome.RunNormalChecks -> Unit
+                        is HealthCheckButtonOutcome.ShowHint -> {
+                            diagBanner = if (outcome.stage == 1) eggHint1 else eggHint2
+                        }
+                        HealthCheckButtonOutcome.OpenEasterEggDialog -> {
+                            diagBanner = null
+                            showHealthEasterEgg = true
+                        }
+                    }
                 },
                 loading = diagCheckRunning,
                 compact = true

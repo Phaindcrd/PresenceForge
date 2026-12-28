@@ -74,15 +74,84 @@ private val StudioQuickFrames: List<Pair<String, Pair<String, String>>> = listOf
     "『』" to ("『 " to " 』"),
     "⟨⟩" to ("⟨ " to " ⟩"),
     "【】" to ("【 " to " 】"),
+    "〖〗" to ("〖 " to " 〗"),
+    "《》" to ("《 " to " 》"),
+    "〔〕" to ("〔 " to " 〕"),
+    "⌜ ⌝" to ("⌜ " to " ⌝"),
     "✦ ✦" to ("✦ " to " ✦"),
+    "✧ ✧" to ("✧ " to " ✧"),
     "☾ ☽" to ("☾ " to " ☽"),
     "♡ ♡" to ("♡ " to " ♡"),
     "† †" to ("† " to " †"),
     "୨୧ ୨୧" to ("୨୧ " to " ୨୧"),
-    "⋆˙⟡" to ("⋆˙⟡ " to " ⟡˙⋆")
+    "⋆˙⟡" to ("⋆˙⟡ " to " ⟡˙⋆"),
+    "꧁ ꧂" to ("꧁ " to " ꧂"),
+    "‧₊˚" to ("‧₊˚ " to " ˚₊‧"),
+    "» «" to ("» " to " «"),
+    "// //" to ("// " to " //"),
+    "【✦】" to ("【✦ " to " ✦】")
 )
-private val StudioQuickSymbols: List<String> = listOf(
-    "✦", "✧", "☾", "♡", "†", "𖤐", "⌁", "⋆", "⚡", "♪", "❀", "༒", "✿", "☽", "❖", "※"
+
+private data class StudioSymbolPack(
+    val key: String,
+    val labelRes: Int,
+    val items: List<String>
+)
+
+private val StudioSymbolPacks: List<StudioSymbolPack> = listOf(
+    StudioSymbolPack(
+        key = "stars",
+        labelRes = R.string.studio_sym_cat_stars,
+        items = listOf(
+            "✦", "✧", "⋆", "★", "☆", "✩", "✪", "✫", "✬", "✭",
+            "✮", "✯", "✰", "✴", "✵", "✶", "✷", "✸", "✹", "✺",
+            "☾", "☽", "☀", "☁", "❄", "☄", "⟡"
+        )
+    ),
+    StudioSymbolPack(
+        key = "hearts",
+        labelRes = R.string.studio_sym_cat_hearts,
+        items = listOf(
+            "♡", "♥", "❥", "❣", "❦", "❧", "❀", "✿", "❁", "✾",
+            "✽", "❃", "⚘", "୨୧", "₊˚", "˚₊", "⊹", "༊", "ʚ", "ɞ"
+        )
+    ),
+    StudioSymbolPack(
+        key = "gothic",
+        labelRes = R.string.studio_sym_cat_gothic,
+        items = listOf(
+            "†", "‡", "𖤐", "⛧", "༒", "✟", "✞", "✠", "❖", "◈",
+            "◇", "◆", "◊", "☩", "☥", "☬", "☠", "⚔", "♛", "♚"
+        )
+    ),
+    StudioSymbolPack(
+        key = "music_game",
+        labelRes = R.string.studio_sym_cat_music_game,
+        items = listOf(
+            "♪", "♫", "♬", "♩", "♭", "♯", "▶", "⏸", "⏭", "⏮",
+            "↻", "⚡", "⌖", "⌘", "⌥", "⌬", "⟁", "⟐", "▲", "▼",
+            "▸", "◂", "◎", "◉"
+        )
+    ),
+    StudioSymbolPack(
+        key = "arrows",
+        labelRes = R.string.studio_sym_cat_arrows,
+        items = listOf(
+            "→", "←", "↑", "↓", "↔", "↕", "↗", "↘", "⟹", "⟸",
+            "⇢", "⇠", "➔", "➜", "➢", "➤", "»", "«", "‹", "›",
+            "⌜", "⌝", "⌞", "⌟", "┆", "┊"
+        )
+    ),
+    StudioSymbolPack(
+        key = "kaomoji",
+        labelRes = R.string.studio_sym_cat_kaomoji,
+        items = listOf(
+            "(｡•̀ᴗ-)✧", "(˘︶˘).｡*♡", "(づ｡◕‿‿◕｡)づ", "(¬‿¬)",
+            "(•_•)", "ʕ•ᴥ•ʔ", "(=^･ω･^=)", "(╥﹏╥)",
+            "(๑˃ᴗ˂)ﻭ", "(￣^￣)ゞ", "☆⌒(> _ <)", "(つ✧ω✧)つ",
+            "(｡•́︿•̀｡)", "✧*｡٩(ˊᗜˋ*)و✧*｡", "( ˘ ³˘)♥", "(╯°□°)╯︵ ┻━┻"
+        )
+    )
 )
 private val StudioDynamicVariables: List<String> = listOf(
     "{time}", "{date}", "{battery}", "{charging}", "{track}", "{artist}", "{app}"
@@ -686,17 +755,66 @@ fun StudioScreen(
                         }
                     }
 
+                    var symbolCategoryIdx by rememberSaveable { mutableIntStateOf(0) }
                     when (styleSubTab) {
                         0 -> {
+                            LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                item("case_plain") {
+                                    AssistChip(
+                                        onClick = {
+                                            transformTarget { raw, maxLen ->
+                                                UnicodeDecorationEngine.truncateSafely(UnicodeDecorationEngine.toPlainFallback(raw), maxLen)
+                                            }
+                                        },
+                                        label = { Text(stringResource(R.string.studio_style_plain_reset)) }
+                                    )
+                                }
+                                item("case_upper") {
+                                    AssistChip(
+                                        onClick = {
+                                            transformTarget { raw, maxLen ->
+                                                val plain = UnicodeDecorationEngine.toPlainFallback(raw)
+                                                UnicodeDecorationEngine.truncateSafely(plain.uppercase(), maxLen)
+                                            }
+                                        },
+                                        label = { Text("UPPER") }
+                                    )
+                                }
+                                item("case_lower") {
+                                    AssistChip(
+                                        onClick = {
+                                            transformTarget { raw, maxLen ->
+                                                val plain = UnicodeDecorationEngine.toPlainFallback(raw)
+                                                UnicodeDecorationEngine.truncateSafely(plain.lowercase(), maxLen)
+                                            }
+                                        },
+                                        label = { Text("lower") }
+                                    )
+                                }
+                                item("case_title") {
+                                    AssistChip(
+                                        onClick = {
+                                            transformTarget { raw, maxLen ->
+                                                val plain = UnicodeDecorationEngine.toPlainFallback(raw)
+                                                UnicodeDecorationEngine.truncateSafely(StyleHelper.toTitleCase(plain), maxLen)
+                                            }
+                                        },
+                                        label = { Text("Title") }
+                                    )
+                                }
+                                item("case_spaced") {
+                                    AssistChip(
+                                        onClick = {
+                                            transformTarget { raw, maxLen ->
+                                                val plain = UnicodeDecorationEngine.toPlainFallback(raw)
+                                                UnicodeDecorationEngine.truncateSafely(StyleHelper.toSpaced(plain), maxLen)
+                                            }
+                                        },
+                                        label = { Text("S p a c e d") }
+                                    )
+                                }
+                            }
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                AssistChip(
-                                    onClick = {
-                                        transformTarget { raw, maxLen ->
-                                            UnicodeDecorationEngine.truncateSafely(UnicodeDecorationEngine.toPlainFallback(raw), maxLen)
-                                        }
-                                    },
-                                    label = { Text(stringResource(R.string.studio_style_plain_reset)) }
-                                )
                                 UnicodeFontStyle.entries.forEach { font ->
                                     AssistChip(
                                         onClick = {
@@ -726,9 +844,34 @@ fun StudioScreen(
                                     )
                                 }
                             }
+                            Text(stringResource(R.string.studio_style_dividers_label), style = MaterialTheme.typography.labelSmall, color = semantic.mutedText)
+                            LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                items(StyleHelper.separators, key = { it }) { sep ->
+                                    AssistChip(
+                                        onClick = {
+                                            transformTarget { raw, maxLen ->
+                                                val next = if (raw.isBlank()) sep else "${raw.trimEnd()} $sep "
+                                                UnicodeDecorationEngine.truncateSafely(next, maxLen)
+                                            }
+                                        },
+                                        label = { Text(sep) }
+                                    )
+                                }
+                            }
                             Text(stringResource(R.string.studio_style_symbols_label), style = MaterialTheme.typography.labelSmall, color = semantic.mutedText)
+                            LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                items(StudioSymbolPacks.indices.toList(), key = { StudioSymbolPacks[it].key }) { idx ->
+                                    val pack = StudioSymbolPacks[idx]
+                                    FilterChip(
+                                        selected = symbolCategoryIdx == idx,
+                                        onClick = { symbolCategoryIdx = idx },
+                                        label = { Text(stringResource(pack.labelRes)) }
+                                    )
+                                }
+                            }
+                            val activePack = StudioSymbolPacks[symbolCategoryIdx.coerceIn(StudioSymbolPacks.indices)]
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                StudioQuickSymbols.forEach { sym ->
+                                activePack.items.forEach { sym ->
                                     AssistChip(
                                         onClick = {
                                             transformTarget { raw, maxLen ->

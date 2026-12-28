@@ -484,4 +484,17 @@
     <string name="studio_btn_quick_presets">快捷链接</string>
     <string name="studio_party_quick_presets">快捷组队</string>
     <string name="studio_style_live_preview">当前所选文本</string>
+    <string name="diag_egg_hint_1">检测结果一切正常……怎么还在一直点？</string>
+    <string name="diag_egg_hint_2">小心！再点一下扫描仪就要超载了……</string>
+    <string name="diag_egg_badge">超频模式 · 9999% 同步</string>
+    <string name="diag_egg_title">诊断超频彩蛋已解锁！</string>
+    <string name="diag_egg_subtitle">全系统状态极佳——认证完美主义者。</string>
+    <string name="diag_egg_body">你反复运行检查太多次，扫描仪直接拉满功率了。你的 Discord Rich Presence 已获得满格流畅加持。</string>
+    <string name="studio_style_dividers_label">分隔符</string>
+    <string name="studio_sym_cat_stars">星辰</string>
+    <string name="studio_sym_cat_hearts">爱心</string>
+    <string name="studio_sym_cat_gothic">哥特</string>
+    <string name="studio_sym_cat_music_game">音乐与游戏</string>
+    <string name="studio_sym_cat_arrows">箭头</string>
+    <string name="studio_sym_cat_kaomoji">颜文字</string>
 </resources>

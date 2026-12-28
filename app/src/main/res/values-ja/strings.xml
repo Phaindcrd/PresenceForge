@@ -484,4 +484,17 @@
     <string name="studio_btn_quick_presets">クイックリンク</string>
     <string name="studio_party_quick_presets">クイック人数</string>
     <string name="studio_style_live_preview">選択中のテキスト</string>
+    <string name="diag_egg_hint_1">診断結果はすべて良好です…まだ連打しますか？</string>
+    <string name="diag_egg_hint_2">注意！あと1回押すとスキャナーが限界突破します…</string>
+    <string name="diag_egg_badge">オーバードライブ · 9999% 同期</string>
+    <string name="diag_egg_title">診断オーバードライブ解放！</string>
+    <string name="diag_egg_subtitle">全システム正常 — 完璧主義者の証。</string>
+    <string name="diag_egg_body">診断を連打しすぎてスキャナーが最大出力に到達しました。あなたのRich Presenceは最高のコンディションです。</string>
+    <string name="studio_style_dividers_label">区切り記号</string>
+    <string name="studio_sym_cat_stars">星</string>
+    <string name="studio_sym_cat_hearts">ハート</string>
+    <string name="studio_sym_cat_gothic">ゴシック</string>
+    <string name="studio_sym_cat_music_game">音楽・ゲーム</string>
+    <string name="studio_sym_cat_arrows">矢印</string>
+    <string name="studio_sym_cat_kaomoji">顔文字</string>
 </resources>

@@ -5,10 +5,16 @@ import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
@@ -23,6 +29,7 @@ import phaindcrd.presenceforge.engine.DiscordSdkAndroidBridge
 import phaindcrd.presenceforge.service.KeeperPublishStatus
 import phaindcrd.presenceforge.service.PresenceKeeperService
 import phaindcrd.presenceforge.ui.PresenceForgeNavHost
+import phaindcrd.presenceforge.ui.components.PresenceStartingScreen
 import phaindcrd.presenceforge.ui.theme.AppColorTheme
 import phaindcrd.presenceforge.ui.theme.AppFontFamily
 import phaindcrd.presenceforge.ui.theme.PresenceForgeTheme
@@ -68,6 +75,8 @@ class MainActivity : AppCompatActivity() {
                     .distinctUntilChanged()
             }.collectAsStateWithLifecycle(initialValue = RootThemeState())
 
+            var showStartingScreen by rememberSaveable { mutableStateOf(true) }
+
             LaunchedEffect(rootTheme.refreshRateHz) {
                 DisplayRefreshHelper.applyRefreshRate(this@MainActivity, rootTheme.refreshRateHz)
             }
@@ -78,7 +87,12 @@ class MainActivity : AppCompatActivity() {
                 uiScalePct = rootTheme.uiScalePct,
                 cornerRadiusDp = rootTheme.cornerRadiusDp
             ) {
-                PresenceForgeNavHost()
+                Box(modifier = Modifier.fillMaxSize()) {
+                    PresenceForgeNavHost()
+                    if (showStartingScreen) {
+                        PresenceStartingScreen(onFinished = { showStartingScreen = false })
+                    }
+                }
             }
         }
     }

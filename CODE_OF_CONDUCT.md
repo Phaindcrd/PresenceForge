@@ -1,27 +1,31 @@
 # Code of Conduct
 
-## Our standard
+## Our Pledge
 
-We want PresenceForge to be a respectful and constructive community. Treat others with courtesy, respect different perspectives, and focus criticism on ideas and code rather than individuals.
+PresenceForge aims to provide a welcoming, respectful, and constructive open-source community for everyone—regardless of experience level, background, language, or platform. Focus critique on ideas, engineering trade-offs, and code rather than individuals.
 
-Unacceptable behavior includes harassment, threats, discrimination, personal attacks, doxxing, and sharing private information without consent.
+## Expected Behavior
 
-## Expected behavior
+- Communicate clearly, respectfully, and in good faith across issues, pull requests, and discussions.
+- Give and receive constructive technical feedback gracefully.
+- Keep issues, bug reports, and pull requests relevant, reproducible, and well-scoped.
+- Respect user privacy, open-source licenses, and repository security boundaries.
 
-- Communicate respectfully and in good faith.
-- Accept constructive feedback.
-- Keep discussions relevant and professional.
-- Respect privacy, licenses, and project security practices.
+## Unacceptable Behavior
 
-## Enforcement
+- Harassment, intimidation, personal attacks, hate speech, or discriminatory remarks.
+- Doxxing, publishing private user data, or sharing credentials/tokens without consent.
+- Promoting self-bots, token theft, account-spoofing tools, or unauthorized redistribution of proprietary SDK binaries.
+- Deliberate disruption, spam, or bad-faith pull requests.
 
-Project maintainers may edit, reject, or remove contributions and discussions that violate this policy. Repeated or serious violations may result in exclusion from project spaces.
+## Scope & Enforcement
 
-To report a concern, contact the maintainer privately through:
-https://github.com/Phaindcrd
+This policy applies across all PresenceForge project spaces (issues, pull requests, discussions, commit messages, and companion repositories such as `PresenceForge-assets`).
 
-Reports will be reviewed on a best-effort basis. Please do not include passwords, tokens, or unnecessary sensitive personal information.
+Maintainers may edit, lock, reject, or remove content and contributions that violate this Code of Conduct, and may restrict repeated or severe violators from participating in project spaces.
 
-## Scope
+To report a concern privately, contact the repository maintainer via GitHub:
 
-This policy applies to project spaces and interactions when representing the PresenceForge project.
+- https://github.com/Phaindcrd
+
+Reports are reviewed on a best-effort basis. Please avoid including passwords, tokens, or unnecessary sensitive personal information.

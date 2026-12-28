@@ -22,7 +22,7 @@ import phaindcrd.presenceforge.service.PresenceKeeperService
 import javax.inject.Inject
 
 data class StudioUiState(
-    val activity: ActivityModel = ActivityModel(name = "PresenceForge", details = "Custom Rich Presence", state = "On Android"),
+    val activity: ActivityModel = BuiltInTemplates.defaultStudioActivity,
     val validation: ValidationResult = ValidationResult(),
     val keeper: KeeperSnapshot = KeeperSnapshot(),
     val requestedEnabled: Boolean = false,
@@ -197,7 +197,11 @@ class StudioViewModel @Inject constructor(
     }
 
     fun resetActivity() {
-        updateActivityInternal(transform = { ActivityModel() }, clearActiveMarkers = true, autoPublishTypeSwitch = false)
+        updateActivityInternal(
+            transform = { BuiltInTemplates.defaultStudioActivity },
+            clearActiveMarkers = true,
+            autoPublishTypeSwitch = false
+        )
         _uiState.update { it.copy(statusBanner = null, activeTemplateId = null, activePresetId = null, activePresetTitle = null) }
     }
 

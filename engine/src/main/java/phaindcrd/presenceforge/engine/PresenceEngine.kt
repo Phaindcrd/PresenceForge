@@ -4,7 +4,9 @@ import kotlinx.coroutines.flow.StateFlow
 
 data class ConnectedDiscordUser(
     val displayName: String,
-    val username: String
+    val username: String,
+    val userId: String = "",
+    val avatarUrl: String = ""
 ) {
     val formattedLabel: String
         get() = when {
@@ -13,6 +15,11 @@ data class ConnectedDiscordUser(
             username.isNotBlank() -> "@$username"
             else -> displayName
         }
+
+    val shortIdLabel: String
+        get() = userId.trim().takeIf { it.length >= 8 && it.all(Char::isDigit) }
+            ?.let { "ID ${it.take(4)}…${it.takeLast(4)}" }
+            .orEmpty()
 }
 
 enum class EngineErrorKind {

@@ -18,6 +18,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -35,6 +36,7 @@ import phaindcrd.presenceforge.domain.TimerRangeError
 import phaindcrd.presenceforge.domain.TimerScheduleHelper
 import phaindcrd.presenceforge.engine.*
 import phaindcrd.presenceforge.service.KeeperPublishStatus
+import phaindcrd.presenceforge.ui.components.ManagedAsyncImage
 import phaindcrd.presenceforge.ui.preview.LivePreviewCard
 import phaindcrd.presenceforge.ui.theme.*
 
@@ -123,17 +125,63 @@ fun StudioScreen(
                 // Explicit Discord account identity (verified via SDK IPC only — never fabricated)
                 when (accountIdentity.status) {
                     AccountIdentityStatus.VERIFIED -> {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Icon(Icons.Rounded.VerifiedUser, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(14.dp))
-                            Text(
-                                text = stringResource(R.string.connected_account_label, accountIdentity.displayLabel),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.primary,
-                                fontWeight = FontWeight.Medium,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f)
-                            )
+                        val verifiedUser = accountIdentity.user
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            if (!verifiedUser?.avatarUrl.isNullOrBlank()) {
+                                ManagedAsyncImage(
+                                    source = verifiedUser!!.avatarUrl,
+                                    contentDescription = accountIdentity.displayLabel,
+                                    targetSizePx = 96,
+                                    modifier = Modifier
+                                        .size(22.dp)
+                                        .clip(CircleShape)
+                                        .background(MaterialTheme.colorScheme.primaryContainer, CircleShape)
+                                )
+                            } else {
+                                Icon(
+                                    Icons.Rounded.VerifiedUser,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            }
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = stringResource(R.string.connected_account_label, accountIdentity.displayLabel),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    fontWeight = FontWeight.Medium,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                val shortId = verifiedUser?.shortIdLabel.orEmpty()
+                                if (shortId.isNotBlank()) {
+                                    Text(
+                                        text = shortId,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = semantic.mutedText,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                            }
+                            if (keeper.status == KeeperPublishStatus.LIVE) {
+                                IconButton(
+                                    onClick = viewModel::refreshConnectedAccount,
+                                    modifier = Modifier.size(36.dp)
+                                ) {
+                                    Icon(
+                                        Icons.Rounded.Refresh,
+                                        contentDescription = stringResource(R.string.connected_account_refresh_cd),
+                                        tint = semantic.mutedText,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                }
+                            }
                         }
                     }
                     AccountIdentityStatus.LOADING -> {

@@ -224,12 +224,21 @@ class DiscordSocialSdkEngine : PresenceEngine {
 
         internal fun parseConnectedUser(raw: String): ConnectedDiscordUser? {
             if (!raw.startsWith("USER|")) return null
-            val parts = raw.split("|", limit = 3)
-            if (parts.size != 3) return null
+            val parts = raw.split("|", limit = 5)
+            if (parts.size < 3) return null
             val display = parts[1].trim()
             val username = parts[2].trim()
+            val rawId = parts.getOrNull(3)?.trim().orEmpty()
+            val safeId = rawId.takeIf { it.length in 1..32 && it.all(Char::isDigit) }.orEmpty()
+            val rawAvatar = parts.getOrNull(4)?.trim().orEmpty()
+            val safeAvatar = rawAvatar.takeIf { DiscordAssetSanitizer.isSafeExternalHttpsUrl(it) }.orEmpty()
             return if (display.isNotEmpty() || username.isNotEmpty()) {
-                ConnectedDiscordUser(displayName = display, username = username)
+                ConnectedDiscordUser(
+                    displayName = display,
+                    username = username,
+                    userId = safeId,
+                    avatarUrl = safeAvatar
+                )
             } else null
         }
     }

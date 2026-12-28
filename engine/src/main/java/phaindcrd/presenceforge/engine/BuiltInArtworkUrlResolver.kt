@@ -71,6 +71,41 @@ object BuiltInArtworkUrlResolver {
         "tpl_badge_code"
     )
 
+    /**
+     * Verified public animated GIFs and owner-uploaded artwork hosted directly in
+     * `Phaindcrd/PresenceForge-assets` (GitHub Pages). Pre-registered so curated GIF presets
+     * resolve immediately offline/on cold start without waiting for `manifest.json` sync, while
+     * `dynamicMappings` remains able to load future manifest additions without app updates.
+     */
+    val builtInHostedPaths: Map<String, String> = linkedMapOf(
+        // Cosmic Princess Kaguya! (超かぐや姫！) collection
+        "gif_anime_cpk_kaguya_peace" to "gif/anime/cpk_kaguya_peace.gif",
+        "gif_anime_cpk_yachiyo_bridge" to "gif/anime/cpk_yachiyo_bridge.gif",
+        "gif_anime_cpk_yachiyo_night" to "gif/anime/cpk_yachiyo_night.gif",
+        "gif_anime_cpk_yachiyo_moonlight" to "gif/anime/cpk_yachiyo_moonlight.gif",
+        "gif_eboy_cpk_kaguya_catphones" to "gif/eboy-egirl/cpk_kaguya_catphones.gif",
+        "gif_cyber_cpk_kaguya_stage" to "gif/cybercore/cpk_kaguya_stage.gif",
+        "gif_soft_cpk_yachiyo_jellyfish" to "gif/romantic-soft/cpk_yachiyo_jellyfish.gif",
+        "cpk_yachiyo_torii" to "cpk_yachiyo_torii.png",
+        "cpk_yachiyo_mendako" to "cpk_yachiyo_mendako.png",
+        // Curated aesthetic anime GIF collection
+        "gif_soft_frieren_petals" to "gif/romantic-soft/frieren_blue_petals.gif",
+        "gif_soft_sakura_rain" to "gif/romantic-soft/sakura_rain_petals.gif",
+        "gif_anime_oshi_ruby" to "gif/anime/oshi_ruby_starlight.gif",
+        "gif_gaming_gojo_void" to "gif/gaming/gojo_unlimited_void.gif",
+        "gif_gaming_anime_controller" to "gif/gaming/anime_gamer_controller.gif",
+        "gif_cyber_neon_car" to "gif/cybercore/cyberpunk_neon_car.gif",
+        "gif_cyber_edgerunners" to "gif/cybercore/edgerunners_david.gif",
+        "gif_lofi_purple_rain" to "gif/lofi-dreamcore/lofi_purple_rain_city.gif",
+        "gif_lofi_90s_night_drive" to "gif/lofi-dreamcore/retro_90s_night_drive.gif",
+        "gif_rhythm_bocchi_guitar" to "gif/rhythm-indie/bocchi_guitar_solo.gif",
+        "gif_goth_crimson_rain" to "gif/emo-gothic/anime_crimson_rain.gif"
+    )
+
+    val builtInHostedAnimatedKeys: Set<String> = builtInHostedPaths
+        .filterValues { it.endsWith(".gif") || it.endsWith(".webp") || it.endsWith(".avif") }
+        .keys
+
     fun normalizeKey(rawKey: String): String = rawKey.trim().lowercase(Locale.ROOT)
 
     fun isBuiltInArtworkKey(rawKey: String): Boolean {
@@ -78,9 +113,20 @@ object BuiltInArtworkUrlResolver {
         return clean.isNotEmpty() && clean in supportedKeys
     }
 
+    fun isBuiltInHostedKey(rawKey: String): Boolean {
+        val clean = normalizeKey(rawKey)
+        return clean.isNotEmpty() && clean in builtInHostedPaths
+    }
+
+    fun isBuiltInAnimatedKey(rawKey: String): Boolean {
+        val clean = normalizeKey(rawKey)
+        return clean.isNotEmpty() && clean in builtInHostedAnimatedKeys
+    }
+
     fun isKnownPublicArtworkKey(rawKey: String): Boolean {
         val clean = normalizeKey(rawKey)
-        return clean.isNotEmpty() && (clean in supportedKeys || dynamicMappings.containsKey(clean))
+        return clean.isNotEmpty() &&
+            (clean in supportedKeys || clean in builtInHostedPaths || dynamicMappings.containsKey(clean))
     }
 
     fun isValidHostedAssetUrl(url: String): Boolean {
@@ -122,13 +168,14 @@ object BuiltInArtworkUrlResolver {
     fun resolveDynamicPublicUrl(rawKey: String): String? {
         val clean = normalizeKey(rawKey)
         if (clean.isEmpty() || clean in supportedKeys) return null
-        return dynamicMappings[clean]
+        return dynamicMappings[clean] ?: builtInHostedPaths[clean]?.let { "$BASE_URL$it" }
     }
 
     fun resolvePublicUrl(rawKey: String): String? {
         val clean = normalizeKey(rawKey)
         if (clean.isEmpty()) return null
         if (clean in supportedKeys) return "$BASE_URL$clean.png"
+        builtInHostedPaths[clean]?.let { return "$BASE_URL$it" }
         return dynamicMappings[clean]
     }
 }

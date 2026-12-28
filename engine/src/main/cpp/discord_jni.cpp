@@ -277,17 +277,30 @@ public:
                 if (result.Successful() && user.has_value()) {
                     const std::string displayName = sanitizePipe(user->DisplayName());
                     const std::string username = sanitizePipe(user->Username());
+                    const uint64_t rawId = user->Id();
+                    const std::string userId = rawId > 0 ? std::to_string(rawId) : "";
+                    const std::string avatarUrl = sanitizePipe(
+                        user->AvatarUrl(
+                            discordpp::UserHandle::AvatarType::Gif,
+                            discordpp::UserHandle::AvatarType::Png
+                        )
+                    );
                     if (!username.empty() || !displayName.empty()) {
-                        promise->set_value("USER|" + displayName + "|" + username);
+                        promise->set_value(
+                            "USER|" + displayName + "|" + username + "|" + userId + "|" + avatarUrl
+                        );
                         return;
                     }
                 }
-                promise->set_value("NONE|" + sanitizePipe(result.Successful() ? "No user returned" : result.ToString()));
+                const std::string reason = sanitizePipe(result.Successful() ? "No user returned" : result.ToString());
+                __android_log_print(ANDROID_LOG_WARN, kLogTag, "GetDiscordClientConnectedUser unavailable: %s", reason.c_str());
+                promise->set_value("NONE|" + reason);
             }
         );
 
         if (future.wait_for(std::chrono::seconds(4)) == std::future_status::timeout) {
             if (!settled->exchange(true)) {
+                __android_log_print(ANDROID_LOG_WARN, kLogTag, "GetDiscordClientConnectedUser timed out after 4s");
                 return "NONE|User lookup timed out";
             }
         }

@@ -404,9 +404,6 @@
     <string name="vm_msg_preset_deleted">已删除预设</string>
     <string name="vm_err_qr_too_large">预设内容过大，无法生成二维码。请改用分享或导出 JSON。</string>
     <string name="vm_err_no_share_app_preset">没有可用于分享预设文本的应用。</string>
-    <string name="vm_default_image_asset">图片素材</string>
-    <string name="vm_msg_image_saved">已保存图片素材</string>
-    <string name="vm_msg_image_deleted">已删除图片素材</string>
     <string name="vm_err_no_share_app_backup">没有可用的分享应用。请改用导出 .json 文件。</string>
     <string name="vm_err_open_dest_file">无法打开目标文件进行写入。</string>
     <string name="vm_err_open_src_file">无法打开所选文件。</string>

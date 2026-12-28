@@ -403,9 +403,6 @@
     <string name="vm_msg_preset_deleted">प्रीसेट हटाया गया</string>
     <string name="vm_err_qr_too_large">प्रीसेट QR कोड के लिए बहुत बड़ा है। शेयर या JSON एक्सपोर्ट उपयोग करें।</string>
     <string name="vm_err_no_share_app_preset">प्रीसेट टेक्स्ट साझा करने के लिए कोई ऐप उपलब्ध नहीं है।</string>
-    <string name="vm_default_image_asset">छवि एसेट</string>
-    <string name="vm_msg_image_saved">छवि एसेट सहेजा गया</string>
-    <string name="vm_msg_image_deleted">छवि एसेट हटाया गया</string>
     <string name="vm_err_no_share_app_backup">कोई शेयर ऐप उपलब्ध नहीं है। .json फ़ाइल एक्सपोर्ट उपयोग करें।</string>
     <string name="vm_err_open_dest_file">लिखने के लिए गंतव्य फ़ाइल नहीं खोली जा सकी।</string>
     <string name="vm_err_open_src_file">चयनित फ़ाइल नहीं खोली जा सकी।</string>

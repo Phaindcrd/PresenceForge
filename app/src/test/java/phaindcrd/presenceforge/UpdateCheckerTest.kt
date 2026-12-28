@@ -1,10 +1,14 @@
 package phaindcrd.presenceforge
 
+import kotlinx.coroutines.test.runTest
 import org.junit.Assert.*
 import org.junit.Test
+import phaindcrd.presenceforge.domain.AppUpdateMonitor
 import phaindcrd.presenceforge.domain.SemVerComparator
 import phaindcrd.presenceforge.domain.UpdateCheckState
 import phaindcrd.presenceforge.domain.UpdateChecker
+import phaindcrd.presenceforge.domain.UpdateReleaseInfo
+import phaindcrd.presenceforge.domain.UpdateVersionTone
 
 class UpdateCheckerTest {
 
@@ -83,5 +87,59 @@ class UpdateCheckerTest {
         assertFalse(UpdateChecker.isAllowedReleasePageUrl("https://github.com@evil.com/Phaindcrd/PresenceForge/releases/tag/v1.1.0"))
         assertFalse(UpdateChecker.isAllowedReleasePageUrl("https://github.com\\@evil.com/Phaindcrd/PresenceForge/releases/tag/v1.1.0"))
         assertFalse(UpdateChecker.isAllowedReleasePageUrl("https://github.com:8443/Phaindcrd/PresenceForge/releases/tag/v1.1.0"))
+    }
+
+    @Test
+    fun updateVersionToneAndAppUpdateMonitorWorkDeterministically() = runTest {
+        val sampleRelease = UpdateReleaseInfo(
+            version = "1.1",
+            title = "PresenceForge v1.1",
+            releaseNotes = "Improvements",
+            publishedDate = "2026-12-28",
+            releaseUrl = "https://github.com/Phaindcrd/PresenceForge/releases/tag/v1.1"
+        )
+        assertEquals(UpdateVersionTone.NEUTRAL, UpdateChecker.resolveVersionTone(UpdateCheckState.Idle))
+        assertEquals(UpdateVersionTone.NEUTRAL, UpdateChecker.resolveVersionTone(UpdateCheckState.Checking))
+        assertEquals(UpdateVersionTone.NEUTRAL, UpdateChecker.resolveVersionTone(UpdateCheckState.Failed("Offline")))
+        assertEquals(UpdateVersionTone.LATEST, UpdateChecker.resolveVersionTone(UpdateCheckState.UpToDate("1.0")))
+        assertEquals(UpdateVersionTone.LATEST, UpdateChecker.resolveVersionTone(UpdateCheckState.NoReleases("1.0")))
+        assertEquals(UpdateVersionTone.OUTDATED, UpdateChecker.resolveVersionTone(UpdateCheckState.UpdateAvailable(sampleRelease)))
+
+        assertFalse(UpdateChecker.hasUpdateAvailable(UpdateCheckState.UpToDate("1.0")))
+        assertFalse(UpdateChecker.hasUpdateAvailable(UpdateCheckState.NoReleases("1.0")))
+        assertTrue(UpdateChecker.hasUpdateAvailable(UpdateCheckState.UpdateAvailable(sampleRelease)))
+
+        AppUpdateMonitor.resetForTesting()
+        var calls = 0
+        // Silent startup failure does not surface an alarming error before user clicks Check
+        AppUpdateMonitor.checkOnStartupIfNeeded("1.0") {
+            calls++
+            UpdateCheckState.Failed("Offline")
+        }
+        assertEquals(1, calls)
+        assertEquals(UpdateCheckState.Idle, AppUpdateMonitor.state.value)
+
+        // Second startup call in same process is deduplicated
+        AppUpdateMonitor.checkOnStartupIfNeeded("1.0") {
+            calls++
+            UpdateCheckState.UpdateAvailable(sampleRelease)
+        }
+        assertEquals(1, calls)
+
+        // Explicit manual check surfaces UpdateAvailable (enabling amber Settings dot + amber v1.0)
+        AppUpdateMonitor.checkNow("1.0") {
+            calls++
+            UpdateCheckState.UpdateAvailable(sampleRelease)
+        }
+        assertEquals(2, calls)
+        assertTrue(UpdateChecker.hasUpdateAvailable(AppUpdateMonitor.state.value))
+        assertEquals(UpdateVersionTone.OUTDATED, UpdateChecker.resolveVersionTone(AppUpdateMonitor.state.value))
+
+        // Explicit manual check surfaces Failed when offline
+        AppUpdateMonitor.checkNow("1.0") {
+            UpdateCheckState.Failed("No internet")
+        }
+        assertTrue(AppUpdateMonitor.state.value is UpdateCheckState.Failed)
+        AppUpdateMonitor.resetForTesting()
     }
 }

@@ -48,7 +48,7 @@ Discord processes received information under its own terms and privacy practices
 
 Depending on the features you use, PresenceForge may connect over HTTPS to:
 
-- **GitHub Releases API:** Queries `https://api.github.com/repos/Phaindcrd/PresenceForge/releases/latest` on demand to check for updates (bounded response size; allows up to 2 redirects strictly within `https://api.github.com` on port 443 without credentials; sends an app-version `User-Agent`).
+- **GitHub Releases API:** Queries `https://api.github.com/repos/Phaindcrd/PresenceForge/releases/latest` once silently after app launch (and on demand when you tap **Check for updates** in Settings) to show whether a newer version is available (bounded response size; allows up to 2 redirects strictly within `https://api.github.com` on port 443 without credentials; sends only a generic app-version `User-Agent` and no user identifiers).
 - **Discord OAuth2 & Application Assets API / CDN:** Optionally connects to `https://discord.com/api/v10/oauth2/token` and `https://discord.com/api/v10/users/@me` (redirects disabled, bounded response size) when linking via OAuth2 PKCE, fetches application asset metadata from `https://discord.com/api/v10/oauth2/applications/{appId}/assets`, and loads asset previews or Discord avatars over HTTPS from `https://cdn.discordapp.com/...` via `SafeImageHttpClient`.
 - **Public PresenceForge Artwork Catalog (`Phaindcrd/PresenceForge-assets` on GitHub Pages):**
  - Baseline static `tpl_*` keys render bundled Android drawable resources locally in-app and resolve to public HTTPS PNG URLs (`https://phaindcrd.github.io/PresenceForge-assets/assets/<key>.png`) when published to Discord.

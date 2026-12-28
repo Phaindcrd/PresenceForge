@@ -218,17 +218,22 @@ object UnicodeDecorationEngine {
                 } else {
                     baseName
                 }
+                val accentGlyph = style.separator.trim().takeIf { it.isNotEmpty() && it != "//" && it != "·" }
                 val outerLeft = when {
                     style.leftSymbol.isNotEmpty() && style.frameLeft.isNotEmpty() && !style.frameLeft.startsWith(style.leftSymbol) ->
                         "${style.leftSymbol} ${style.frameLeft}"
-                    style.frameLeft.isNotEmpty() -> style.frameLeft
+                    accentGlyph != null && style.frameLeft.isNotEmpty() && !style.frameLeft.startsWith(accentGlyph) ->
+                        "$accentGlyph ${style.frameLeft}"
+                    style.frameLeft.isNotEmpty() -> "✦ ${style.frameLeft}"
                     style.leftSymbol.isNotEmpty() -> "${style.leftSymbol} "
                     else -> ""
                 }
                 val outerRight = when {
                     style.rightSymbol.isNotEmpty() && style.frameRight.isNotEmpty() && !style.frameRight.endsWith(style.rightSymbol) ->
                         "${style.frameRight} ${style.rightSymbol}"
-                    style.frameRight.isNotEmpty() -> style.frameRight
+                    accentGlyph != null && style.frameRight.isNotEmpty() && !style.frameRight.endsWith(accentGlyph) ->
+                        "${style.frameRight} $accentGlyph"
+                    style.frameRight.isNotEmpty() -> "${style.frameRight} ✦"
                     style.rightSymbol.isNotEmpty() -> " ${style.rightSymbol}"
                     else -> ""
                 }

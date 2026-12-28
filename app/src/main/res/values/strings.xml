@@ -432,9 +432,6 @@ Because presence is never just metadata. It\'s the quiet nod across a server tha
     <string name="vm_msg_preset_deleted">Deleted preset</string>
     <string name="vm_err_qr_too_large">Preset is too large for a QR code. Use Share or Export JSON instead.</string>
     <string name="vm_err_no_share_app_preset">No app available to share preset text.</string>
-    <string name="vm_default_image_asset">Image Asset</string>
-    <string name="vm_msg_image_saved">Saved image asset</string>
-    <string name="vm_msg_image_deleted">Deleted image asset</string>
     <string name="vm_err_no_share_app_backup">No share app available. Use Export .json file instead.</string>
     <string name="vm_err_open_dest_file">Could not open destination file for writing.</string>
     <string name="vm_err_open_src_file">Could not open selected file.</string>

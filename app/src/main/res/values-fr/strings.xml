@@ -403,9 +403,6 @@
     <string name="vm_msg_preset_deleted">Préréglage supprimé</string>
     <string name="vm_err_qr_too_large">Le préréglage est trop volumineux pour un code QR. Utilisez Partager ou Exporter JSON.</string>
     <string name="vm_err_no_share_app_preset">Aucune application disponible pour partager le texte du préréglage.</string>
-    <string name="vm_default_image_asset">Image</string>
-    <string name="vm_msg_image_saved">Image enregistrée</string>
-    <string name="vm_msg_image_deleted">Image supprimée</string>
     <string name="vm_err_no_share_app_backup">Aucune app de partage disponible. Utilisez Exporter un fichier .json.</string>
     <string name="vm_err_open_dest_file">Impossible d\'ouvrir le fichier de destination en écriture.</string>
     <string name="vm_err_open_src_file">Impossible d\'ouvrir le fichier sélectionné.</string>

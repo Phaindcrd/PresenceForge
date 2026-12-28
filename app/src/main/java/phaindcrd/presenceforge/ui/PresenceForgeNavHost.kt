@@ -20,6 +20,7 @@ import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -33,9 +34,13 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import phaindcrd.presenceforge.BuildConfig
 import phaindcrd.presenceforge.R
+import phaindcrd.presenceforge.domain.AppUpdateMonitor
+import phaindcrd.presenceforge.domain.UpdateChecker
 import phaindcrd.presenceforge.service.KeeperPublishStatus
 import phaindcrd.presenceforge.service.PresenceKeeperService
 import phaindcrd.presenceforge.ui.auto.AutoScreen
@@ -80,6 +85,17 @@ fun PresenceForgeNavHost(studioViewModel: StudioViewModel = hiltViewModel()) {
             .map { it.status == KeeperPublishStatus.LIVE }
             .distinctUntilChanged()
     }.collectAsStateWithLifecycle(initialValue = false)
+    val hasUpdateBadge by remember {
+        AppUpdateMonitor.state
+            .map { UpdateChecker.hasUpdateAvailable(it) }
+            .distinctUntilChanged()
+    }.collectAsStateWithLifecycle(initialValue = false)
+
+    LaunchedEffect(Unit) {
+        delay(1_500L)
+        AppUpdateMonitor.checkOnStartupIfNeeded(BuildConfig.VERSION_NAME)
+    }
+
     val backStack by navController.currentBackStackEntryAsState()
     val currentRoute = backStack?.destination?.route ?: CoreTab.STUDIO.route
     val reducedMotion = LocalReducedMotion.current
@@ -118,7 +134,12 @@ fun PresenceForgeNavHost(studioViewModel: StudioViewModel = hiltViewModel()) {
                             icon = {
                                 Box {
                                     Icon(tab.icon, contentDescription = stringResource(tab.labelRes))
-                                    if (tab == CoreTab.STUDIO && isLiveHud) {
+                                    val dotColor = when {
+                                        tab == CoreTab.STUDIO && isLiveHud -> semantic.success
+                                        tab == CoreTab.SETTINGS && hasUpdateBadge -> semantic.warning
+                                        else -> null
+                                    }
+                                    if (dotColor != null) {
                                         Box(
                                             modifier = Modifier
                                                 .size(9.dp)
@@ -126,7 +147,7 @@ fun PresenceForgeNavHost(studioViewModel: StudioViewModel = hiltViewModel()) {
                                                 .offset(x = 3.dp, y = (-2).dp)
                                                 .background(MaterialTheme.colorScheme.surface, CircleShape)
                                                 .padding(1.5.dp)
-                                                .background(semantic.success, CircleShape)
+                                                .background(dotColor, CircleShape)
                                         )
                                     }
                                 }

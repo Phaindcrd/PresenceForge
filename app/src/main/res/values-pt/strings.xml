@@ -403,9 +403,6 @@
     <string name="vm_msg_preset_deleted">Predefinição excluída</string>
     <string name="vm_err_qr_too_large">A predefinição é grande demais para QR Code. Use Compartilhar ou Exportar JSON.</string>
     <string name="vm_err_no_share_app_preset">Nenhum app disponível para compartilhar o texto da predefinição.</string>
-    <string name="vm_default_image_asset">Recurso de imagem</string>
-    <string name="vm_msg_image_saved">Recurso de imagem salvo</string>
-    <string name="vm_msg_image_deleted">Recurso de imagem excluído</string>
     <string name="vm_err_no_share_app_backup">Nenhum app de compartilhamento. Use Exportar arquivo .json.</string>
     <string name="vm_err_open_dest_file">Não foi possível abrir o arquivo de destino para gravação.</string>
     <string name="vm_err_open_src_file">Não foi possível abrir o arquivo selecionado.</string>

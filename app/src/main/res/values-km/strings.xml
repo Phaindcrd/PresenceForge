@@ -403,9 +403,6 @@
     <string name="vm_msg_preset_deleted">បានលុបគំរូ</string>
     <string name="vm_err_qr_too_large">គំរូធំពេកសម្រាប់កូដ QR។ សូមប្រើ ចែករំលែក ឬ នាំចេញ JSON ជំនួសវិញ។</string>
     <string name="vm_err_no_share_app_preset">មិនមានកម្មវិធីសម្រាប់ចែករំលែកអត្ថបទគំរូទេ។</string>
-    <string name="vm_default_image_asset">ធនធានរូបភាព</string>
-    <string name="vm_msg_image_saved">បានរក្សាទុកធនធានរូបភាព</string>
-    <string name="vm_msg_image_deleted">បានលុបធនធានរូបភាព</string>
     <string name="vm_err_no_share_app_backup">មិនមានកម្មវិធីចែករំលែកទេ។ សូមប្រើ នាំចេញឯកសារ .json។</string>
     <string name="vm_err_open_dest_file">មិនអាចបើកឯកសារគោលដៅដើម្បីសរសេរបានទេ។</string>
     <string name="vm_err_open_src_file">មិនអាចបើកឯកសារដែលបានជ្រើសបានទេ។</string>

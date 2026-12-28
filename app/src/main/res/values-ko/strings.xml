@@ -404,9 +404,6 @@
     <string name="vm_msg_preset_deleted">프리셋을 삭제했습니다</string>
     <string name="vm_err_qr_too_large">프리셋이 QR 코드에 너무 큽니다. 공유 또는 JSON 내보내기를 사용하세요.</string>
     <string name="vm_err_no_share_app_preset">프리셋 텍스트를 공유할 앱이 없습니다.</string>
-    <string name="vm_default_image_asset">이미지 에셋</string>
-    <string name="vm_msg_image_saved">이미지 에셋을 저장했습니다</string>
-    <string name="vm_msg_image_deleted">이미지 에셋을 삭제했습니다</string>
     <string name="vm_err_no_share_app_backup">공유 앱이 없습니다. .json 파일 내보내기를 사용하세요.</string>
     <string name="vm_err_open_dest_file">저장할 대상 파일을 열 수 없습니다.</string>
     <string name="vm_err_open_src_file">선택한 파일을 열 수 없습니다.</string>

@@ -54,6 +54,8 @@ import phaindcrd.presenceforge.domain.AppIdValidator
 import phaindcrd.presenceforge.domain.ProjectLinks
 import phaindcrd.presenceforge.domain.RestoreConflictStrategy
 import phaindcrd.presenceforge.domain.UpdateCheckState
+import phaindcrd.presenceforge.domain.UpdateChecker
+import phaindcrd.presenceforge.domain.UpdateVersionTone
 import phaindcrd.presenceforge.engine.DiscordSdkAndroidBridge
 import phaindcrd.presenceforge.ui.theme.*
 import phaindcrd.presenceforge.ui.util.DisplayRefreshHelper
@@ -77,7 +79,7 @@ fun SettingsScreen(
     val saveState by viewModel.saveState.collectAsStateWithLifecycle()
     val updateState by viewModel.updateState.collectAsStateWithLifecycle()
     val message by viewModel.message.collectAsStateWithLifecycle()
-    val backupMessage by viewModel.backupMessage.collectAsStateWithLifecycle()
+    val backupBanner by viewModel.backupBanner.collectAsStateWithLifecycle()
     val isBackupBusy by viewModel.isBackupBusy.collectAsStateWithLifecycle()
     val pendingRestore by viewModel.pendingRestore.collectAsStateWithLifecycle()
     val diagCheckRunning by viewModel.diagCheckRunning.collectAsStateWithLifecycle()
@@ -471,31 +473,69 @@ fun SettingsScreen(
             }
         }
 
-        // 4. Check for Updates (GitHub Releases – no auto-install)
+        // 4. Check for Updates (GitHub Releases - no auto-install)
         item(key = "settings_updates") {
+            val versionTone = UpdateChecker.resolveVersionTone(updateState)
+            val versionColor = when (versionTone) {
+                UpdateVersionTone.LATEST -> semantic.success
+                UpdateVersionTone.OUTDATED -> semantic.warning
+                UpdateVersionTone.NEUTRAL -> semantic.mutedText
+            }
+            val versionTag = "v${BuildConfig.VERSION_NAME}"
+            val currentVersionLine = stringResource(R.string.update_current_version, BuildConfig.VERSION_NAME)
+            val styledVersionLine = remember(currentVersionLine, versionTag, versionColor) {
+                buildAnnotatedString {
+                    val idx = currentVersionLine.indexOf(versionTag)
+                    if (idx >= 0) {
+                        append(currentVersionLine.substring(0, idx))
+                        pushStyle(SpanStyle(color = versionColor, fontWeight = FontWeight.Bold))
+                        append(versionTag)
+                        pop()
+                        append(currentVersionLine.substring(idx + versionTag.length))
+                    } else {
+                        append(currentVersionLine)
+                    }
+                }
+            }
             ThemedCard {
                 Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
                     Column(
                         Modifier
                             .weight(1f)
-                            .padding(vertical = 2.dp, horizontal = 4.dp)
+                            .padding(vertical = 2.dp, horizontal = 4.dp),
+                        verticalArrangement = Arrangement.spacedBy(3.dp)
                     ) {
-                        Text(stringResource(R.string.update_section_title), fontWeight = FontWeight.SemiBold)
-                        Text(stringResource(R.string.update_current_version, BuildConfig.VERSION_NAME), style = MaterialTheme.typography.labelSmall, color = semantic.mutedText)
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Text(stringResource(R.string.update_section_title), fontWeight = FontWeight.SemiBold)
+                            PresenceStatusBadge(
+                                label = versionTag,
+                                color = versionColor,
+                                showDot = versionTone != UpdateVersionTone.NEUTRAL
+                            )
+                        }
+                        Text(styledVersionLine, style = MaterialTheme.typography.labelSmall, color = semantic.mutedText)
                     }
                     OutlinedButton(
                         onClick = {
-                            when (val outcome = updateEggController.onCheckUpdatesClicked()) {
-                                UpdateButtonOutcome.RunNormalUpdateCheck -> {
-                                    updateEggStage = 0
-                                    viewModel.checkForUpdates()
-                                }
-                                is UpdateButtonOutcome.ShowEasterEggStage -> {
-                                    updateEggStage = outcome.stage
-                                }
-                                UpdateButtonOutcome.OpenEasterEggDialog -> {
-                                    updateEggStage = 4
-                                    showUpdateEasterEgg = true
+                            if (updateState is UpdateCheckState.UpdateAvailable) {
+                                updateEggStage = 0
+                                viewModel.checkForUpdates()
+                            } else {
+                                when (val outcome = updateEggController.onCheckUpdatesClicked()) {
+                                    UpdateButtonOutcome.RunNormalUpdateCheck -> {
+                                        updateEggStage = 0
+                                        viewModel.checkForUpdates()
+                                    }
+                                    is UpdateButtonOutcome.ShowEasterEggStage -> {
+                                        updateEggStage = outcome.stage
+                                    }
+                                    UpdateButtonOutcome.OpenEasterEggDialog -> {
+                                        updateEggStage = 4
+                                        showUpdateEasterEgg = true
+                                    }
                                 }
                             }
                         },
@@ -535,7 +575,7 @@ fun SettingsScreen(
                     is UpdateCheckState.NoReleases -> Text(
                         text = stringResource(R.string.update_no_releases, us.currentVersion),
                         style = MaterialTheme.typography.bodySmall,
-                        color = semantic.mutedText,
+                        color = semantic.success,
                         modifier = Modifier.padding(top = 8.dp)
                     )
                     is UpdateCheckState.Failed -> Text(
@@ -546,9 +586,14 @@ fun SettingsScreen(
                     )
                     is UpdateCheckState.UpdateAvailable -> {
                         Spacer(Modifier.height(8.dp))
-                        Surface(color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f), shape = MaterialTheme.shapes.small, modifier = Modifier.fillMaxWidth()) {
+                        Surface(
+                            color = semantic.warning.copy(alpha = 0.12f),
+                            shape = MaterialTheme.shapes.small,
+                            border = BorderStroke(1.dp, semantic.warning.copy(alpha = 0.45f)),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
                             Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text(stringResource(R.string.update_available_title, us.release.version), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                                Text(stringResource(R.string.update_available_title, us.release.version), fontWeight = FontWeight.Bold, color = semantic.warning)
                                 if (us.release.publishedDate.isNotBlank()) {
                                     Text(stringResource(R.string.update_published_date, us.release.publishedDate), style = MaterialTheme.typography.labelSmall, color = semantic.mutedText)
                                 }
@@ -612,16 +657,12 @@ fun SettingsScreen(
                         Text(stringResource(R.string.diag_running), style = MaterialTheme.typography.labelSmall, color = semantic.mutedText)
                     }
                 }
-                backupMessage?.let { msg ->
+                backupBanner?.let { banner ->
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        text = msg,
+                        text = banner.text,
                         style = MaterialTheme.typography.bodySmall,
-                        color = if (msg.contains("failed", ignoreCase = true) || msg.contains("invalid", ignoreCase = true) || msg.contains("unable", ignoreCase = true)) {
-                            semantic.error
-                        } else {
-                            semantic.success
-                        }
+                        color = if (banner.isError) semantic.error else semantic.success
                     )
                 }
                 TextButton(onClick = { showPrivacy = true }) { Text(stringResource(R.string.settings_privacy_btn)) }

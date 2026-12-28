@@ -403,9 +403,6 @@
     <string name="vm_msg_preset_deleted">Preset eliminato</string>
     <string name="vm_err_qr_too_large">Preset troppo grande per un codice QR. Usa Condividi o Esporta JSON.</string>
     <string name="vm_err_no_share_app_preset">Nessuna app disponibile per condividere il testo del preset.</string>
-    <string name="vm_default_image_asset">Risorsa immagine</string>
-    <string name="vm_msg_image_saved">Risorsa immagine salvata</string>
-    <string name="vm_msg_image_deleted">Risorsa immagine eliminata</string>
     <string name="vm_err_no_share_app_backup">Nessuna app di condivisione. Usa Esporta file .json.</string>
     <string name="vm_err_open_dest_file">Impossibile aprire il file di destinazione in scrittura.</string>
     <string name="vm_err_open_src_file">Impossibile aprire il file selezionato.</string>

@@ -403,9 +403,6 @@
     <string name="vm_msg_preset_deleted">Preajuste eliminado</string>
     <string name="vm_err_qr_too_large">El preajuste es demasiado grande para un código QR. Usa Compartir o Exportar JSON.</string>
     <string name="vm_err_no_share_app_preset">No hay ninguna app disponible para compartir el texto del preajuste.</string>
-    <string name="vm_default_image_asset">Recurso de imagen</string>
-    <string name="vm_msg_image_saved">Recurso de imagen guardado</string>
-    <string name="vm_msg_image_deleted">Recurso de imagen eliminado</string>
     <string name="vm_err_no_share_app_backup">No hay app para compartir. Usa Exportar archivo .json.</string>
     <string name="vm_err_open_dest_file">No se pudo abrir el archivo de destino para escribir.</string>
     <string name="vm_err_open_src_file">No se pudo abrir el archivo seleccionado.</string>

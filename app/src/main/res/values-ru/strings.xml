@@ -403,9 +403,6 @@
     <string name="vm_msg_preset_deleted">Пресет удалён</string>
     <string name="vm_err_qr_too_large">Пресет слишком велик для QR-кода. Используйте Поделиться или Экспорт JSON.</string>
     <string name="vm_err_no_share_app_preset">Нет приложения для отправки текста пресета.</string>
-    <string name="vm_default_image_asset">Изображение</string>
-    <string name="vm_msg_image_saved">Изображение сохранено</string>
-    <string name="vm_msg_image_deleted">Изображение удалено</string>
     <string name="vm_err_no_share_app_backup">Нет приложения для отправки. Используйте Экспорт файла .json.</string>
     <string name="vm_err_open_dest_file">Не удалось открыть целевой файл для записи.</string>
     <string name="vm_err_open_src_file">Не удалось открыть выбранный файл.</string>

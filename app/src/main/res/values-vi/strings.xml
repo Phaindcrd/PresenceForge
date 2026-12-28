@@ -432,9 +432,6 @@ Vì trạng thái không chỉ là vài dòng chữ vô tri. Đó là lời chà
     <string name="vm_msg_preset_deleted">Đã xóa mẫu</string>
     <string name="vm_err_qr_too_large">Mẫu quá lớn để tạo mã QR. Hãy dùng Chia sẻ hoặc Xuất JSON.</string>
     <string name="vm_err_no_share_app_preset">Không có ứng dụng để chia sẻ văn bản mẫu.</string>
-    <string name="vm_default_image_asset">Tài nguyên ảnh</string>
-    <string name="vm_msg_image_saved">Đã lưu tài nguyên ảnh</string>
-    <string name="vm_msg_image_deleted">Đã xóa tài nguyên ảnh</string>
     <string name="vm_err_no_share_app_backup">Không có ứng dụng chia sẻ. Hãy dùng Xuất tệp .json.</string>
     <string name="vm_err_open_dest_file">Không thể mở tệp đích để ghi.</string>
     <string name="vm_err_open_src_file">Không thể mở tệp đã chọn.</string>

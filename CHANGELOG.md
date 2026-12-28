@@ -11,16 +11,16 @@ All notable changes to **PresenceForge** are documented in this file.
 ## Unreleased (`v1.0`)
 
 ### Studio, Library & Artwork
-- **150+ Aesthetic Presets & 207 Hosted Assets:** Curated 12-category preset library backed by 207 validated public assets (122 static PNGs and 85 animated anime GIFs) on `Phaindcrd/PresenceForge-assets` with 1:1 in-app preview and Discord Media Proxy URL parity.
-- **Zero-Bleed Discord Artwork Compositing:** Redesigned `DiscordArtworkComposite` and `DiscordArtworkSpec` (`CARD`, `STUDIO_POPOUT`, `PREVIEW_DIALOG`) with crisp high-quality scaling and clean small-picture overlays.
-- **Comprehensive Text Style & Symbols:** Expanded `UnicodeFontStyle` to 14 tofu-free styles with lossless plain-text reset, quick case/spacing transforms (`UPPER`, `lower`, `Title`, `S p a c e d`), 20 aesthetic frames, 14 dividers, and 115+ categorized symbols & kaomoji.
-- **Decluttered Studio & Live Preview:** Consolidated Studio into 4 summary-badged collapsible cards with quick presets (timers, buttons, party), live target preview, verified Discord OAuth2 PKCE + IPC account tracking, and a live HUD indicator on the navigation bar.
+- **150 Curated Templates & 207 Hosted Assets:** 12-category template library backed by 207 validated public assets (122 static PNGs and 85 animated anime GIFs) on `Phaindcrd/PresenceForge-assets` with 1:1 in-app preview and Discord Media Proxy URL parity.
+- **Zero-Bleed Discord Artwork Compositing:** `DiscordArtworkComposite` and `DiscordArtworkSpec` (`CARD`, `STUDIO_POPOUT`, `PREVIEW_DIALOG`) with crisp high-quality scaling and clean small-picture overlays.
+- **30 Unicode Text Styles & 3-Tier Decorations:** Expanded `UnicodeFontStyle` to 30 styles with lossless plain-text reset, quick case/spacing transforms (`UPPER`, `lower`, `Title`, `S p a c e d`), 20 aesthetic frames, 14 dividers, 115+ categorized symbols & kaomoji, and distinct `Clean` / `Styled` / `Maximalist` template decoration tiers with live in-preview style overrides.
+- **Streamlined Studio & Accurate Live Preview:** 4 summary-badged collapsible editor cards, interactive 3-step OAuth2 PKCE Connect Discord guide, verified account tracking, normalized session-timestamp comparison for stable `LIVE` / `EDITED` / `SYNCING` / `PAUSED` / `ERROR` / `PREVIEW` badges, and a live HUD dot on the navigation bar.
 
-### UI, Motion & Polish
-- **Custom `PresenceSlider` & Press Glow:** Replaced default dotted Material 3 sliders in Settings with a clean pill-track slider featuring centered radial press glow, tactile drag lift, scroll-safe gesture handling, and 1-tap scale/corner preset chips.
-- **Redesigned Starting Screen:** Added light/dark native splash theme attributes (`values-v31` / `values-night-v31`) and a GPU-accelerated, tap-to-skip, reduced-motion-compliant `PresenceStartingScreen` cold-start reveal.
-- **Easter Eggs & Audio:** Upgraded the About Easter egg SFX to a louder, richer 44.1 kHz layered synth fanfare with `tanh` soft-limiting, and added the **Diagnostics Overdrive** anime GIF Easter egg to **Run Checks**.
-- **Motion & 13-Locale Parity:** Adopted Material 3 Emphasized easing across navigation and collapsible panels, verified consistent `v1.0` display across UI and docs, and enforced full 13-locale parity via `LocalizationConsistencyTest`.
+### Performance, UI & Polish
+- **Faster GIF Loading & Low-Latency Discord Sync:** Upgraded Coil disk cache to 96 MB with 60s validated public DNS caching, HTTP/2 connection pooling, and scroll-ahead template GIF prefetching; added an adaptive JNI callback pump (`0ms` wake-up, `6ms` active / `32ms` idle) and active gateway session reuse for instant Rich Presence updates.
+- **Nunito Default Typography & Custom Controls:** Bundled official Google Fonts **Nunito** (10 built-in font families total), replaced default dotted Material 3 sliders with `PresenceSlider` (centered radial press glow and tactile drag lift), and refined press-frame alignment across Settings & About.
+- **Live Update Status Indicators:** Added an automatic silent startup release check powering a color-coded `v1.0` status badge in **Check for Updates** (green when up to date, amber when outdated) and a matching amber indicator dot on the Settings navigation gear icon.
+- **Starting Screen, Easter Eggs & 13-Locale Parity:** Light/dark native splash + `PresenceStartingScreen` cold-start reveal, louder layered 44.1 kHz synth SFX on About, 3-2-1 countdown on the Health Check **Diagnostics Overdrive** Easter egg, standardized short hyphens across UI/docs, and 100% 13-locale parity enforced via `LocalizationConsistencyTest`.
 
 ### Reliability, Security & CI
 - **Automation, SAF Backup v2 & Diagnostics:** Deterministic priority-based Auto Presence rules, transactional SAF v2 JSON backup/restore (`MERGE` / `REPLACE` with strict ID remapping), and streamlined Diagnostics health checks with 200-entry redacted logs.

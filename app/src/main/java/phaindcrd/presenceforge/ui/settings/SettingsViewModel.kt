@@ -34,6 +34,8 @@ import javax.inject.Inject
 
 enum class AppIdSaveState { LOADING, IDLE, SAVED, UNSAVED, ERROR }
 
+data class BackupBanner(val text: String, val isError: Boolean)
+
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
@@ -51,14 +53,13 @@ class SettingsViewModel @Inject constructor(
     private val _saveState = MutableStateFlow(AppIdSaveState.LOADING)
     val saveState: StateFlow<AppIdSaveState> = _saveState.asStateFlow()
 
-    private val _updateState = MutableStateFlow<UpdateCheckState>(UpdateCheckState.Idle)
-    val updateState: StateFlow<UpdateCheckState> = _updateState.asStateFlow()
+    val updateState: StateFlow<UpdateCheckState> = AppUpdateMonitor.state
 
     private val _message = MutableStateFlow<String?>(null)
     val message: StateFlow<String?> = _message.asStateFlow()
 
-    private val _backupMessage = MutableStateFlow<String?>(null)
-    val backupMessage: StateFlow<String?> = _backupMessage.asStateFlow()
+    private val _backupBanner = MutableStateFlow<BackupBanner?>(null)
+    val backupBanner: StateFlow<BackupBanner?> = _backupBanner.asStateFlow()
 
     private val _isBackupBusy = MutableStateFlow(false)
     val isBackupBusy: StateFlow<Boolean> = _isBackupBusy.asStateFlow()
@@ -120,9 +121,7 @@ class SettingsViewModel @Inject constructor(
     }
 
     fun checkForUpdates() = viewModelScope.launch {
-        if (_updateState.value is UpdateCheckState.Checking) return@launch
-        _updateState.value = UpdateCheckState.Checking
-        _updateState.value = UpdateChecker.checkLatestRelease(BuildConfig.VERSION_NAME)
+        AppUpdateMonitor.checkNow(BuildConfig.VERSION_NAME)
     }
 
     fun setUseRealSdk(useReal: Boolean) = viewModelScope.launch { appPreferences.setUseRealSdk(useReal) }
@@ -155,15 +154,15 @@ class SettingsViewModel @Inject constructor(
         try {
             val payload = withContext(Dispatchers.IO) { backupManager.exportAll() }
             val shared = PresetTransfer.shareText(context, "PresenceForge Backup", payload)
-            _backupMessage.value = if (shared) {
-                context.getString(phaindcrd.presenceforge.R.string.vm_backup_shared_msg, FullBackupManager.CURRENT_SCHEMA_VERSION)
+            _backupBanner.value = if (shared) {
+                BackupBanner(context.getString(phaindcrd.presenceforge.R.string.vm_backup_shared_msg, FullBackupManager.CURRENT_SCHEMA_VERSION), isError = false)
             } else {
-                context.getString(phaindcrd.presenceforge.R.string.vm_err_no_share_app_backup)
+                BackupBanner(context.getString(phaindcrd.presenceforge.R.string.vm_err_no_share_app_backup), isError = true)
             }
         } catch (ce: CancellationException) {
             throw ce
         } catch (t: Throwable) {
-            _backupMessage.value = "Backup export failed: ${t.message ?: t.javaClass.simpleName}"
+            _backupBanner.value = BackupBanner("Backup export failed: ${t.message ?: t.javaClass.simpleName}", isError = true)
             DiagnosticsLogger.error("BACKUP", "Export share failed: ${t.message}", code = "BACKUP_EXPORT_ERR")
         } finally {
             _isBackupBusy.value = false
@@ -173,7 +172,7 @@ class SettingsViewModel @Inject constructor(
     fun exportBackupToUri(uri: Uri) = viewModelScope.launch {
         if (_isBackupBusy.value) return@launch
         _isBackupBusy.value = true
-        _backupMessage.value = null
+        _backupBanner.value = null
         try {
             val bytes = withContext(Dispatchers.IO) {
                 val payload = backupManager.exportAll()
@@ -186,12 +185,12 @@ class SettingsViewModel @Inject constructor(
                 }
                 encoded.size
             }
-            _backupMessage.value = "Backup exported to file (${(bytes / 1024).coerceAtLeast(1)} KB, schema v${FullBackupManager.CURRENT_SCHEMA_VERSION})."
+            _backupBanner.value = BackupBanner("Backup exported to file (${(bytes / 1024).coerceAtLeast(1)} KB, schema v${FullBackupManager.CURRENT_SCHEMA_VERSION}).", isError = false)
             DiagnosticsLogger.info("BACKUP", "Exported backup file ($bytes bytes)", code = "BACKUP_EXPORT_OK")
         } catch (ce: CancellationException) {
             throw ce
         } catch (t: Throwable) {
-            _backupMessage.value = "Export failed: ${t.message ?: context.getString(phaindcrd.presenceforge.R.string.vm_err_open_dest_file)}"
+            _backupBanner.value = BackupBanner("Export failed: ${t.message ?: context.getString(phaindcrd.presenceforge.R.string.vm_err_open_dest_file)}", isError = true)
             DiagnosticsLogger.error("BACKUP", "File export failed: ${t.message}", code = "BACKUP_EXPORT_ERR")
         } finally {
             _isBackupBusy.value = false
@@ -201,7 +200,7 @@ class SettingsViewModel @Inject constructor(
     fun inspectBackupUri(uri: Uri) = viewModelScope.launch {
         if (_isBackupBusy.value) return@launch
         _isBackupBusy.value = true
-        _backupMessage.value = null
+        _backupBanner.value = null
         try {
             val validatedResult = withContext(Dispatchers.IO) {
                 val stream = context.contentResolver.openInputStream(uri)
@@ -225,11 +224,11 @@ class SettingsViewModel @Inject constructor(
             }
             validatedResult
                 .onSuccess { validated -> _pendingRestore.value = validated }
-                .onFailure { err -> _backupMessage.value = "Backup validation failed: ${err.message}" }
+                .onFailure { err -> _backupBanner.value = BackupBanner("Backup validation failed: ${err.message}", isError = true) }
         } catch (ce: CancellationException) {
             throw ce
         } catch (t: Throwable) {
-            _backupMessage.value = "Unable to read backup file: ${t.message ?: t.javaClass.simpleName}"
+            _backupBanner.value = BackupBanner("Unable to read backup file: ${t.message ?: t.javaClass.simpleName}", isError = true)
             DiagnosticsLogger.error("BACKUP", "File import read failed: ${t.message}", code = "BACKUP_READ_ERR")
         } finally {
             _isBackupBusy.value = false
@@ -239,14 +238,14 @@ class SettingsViewModel @Inject constructor(
     fun inspectBackupJson(raw: String) = viewModelScope.launch {
         if (_isBackupBusy.value) return@launch
         _isBackupBusy.value = true
-        _backupMessage.value = null
+        _backupBanner.value = null
         try {
             val validatedResult = withContext(Dispatchers.Default) {
                 backupManager.parseAndValidate(raw)
             }
             validatedResult
                 .onSuccess { validated -> _pendingRestore.value = validated }
-                .onFailure { err -> _backupMessage.value = "Backup validation failed: ${err.message}" }
+                .onFailure { err -> _backupBanner.value = BackupBanner("Backup validation failed: ${err.message}", isError = true) }
         } catch (ce: CancellationException) {
             throw ce
         } finally {
@@ -275,10 +274,10 @@ class SettingsViewModel @Inject constructor(
                     }
                 }
                 val summary = outcome.formatSummary()
-                _backupMessage.value = summary
+                _backupBanner.value = BackupBanner(summary, isError = false)
                 DiagnosticsLogger.info("BACKUP", summary, code = "BACKUP_RESTORE_OK")
             }.onFailure { err ->
-                _backupMessage.value = "Restore failed (existing data unchanged): ${err.message}"
+                _backupBanner.value = BackupBanner("Restore failed (existing data unchanged): ${err.message}", isError = true)
                 DiagnosticsLogger.error("BACKUP", "Restore failed: ${err.message}", code = "BACKUP_RESTORE_ERR")
             }
         } catch (ce: CancellationException) {
@@ -287,8 +286,6 @@ class SettingsViewModel @Inject constructor(
             _isBackupBusy.value = false
         }
     }
-
-    fun restoreFullBackup(raw: String) = inspectBackupJson(raw)
 
     fun retryPresenceSync() {
         val p = prefs.value

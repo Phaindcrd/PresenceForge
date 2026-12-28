@@ -404,9 +404,6 @@
     <string name="vm_msg_preset_deleted">プリセットを削除しました</string>
     <string name="vm_err_qr_too_large">プリセットが大きすぎて QR コードを生成できません。共有または JSON エクスポートを使用してください。</string>
     <string name="vm_err_no_share_app_preset">プリセットテキストを共有できるアプリがありません。</string>
-    <string name="vm_default_image_asset">画像アセット</string>
-    <string name="vm_msg_image_saved">画像アセットを保存しました</string>
-    <string name="vm_msg_image_deleted">画像アセットを削除しました</string>
     <string name="vm_err_no_share_app_backup">共有アプリがありません。.json ファイルのエクスポートを使用してください。</string>
     <string name="vm_err_open_dest_file">保存先ファイルを開けませんでした。</string>
     <string name="vm_err_open_src_file">選択したファイルを開けませんでした。</string>

@@ -59,7 +59,6 @@ import phaindcrd.presenceforge.engine.BuiltInArtworkUrlResolver
 import phaindcrd.presenceforge.service.PresenceKeeperService
 import phaindcrd.presenceforge.ui.components.DiscordArtworkComposite
 import phaindcrd.presenceforge.ui.components.DiscordArtworkSpec
-import phaindcrd.presenceforge.ui.components.ManagedAsyncImage
 import phaindcrd.presenceforge.ui.preview.LivePreviewCard
 import phaindcrd.presenceforge.ui.theme.*
 
@@ -90,12 +89,23 @@ fun LibraryScreen(
     var templateFavoritesOnly by rememberSaveable { mutableStateOf(false) }
     var templateAnimatedOnly by rememberSaveable { mutableStateOf(false) }
     var decorationLevelKey by rememberSaveable { mutableStateOf(DecorationLevel.CLEAN.name) }
-    var previewingTemplate by remember { mutableStateOf<AestheticTemplate?>(null) }
+    var previewingTemplateId by rememberSaveable { mutableStateOf<String?>(null) }
     var showImport by rememberSaveable { mutableStateOf(false) }
     var showCreatePreset by rememberSaveable { mutableStateOf(false) }
     var editingPreset by remember { mutableStateOf<PresetEntity?>(null) }
     var previewingPreset by remember { mutableStateOf<PresetEntity?>(null) }
     var deletingPreset by remember { mutableStateOf<PresetEntity?>(null) }
+
+    val loadedManifest = (ui.publicArtworkState as? PublicArtworkCatalogState.Loaded)?.manifest
+    val animatedIndex = remember(loadedManifest) {
+        ArtworkManifestCatalog.buildAnimatedIndex(loadedManifest)
+    }
+    val decoLevel = remember(decorationLevelKey) { DecorationLevel.fromKey(decorationLevelKey) }
+    val presetsListState = rememberLazyListState()
+    val tplListState = rememberLazyListState()
+    val previewingTemplate = remember(previewingTemplateId) {
+        previewingTemplateId?.let { id -> BuiltInTemplates.all.firstOrNull { it.id == id } }
+    }
 
     Column(Modifier.fillMaxSize().padding(horizontal = 14.dp)) {
         Spacer(Modifier.height(8.dp))
@@ -142,7 +152,7 @@ fun LibraryScreen(
                                 (ui.searchQuery.isBlank() || p.title.contains(ui.searchQuery, true) || p.tagsJson.contains(ui.searchQuery, true))
                         }
                     }
-                    LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(vertical = 10.dp)) {
+                    LazyColumn(state = presetsListState, verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(vertical = 10.dp)) {
                         item(key = "preset_search") {
                             OutlinedTextField(
                                 value = ui.searchQuery,
@@ -287,14 +297,9 @@ fun LibraryScreen(
                     }
                 }
                 else -> {
-                    val loadedManifest = (ui.publicArtworkState as? PublicArtworkCatalogState.Loaded)?.manifest
-                    val animatedIndex = remember(loadedManifest) {
-                        ArtworkManifestCatalog.buildAnimatedIndex(loadedManifest)
-                    }
                     val selectedCategory = remember(templateCategoryKey) {
                         AestheticCategory.entries.firstOrNull { it.name == templateCategoryKey }
                     }
-                    val decoLevel = remember(decorationLevelKey) { DecorationLevel.fromKey(decorationLevelKey) }
                     val shown = remember(templateQuery, selectedCategory, templateFavoritesOnly, templateAnimatedOnly, ui.favoriteTemplateIds, animatedIndex) {
                         BuiltInTemplates.filter(
                             query = templateQuery,
@@ -305,7 +310,6 @@ fun LibraryScreen(
                             animatedIndex = animatedIndex
                         )
                     }
-                    val tplListState = rememberLazyListState()
                     val prefetchContext = LocalContext.current
                     LaunchedEffect(shown, tplListState, animatedIndex, prefetchContext) {
                         val loader = prefetchContext.imageLoader
@@ -476,22 +480,27 @@ fun LibraryScreen(
                                                         verticalAlignment = Alignment.CenterVertically,
                                                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                                                     ) {
-                                                        Text(
-                                                            text = tpl.title,
-                                                            fontWeight = FontWeight.Bold,
-                                                            style = MaterialTheme.typography.titleSmall,
-                                                            maxLines = 1,
-                                                            overflow = TextOverflow.Ellipsis,
-                                                            modifier = Modifier.weight(1f, fill = false)
-                                                        )
-                                                        if (isActive) {
-                                                            PresenceStatusBadge(
-                                                                label = stringResource(R.string.lib_template_active_badge),
-                                                                color = semantic.success,
-                                                                showDot = true
+                                                        Row(
+                                                            modifier = Modifier.weight(1f),
+                                                            verticalAlignment = Alignment.CenterVertically,
+                                                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                                        ) {
+                                                            Text(
+                                                                text = tpl.title,
+                                                                fontWeight = FontWeight.Bold,
+                                                                style = MaterialTheme.typography.titleSmall,
+                                                                maxLines = 1,
+                                                                overflow = TextOverflow.Ellipsis,
+                                                                modifier = Modifier.weight(1f, fill = false)
                                                             )
+                                                            if (isActive) {
+                                                                PresenceStatusBadge(
+                                                                    label = stringResource(R.string.lib_template_active_badge),
+                                                                    color = semantic.success,
+                                                                    showDot = true
+                                                                )
+                                                            }
                                                         }
-                                                        Spacer(Modifier.weight(1f))
                                                         IconButton(
                                                             onClick = { viewModel.toggleFavoriteTemplate(tpl.id) },
                                                             modifier = Modifier.size(30.dp)
@@ -558,7 +567,7 @@ fun LibraryScreen(
                                                     }
                                                     PresenceOutlinedButton(
                                                         text = stringResource(R.string.lib_preview_btn),
-                                                        onClick = { previewingTemplate = tpl },
+                                                        onClick = { previewingTemplateId = tpl.id },
                                                         compact = true
                                                     )
                                                     PresencePrimaryButton(
@@ -680,14 +689,12 @@ fun LibraryScreen(
         )
     }
     previewingTemplate?.let { tpl ->
-        val loadedManifest = (ui.publicArtworkState as? PublicArtworkCatalogState.Loaded)?.manifest
-        val previewIndex = remember(loadedManifest) { ArtworkManifestCatalog.buildAnimatedIndex(loadedManifest) }
-        val manifestGif = remember(tpl.id, previewIndex) { previewIndex.resolve(tpl) }
-        val decoLevel = DecorationLevel.fromKey(decorationLevelKey)
+        val manifestGif = remember(tpl.id, animatedIndex) { animatedIndex.resolve(tpl) }
         var styleOverride by remember(tpl.id) { mutableStateOf<AestheticDecorationStyle?>(null) }
         var plainFallback by remember(tpl.id) { mutableStateOf(false) }
-        val effectiveActivity = remember(tpl, decoLevel, manifestGif, styleOverride, plainFallback) {
-            val base = tpl.activityWithManifestArtwork(decoLevel, manifestGif, styleOverride)
+        val effectiveLevel = if (plainFallback) DecorationLevel.CLEAN else decoLevel
+        val effectiveActivity = remember(tpl.id, effectiveLevel, manifestGif, styleOverride, plainFallback) {
+            val base = tpl.activityWithManifestArtwork(effectiveLevel, manifestGif, styleOverride)
             if (plainFallback) UnicodeDecorationEngine.toPlainActivity(base) else base
         }
         val isAnimated = manifestGif != null || tpl.hasHostedDiscordGif || tpl.hasAnimatedPreview
@@ -702,9 +709,23 @@ fun LibraryScreen(
             ActivityType.STREAMING -> "STREAMING"
             else -> "PLAYING"
         }
+        val previewTimeLabel = remember(effectiveActivity.timeMode, effectiveActivity.durationSec) {
+            when (effectiveActivity.timeMode) {
+                phaindcrd.presenceforge.engine.TimeMode.NONE -> null
+                phaindcrd.presenceforge.engine.TimeMode.COUNTDOWN_DURATION -> {
+                    val secs = effectiveActivity.durationSec.coerceAtLeast(60L)
+                    val hrs = secs / 3600L
+                    val mins = (secs % 3600L) / 60L
+                    val rem = secs % 60L
+                    if (hrs > 0L) "%02d:%02d:%02d left".format(hrs, mins, rem)
+                    else "%02d:%02d left".format(mins, rem)
+                }
+                else -> "00:42 elapsed"
+            }
+        }
 
         AlertDialog(
-            onDismissRequest = { previewingTemplate = null },
+            onDismissRequest = { previewingTemplateId = null },
             title = {
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(tpl.title, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -792,9 +813,9 @@ fun LibraryScreen(
                                             overflow = TextOverflow.Ellipsis
                                         )
                                     }
-                                    if (effectiveActivity.timeMode != phaindcrd.presenceforge.engine.TimeMode.NONE) {
+                                    if (previewTimeLabel != null) {
                                         Text(
-                                            text = "00:42 elapsed",
+                                            text = previewTimeLabel,
                                             color = secondaryText.copy(alpha = 0.85f),
                                             fontSize = 11.sp,
                                             maxLines = 1
@@ -805,7 +826,28 @@ fun LibraryScreen(
                         }
                     }
 
-                    // Compact style override rail
+                    // Live Decoration Level selector directly inside Preview so users can test all 3 tiers immediately
+                    Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Text(
+                            text = stringResource(R.string.deco_level_title),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = semantic.mutedText
+                        )
+                        val levels = DecorationLevel.entries
+                        PillSegmentRow(
+                            items = levels.map { stringResource(it.labelRes) },
+                            selectedIndex = levels.indexOf(effectiveLevel).coerceAtLeast(0),
+                            onSelect = { idx ->
+                                val picked = levels[idx]
+                                decorationLevelKey = picked.name
+                                if (picked != DecorationLevel.CLEAN) {
+                                    plainFallback = false
+                                }
+                            }
+                        )
+                    }
+
+                    // Compact style override rail: selecting any style auto-promotes CLEAN -> MEDIUM for immediate visual feedback
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(
                             text = stringResource(R.string.deco_style_override_label),
@@ -815,15 +857,24 @@ fun LibraryScreen(
                         LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             item(key = "style_default") {
                                 FilterChip(
-                                    selected = styleOverride == null,
-                                    onClick = { styleOverride = null },
+                                    selected = styleOverride == null && !plainFallback,
+                                    onClick = {
+                                        styleOverride = null
+                                        plainFallback = false
+                                    },
                                     label = { Text(stringResource(R.string.deco_style_default), maxLines = 1) }
                                 )
                             }
                             items(SelectableDecorationStyles, key = { it.name }) { st ->
                                 FilterChip(
-                                    selected = styleOverride == st,
-                                    onClick = { styleOverride = st },
+                                    selected = styleOverride == st && !plainFallback,
+                                    onClick = {
+                                        styleOverride = st
+                                        plainFallback = false
+                                        if (decoLevel == DecorationLevel.CLEAN) {
+                                            decorationLevelKey = DecorationLevel.MEDIUM.name
+                                        }
+                                    },
                                     label = { Text(st.displayLabel, maxLines = 1) }
                                 )
                             }
@@ -847,12 +898,12 @@ fun LibraryScreen(
             },
             confirmButton = {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    TextButton(onClick = { previewingTemplate = null; onLoadTemplate(tpl.id, effectiveActivity, false) }) { Text(stringResource(R.string.lib_load)) }
-                    Button(onClick = { previewingTemplate = null; onLoadTemplate(tpl.id, effectiveActivity, true) }) { Text(stringResource(R.string.lib_apply)) }
+                    TextButton(onClick = { previewingTemplateId = null; onLoadTemplate(tpl.id, effectiveActivity, false) }) { Text(stringResource(R.string.lib_load)) }
+                    Button(onClick = { previewingTemplateId = null; onLoadTemplate(tpl.id, effectiveActivity, true) }) { Text(stringResource(R.string.lib_apply)) }
                 }
             },
             dismissButton = {
-                TextButton(onClick = { previewingTemplate = null }) { Text(stringResource(R.string.action_close)) }
+                TextButton(onClick = { previewingTemplateId = null }) { Text(stringResource(R.string.action_close)) }
             }
         )
     }

@@ -374,4 +374,63 @@ class PresenceSessionControllerTest {
         assertEquals("AccountTwo (@two)", controller.state.value.connectedUser?.formattedLabel)
         assertFalse("Silent refresh should not flash LOADING over a verified account", UserLookupState.LOADING in observedStates)
     }
+
+    @Test
+    fun gatewayTokenAuthenticatesBeforePublishAndFallsBackCleanlyOnFailure() = runTest {
+        val calls = mutableListOf<String>()
+        val notes = mutableListOf<String>()
+        var failGateway = false
+        val engine = object : PresenceEngine {
+            private val _state = MutableStateFlow<EngineState>(EngineState.Uninitialized)
+            override val state: StateFlow<EngineState> = _state
+            override suspend fun init(appId: Long) {
+                calls += "init:$appId"
+                _state.value = EngineState.Ready(appId)
+            }
+            override suspend fun connectWithToken(appId: Long, accessToken: String): EngineResult {
+                calls += "connect:$appId:$accessToken"
+                return if (failGateway) {
+                    EngineResult.Failure("Gateway rejected", kind = EngineErrorKind.SDK_ERROR)
+                } else {
+                    EngineResult.Success("Gateway ready")
+                }
+            }
+            override suspend fun publish(a: ActivityModel): EngineResult {
+                calls += "publish:${a.name}"
+                _state.value = EngineState.Live(validAppId, a)
+                return EngineResult.Success("OK")
+            }
+            override suspend fun clear(): EngineResult = EngineResult.Success("Cleared")
+            override suspend fun fetchConnectedUser(): ConnectedDiscordUser =
+                ConnectedDiscordUser("Gateway User", "gw_user", "1111222233334444")
+        }
+
+        // Even when Discord Android app is not locally installed, authenticated gateway token allows publishing
+        val controller = PresenceSessionController(
+            scope = this,
+            json = json,
+            engineProvider = { engine to true },
+            appIdProvider = { validAppId },
+            isDiscordInstalled = { false },
+            gatewayTokenProvider = { "tok_presence_123" },
+            onGatewayNote = { notes += it }
+        )
+
+        controller.requestPublish(ActivityModel(name = "GatewayRP"))
+        advanceUntilIdle()
+        assertEquals(PresencePhase.PUBLISHED, controller.state.value.phase)
+        assertEquals(listOf("init:$validAppId", "connect:$validAppId:tok_presence_123", "publish:GatewayRP"), calls)
+        assertEquals("Gateway User (@gw_user)", controller.state.value.connectedUser?.formattedLabel)
+        assertTrue(notes.any { it.contains("ready", ignoreCase = true) })
+
+        // When gateway connect fails, publish still runs cleanly (local RPC fallback)
+        calls.clear()
+        notes.clear()
+        failGateway = true
+        controller.requestPublish(ActivityModel(name = "FallbackRP"), force = true)
+        advanceUntilIdle()
+        assertEquals(PresencePhase.PUBLISHED, controller.state.value.phase)
+        assertEquals(listOf("connect:$validAppId:tok_presence_123", "publish:FallbackRP"), calls)
+        assertTrue(notes.any { it.contains("fallback", ignoreCase = true) })
+    }
 }

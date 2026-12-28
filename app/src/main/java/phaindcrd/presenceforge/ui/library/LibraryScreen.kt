@@ -29,12 +29,16 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -52,6 +56,7 @@ import phaindcrd.presenceforge.ui.preview.LivePreviewCard
 import phaindcrd.presenceforge.ui.theme.*
 
 private val SelectableDecorationStyles = AestheticDecorationStyle.entries.filter { it != AestheticDecorationStyle.NONE }
+private val GifBadgeFontFamily = FontFamily(Font(R.font.liberation_mono_bold, FontWeight.Bold))
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -440,26 +445,22 @@ fun LibraryScreen(
                                                     Text(
                                                         text = stringResource(R.string.lib_badge_gif),
                                                         style = MaterialTheme.typography.labelSmall.copy(
-                                                            fontSize = 9.sp,
+                                                            fontFamily = GifBadgeFontFamily,
+                                                            fontSize = 9.5.sp,
                                                             lineHeight = 10.sp,
-                                                            letterSpacing = 0.6.sp
+                                                            letterSpacing = 1.2.sp,
+                                                            fontWeight = FontWeight.Black,
+                                                            shadow = Shadow(
+                                                                color = Color(0xEB000000),
+                                                                offset = Offset(0.8f, 1.2f),
+                                                                blurRadius = 3.5f
+                                                            )
                                                         ),
-                                                        fontWeight = FontWeight.ExtraBold,
                                                         color = Color.White,
                                                         maxLines = 1,
                                                         modifier = Modifier
                                                             .align(Alignment.TopStart)
-                                                            .padding(3.dp)
-                                                            .background(
-                                                                Color(0xD90B1220),
-                                                                MaterialTheme.shapes.extraSmall
-                                                            )
-                                                            .border(
-                                                                0.75.dp,
-                                                                if (isHostedDiscordGif) semantic.success else MaterialTheme.colorScheme.primary,
-                                                                MaterialTheme.shapes.extraSmall
-                                                            )
-                                                            .padding(horizontal = 4.dp, vertical = 1.dp)
+                                                            .padding(start = 4.dp, top = 3.dp)
                                                     )
                                                 }
                                                 if (decorated.smallImage.isNotBlank() || tpl.secondaryArtworkRes != null) {

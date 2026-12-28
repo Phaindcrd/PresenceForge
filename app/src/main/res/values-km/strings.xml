@@ -109,7 +109,6 @@
     <string name="health_title">ពិនិត្យសុខភាពកម្មវិធី</string>
     <string name="health_yes">បាទ/ចាស</string>
     <string name="health_no">ទេ</string>
-    <string name="health_account_guide">ប្រសិនបើគណនីមួយដំណើរការ តែមួយទៀតមិនដំណើរការ៖\n1. បើក Discord → ការកំណត់ → ឯកជនភាពសកម្មភាព រួចបើកការចែករំលែក។\n2. ពិនិត្យថាអ្នកបានចូលគណនីត្រឹមត្រូវក្នុងកម្មវិធី Discord។</string>
     <string name="health_restore_boot">ស្តារឡើងវិញពេលបើកទូរស័ព្ទ</string>
     <string name="health_btn_notifs">ការជូនដំណឹង</string>
     <string name="health_btn_battery">ថ្ម</string>
@@ -352,9 +351,6 @@
     <string name="preview_note_invite_cover">បានកំណត់រូបគម្របអញ្ជើញ (បង្ហាញលើការអញ្ជើញ Discord មិនមែនកាតប្រវត្តិរូបទេ)</string>
     <string name="preview_note_local_artwork">រូបភាពក្នុងឧបករណ៍បង្ហាញតែក្នុងការមើលជាមុនប៉ុណ្ណោះ; សូមផ្ទុកឡើង https:// ឬ Discord Portal សម្រាប់ Discord។</string>
     <string name="preview_note_cleartext_url">URL រូបភាព http:// ត្រូវបានរារាំងក្នុងការមើលជាមុន; សូមប្រើ https://។</string>
-    <string name="diag_verified_prefix">បានផ្ទៀងផ្ទាត់៖ %1$s</string>
-    <string name="diag_possible_prefix">អាចមាន៖ %1$s</string>
-    <string name="diag_next_step_prefix">ជំហានបន្ទាប់៖ %1$s</string>
     <string name="font_inter_name">Inter (ទំនើប)</string>
     <string name="font_inter_sample">ពុម្ពអក្សរ UI ស្អាត និងទំនើប</string>
     <string name="font_inter_display_name">Inter Display (ចំណងជើង)</string>
@@ -467,4 +463,27 @@
     <string name="oauth_not_linked_hint">មិនទាន់បានភ្ជាប់គណនី Discord</string>
     <string name="oauth_open_portal_btn">បើក Developer Portal OAuth2</string>
     <string name="oauth_sign_in_btn">ចូលប្រើដោយ Discord</string>
+    <string name="studio_artwork_quick_large">ជ្រើសរើសរូបភាពធំរហ័ស</string>
+    <string name="studio_artwork_quick_small">ជ្រើសរើសរូបភាពតូចរហ័ស</string>
+    <string name="studio_artwork_tab_gifs">GIF មានចលនា</string>
+    <string name="studio_artwork_tab_anime">រូបភាពអានីមេ</string>
+    <string name="studio_artwork_tab_avatars">រូបតំណាង</string>
+    <string name="studio_artwork_tab_minigifs">GIF តូច</string>
+    <string name="studio_artwork_swap">ប្តូររូបធំ ↔ រូបតូច</string>
+    <string name="section_text_style">រចនាប័ទ្មអក្សរ និងនិមិត្តសញ្ញា</string>
+    <string name="studio_style_target_label">វាលគោលដៅ</string>
+    <string name="studio_style_fonts_label">ពុម្ពអក្សរ Unicode</string>
+    <string name="studio_style_frames_label">ស៊ុមតុបតែង</string>
+    <string name="studio_style_symbols_label">និមិត្តសញ្ញារហ័ស</string>
+    <string name="studio_style_vars_label">អថេរផ្ទាល់</string>
+    <string name="studio_style_plain_reset">ធម្មតា</string>
+    <string name="section_advanced_rp">ការកំណត់ RP កម្រិតខ្ពស់</string>
+    <string name="studio_platforms_label">វេទិកា Discord ដែលគាំទ្រ</string>
+    <string name="studio_field_join_secret">កូដសម្ងាត់ចូលរួមក្រុម (ស្រេចចិត្ត)</string>
+    <string name="studio_join_secret_hint">ថូខឹនសម្ងាត់ស្រេចចិត្តសម្រាប់ការអញ្ជើញចូលរួម Discord (ត្រូវការទំហំក្រុម)។</string>
+    <string name="studio_payload_preview_label">ពិនិត្យទិន្នន័យផ្ញើទៅ Discord</string>
+    <string name="studio_payload_empty">គ្មាន</string>
+    <string name="oauth_dialog_step_public">2. បើក Public Client នៅក្នុង OAuth2 -&gt; General។</string>
+    <string name="oauth_dialog_step_sdk">3. បើក Discord Social SDK នៅលើ Developer Portal ដើម្បីឱ្យ Rich Presence ដំណើរការល្អលើ Android។</string>
+    <string name="oauth_profile_only_btn">តែប្រវត្តិរូបប៉ុណ្ណោះ (identify)</string>
 </resources>

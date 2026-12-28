@@ -26,7 +26,7 @@
       <img src="https://img.shields.io/badge/License-MIT-5865F2.svg?style=flat" alt="MIT License" />
     </a>
     <img src="https://img.shields.io/badge/Android-7.0%E2%80%9315%20(API%2024%E2%80%9335)-3DDC84.svg?style=flat" alt="Android 7.0 to 15 (API 24-35)" />
-    <img src="https://img.shields.io/badge/Templates-110%20%C2%B7%2053%20Anime%20GIFs-A855F7.svg?style=flat" alt="110 Curated Templates with 53 Animated Anime GIFs" />
+    <img src="https://img.shields.io/badge/Templates-130%20%C2%B7%2061%20Anime%20GIFs-A855F7.svg?style=flat" alt="130 Curated Templates with 61 Animated Anime GIFs" />
     <img src="https://img.shields.io/badge/Locales-13%20Languages-22D3EE.svg?style=flat" alt="13 Supported Locales" />
   </p>
 
@@ -47,7 +47,7 @@
 
 ## Overview
 
-**PresenceForge** (`phaindcrd.presenceforge`, target `v1.0` / `versionCode 1`) is an open-source Android application for designing, previewing, and publishing custom Discord Rich Presence activities directly on-device. Instead of requiring a desktop client or asking for your Discord password or user token, PresenceForge communicates with the official signed-in Discord Android app (`com.discord`) through the Discord Social SDK's local RPC bridge and optionally verifies your Discord profile name and avatar via official **Discord OAuth2 PKCE (`S256`, `scope=identify`)**.
+**PresenceForge** (`phaindcrd.presenceforge`, target `v1.0` / `versionCode 1`) is an open-source Android application for designing, previewing, and publishing custom Discord Rich Presence activities directly on-device. Instead of requiring a desktop client or asking for your Discord password or user token, PresenceForge uses the official **Discord Social SDK** — authenticating over official **Discord OAuth2 PKCE (`S256`, `openid identify sdk.social_layer_presence`)** for reliable Android gateway Rich Presence & real profile tracking, with an automatic `identify`-only and local Discord RPC fallback.
 
 > [!NOTE]
 > **Pre-release status:** No official production-signed GitHub Release APK or Google Play listing has been published yet. The [PresenceForge CI workflow](https://github.com/Phaindcrd/PresenceForge/actions/workflows/build-apk.yml) continuously validates debug and release unit tests, Android Lint, Cash App Licensee, `assembleDebug`, and R8 `assembleRelease` (signed with the debug keystore until production signing is configured).
@@ -59,28 +59,28 @@
 <table>
   <tr>
     <td width="50%" valign="top">
-      <h3>✦ Studio, Expressive Default &amp; Live Preview</h3>
-      Starts ready to publish with a polished animated default Rich Presence template (<code>✦ PresenceForge ✦</code> with crescent status badge) and lets you customize activity type, name, details, state, clickable URLs, large/small/invite-cover artwork, party size &amp; privacy, timestamps (count-up, countdown, start/end, looping), and up to 2 buttons. Live Preview renders animated GIFs, corner status badges, and your verified Discord avatar locally before publishing.
+      <h3>✦ Deep Rich Presence Studio &amp; Live Preview</h3>
+      Starts ready to publish with an animated default Rich Presence template (<code>✦ PresenceForge ✦</code> with natural anime avatar) and lets you customize activity type, name, details, state, clickable URLs, visual Large/Small Artwork pickers (with 1-tap swap), inline Unicode Text Style &amp; Symbols, Live Variables, Supported Platforms toggles, party size/privacy/join secret, timestamps (count-up, countdown, start/end, looping), 2 buttons, and a live Payload Inspector.
     </td>
     <td width="50%" valign="top">
-      <h3>◈ Streamlined Library · 110 Templates &amp; 53 Anime GIFs</h3>
-      Focused 2-tab Library (<strong>Presets</strong> &amp; <strong>Templates</strong>) with search, category chips, favorites, JSON/QR sharing, and Clean/Medium/Expressive Unicode decoration. Includes <strong>110 curated templates across 12 aesthetic categories</strong> backed by <strong>53 unique animated anime GIFs</strong> (marked with a crisp corner <code>GIF</code> tag), <strong>16 high-clarity static anime PNGs</strong>, and <strong>14 circular small status badges</strong> hosted in <a href="https://github.com/Phaindcrd/PresenceForge-assets">Phaindcrd/PresenceForge-assets</a>.
+      <h3>◈ Streamlined Library · 130 Templates &amp; 61 Anime GIFs</h3>
+      Focused 2-tab Library (<strong>Presets</strong> &amp; <strong>Templates</strong>) with search, category chips, favorites, JSON/QR sharing, and Clean/Medium/Expressive Unicode decoration. Includes <strong>130 curated templates across 12 aesthetic categories</strong> backed by <strong>61 unique animated anime &amp; chibi GIFs</strong> (marked with a clean borderless corner <code>GIF</code> indicator), <strong>16 high-clarity static anime PNGs</strong>, and <strong>20 natural anime character portrait avatars</strong> hosted in <a href="https://github.com/Phaindcrd/PresenceForge-assets">Phaindcrd/PresenceForge-assets</a>.
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <h3>☾ Verified Discord Account &amp; Avatar Tracking</h3>
-      Combines official <code>Client::GetDiscordClientConnectedUser</code> SDK IPC with optional <strong>Discord OAuth2 PKCE (<code>S256</code>, read-only <code>identify</code> scope)</strong> so Android devices reliably display your real <strong>Display Name</strong>, <strong><code>@username</code></strong>, <strong>masked User ID</strong>, and <strong>animated/static Discord CDN avatar</strong> in Studio, Live Preview, and the foreground notification. OAuth tokens are encrypted on-device with Android Keystore AES-256-GCM.
+      <h3>☾ Verified Discord Account &amp; Gateway Rich Presence</h3>
+      Combines official <strong>Discord OAuth2 PKCE (<code>S256</code>, <code>openid identify sdk.social_layer_presence</code>)</strong> with <code>Client::UpdateToken</code> + <code>Client::Connect()</code> + <code>Client::GetCurrentUserV2()</code> (and local IPC <code>GetDiscordClientConnectedUser</code> fallback) so Android devices reliably publish real Discord Rich Presence and display your real <strong>Display Name</strong>, <strong><code>@username</code></strong>, <strong>masked User ID</strong>, and <strong>animated/static Discord CDN avatar</strong>. OAuth tokens are encrypted on-device with Android Keystore AES-256-GCM.
     </td>
     <td width="50%" valign="top">
       <h3>⚡ Background Keeper &amp; Clean Settings</h3>
-      Foreground keeper service with Quick Settings tile, Glance home-screen widget, boot-restore toggle, and deterministic session state machine with latest-wins publish coalescing. Streamlined Settings focused on Discord Application ID, appearance, customization, updates, backup/restore, diagnostics, and About.
+      Foreground keeper service with Quick Settings tile, Glance home-screen widget, boot-restore toggle, and deterministic session state machine with latest-wins publish coalescing. Streamlined Settings focused on Discord Application ID (with auto-collapsed guide), appearance, customization, updates, backup/restore, streamlined Health Check, and About.
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <h3>🩺 Diagnostics &amp; SAF Backup / Restore v2</h3>
-      On-demand Diagnostics Dashboard showing verifiable status badges (<code>OK</code> / <code>Warning</code> / <code>Error</code> / <code>Unknown</code>) for Discord app presence, SDK binding, permissions, Room config integrity, artwork checks, and a bounded 200-entry redacted log. Schema v2 JSON backup/restore via Android Storage Access Framework with transactional <code>MERGE</code> / <code>REPLACE</code> conflict strategies and strict ID remapping.
+      <h3>🩺 Streamlined Health Check &amp; SAF Backup v2</h3>
+      Compact Compatibility &amp; Health Check showing only essential device/SDK statuses (<code>OK</code> / <code>Warning</code> / <code>Error</code> / <code>Unknown</code>) and a bounded 200-entry redacted log. Schema v2 JSON backup/restore via Android Storage Access Framework with transactional <code>MERGE</code> / <code>REPLACE</code> conflict strategies and strict ID remapping.
     </td>
     <td width="50%" valign="top">
       <h3>🎨 Theming, Motion &amp; 13 Locales</h3>
@@ -93,12 +93,12 @@
 
 ## Discord Account Tracking
 
-Unauthenticated Android RPC via the Discord Social SDK publishes Rich Presence without always returning the logged-in user handle over Android IPC. PresenceForge solves this honestly without ever asking for a Discord password or user token:
+Unauthenticated Android RPC via the Discord Social SDK can fail to bind or omit the logged-in user handle over local Android IPC. PresenceForge solves this honestly without ever asking for a Discord password or user token:
 
 | State | Source of Truth | What PresenceForge Shows |
 | --- | --- | --- |
-| **Verified (SDK IPC)** | Official `Client::GetDiscordClientConnectedUser` IPC | Discord profile avatar (`Gif`/`Png` CDN URL), `DisplayName (@username)`, privacy-masked ID (`ID 1234…5678`), and manual **Refresh** button |
-| **Verified (OAuth2 PKCE)** | Official Discord OAuth2 (`S256`, `scope=identify`, `GET /api/v10/users/@me`) | Real Discord avatar (animated Nitro `.gif`, static `.png`, or default embed avatar), `DisplayName (@username)`, masked ID, **Refresh**, and **Disconnect** controls |
+| **Verified (SDK Gateway / IPC)** | Official `Client::GetCurrentUserV2()` or `Client::GetDiscordClientConnectedUser` | Discord profile avatar (`Gif`/`Png` CDN URL), `DisplayName (@username)`, privacy-masked ID (`ID 1234…5678`), and manual **Refresh** button |
+| **Verified (OAuth2 PKCE)** | Official Discord OAuth2 (`S256`, `openid identify sdk.social_layer_presence` or `identify`, `GET /api/v10/users/@me`) | Real Discord avatar (animated Nitro `.gif`, static `.png`, or default embed avatar), `DisplayName (@username)`, masked ID, **Refresh**, and **Disconnect** controls |
 | **Loading** | Active IPC lookup or OAuth2 token exchange | Compact progress indicator without flickering across rapid edits |
 | **Unavailable / Unlinked** | Neither SDK IPC nor OAuth2 is verified yet | Honest status notice with one-tap **Connect Discord** (guided OAuth2 PKCE dialog) and **Refresh** |
 | **Simulated** | No proprietary SDK AAR bundled | Explicit simulation notice—never disguised as a real Discord account |
@@ -112,8 +112,8 @@ Real-device screenshots of the Material 3 interface have not yet been captured a
 Planned real-device captures prior to tagging `v1.0.0`:
 
 - **Studio, Live Preview & OAuth2 Discord Account Tracker** (AMOLED Black + Light mode)
-- **2-Tab Library (Presets & Animated Anime GIF Templates with Corner `GIF` + Status Badges)**
-- **Diagnostics Dashboard, SAF Backup Preview & About**
+- **2-Tab Library (Presets & 130 Animated Anime GIF Templates with Minimal Corner `GIF` Text & Anime Avatars)**
+- **Streamlined Health Check, SAF Backup Preview & About**
 
 ---
 
@@ -131,8 +131,8 @@ Because PresenceForge has not published a signed GitHub Release yet, the only su
 
 1. **Install & sign in to Discord:** Ensure the official **Discord** Android app (`com.discord`) is installed and signed in on your device.
 2. **Configure your Application ID:** Open **Settings &rarr; Discord Application ID** in PresenceForge and enter the numeric Application ID from your [Discord Developer Portal](https://discord.com/developers/applications) application.
-3. **Link your Discord profile *(optional, recommended on Android)*:** Add `presenceforge://oauth/callback` under **Discord Developer Portal &rarr; OAuth2 &rarr; Redirects**, then tap **Connect Discord** in **Studio** to display your real Discord name and avatar via official OAuth2 PKCE (`identify`).
-4. **Design & publish:** Open **Studio** (pre-loaded with the default animated PresenceForge template, or pick any of the **110 templates** in **Library**), check **Live Preview**, and enable **Show Rich Presence**.
+3. **Connect Discord *(recommended on Android for real RP & avatar)*:** In **Discord Developer Portal**, add Redirect URI `presenceforge://oauth/callback` under **OAuth2 &rarr; Redirects**, turn ON **Public Client** under **OAuth2 &rarr; General**, and enable **Discord Social SDK**; then tap **Connect Discord** in **Studio** to authenticate via official OAuth2 PKCE (`openid identify sdk.social_layer_presence`, or choose **Profile only (`identify`)**).
+4. **Design & publish:** Open **Studio** (pre-loaded with the default animated PresenceForge template, or pick any of the **130 templates** in **Library**), customize artwork, text style, and advanced RP options, check **Live Preview**, and enable **Show Rich Presence**.
 
 ---
 
@@ -142,7 +142,7 @@ PresenceForge requests only permissions tied to implemented features and explici
 
 | Permission / Access | Scope | Purpose |
 | --- | --- | --- |
-| `INTERNET`, `ACCESS_NETWORK_STATE` | Required | HTTPS image validation/previews, public `PresenceForge-assets` artwork/GIF catalog, Discord OAuth2 (`identify`) & Portal asset metadata, GitHub Releases update checks |
+| `INTERNET`, `ACCESS_NETWORK_STATE` | Required | HTTPS image validation/previews, public `PresenceForge-assets` artwork/GIF catalog, Discord OAuth2 (`openid identify sdk.social_layer_presence`) & Portal asset metadata, GitHub Releases update checks |
 | `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE` | Required for keepalive | Maintains active Rich Presence session while backgrounded |
 | `POST_NOTIFICATIONS` | Optional (Android 13+) | Displays foreground service keepalive status and quick actions |
 | `RECEIVE_BOOT_COMPLETED` | Optional (user toggle) | Restores Rich Presence after device restart when boot-restore is enabled |
@@ -151,9 +151,9 @@ PresenceForge requests only permissions tied to implemented features and explici
 
 ### Discord Integration & Limits
 
-- PresenceForge connects to `com.discord` through the official **Discord Social SDK** (`1.11.24259`) via a C++17 JNI layer (`:engine`).
+- PresenceForge connects via the official **Discord Social SDK** (`1.11.24259`) C++17 JNI layer (`:engine`) using authenticated gateway (`UpdateToken` + `Connect`) with local `com.discord` RPC fallback.
 - **Activity type constraints:** `Streaming` (no top-level `stream_url` in `discordpp::Activity`), `CustomStatus`, and `HangStatus` have Discord SDK/client limitations and may be coerced or ignored by Discord.
-- **External artwork, animated GIFs & small status badges:** Built-in keys (`gif_*`, `anime_*`, `badge_*`, `tpl_*`, `cpk_*`) resolve to public HTTPS URLs on `https://phaindcrd.github.io/PresenceForge-assets/assets/` at the Discord SDK payload boundary; local device paths (`file://`, `content://`) are strictly stripped before reaching Discord.
+- **External artwork, animated GIFs & anime avatars:** Built-in keys (`gif_*`, `anime_*`, `avatar_*`, `badge_*`, `tpl_*`, `cpk_*`) resolve to public HTTPS URLs on `https://phaindcrd.github.io/PresenceForge-assets/assets/` at the Discord SDK payload boundary; local device paths (`file://`, `content://`) are strictly stripped before reaching Discord.
 
 ---
 

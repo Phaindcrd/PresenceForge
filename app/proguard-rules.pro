@@ -5,3 +5,5 @@
 -keep,includedescriptorclasses class phaindcrd.presenceforge.**$$serializer { *; }
 -keepclassmembers class phaindcrd.presenceforge.** { *** Companion; }
 -keep class phaindcrd.presenceforge.widget.** { *; }
+-keep class com.discord.socialsdk.** { *; }
+-dontwarn com.discord.socialsdk.**

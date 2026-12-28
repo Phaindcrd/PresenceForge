@@ -109,7 +109,6 @@
     <string name="health_title">ヘルスチェックと互換性</string>
     <string name="health_yes">はい</string>
     <string name="health_no">いいえ</string>
-    <string name="health_account_guide">一部アカウントで表示されない場合:\n1. Discord → 設定 → アクティビティのプライバシーで共有を有効にしてください。\n2. 端末の Discord アプリにログインしていることを確認してください。</string>
     <string name="health_restore_boot">再起動時に前回の状態を復元</string>
     <string name="health_btn_notifs">通知</string>
     <string name="health_btn_battery">バッテリー</string>
@@ -353,9 +352,6 @@
     <string name="preview_note_invite_cover">招待カバー設定済み (Discord の招待に表示され、プロフィールカードには表示されません)</string>
     <string name="preview_note_local_artwork">ローカル画像はアプリ内プレビュー専用です。Discord で表示するには https:// または Discord Portal に登録してください。</string>
     <string name="preview_note_cleartext_url">http:// 画像 URL はプレビューでブロックされます。https:// を使用してください。</string>
-    <string name="diag_verified_prefix">確認済み: %1$s</string>
-    <string name="diag_possible_prefix">可能性: %1$s</string>
-    <string name="diag_next_step_prefix">次の手順: %1$s</string>
     <string name="font_inter_name">Inter（モダン）</string>
     <string name="font_inter_sample">すっきりしたモダン UI 書体</string>
     <string name="font_inter_display_name">Inter Display（見出し）</string>
@@ -468,4 +464,27 @@
     <string name="oauth_not_linked_hint">Discord アカウント未連携</string>
     <string name="oauth_open_portal_btn">Developer Portal OAuth2 を開く</string>
     <string name="oauth_sign_in_btn">Discord でサインイン</string>
+    <string name="studio_artwork_quick_large">大画像をクイック選択</string>
+    <string name="studio_artwork_quick_small">小画像をクイック選択</string>
+    <string name="studio_artwork_tab_gifs">アニメGIF</string>
+    <string name="studio_artwork_tab_anime">イラスト</string>
+    <string name="studio_artwork_tab_avatars">アバター</string>
+    <string name="studio_artwork_tab_minigifs">ミニGIF</string>
+    <string name="studio_artwork_swap">大画像 ↔ 小画像を入れ替え</string>
+    <string name="section_text_style">テキスト装飾・記号</string>
+    <string name="studio_style_target_label">適用先フィールド</string>
+    <string name="studio_style_fonts_label">Unicodeフォント</string>
+    <string name="studio_style_frames_label">装飾フレーム</string>
+    <string name="studio_style_symbols_label">クイック記号</string>
+    <string name="studio_style_vars_label">動的変数</string>
+    <string name="studio_style_plain_reset">標準</string>
+    <string name="section_advanced_rp">高度なRP設定</string>
+    <string name="studio_platforms_label">対応Discordプラットフォーム</string>
+    <string name="studio_field_join_secret">パーティ参加シークレット（任意）</string>
+    <string name="studio_join_secret_hint">Discordの参加招待用シークレットトークン（パーティ人数が必要）。</string>
+    <string name="studio_payload_preview_label">Discord送信データ確認</string>
+    <string name="studio_payload_empty">なし</string>
+    <string name="oauth_dialog_step_public">2. OAuth2 -&gt; General で Public Client をオンにします。</string>
+    <string name="oauth_dialog_step_sdk">3. AndroidでRich Presenceを安定表示するため、Developer PortalでDiscord Social SDKを有効にします。</string>
+    <string name="oauth_profile_only_btn">プロフィールのみ (identify)</string>
 </resources>

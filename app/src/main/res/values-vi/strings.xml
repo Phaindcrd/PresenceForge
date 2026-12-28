@@ -128,7 +128,6 @@
     <string name="health_title">Kiểm tra hệ thống &amp; Tương thích</string>
     <string name="health_yes">Có</string>
     <string name="health_no">Chưa</string>
-    <string name="health_account_guide">Nếu một tài khoản Discord hoạt động còn tài khoản khác không hiện:\n1. Mở Discord → Cài đặt → Quyền riêng tư hoạt động → bật \"Chia sẻ hoạt động của tôi\".\n2. Đảm bảo trạng thái Discord là Online/Idle/DND (Ẩn/Invisible sẽ ẩn Rich Presence).\n3. Cập nhật ứng dụng Discord Android và đăng nhập đúng tài khoản.\n4. Nút bấm chỉ hiển thị với người khác – kiểm tra bằng tài khoản thứ hai.</string>
     <string name="health_restore_boot">Khôi phục trạng thái khi khởi động máy</string>
     <string name="health_btn_notifs">Thông báo</string>
     <string name="health_btn_battery">Pin</string>
@@ -381,9 +380,6 @@ Bởi sự hiện diện chưa bao giờ chỉ là vài dòng chữ vô tri. Đ�
     <string name="preview_note_invite_cover">Đã cấu hình ảnh bìa lời mời (hiển thị trên lời mời Discord, không hiện trên thẻ hồ sơ)</string>
     <string name="preview_note_local_artwork">Ảnh cục bộ chỉ hiện ở bản xem trước; hãy tải lên https:// hoặc Discord Portal để hiển thị trên Discord.</string>
     <string name="preview_note_cleartext_url">URL ảnh http:// bị chặn trong bản xem trước; hãy dùng https://.</string>
-    <string name="diag_verified_prefix">Đã xác minh: %1$s</string>
-    <string name="diag_possible_prefix">Khả năng: %1$s</string>
-    <string name="diag_next_step_prefix">Bước tiếp theo: %1$s</string>
     <string name="font_inter_name">Inter (Hiện đại)</string>
     <string name="font_inter_sample">Chữ giao diện hiện đại, rõ dấu</string>
     <string name="font_inter_display_name">Inter Display (Tiêu đề)</string>
@@ -496,4 +492,27 @@ Bởi sự hiện diện chưa bao giờ chỉ là vài dòng chữ vô tri. Đ�
     <string name="oauth_not_linked_hint">Chưa liên kết tài khoản Discord</string>
     <string name="oauth_open_portal_btn">Mở Developer Portal OAuth2</string>
     <string name="oauth_sign_in_btn">Đăng nhập bằng Discord</string>
+    <string name="studio_artwork_quick_large">Chọn nhanh ảnh lớn</string>
+    <string name="studio_artwork_quick_small">Chọn nhanh ảnh nhỏ</string>
+    <string name="studio_artwork_tab_gifs">Ảnh GIF</string>
+    <string name="studio_artwork_tab_anime">Ảnh Anime</string>
+    <string name="studio_artwork_tab_avatars">Avatar</string>
+    <string name="studio_artwork_tab_minigifs">GIF nhỏ</string>
+    <string name="studio_artwork_swap">Đổi ảnh lớn ↔ ảnh nhỏ</string>
+    <string name="section_text_style">Kiểu chữ &amp; Ký tự đặc biệt</string>
+    <string name="studio_style_target_label">Trường áp dụng</string>
+    <string name="studio_style_fonts_label">Phông chữ Unicode</string>
+    <string name="studio_style_frames_label">Khung trang trí</string>
+    <string name="studio_style_symbols_label">Ký tự nhanh</string>
+    <string name="studio_style_vars_label">Biến động trực tiếp</string>
+    <string name="studio_style_plain_reset">Chữ thường</string>
+    <string name="section_advanced_rp">Tinh chỉnh RP nâng cao</string>
+    <string name="studio_platforms_label">Nền tảng Discord hiển thị</string>
+    <string name="studio_field_join_secret">Mã tham gia nhóm (tùy chọn)</string>
+    <string name="studio_join_secret_hint">Chuỗi bí mật cho nút mời tham gia Discord (cần điền kích thước nhóm).</string>
+    <string name="studio_payload_preview_label">Kiểm tra dữ liệu gửi Discord</string>
+    <string name="studio_payload_empty">Trống</string>
+    <string name="oauth_dialog_step_public">2. Bật Public Client trong mục OAuth2 -&gt; General.</string>
+    <string name="oauth_dialog_step_sdk">3. Bật Discord Social SDK trên Developer Portal để Rich Presence hiển thị ổn định trên Android.</string>
+    <string name="oauth_profile_only_btn">Chỉ liên kết hồ sơ (identify)</string>
 </resources>

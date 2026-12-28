@@ -57,6 +57,7 @@ class PresenceKeeperService : Service() {
     @Inject @FakeEngine lateinit var fakeEngine: PresenceEngine
     @Inject lateinit var appPreferences: AppPreferences
     @Inject lateinit var presetDao: PresetDao
+    @Inject lateinit var discordOAuthManager: phaindcrd.presenceforge.domain.DiscordOAuthManager
     @Inject lateinit var json: Json
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -86,7 +87,9 @@ class PresenceKeeperService : Service() {
             appIdProvider = { appPreferences.prefs.first().appId },
             isDiscordInstalled = { DiscordSdkAndroidBridge.isDiscordInstalled(this) },
             onPersistShowRp = { enabled -> appPreferences.setShowRichPresence(enabled) },
-            onStateChanged = { session -> handleSessionStateChanged(session) }
+            onStateChanged = { session -> handleSessionStateChanged(session) },
+            gatewayTokenProvider = { appId -> discordOAuthManager.getPresenceAccessToken(appId) },
+            onGatewayNote = { note -> DiagnosticsLogger.info("Gateway", note, code = "SDK_GATEWAY") }
         )
         runCatching {
             getSystemService(ConnectivityManager::class.java)?.registerDefaultNetworkCallback(networkCallback)
@@ -196,9 +199,20 @@ class PresenceKeeperService : Service() {
             }
             ACTION_FOREGROUND_SYNC -> {
                 if (lastActivity != null) {
-                    controller.syncIfNeeded()
+                    controller.syncIfNeeded(forceResyncOnConfigChange = true)
+                    val act = anchoredActivity ?: lastActivity
+                    val snap = _snapshot.value
+                    if (act != null && snap.requestedEnabled && !snap.paused) {
+                        controller.requestPublish(act, force = true, source = lastSource)
+                    }
                 } else if (!_snapshot.value.running) {
                     stopForegroundAndSelf()
+                }
+            }
+            ACTION_DISCONNECT_GATEWAY -> {
+                scope.launch {
+                    runCatching { realEngine.disconnectToken() }
+                    if (!_snapshot.value.running) stopForegroundAndSelf()
                 }
             }
             ACTION_REFRESH_ACCOUNT -> {
@@ -392,6 +406,7 @@ class PresenceKeeperService : Service() {
         const val ACTION_CLEAR = "phaindcrd.presenceforge.action.CLEAR"
         const val ACTION_NEXT_PRESET = "phaindcrd.presenceforge.action.NEXT_PRESET"
         const val ACTION_FOREGROUND_SYNC = "phaindcrd.presenceforge.action.FOREGROUND_SYNC"
+        const val ACTION_DISCONNECT_GATEWAY = "phaindcrd.presenceforge.action.DISCONNECT_GATEWAY"
         const val ACTION_REFRESH_ACCOUNT = "phaindcrd.presenceforge.action.REFRESH_ACCOUNT"
         const val ACTION_REFRESH_ACCOUNT_IF_STALE = "phaindcrd.presenceforge.action.REFRESH_ACCOUNT_IF_STALE"
         const val EXTRA_ACTIVITY_JSON = "extra_activity_json"

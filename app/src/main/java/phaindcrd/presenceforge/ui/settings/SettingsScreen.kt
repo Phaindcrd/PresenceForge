@@ -108,7 +108,7 @@ fun SettingsScreen(
             appIdInput = if (prefs.appId > 0L) prefs.appId.toString() else ""
         }
     }
-    var showGuide by rememberSaveable(prefsLoaded) { mutableStateOf(prefsLoaded && prefs.appId <= 0L) }
+    var showGuide by rememberSaveable { mutableStateOf(false) }
     var colorExpanded by rememberSaveable { mutableStateOf(false) }
     var fontExpanded by rememberSaveable { mutableStateOf(false) }
     var customizationExpanded by rememberSaveable { mutableStateOf(true) }
@@ -176,7 +176,7 @@ fun SettingsScreen(
                 }
                 Spacer(Modifier.height(4.dp))
                 TextButton(onClick = { showGuide = !showGuide }, contentPadding = PaddingValues(0.dp)) {
-                    Icon(if (showGuide) Icons.Rounded.ExpandLess else Icons.Rounded.HelpOutline, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(if (showGuide) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
                     Text(stringResource(R.string.settings_appid_guide_toggle))
                 }

@@ -155,13 +155,13 @@ class StudioViewModel @Inject constructor(
         ).sanitized()
     }
 
-    fun beginDiscordOAuth(): android.net.Uri? {
+    fun beginDiscordOAuth(includePresenceScope: Boolean = true): android.net.Uri? {
         val appId = _uiState.value.userPrefs.appId
         if (!AppIdValidator.isConfigured(appId)) {
             _uiState.update { it.copy(showMissingAppIdDialog = true) }
             return null
         }
-        return discordOAuthManager.beginAuthorization(appId)
+        return discordOAuthManager.beginAuthorization(appId, includePresenceScope = includePresenceScope)
     }
 
     fun refreshConnectedAccount() {
@@ -178,6 +178,9 @@ class StudioViewModel @Inject constructor(
     fun disconnectDiscordAccount() {
         viewModelScope.launch {
             discordOAuthManager.disconnectAccount()
+            if (_uiState.value.keeper.running) {
+                PresenceKeeperService.sendAction(context, PresenceKeeperService.ACTION_DISCONNECT_GATEWAY)
+            }
         }
     }
 

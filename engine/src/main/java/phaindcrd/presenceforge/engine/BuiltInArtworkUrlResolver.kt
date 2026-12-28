@@ -136,6 +136,14 @@ object BuiltInArtworkUrlResolver {
         "gif_meme_ryo_weeds" to "gif/meme-seasonal/bocchi_ryo_weeds.gif",
         "gif_meme_anya_stage" to "gif/meme-seasonal/anya_spotlight_stage.gif",
         "gif_meme_gojo_dance" to "gif/meme-seasonal/gojo_vibe_dance.gif",
+        "gif_chibi_bocchi_panic" to "gif/rhythm-indie/chibi_bocchi_panic.gif",
+        "gif_chibi_anya_heh" to "gif/meme-seasonal/chibi_anya_heh.gif",
+        "gif_chibi_fern_pout" to "gif/anime/chibi_fern_pout.gif",
+        "gif_eboy_zerotwo_smile" to "gif/eboy-egirl/anime_zero_two_smile.gif",
+        "gif_eboy_marin_smile" to "gif/eboy-egirl/anime_marin_smile.gif",
+        "gif_gaming_killua_spark" to "gif/gaming/anime_killua_spark.gif",
+        "gif_soft_howl_stars" to "gif/romantic-soft/anime_howl_stars.gif",
+        "gif_lofi_pixel_ramen" to "gif/lofi-dreamcore/pixel_rain_ramen.gif",
 
         // High-clarity 512x512 static anime artwork PNGs (16 unique scenes)
         "anime_anya_cruise" to "anime/anime_anya_cruise.png",
@@ -155,7 +163,29 @@ object BuiltInArtworkUrlResolver {
         "anime_violet_snowfall" to "anime/anime_violet_snowfall.png",
         "anime_yourname_twilight" to "anime/anime_yourname_twilight.png",
 
-        // Crisp 256x256 small status badge PNGs for bottom-right Discord RP corner (14 icons)
+        // Natural 256x256 anime character portrait avatars for Discord small_image (20 portraits)
+        "avatar_kaguya_peace" to "avatar/avatar_kaguya_peace.png",
+        "avatar_yachiyo_smile" to "avatar/avatar_yachiyo_smile.png",
+        "avatar_yachiyo_moon" to "avatar/avatar_yachiyo_moon.png",
+        "avatar_kaguya_catphones" to "avatar/avatar_kaguya_catphones.png",
+        "avatar_oshi_ai_eyes" to "avatar/avatar_oshi_ai_eyes.png",
+        "avatar_oshi_ai_wink" to "avatar/avatar_oshi_ai_wink.png",
+        "avatar_oshi_ruby" to "avatar/avatar_oshi_ruby.png",
+        "avatar_bocchi_kita" to "avatar/avatar_bocchi_kita.png",
+        "avatar_bocchi_ryo" to "avatar/avatar_bocchi_ryo.png",
+        "avatar_gojo_void" to "avatar/avatar_gojo_void.png",
+        "avatar_aki_kon" to "avatar/avatar_aki_kon.png",
+        "avatar_kaneki_mask" to "avatar/avatar_kaneki_mask.png",
+        "avatar_lucy_moon" to "avatar/avatar_lucy_moon.png",
+        "avatar_david_cyber" to "avatar/avatar_david_cyber.png",
+        "avatar_makima_pastel" to "avatar/avatar_makima_pastel.png",
+        "avatar_frieren_soft" to "avatar/avatar_frieren_soft.png",
+        "avatar_shinobu_grace" to "avatar/avatar_shinobu_grace.png",
+        "avatar_violet_snow" to "avatar/avatar_violet_snow.png",
+        "avatar_totoro_cozy" to "avatar/avatar_totoro_cozy.png",
+        "avatar_lofi_girl" to "avatar/avatar_lofi_girl.png",
+
+        // Legacy 256x256 vector badges retained for saved-preset backwards compatibility
         "badge_live_pulse" to "badge/badge_live_pulse.png",
         "badge_moon_crescent" to "badge/badge_moon_crescent.png",
         "badge_star_sparkle" to "badge/badge_star_sparkle.png",
@@ -175,6 +205,46 @@ object BuiltInArtworkUrlResolver {
     val builtInHostedAnimatedKeys: Set<String> = builtInHostedPaths
         .filterValues { it.endsWith(".gif") || it.endsWith(".webp") || it.endsWith(".avif") }
         .keys
+
+    /** Curated natural anime avatars + lightweight animated mini-GIFs for Studio's Small Picture picker. */
+    val curatedSmallPictureKeys: List<String> = listOf(
+        "gif_chibi_bocchi_panic",
+        "gif_chibi_anya_heh",
+        "gif_chibi_fern_pout",
+        "gif_rhythm_pastel_chibi",
+        "gif_eboy_makima_pop",
+        "gif_retro_sakura_latte",
+        "gif_soft_shooting_stars",
+        "gif_gaming_killua_spark",
+        "gif_eboy_oshi_ai_eyes",
+        "gif_anime_cpk_kaguya_peace",
+        "gif_anime_cpk_yachiyo_moonlight",
+        "gif_soft_moon_sakura",
+        "avatar_yachiyo_smile",
+        "avatar_kaguya_peace",
+        "avatar_kaguya_catphones",
+        "avatar_yachiyo_moon",
+        "avatar_oshi_ai_eyes",
+        "avatar_oshi_ai_wink",
+        "avatar_oshi_ruby",
+        "avatar_bocchi_kita",
+        "avatar_bocchi_ryo",
+        "avatar_gojo_void",
+        "avatar_aki_kon",
+        "avatar_kaneki_mask",
+        "avatar_lucy_moon",
+        "avatar_david_cyber",
+        "avatar_makima_pastel",
+        "avatar_frieren_soft",
+        "avatar_shinobu_grace",
+        "avatar_violet_snow",
+        "avatar_totoro_cozy",
+        "avatar_lofi_girl"
+    )
+
+    /** Curated anime static scenes for Studio's Large Artwork picker alongside animated GIFs. */
+    val curatedStaticAnimeKeys: List<String> = builtInHostedPaths.keys
+        .filter { it.startsWith("anime_") }
 
     fun normalizeKey(rawKey: String): String = rawKey.trim().lowercase(Locale.ROOT)
 

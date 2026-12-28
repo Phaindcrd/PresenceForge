@@ -130,6 +130,18 @@ fun HealthCheckSection(
         postNotifGranted = granted
     }
 
+    val essentialCodes = remember {
+        setOf(
+            "DIAG_DISCORD_APP",
+            "DIAG_SDK_MODE",
+            "DIAG_SDK_ATTACH",
+            "DIAG_APP_ID",
+            "DIAG_RP_SYNC",
+            "DIAG_PERM_NOTIF",
+            "DIAG_PERM_BATTERY"
+        )
+    }
+
     val checks = remember(
         discordInstalled, discordVer, useRealSdk, appId, keeper, lastPublishedAtMs,
         postNotifGranted, ignoringBattery, usageGranted, mediaGranted, localConfigCheck, artworkCheck
@@ -158,6 +170,13 @@ fun HealthCheckSection(
         )
     }
 
+    val visibleChecks = remember(checks) {
+        checks.filter { item ->
+            item.code in essentialCodes &&
+                !(item.code == "DIAG_PERM_NOTIF" && Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU)
+        }
+    }
+
     fun buildSafeDiagnosticsHeader(): String = buildString {
         appendLine("PresenceForge Diagnostics (no tokens/credentials)")
         appendLine("App: v${BuildConfig.VERSION_NAME} (code ${BuildConfig.VERSION_CODE}, ${BuildConfig.BUILD_TYPE})")
@@ -172,7 +191,7 @@ fun HealthCheckSection(
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.health_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 Text(
-                    text = "v${BuildConfig.VERSION_NAME} · Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})",
+                    text = "v${BuildConfig.VERSION_NAME} · Android ${Build.VERSION.RELEASE}",
                     style = MaterialTheme.typography.labelSmall,
                     color = semantic.mutedText
                 )
@@ -183,12 +202,13 @@ fun HealthCheckSection(
                     refreshRuntimeChecks()
                     onRunDiagnostics()
                 },
-                loading = diagCheckRunning
+                loading = diagCheckRunning,
+                compact = true
             )
         }
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(6.dp))
 
-        checks.forEach { item ->
+        visibleChecks.forEach { item ->
             DiagnosticCheckRow(
                 item = item,
                 onAction = { kind ->
@@ -215,22 +235,22 @@ fun HealthCheckSection(
         }
 
         lastError?.let {
-            Spacer(Modifier.height(6.dp))
-            Text(it, color = semantic.error, style = MaterialTheme.typography.bodySmall)
+            Spacer(Modifier.height(4.dp))
+            Text(it, color = semantic.error, style = MaterialTheme.typography.labelSmall)
         }
         diagBanner?.let {
             Spacer(Modifier.height(4.dp))
             Text(it, color = semantic.mutedText, style = MaterialTheme.typography.labelSmall)
         }
 
-        Spacer(Modifier.height(6.dp))
-        Text(stringResource(R.string.health_account_guide), style = MaterialTheme.typography.bodySmall, color = semantic.mutedText)
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(4.dp))
+        HorizontalDivider(color = semantic.border.copy(alpha = 0.5f))
+        Spacer(Modifier.height(4.dp))
         Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
             Text(stringResource(R.string.health_restore_boot), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
             Switch(checked = restoreOnBoot, onCheckedChange = onToggleRestoreOnBoot)
         }
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(4.dp))
         val shareDiagTitle = stringResource(R.string.diag_share_title)
         val noShareAppMsg = stringResource(R.string.diag_no_share_app)
         val logsClearedMsg = stringResource(R.string.diag_logs_cleared)
@@ -238,19 +258,10 @@ fun HealthCheckSection(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                PresenceOutlinedButton(
-                    text = stringResource(R.string.health_btn_notifs),
-                    onClick = { notifPerm.launch(Manifest.permission.POST_NOTIFICATIONS) }
-                )
-            }
-            PresenceOutlinedButton(
-                text = stringResource(R.string.health_btn_battery),
-                onClick = { runCatching { context.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) } }
-            )
             PresenceOutlinedButton(
                 text = stringResource(R.string.diag_view_logs, logEntries.size),
-                onClick = { logsExpanded = !logsExpanded }
+                onClick = { logsExpanded = !logsExpanded },
+                compact = true
             )
             PresenceOutlinedButton(
                 text = stringResource(R.string.diag_copy_logs),
@@ -258,7 +269,8 @@ fun HealthCheckSection(
                     val report = DiagnosticsLogger.exportText(buildSafeDiagnosticsHeader())
                     clipboard.setText(AnnotatedString(report))
                     diagBanner = context.getString(R.string.diag_copied_banner, logEntries.size)
-                }
+                },
+                compact = true
             )
             PresenceOutlinedButton(
                 text = stringResource(R.string.health_btn_logs),
@@ -267,7 +279,8 @@ fun HealthCheckSection(
                     if (!PresetTransfer.shareText(context, shareDiagTitle, report)) {
                         diagBanner = noShareAppMsg
                     }
-                }
+                },
+                compact = true
             )
         }
 
@@ -323,7 +336,7 @@ private fun DiagnosticCheckRow(
         DiagCheckStatus.UNKNOWN -> stringResource(R.string.diag_badge_unknown) to semantic.mutedText
     }
     Column(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+        modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp)
     ) {
         Row(
@@ -331,20 +344,13 @@ private fun DiagnosticCheckRow(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(item.title, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f).padding(end = 8.dp))
+            Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
+                Text(item.title, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
+                Text(item.summary, style = MaterialTheme.typography.labelSmall, color = semantic.mutedText)
+            }
             PresenceStatusBadge(label = badgeText, color = tone)
         }
-        Text(item.summary, style = MaterialTheme.typography.labelSmall, color = semantic.mutedText)
-        item.verifiedCause?.let {
-            Text(stringResource(R.string.diag_verified_prefix, it), style = MaterialTheme.typography.labelSmall, color = tone)
-        }
-        item.likelyCause?.let {
-            Text(stringResource(R.string.diag_possible_prefix, it), style = MaterialTheme.typography.labelSmall, color = semantic.mutedText)
-        }
-        item.actionHint?.let {
-            Text(stringResource(R.string.diag_next_step_prefix, it), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
-        }
-        if (item.actionKind != DiagActionKind.NONE) {
+        if (item.status != DiagCheckStatus.OK && item.actionKind != DiagActionKind.NONE) {
             val btnLabel = when (item.actionKind) {
                 DiagActionKind.RETRY_SYNC -> stringResource(R.string.diag_retry_sync)
                 DiagActionKind.OPEN_NOTIFICATIONS -> stringResource(R.string.health_btn_notifs)
@@ -354,7 +360,6 @@ private fun DiagnosticCheckRow(
                 DiagActionKind.NONE -> ""
             }
             if (btnLabel.isNotEmpty()) {
-                Spacer(Modifier.height(2.dp))
                 PresenceOutlinedButton(
                     text = btnLabel,
                     onClick = { onAction(item.actionKind) },

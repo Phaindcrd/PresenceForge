@@ -62,7 +62,9 @@ class PresenceSessionController(
     private val baseBackoffMs: Long = DEFAULT_BASE_BACKOFF_MS,
     private val maxBackoffMs: Long = DEFAULT_MAX_BACKOFF_MS,
     private val nowMsProvider: () -> Long = { System.currentTimeMillis() },
-    private val userLookupRetryDelayMs: Long = DEFAULT_USER_LOOKUP_RETRY_DELAY_MS
+    private val userLookupRetryDelayMs: Long = DEFAULT_USER_LOOKUP_RETRY_DELAY_MS,
+    private val gatewayTokenProvider: suspend (Long) -> String? = { null },
+    private val onGatewayNote: (String) -> Unit = {}
 ) {
     private val _state = MutableStateFlow(PresenceSessionState())
     val state: StateFlow<PresenceSessionState> = _state.asStateFlow()
@@ -400,7 +402,17 @@ class PresenceSessionController(
             return
         }
 
-        if (useRealSdk && !isDiscordInstalled()) {
+        val gatewayToken = if (useRealSdk) {
+            try {
+                gatewayTokenProvider(appId)?.trim()?.takeIf { it.isNotEmpty() }
+            } catch (ce: CancellationException) {
+                throw ce
+            } catch (_: Throwable) {
+                null
+            }
+        } else null
+
+        if (useRealSdk && !isDiscordInstalled() && gatewayToken == null) {
             onPersistShowRp(false)
             emitIfCurrent(
                 seq,
@@ -488,6 +500,21 @@ class PresenceSessionController(
             }
             initializedAppId = appId
             lastEngine = engine
+        }
+
+        if (useRealSdk && gatewayToken != null) {
+            val gwRes = try {
+                engine.connectWithToken(appId, gatewayToken)
+            } catch (ce: CancellationException) {
+                throw ce
+            } catch (t: Throwable) {
+                EngineResult.Failure(t.message ?: "Gateway connect error", kind = EngineErrorKind.SDK_ERROR)
+            }
+            if (seq != opSeq.get()) return
+            when (gwRes) {
+                is EngineResult.Success -> onGatewayNote("Authenticated Discord Social SDK gateway ready")
+                is EngineResult.Failure -> onGatewayNote("Gateway auth fallback to local RPC: ${gwRes.message}")
+            }
         }
 
         val keptUser = if (useRealSdk && cachedUserAppId == appId) cachedUser ?: _state.value.connectedUser else null

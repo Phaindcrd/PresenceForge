@@ -25,20 +25,34 @@ class DiscordOAuthProtocolTest {
     }
 
     @Test
-    fun buildAuthorizeUrlContainsExpectedParamsAndScopeIdentifyOnly() {
-        val url = DiscordOAuthProtocol.buildAuthorizeUrl(
+    fun buildAuthorizeUrlContainsExpectedParamsForPresenceAndIdentifyScopes() {
+        val presenceUrl = DiscordOAuthProtocol.buildAuthorizeUrl(
             appId = 123456789012345678L,
             state = "csrf_state_123",
             codeChallenge = "challenge_abc"
         )
-        assertTrue(url.startsWith("https://discord.com/oauth2/authorize?"))
-        assertTrue(url.contains("client_id=123456789012345678"))
-        assertTrue(url.contains("response_type=code"))
-        assertTrue(url.contains("scope=identify"))
-        assertTrue(url.contains("code_challenge=challenge_abc"))
-        assertTrue(url.contains("code_challenge_method=S256"))
-        assertTrue(url.contains("state=csrf_state_123"))
-        assertTrue(url.contains("redirect_uri=presenceforge%3A%2F%2Foauth%2Fcallback"))
+        assertTrue(presenceUrl.startsWith("https://discord.com/oauth2/authorize?"))
+        assertTrue(presenceUrl.contains("client_id=123456789012345678"))
+        assertTrue(presenceUrl.contains("response_type=code"))
+        assertTrue(presenceUrl.contains("sdk.social_layer_presence"))
+        assertTrue(presenceUrl.contains("identify"))
+        assertTrue(presenceUrl.contains("code_challenge=challenge_abc"))
+        assertTrue(presenceUrl.contains("code_challenge_method=S256"))
+        assertTrue(presenceUrl.contains("state=csrf_state_123"))
+        assertTrue(presenceUrl.contains("redirect_uri=presenceforge%3A%2F%2Foauth%2Fcallback"))
+
+        val profileOnlyUrl = DiscordOAuthProtocol.buildAuthorizeUrl(
+            appId = 123456789012345678L,
+            state = "csrf_state_456",
+            codeChallenge = "challenge_def",
+            includePresenceScope = false
+        )
+        assertTrue(profileOnlyUrl.contains("scope=identify"))
+        assertFalse(profileOnlyUrl.contains("sdk.social_layer_presence"))
+
+        assertTrue(DiscordOAuthProtocol.scopeIncludesPresence("identify openid sdk.social_layer_presence"))
+        assertFalse(DiscordOAuthProtocol.scopeIncludesPresence("identify"))
+        assertFalse(DiscordOAuthProtocol.scopeIncludesPresence(""))
     }
 
     @Test

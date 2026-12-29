@@ -1,8 +1,2014 @@
 {
   "schemaVersion": 1,
   "baseUrl": "https://phaindcrd.github.io/PresenceForge-assets/assets/",
-  "updatedAt": "2026-12-28T14:00:00Z",
+  "updatedAt": "2026-12-29T08:40:00Z",
   "assets": [
+    {
+      "id": "anime_anya_cruise",
+      "path": "anime/anime_anya_cruise_v2.png",
+      "originalFilename": "anime_anya_cruise.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 267612,
+      "sha256": "e2f92f3f1b09a14da1cf3f9bf859a5bc7af3c5fd1421bce7d1e889983cbfc8ec",
+      "categories": [
+        "meme-seasonal",
+        "anime"
+      ],
+      "presetIds": [],
+      "attribution": "Curated static anime artwork (Spy x Family)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "anime_blade_monochrome",
+      "path": "anime/anime_blade_monochrome.png",
+      "originalFilename": "anime_blade_monochrome.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 231911,
+      "sha256": "30d0e8da20b443c6e5c27a14c8b21d93fa3c9468aef696dbc8eb436f91519663",
+      "categories": [
+        "emo-gothic",
+        "gaming"
+      ],
+      "presetIds": [],
+      "attribution": "Curated anime illustration by あかん (via nekos.best)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "anime_cyber_strategist",
+      "path": "anime/anime_cyber_strategist.png",
+      "originalFilename": "anime_cyber_strategist.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 387393,
+      "sha256": "b5b647d099ebd5812bc38374016df2848fcbd7e4863ad7a6a16726b3c9889755",
+      "categories": [
+        "cybercore",
+        "gaming"
+      ],
+      "presetIds": [],
+      "attribution": "Curated anime illustration by ふぉむなんと (via nekos.best)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "anime_dream_ribbon",
+      "path": "anime/anime_dream_ribbon.png",
+      "originalFilename": "anime_dream_ribbon.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 215219,
+      "sha256": "6d8a54ded91425f8f0d44e32c321c6334bc84367de29d9d6e2541711b84048c4",
+      "categories": [
+        "romantic-soft",
+        "eboy-egirl"
+      ],
+      "presetIds": [],
+      "attribution": "Curated anime illustration by kihane_oekaki (via nekos.best)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "anime_frieren_forest",
+      "path": "anime/anime_frieren_forest.png",
+      "originalFilename": "anime_frieren_forest.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 356965,
+      "sha256": "acc3250d85dd296b01a0e5a12252e8850dc3b9941af1f6d4ab9eba8e9f4e3b2a",
+      "categories": [
+        "romantic-soft",
+        "anime"
+      ],
+      "presetIds": [],
+      "attribution": "Curated static anime artwork (Frieren forest)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "anime_frieren_stars",
+      "path": "anime/anime_frieren_stars.png",
+      "originalFilename": "anime_frieren_stars.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 218927,
+      "sha256": "add86168ffe910d31cb7caad05a1b0fe8fdbd4179744191f6651464218bd80d7",
+      "categories": [
+        "lofi-dreamcore",
+        "anime"
+      ],
+      "presetIds": [],
+      "attribution": "Curated static anime artwork (Frieren starry sky)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "anime_ghibli_train",
+      "path": "anime/anime_ghibli_train_v2.png",
+      "originalFilename": "anime_ghibli_train.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 391188,
+      "sha256": "458b017d2d6b0b6614919f1ec32f3babbe565d1089e784b00bd08af44046ab66",
+      "categories": [
+        "lofi-dreamcore",
+        "minimal-retro"
+      ],
+      "presetIds": [],
+      "attribution": "Curated static anime artwork (Ocean train)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "anime_gojo_six_eyes",
+      "path": "anime/anime_gojo_six_eyes.png",
+      "originalFilename": "anime_gojo_six_eyes.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 283199,
+      "sha256": "8720af713698466844c0c8a8dbcced8c8d09ad23fb3b1b175643fe2bca6b3742",
+      "categories": [
+        "gaming",
+        "anime"
+      ],
+      "presetIds": [],
+      "attribution": "Curated static anime artwork (Six Eyes glow)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "anime_kaguya_blush",
+      "path": "anime/anime_kaguya_blush.png",
+      "originalFilename": "anime_kaguya_blush.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 247218,
+      "sha256": "f9d614eb8460be194d230944364613d416410f3b66ea264d9b779512d76765ed",
+      "categories": [
+        "eboy-egirl",
+        "anime"
+      ],
+      "presetIds": [],
+      "attribution": "Curated static anime artwork (Cosmic Princess Kaguya!)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "anime_kaguya_silhouette",
+      "path": "anime/anime_kaguya_silhouette.png",
+      "originalFilename": "anime_kaguya_silhouette.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 381800,
+      "sha256": "18aae499f1a521021f642a4cf45abaf9e7d228ef7f9b7b689a1fae99a229e255",
+      "categories": [
+        "anime",
+        "rhythm-indie"
+      ],
+      "presetIds": [],
+      "attribution": "Curated static anime artwork (Cosmic Princess Kaguya!)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "anime_kitsune_amber",
+      "path": "anime/anime_kitsune_amber.png",
+      "originalFilename": "anime_kitsune_amber.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 302255,
+      "sha256": "d9b75bfd855e55ee1c48b87bd60201db7c0b6f5bf5ff9ca0906f5439976b5383",
+      "categories": [
+        "minimal-retro",
+        "anime"
+      ],
+      "presetIds": [],
+      "attribution": "Curated anime illustration by くろひかげ (via nekos.best)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "anime_kitsune_lantern",
+      "path": "anime/anime_kitsune_lantern.png",
+      "originalFilename": "anime_kitsune_lantern.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 287219,
+      "sha256": "8f74af9ef1cc41632f8ba9b7b543ebcf623e2a1b016d2c44a9b1786e3bdd53cd",
+      "categories": [
+        "romantic-soft",
+        "anime"
+      ],
+      "presetIds": [],
+      "attribution": "Curated anime illustration by ボスモンキー (via nekos.best)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "anime_kitsune_shrine",
+      "path": "anime/anime_kitsune_shrine.png",
+      "originalFilename": "anime_kitsune_shrine.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 206506,
+      "sha256": "51beb1505c37391fd78a76ed86b3dce040d122632540b695ddcd3322b893b431",
+      "categories": [
+        "anime",
+        "emo-gothic"
+      ],
+      "presetIds": [],
+      "attribution": "Curated anime illustration by 谿玄 (via nekos.best)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "anime_kitsune_snow",
+      "path": "anime/anime_kitsune_snow.png",
+      "originalFilename": "anime_kitsune_snow.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 184464,
+      "sha256": "26d5100cded780c182c4be740d1eab4d5488c920a4f6824b4cbd089f72e40af7",
+      "categories": [
+        "emo-gothic",
+        "minimal-retro"
+      ],
+      "presetIds": [],
+      "attribution": "Curated anime illustration by 蒼ウサギ (via nekos.best)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "anime_kitsune_twilight",
+      "path": "anime/anime_kitsune_twilight.png",
+      "originalFilename": "anime_kitsune_twilight.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 371773,
+      "sha256": "aea09d9628fbbd80a2bc1ec5480be88294244b184fe6ed9f16e70ca38a1d6caa",
+      "categories": [
+        "lofi-dreamcore",
+        "anime"
+      ],
+      "presetIds": [],
+      "attribution": "Curated anime illustration by さめ (via nekos.best)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "anime_lucy_cyber_dive",
+      "path": "anime/anime_lucy_cyber_dive.png",
+      "originalFilename": "anime_lucy_cyber_dive.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 375965,
+      "sha256": "fee0152dbf8c0784fa052d541c20a2af1603c8a6a4abdeefa1f836144be1c414",
+      "categories": [
+        "cybercore",
+        "gaming"
+      ],
+      "presetIds": [],
+      "attribution": "Curated static anime artwork (Cyberpunk Edgerunners)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "anime_midnight_jacket",
+      "path": "anime/anime_midnight_jacket.png",
+      "originalFilename": "anime_midnight_jacket.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 354577,
+      "sha256": "26da3fb47d390f22bf37b7d3342687090e1a44ea914d1ae99db8074c2e95ec87",
+      "categories": [
+        "lofi-dreamcore",
+        "eboy-egirl"
+      ],
+      "presetIds": [],
+      "attribution": "Curated anime illustration by srm (via nekos.best)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "anime_miku_stage",
+      "path": "anime/anime_miku_stage_v2.png",
+      "originalFilename": "anime_miku_stage.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 315232,
+      "sha256": "f02a4ab004cb41b663f7c2bdfaa6b351fec83967f3b24c8d03d90f358e400b27",
+      "categories": [
+        "eboy-egirl",
+        "meme-seasonal"
+      ],
+      "presetIds": [],
+      "attribution": "Curated static anime artwork (Pastel plushie)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "anime_neko_cyber",
+      "path": "anime/anime_neko_cyber.png",
+      "originalFilename": "anime_neko_cyber.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 359785,
+      "sha256": "9d15dd4fb7bfaafb47efbfedcea4bc79f73942a90487be53df39cfda4d76dd0b",
+      "categories": [
+        "cybercore",
+        "eboy-egirl"
+      ],
+      "presetIds": [],
+      "attribution": "Curated anime illustration by こみ (via nekos.best)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "anime_neko_midnight",
+      "path": "anime/anime_neko_midnight.png",
+      "originalFilename": "anime_neko_midnight.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 162029,
+      "sha256": "88921115360a868b29479674e75dc8482a7d06d1a56820c556f9b9e1b9ae8ba6",
+      "categories": [
+        "lofi-dreamcore",
+        "anime"
+      ],
+      "presetIds": [],
+      "attribution": "Curated anime illustration by 白滝SEAICE (via nekos.best)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "anime_neko_moonlight",
+      "path": "anime/anime_neko_moonlight.png",
+      "originalFilename": "anime_neko_moonlight.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 371606,
+      "sha256": "ac9218139f3f681b4f08c31e4d19738c34c44064a35686be7b54d42601f7fdec",
+      "categories": [
+        "anime",
+        "romantic-soft"
+      ],
+      "presetIds": [],
+      "attribution": "Curated anime illustration by Kusi (via nekos.best)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "anime_neko_pastel",
+      "path": "anime/anime_neko_pastel.png",
+      "originalFilename": "anime_neko_pastel.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 262315,
+      "sha256": "068f9e63dfd5a253378369afea13cf14adcbbeecccf3d0fc012d6488eb3c36ce",
+      "categories": [
+        "eboy-egirl",
+        "anime"
+      ],
+      "presetIds": [],
+      "attribution": "Curated anime illustration by ひなた (via nekos.best)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "anime_neko_sakura",
+      "path": "anime/anime_neko_sakura.png",
+      "originalFilename": "anime_neko_sakura.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 362654,
+      "sha256": "712ae73ac46da7b1bc80dc782f4fbb5fa662b10e72aaad28c4f6afc9a5fcaefb",
+      "categories": [
+        "romantic-soft",
+        "anime"
+      ],
+      "presetIds": [],
+      "attribution": "Curated anime illustration by あん豆 (via nekos.best)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "anime_neon_portrait",
+      "path": "anime/anime_neon_portrait.png",
+      "originalFilename": "anime_neon_portrait.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 348739,
+      "sha256": "064ea7ac080475298130e287d8afca7535eefae4823f6911a8d605d095ecdcfe",
+      "categories": [
+        "cybercore",
+        "eboy-egirl"
+      ],
+      "presetIds": [],
+      "attribution": "Curated anime illustration by 広瀬 りよ (via nekos.best)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "anime_quiet_coffee",
+      "path": "anime/anime_quiet_coffee.png",
+      "originalFilename": "anime_quiet_coffee.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 285442,
+      "sha256": "36c8ccc7847ca301b68e120e604b274dfa0b799dc884ab5945f4a81256c9d279",
+      "categories": [
+        "minimal-retro",
+        "lofi-dreamcore"
+      ],
+      "presetIds": [],
+      "attribution": "Curated anime illustration by nokkusuart (via nekos.best)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "anime_shinkai_clouds",
+      "path": "anime/anime_shinkai_clouds.png",
+      "originalFilename": "anime_shinkai_clouds.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 469685,
+      "sha256": "bb2e7e1cca1e3ecc5ff11cd1ade91efa6529529812d04351039656f40d1dfc35",
+      "categories": [
+        "lofi-dreamcore",
+        "romantic-soft"
+      ],
+      "presetIds": [],
+      "attribution": "Curated static anime artwork (Rainy pavilion)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "anime_shinobu_butterfly",
+      "path": "anime/anime_shinobu_butterfly.png",
+      "originalFilename": "anime_shinobu_butterfly.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 435338,
+      "sha256": "4a5d717ac12b146f3c0e23ce229d322d025e73652939c1473bc19ed8af07efe7",
+      "categories": [
+        "anime",
+        "emo-gothic"
+      ],
+      "presetIds": [],
+      "attribution": "Curated static anime artwork (Demon Slayer)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "anime_silver_gaze",
+      "path": "anime/anime_silver_gaze.png",
+      "originalFilename": "anime_silver_gaze.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 340451,
+      "sha256": "b1fedaaf7df342aeb6e7d3f942bbc5c01fe4ec6960be4d2e53ed9239f6a6a8a6",
+      "categories": [
+        "gaming",
+        "anime"
+      ],
+      "presetIds": [],
+      "attribution": "Curated anime illustration by およ (via nekos.best)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "anime_starlight_girl",
+      "path": "anime/anime_starlight_girl.png",
+      "originalFilename": "anime_starlight_girl.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 275507,
+      "sha256": "b471cf084564bf93360fbb146b195d51e7e05ca2209e729fae414892c0dea971",
+      "categories": [
+        "anime",
+        "romantic-soft"
+      ],
+      "presetIds": [],
+      "attribution": "Curated anime illustration by とき (via nekos.best)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "anime_studio_vibe",
+      "path": "anime/anime_studio_vibe.png",
+      "originalFilename": "anime_studio_vibe.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 298715,
+      "sha256": "d05a843c4076051c7bb188fe656ac6118f79e7721621efd279290c0b50392f3c",
+      "categories": [
+        "rhythm-indie",
+        "minimal-retro"
+      ],
+      "presetIds": [],
+      "attribution": "Curated anime illustration by ryoga_kk (via nekos.best)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "anime_sukuna_shrine",
+      "path": "anime/anime_sukuna_shrine_v2.png",
+      "originalFilename": "anime_sukuna_shrine.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 292459,
+      "sha256": "5f179fb4a01ac1eb9e24e780a0966b7348c3f832825d05285677c8e45c13f435",
+      "categories": [
+        "gaming",
+        "emo-gothic"
+      ],
+      "presetIds": [],
+      "attribution": "Curated static anime artwork (Shibuya night)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "anime_tokyo_neon_street",
+      "path": "anime/anime_tokyo_neon_street.png",
+      "originalFilename": "anime_tokyo_neon_street.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 487309,
+      "sha256": "3b101af6fae493a70fbae11b21193c5f29dedf336c7cca010ec9dea354f4c731",
+      "categories": [
+        "cybercore",
+        "minimal-retro"
+      ],
+      "presetIds": [],
+      "attribution": "Curated static anime artwork (Neo-Tokyo skyline)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "anime_totoro_rain",
+      "path": "anime/anime_totoro_rain.png",
+      "originalFilename": "anime_totoro_rain.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 171333,
+      "sha256": "cf57798c69a0e1f59f00605f69f49e79b706bea76bc57d2e1a6d93451fd1c76f",
+      "categories": [
+        "lofi-dreamcore",
+        "minimal-retro"
+      ],
+      "presetIds": [],
+      "attribution": "Curated static anime artwork (Rainy bus stop)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "anime_velvet_night",
+      "path": "anime/anime_velvet_night.png",
+      "originalFilename": "anime_velvet_night.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 366365,
+      "sha256": "5d51902c23bd9748d5840ca4dfdad25edc4d9f147abd35312aab7e107a4aee56",
+      "categories": [
+        "emo-gothic",
+        "lofi-dreamcore"
+      ],
+      "presetIds": [],
+      "attribution": "Curated anime illustration by ぱる野 (via nekos.best)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "anime_violet_snowfall",
+      "path": "anime/anime_violet_snowfall_v2.png",
+      "originalFilename": "anime_violet_snowfall.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 246071,
+      "sha256": "e7a7bec310050b03ccc561574c4c026b68b5a1e4f05148fed38990642f289dd9",
+      "categories": [
+        "romantic-soft",
+        "emo-gothic"
+      ],
+      "presetIds": [],
+      "attribution": "Curated static anime artwork (Winter snowfall)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "anime_yourname_twilight",
+      "path": "anime/anime_yourname_twilight.png",
+      "originalFilename": "anime_yourname_twilight.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 374922,
+      "sha256": "a42fcf7256a0487cfb7706de53503abeffcd615dcf2b4b22974a64897aacf2b3",
+      "categories": [
+        "romantic-soft",
+        "lofi-dreamcore"
+      ],
+      "presetIds": [],
+      "attribution": "Curated static anime artwork (Comet twilight)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "art_classical_marble",
+      "path": "curated/art_classical_marble.png",
+      "originalFilename": "art_classical_marble.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 354355,
+      "sha256": "3515507d74595a044e3bcec7d581a6b1db626ba7f20bf9d1550c8ff5e63c642a",
+      "categories": [
+        "fine_art",
+        "painting"
+      ],
+      "presetIds": [],
+      "attribution": "Portrait Bust of the Empress Claudia Octavia - Cleveland Museum CC0",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "art_degas_ballet",
+      "path": "curated/art_degas_ballet.png",
+      "originalFilename": "art_degas_ballet.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 508406,
+      "sha256": "cdce198e67bca2e19704bafa4e666be2ec1519741dd8acb84faa166e02f7f520",
+      "categories": [
+        "fine_art",
+        "painting"
+      ],
+      "presetIds": [],
+      "attribution": "Dancers - Edgar Degas (French, 1834-1917)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "art_dutch_portrait",
+      "path": "curated/art_dutch_portrait.png",
+      "originalFilename": "art_dutch_portrait.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 269498,
+      "sha256": "e5f207a9a6a2e2cd9afc328e7b6e7a73573b1f3fadecfa96be990276ec6b5004",
+      "categories": [
+        "fine_art",
+        "painting"
+      ],
+      "presetIds": [],
+      "attribution": "A Bearded Man Wearing a Hat - Rembrandt van Rijn (Dutch, 1606-1669)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "art_great_wave",
+      "path": "curated/art_great_wave.png",
+      "format": "png",
+      "animated": false,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 536887,
+      "categories": [
+        "fine_art",
+        "painting"
+      ],
+      "presetIds": [],
+      "attribution": "Under the Wave off Kanagawa - Katsushika Hokusai (The Met, CC0)",
+      "sha256": "7911eedd78d5727757f6861800972802401ab1cb32cd95f4f8628897e662a290",
+      "originalFilename": "art_great_wave.png",
+      "frameCount": 1,
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "art_impressionist_garden",
+      "path": "curated/art_impressionist_garden.png",
+      "format": "png",
+      "animated": false,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 379761,
+      "categories": [
+        "fine_art",
+        "painting"
+      ],
+      "presetIds": [],
+      "attribution": "Water Lilies (Agapanthus) - Claude Monet (Cleveland Museum of Art, CC0)",
+      "sha256": "f3b23602d3638da31b1880e247fd24cc844856843f25e1c540b75b4319668065",
+      "originalFilename": "art_impressionist_garden.png",
+      "frameCount": 1,
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "art_monet_cliffs",
+      "path": "curated/art_monet_cliffs.png",
+      "originalFilename": "art_monet_cliffs.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 418074,
+      "sha256": "aa4e22e18cf8f2f9618f19d4f0ae668a4c2756cae3c293e91bd05fc018316a32",
+      "categories": [
+        "fine_art",
+        "painting"
+      ],
+      "presetIds": [],
+      "attribution": "Low Tide at Pourville, near Dieppe, 1882 - Claude Monet (French, 1840-1926)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "art_moonlight_sea",
+      "path": "curated/art_moonlight_sea.png",
+      "format": "png",
+      "animated": false,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 330884,
+      "categories": [
+        "fine_art",
+        "painting"
+      ],
+      "presetIds": [],
+      "attribution": "Point Judith, Rhode Island - Martin Johnson Heade (Cleveland Museum of Art, CC0)",
+      "sha256": "0cd6caab99264f53ea44d4631573814bd40b29699d52e6ed27e486512169843e",
+      "originalFilename": "art_moonlight_sea.png",
+      "frameCount": 1,
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "art_oil_palette",
+      "path": "curated/art_oil_palette.png",
+      "format": "png",
+      "animated": false,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 488533,
+      "categories": [
+        "fine_art",
+        "painting"
+      ],
+      "presetIds": [],
+      "attribution": "Artist studio oil paint jars and brushes (Flickr public photography)",
+      "sha256": "2122038a3c44896ebad6e9988a5504af2f447163ff034ab0cc6be22d8beabf0b",
+      "originalFilename": "art_oil_palette.png",
+      "frameCount": 1,
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "art_starry_night",
+      "path": "curated/art_starry_night.png",
+      "format": "png",
+      "animated": false,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 638030,
+      "categories": [
+        "fine_art",
+        "painting"
+      ],
+      "presetIds": [],
+      "attribution": "The Starry Night - Vincent van Gogh (1889, Public Domain)",
+      "sha256": "109cb3a9e67f295994bb0675ba1acee0a73159b7a902021f16c9cce4296d39e7",
+      "originalFilename": "art_starry_night.png",
+      "frameCount": 1,
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "art_turner_sea",
+      "path": "curated/art_turner_sea.png",
+      "originalFilename": "art_turner_sea.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 422668,
+      "sha256": "8d10fb4218737794cdd8611913df5309b283da534e55a2cfc4bec7f2eda1256d",
+      "categories": [
+        "fine_art",
+        "painting"
+      ],
+      "presetIds": [],
+      "attribution": "Cliffs by the Sea at Cézembre, Brittany - Eugène Isabey (French, 1803-1886)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "art_ukiyoe_rain",
+      "path": "curated/art_ukiyoe_rain.png",
+      "originalFilename": "art_ukiyoe_rain.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 483902,
+      "sha256": "2a035a9cbfad60ba0af7ef545b8c67b4e9ebb7220539c8d6c756105c80507d1a",
+      "categories": [
+        "fine_art",
+        "painting"
+      ],
+      "presetIds": [],
+      "attribution": "Sudden Shower over Shin-Ōhashi Bridge and Atake, from One Hu - Utagawa Hiroshige (Japanese, 1797-1858)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "art_wheat_cypresses",
+      "path": "curated/art_wheat_cypresses.png",
+      "format": "png",
+      "animated": false,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 603571,
+      "categories": [
+        "fine_art",
+        "painting"
+      ],
+      "presetIds": [],
+      "attribution": "Wheat Field with Cypresses - Vincent van Gogh (The Met, CC0)",
+      "sha256": "054d66eaa84f0582d2d52439adb8f257016ad437aea72073f1fe1888b90af7a7",
+      "originalFilename": "art_wheat_cypresses.png",
+      "frameCount": 1,
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "avatar_aki_kon",
+      "path": "avatar/avatar_aki_kon_v2.png",
+      "originalFilename": "avatar_aki_kon.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 256,
+      "height": 256,
+      "sizeBytes": 134141,
+      "sha256": "8598a903d8f6c7ff6a7ba9d3818583dd3499049e16365e811a5bb62ea1f9fafa",
+      "categories": [
+        "avatar",
+        "anime"
+      ],
+      "presetIds": [],
+      "attribution": "Curated anime character portrait avatar",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "avatar_bocchi_kita",
+      "path": "avatar/avatar_bocchi_kita_v2.png",
+      "originalFilename": "avatar_bocchi_kita.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 256,
+      "height": 256,
+      "sizeBytes": 110658,
+      "sha256": "29cef18e78b05bf0bfb8b7d7643662b0edcdf6666b2b8508bb830044b5f2862e",
+      "categories": [
+        "avatar",
+        "anime"
+      ],
+      "presetIds": [],
+      "attribution": "Curated anime character portrait avatar",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "avatar_bocchi_ryo",
+      "path": "avatar/avatar_bocchi_ryo.png",
+      "originalFilename": "avatar_bocchi_ryo.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 256,
+      "height": 256,
+      "sizeBytes": 121749,
+      "sha256": "c2a24e5968cc7dca27f555b02d0e22497e44a06cede40315ed71f72cb8ae3a15",
+      "categories": [
+        "avatar",
+        "anime"
+      ],
+      "presetIds": [],
+      "attribution": "Curated anime character portrait avatar",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "avatar_david_cyber",
+      "path": "avatar/avatar_david_cyber_v2.png",
+      "originalFilename": "avatar_david_cyber.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 256,
+      "height": 256,
+      "sizeBytes": 113947,
+      "sha256": "5dc38251a3931b851b586839d21663ffe961ecf92c729cb3ffa434fbba736876",
+      "categories": [
+        "avatar",
+        "anime"
+      ],
+      "presetIds": [],
+      "attribution": "Curated anime character portrait avatar",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "avatar_fern_calm",
+      "path": "avatar/avatar_fern_calm.png",
+      "originalFilename": "avatar_fern_calm.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 256,
+      "height": 256,
+      "sizeBytes": 93528,
+      "sha256": "3d4b87674c166425fc07b3737111bf019d8f565be6b5806f32b437bf3a036031",
+      "categories": [
+        "avatar",
+        "anime"
+      ],
+      "presetIds": [],
+      "attribution": "Curated anime character portrait avatar",
+      "permission": "owner-authorized-public",
+      "url": "https://phaindcrd.github.io/PresenceForge-assets/assets/avatar/avatar_fern_calm.png",
+      "category": "anime"
+    },
+    {
+      "id": "avatar_frieren_soft",
+      "path": "avatar/avatar_frieren_soft_v2.png",
+      "originalFilename": "avatar_frieren_soft.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 256,
+      "height": 256,
+      "sizeBytes": 102902,
+      "sha256": "f954356150125369493648e5791d6f6232711ee0c65b962d537cb32de5be65b5",
+      "categories": [
+        "avatar",
+        "anime"
+      ],
+      "presetIds": [],
+      "attribution": "Curated anime character portrait avatar",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "avatar_gojo_void",
+      "path": "avatar/avatar_gojo_void.png",
+      "originalFilename": "avatar_gojo_void.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 256,
+      "height": 256,
+      "sizeBytes": 66947,
+      "sha256": "a07062fd5a3ad9c13eb814d7408bf053c15c31702f801e76b7207dddff7835ed",
+      "categories": [
+        "avatar",
+        "anime"
+      ],
+      "presetIds": [],
+      "attribution": "Curated anime character portrait avatar",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "avatar_kaguya_catphones",
+      "path": "avatar/avatar_kaguya_catphones_v2.png",
+      "originalFilename": "avatar_kaguya_catphones.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 256,
+      "height": 256,
+      "sizeBytes": 90823,
+      "sha256": "f574dc07ce5b7f6b50074e24f9349eae82028a01d692b2db945e19248a43df03",
+      "categories": [
+        "avatar",
+        "anime"
+      ],
+      "presetIds": [],
+      "attribution": "Curated anime character portrait avatar",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "avatar_kaguya_peace",
+      "path": "avatar/avatar_kaguya_peace.png",
+      "originalFilename": "avatar_kaguya_peace.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 256,
+      "height": 256,
+      "sizeBytes": 87653,
+      "sha256": "6c02fe711c4091302aac5b99b99cecf4cfe8a49b6605fcea3e0ab5118be53cd2",
+      "categories": [
+        "avatar",
+        "anime"
+      ],
+      "presetIds": [],
+      "attribution": "Curated anime character portrait avatar",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "avatar_kaneki_mask",
+      "path": "avatar/avatar_kaneki_mask_v2.png",
+      "originalFilename": "avatar_kaneki_mask.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 256,
+      "height": 256,
+      "sizeBytes": 94168,
+      "sha256": "27508ea93e777df2408303aab989e4954f12345e402092b036223f3da0dcb01b",
+      "categories": [
+        "avatar",
+        "anime"
+      ],
+      "presetIds": [],
+      "attribution": "Curated anime character portrait avatar",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "avatar_killua_spark",
+      "path": "avatar/avatar_killua_spark.png",
+      "originalFilename": "avatar_killua_spark.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 256,
+      "height": 256,
+      "sizeBytes": 114264,
+      "sha256": "e8a5246d09d46a754be89cf1f2cc055591caebe702efe31902dc06137cf1baf8",
+      "categories": [
+        "avatar",
+        "anime"
+      ],
+      "presetIds": [],
+      "attribution": "Curated anime character portrait avatar",
+      "permission": "owner-authorized-public",
+      "url": "https://phaindcrd.github.io/PresenceForge-assets/assets/avatar/avatar_killua_spark.png",
+      "category": "gaming"
+    },
+    {
+      "id": "avatar_lofi_girl",
+      "path": "avatar/avatar_lofi_girl_v2.png",
+      "originalFilename": "avatar_lofi_girl.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 256,
+      "height": 256,
+      "sizeBytes": 106527,
+      "sha256": "555de4ab49b18632c5bb21d7193eb9cf71f3ee695d96aca376732599c9ec0376",
+      "categories": [
+        "avatar",
+        "anime"
+      ],
+      "presetIds": [],
+      "attribution": "Curated anime character portrait avatar",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "avatar_lucy_moon",
+      "path": "avatar/avatar_lucy_moon_v2.png",
+      "originalFilename": "avatar_lucy_moon.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 256,
+      "height": 256,
+      "sizeBytes": 114402,
+      "sha256": "9fb33fcacfb399578a73bb3ebc32868f10b0fb84944ad7d1070b8ffa9b47857f",
+      "categories": [
+        "avatar",
+        "anime"
+      ],
+      "presetIds": [],
+      "attribution": "Curated anime character portrait avatar",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "avatar_makima_pastel",
+      "path": "avatar/avatar_makima_pastel_v2.png",
+      "originalFilename": "avatar_makima_pastel.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 256,
+      "height": 256,
+      "sizeBytes": 119179,
+      "sha256": "1351191398a15fb7f96dcd277970277547328688c3487f7073f135c3982bd8fc",
+      "categories": [
+        "avatar",
+        "anime"
+      ],
+      "presetIds": [],
+      "attribution": "Curated anime character portrait avatar",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "avatar_marin_smile",
+      "path": "avatar/avatar_marin_smile.png",
+      "originalFilename": "avatar_marin_smile.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 256,
+      "height": 256,
+      "sizeBytes": 120141,
+      "sha256": "5c252d94ab02c8cc31766faaede98a1effca74d386c0e42503d4add5d2a21f64",
+      "categories": [
+        "avatar",
+        "anime"
+      ],
+      "presetIds": [],
+      "attribution": "Curated anime character portrait avatar",
+      "permission": "owner-authorized-public",
+      "url": "https://phaindcrd.github.io/PresenceForge-assets/assets/avatar/avatar_marin_smile.png",
+      "category": "eboy-egirl"
+    },
+    {
+      "id": "avatar_oshi_ai_eyes",
+      "path": "avatar/avatar_oshi_ai_eyes_v2.png",
+      "originalFilename": "avatar_oshi_ai_eyes.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 256,
+      "height": 256,
+      "sizeBytes": 128342,
+      "sha256": "d6fe7eb2bc66dc21f53f54a05c3e7be178f7e71259112bae8af01d8df2eecea5",
+      "categories": [
+        "avatar",
+        "anime"
+      ],
+      "presetIds": [],
+      "attribution": "Curated anime character portrait avatar",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "avatar_oshi_ai_wink",
+      "path": "avatar/avatar_oshi_ai_wink.png",
+      "originalFilename": "avatar_oshi_ai_wink.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 256,
+      "height": 256,
+      "sizeBytes": 115918,
+      "sha256": "ada5092629e4eea7192b98cb6eefc3bec2b832b56b9895e16db48ac084fdf9b0",
+      "categories": [
+        "avatar",
+        "anime"
+      ],
+      "presetIds": [],
+      "attribution": "Curated anime character portrait avatar",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "avatar_oshi_ruby",
+      "path": "avatar/avatar_oshi_ruby_v2.png",
+      "originalFilename": "avatar_oshi_ruby.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 256,
+      "height": 256,
+      "sizeBytes": 140131,
+      "sha256": "794a60cf60253d0baafcfc6540677e4077153799b7f6ee3547a417c8f61d620f",
+      "categories": [
+        "avatar",
+        "anime"
+      ],
+      "presetIds": [],
+      "attribution": "Curated anime character portrait avatar",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "avatar_shinobu_grace",
+      "path": "avatar/avatar_shinobu_grace_v2.png",
+      "originalFilename": "avatar_shinobu_grace.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 256,
+      "height": 256,
+      "sizeBytes": 98908,
+      "sha256": "90aac7e04fe5d02e3a965a50049f594cc03252471057ce7e1d2ec4b94c4b3280",
+      "categories": [
+        "avatar",
+        "anime"
+      ],
+      "presetIds": [],
+      "attribution": "Curated anime character portrait avatar",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "avatar_totoro_cozy",
+      "path": "avatar/avatar_totoro_cozy_v2.png",
+      "originalFilename": "avatar_totoro_cozy.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 256,
+      "height": 256,
+      "sizeBytes": 94327,
+      "sha256": "710889650618324c38f5dd9588e7049396f8b0a457bd9f777a7b3b98e0af9bbd",
+      "categories": [
+        "avatar",
+        "anime"
+      ],
+      "presetIds": [],
+      "attribution": "Curated anime character portrait avatar",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "avatar_violet_snow",
+      "path": "avatar/avatar_violet_snow_v2.png",
+      "originalFilename": "avatar_violet_snow.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 256,
+      "height": 256,
+      "sizeBytes": 116078,
+      "sha256": "f18141a62d291f2fd173b22a980a6c8fd99275254e5d2457e2292200be290603",
+      "categories": [
+        "avatar",
+        "anime"
+      ],
+      "presetIds": [],
+      "attribution": "Curated anime character portrait avatar",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "avatar_yachiyo_moon",
+      "path": "avatar/avatar_yachiyo_moon_v2.png",
+      "originalFilename": "avatar_yachiyo_moon.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 256,
+      "height": 256,
+      "sizeBytes": 94528,
+      "sha256": "637351fce497ee39f5532ef8cbc8fc86c4448089c971a27d4b56a4e8184bc8de",
+      "categories": [
+        "avatar",
+        "anime"
+      ],
+      "presetIds": [],
+      "attribution": "Curated anime character portrait avatar",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "avatar_yachiyo_smile",
+      "path": "avatar/avatar_yachiyo_smile_v2.png",
+      "originalFilename": "avatar_yachiyo_smile.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 256,
+      "height": 256,
+      "sizeBytes": 123790,
+      "sha256": "2868b699d830adf12d5d88344f39f5be637def5f8a67390d1333e6f3e20bee7a",
+      "categories": [
+        "avatar",
+        "anime"
+      ],
+      "presetIds": [],
+      "attribution": "Curated anime character portrait avatar",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "avatar_zerotwo_pink",
+      "path": "avatar/avatar_zerotwo_pink.png",
+      "originalFilename": "avatar_zerotwo_pink.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 256,
+      "height": 256,
+      "sizeBytes": 103637,
+      "sha256": "8ed67866fa59ccd4be14ada3eb70c4ba292c55a25d1021fa08bc3b9261f59c11",
+      "categories": [
+        "avatar",
+        "anime"
+      ],
+      "presetIds": [],
+      "attribution": "Curated anime character portrait avatar",
+      "permission": "owner-authorized-public",
+      "url": "https://phaindcrd.github.io/PresenceForge-assets/assets/avatar/avatar_zerotwo_pink.png",
+      "category": "eboy-egirl"
+    },
+    {
+      "id": "book_antique_stack",
+      "path": "curated/book_antique_stack.png",
+      "originalFilename": "book_antique_stack.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 437879,
+      "sha256": "78743ef81b5b43a40a7b03669bee93655186652695afaab7aaf64603edf647a5",
+      "categories": [
+        "books",
+        "literature"
+      ],
+      "presetIds": [],
+      "attribution": "Vintage Still Life with Flexo Camera and Antique B - stephane.gonzalez.photography (Flickr Public)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "book_bookstore_aisle",
+      "path": "curated/book_bookstore_aisle.png",
+      "originalFilename": "book_bookstore_aisle.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 523965,
+      "sha256": "df0092cd30d7c7939cef0b63be4b5b10177f8c9c5370234b879bcac6af943ea9",
+      "categories": [
+        "books",
+        "literature"
+      ],
+      "presetIds": [],
+      "attribution": "Where Knowledge Rests (2) - ElsiefromtheBlock (Flickr Public)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "book_classic_library",
+      "path": "curated/book_classic_library.png",
+      "format": "png",
+      "animated": false,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 416075,
+      "categories": [
+        "books",
+        "study"
+      ],
+      "presetIds": [],
+      "attribution": "Historic wooden library hall (Wikimedia Commons, CC BY-SA 4.0)",
+      "sha256": "f4cf9e4239a5caad516f8262c53f982d51a94bd247107750d3de7c4b558994b7",
+      "originalFilename": "book_classic_library.png",
+      "frameCount": 1,
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "book_coffee_study",
+      "path": "curated/book_coffee_study.png",
+      "format": "png",
+      "animated": false,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 354013,
+      "categories": [
+        "books",
+        "study"
+      ],
+      "presetIds": [],
+      "attribution": "Warm cafe reading with coffee photography (Flickr)",
+      "sha256": "a61a32d9d569ffbbdaad727b3fdecf165af5f9979aabbb289451a60bea32b7ab",
+      "originalFilename": "book_coffee_study.png",
+      "frameCount": 1,
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "book_cozy_bookshop",
+      "path": "curated/book_cozy_bookshop.png",
+      "format": "png",
+      "animated": false,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 388665,
+      "categories": [
+        "books",
+        "literature"
+      ],
+      "presetIds": [],
+      "attribution": "Stacked novels on cozy bookshop shelf photography (Flickr)",
+      "sha256": "cc9dc56ff52a9f6c128307bee7cb7188045f0dcd3d41c9a09e1c9923188c9fdf",
+      "originalFilename": "book_cozy_bookshop.png",
+      "frameCount": 1,
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "book_fountain_pen",
+      "path": "curated/book_fountain_pen.png",
+      "originalFilename": "book_fountain_pen.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 426749,
+      "sha256": "af5d8a716409d584ab3af410def7eb327003c02ea826e4c3dbf401947c3bf41d",
+      "categories": [
+        "books",
+        "literature"
+      ],
+      "presetIds": [],
+      "attribution": "Day 317 - Emmadukew (Flickr Public)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "book_library_desk",
+      "path": "curated/book_library_desk.png",
+      "originalFilename": "book_library_desk.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 402460,
+      "sha256": "6bba1dc2b46ecd899c0e4c10867e683d30df6a7eadfee487c614a81c53ddc566",
+      "categories": [
+        "books",
+        "literature"
+      ],
+      "presetIds": [],
+      "attribution": "The Study Lamp - chelsea_steve (Flickr Public)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "book_open_reading",
+      "path": "curated/book_open_reading.png",
+      "format": "png",
+      "animated": false,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 247757,
+      "categories": [
+        "books",
+        "literature"
+      ],
+      "presetIds": [],
+      "attribution": "Illuminated open book in atmospheric hall photography (Flickr)",
+      "sha256": "735f21ba17e63dfffdb96a577be863abaad9a93ab8ddfd501dc422f402323529",
+      "originalFilename": "book_open_reading.png",
+      "frameCount": 1,
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "book_poetry_journal",
+      "path": "curated/book_poetry_journal.png",
+      "originalFilename": "book_poetry_journal.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 155189,
+      "sha256": "cd7de4b81395678df1d5dcf62278065827c21ab9f69d0c012bc1798346170818",
+      "categories": [
+        "books",
+        "literature"
+      ],
+      "presetIds": [],
+      "attribution": "Workspace - oruibraga (Flickr Public)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "book_rainy_reading",
+      "path": "curated/book_rainy_reading.png",
+      "originalFilename": "book_rainy_reading.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 484823,
+      "sha256": "823a2fb63fdf7bc5df718a4fb6ee1ca9b74815f4afd5b28015c82b18b01d48e9",
+      "categories": [
+        "books",
+        "literature"
+      ],
+      "presetIds": [],
+      "attribution": "coffee cats and candle - Lesley~B (Flickr Public)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "book_vintage_typewriter",
+      "path": "curated/book_vintage_typewriter.png",
+      "format": "png",
+      "animated": false,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 171594,
+      "categories": [
+        "books",
+        "writing"
+      ],
+      "presetIds": [],
+      "attribution": "Monochrome vintage mechanical typewriter keys photography (Flickr)",
+      "sha256": "8fc95f941786423e550c3cf18ce481bc4b364281e9dc596cde443e5e24abf0b1",
+      "originalFilename": "book_vintage_typewriter.png",
+      "frameCount": 1,
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "cpk_yachiyo_mendako",
+      "path": "cpk_yachiyo_mendako.png",
+      "originalFilename": "cpk_yachiyo_mendako.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 220,
+      "height": 250,
+      "sizeBytes": 80337,
+      "sha256": "7d12ff0372b9dfcc1bb7c7d7eb5198d74d1e1281b440ed5ca2b0938049950cb8",
+      "categories": [
+        "anime",
+        "romantic-soft"
+      ],
+      "presetIds": [
+        "aes_cpk_yachiyo_mendako"
+      ],
+      "attribution": "Owner-uploaded Cosmic Princess Kaguya! frame",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "cpk_yachiyo_torii",
+      "path": "cpk_yachiyo_torii.png",
+      "originalFilename": "cpk_yachiyo_torii.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 540,
+      "height": 400,
+      "sizeBytes": 310728,
+      "sha256": "af8ee7b4359ac87e6da04534dbca06006942b99dc33e02190cb3f06ebf6667a2",
+      "categories": [
+        "anime",
+        "romantic-soft"
+      ],
+      "presetIds": [
+        "aes_cpk_yachiyo_torii"
+      ],
+      "attribution": "Owner-uploaded Cosmic Princess Kaguya! frame",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "film_35mm_reel",
+      "path": "curated/film_35mm_reel.png",
+      "format": "png",
+      "animated": false,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 411545,
+      "categories": [
+        "cinema",
+        "film"
+      ],
+      "presetIds": [],
+      "attribution": "Vintage 35mm film canisters and analog lenses photography (Flickr)",
+      "sha256": "135d043e51ed2b636147bbc1c1778fb6549cb10f2cd0bfb64d08188dbb4a5497",
+      "originalFilename": "film_35mm_reel.png",
+      "frameCount": 1,
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "film_cinema_projector",
+      "path": "curated/film_cinema_projector.png",
+      "format": "png",
+      "animated": false,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 479003,
+      "categories": [
+        "cinema",
+        "film"
+      ],
+      "presetIds": [],
+      "attribution": "1920s vintage 35mm cinema projector (Wikimedia Commons, CC BY-SA 4.0)",
+      "sha256": "250727e1a38a07816c2148452ed4a6ce62e5f5a439f77d0925775a07918e74e2",
+      "originalFilename": "film_cinema_projector.png",
+      "frameCount": 1,
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "film_clapperboard",
+      "path": "curated/film_clapperboard.png",
+      "format": "png",
+      "animated": false,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 330252,
+      "categories": [
+        "cinema",
+        "film"
+      ],
+      "presetIds": [],
+      "attribution": "Classic multi-lens vintage movie camera photography (Flickr)",
+      "sha256": "f50ae3594a75d8b5e1400ae123a2811caf4f4580a78987c78780d6dae5f0c5b6",
+      "originalFilename": "film_clapperboard.png",
+      "frameCount": 1,
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "film_cozy_marquee",
+      "path": "curated/film_cozy_marquee.png",
+      "originalFilename": "film_cozy_marquee.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 446415,
+      "sha256": "ca55b6be5e6e9a635e8b827914b906421dcd68cbb3effc44f324a8a945fac3ee",
+      "categories": [
+        "cinema",
+        "film"
+      ],
+      "presetIds": [],
+      "attribution": "Cozy Theatre, Wadena, MN - Robby Virus (Flickr Public)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "film_leica_rangefinder",
+      "path": "curated/film_leica_rangefinder.png",
+      "originalFilename": "film_leica_rangefinder.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 158896,
+      "sha256": "c47f2f1a9aca47a8fb292d357f3d1525f78458b262cff176445f17d02adf95c6",
+      "categories": [
+        "cinema",
+        "film"
+      ],
+      "presetIds": [],
+      "attribution": "Loading my camera with film - igorputina (Flickr Public)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "film_movie_theater",
+      "path": "curated/film_movie_theater.png",
+      "format": "png",
+      "animated": false,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 326436,
+      "categories": [
+        "cinema",
+        "film"
+      ],
+      "presetIds": [],
+      "attribution": "Classic red cinema theater hall photography (Flickr)",
+      "sha256": "747a888008e264b535ab80fea88f23073ff9cbe89a658202aa851e283c1522a5",
+      "originalFilename": "film_movie_theater.png",
+      "frameCount": 1,
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "film_neon_marquee",
+      "path": "curated/film_neon_marquee.png",
+      "format": "png",
+      "animated": false,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 445840,
+      "categories": [
+        "cinema",
+        "film"
+      ],
+      "presetIds": [],
+      "attribution": "Retro neon cinema theater marquee photography (Flickr)",
+      "sha256": "dea0c4ae355801ef67bbcdf24d61de7dd9a1876d265557b5b95bef50987b9b06",
+      "originalFilename": "film_neon_marquee.png",
+      "frameCount": 1,
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "film_spotlight_stage",
+      "path": "curated/film_spotlight_stage.png",
+      "originalFilename": "film_spotlight_stage.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 141462,
+      "sha256": "fecd21dc6f897182f91a3e2505e1537dc4d036a263b3b80f2d1181712372e29b",
+      "categories": [
+        "cinema",
+        "film"
+      ],
+      "presetIds": [],
+      "attribution": "Alf Ribeiro 0163-753 - Alf Ribeiro (Flickr Public)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "film_strip_negative",
+      "path": "curated/film_strip_negative.png",
+      "originalFilename": "film_strip_negative.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 105847,
+      "sha256": "7b4100e14071ce25ac0cadec64dcb32fccb52639b3f4acaace541539ee99707f",
+      "categories": [
+        "cinema",
+        "film"
+      ],
+      "presetIds": [],
+      "attribution": "Latent Image - Min Dundi (Flickr Public)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "film_studio_lens",
+      "path": "curated/film_studio_lens.png",
+      "originalFilename": "film_studio_lens.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 182548,
+      "sha256": "c954f6fbcec5c47618e8e2262567c5841b01a38e431dabdbfc23e87f3f57dd95",
+      "categories": [
+        "cinema",
+        "film"
+      ],
+      "presetIds": [],
+      "attribution": "Nikon Zf - borisk.photos (Flickr Public)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "game_atari_cartridge",
+      "path": "curated/game_atari_cartridge.png",
+      "originalFilename": "game_atari_cartridge.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 379297,
+      "sha256": "110da17dbe07edeee2e705586c47ad6c0442509c7b24503400c32ae294bd4806",
+      "categories": [
+        "gaming",
+        "retro"
+      ],
+      "presetIds": [],
+      "attribution": "Donkey Kong for Atari 7800 - Matthew Paul Argall (Digital/Misc (Flickr Public)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "game_chess_board",
+      "path": "curated/game_chess_board.png",
+      "format": "png",
+      "animated": false,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 316739,
+      "categories": [
+        "gaming",
+        "tabletop"
+      ],
+      "presetIds": [],
+      "attribution": "Wooden chess board and pieces (Wikimedia Commons, CC BY-SA 4.0)",
+      "sha256": "32c3a76c0de52732e971a393b7b837833ada83361ed68ae2ca538d4a30091b4e",
+      "originalFilename": "game_chess_board.png",
+      "frameCount": 1,
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "game_controller",
+      "path": "curated/game_controller.png",
+      "format": "png",
+      "animated": false,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 296125,
+      "categories": [
+        "gaming",
+        "esports"
+      ],
+      "presetIds": [],
+      "attribution": "Classic PlayStation DualShock controller photography (Flickr)",
+      "sha256": "6f0dbcc9b5eba8f7a32743879678fc8863e38a6d3429a32da5e37b13b67a5250",
+      "originalFilename": "game_controller.png",
+      "frameCount": 1,
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "game_esports_desk",
+      "path": "curated/game_esports_desk.png",
+      "originalFilename": "game_esports_desk.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 376336,
+      "sha256": "62d120900947f5808ab2b5a88059bb16e90a34a57f60eeabee79b35ae6950d23",
+      "categories": [
+        "gaming"
+      ],
+      "presetIds": [],
+      "attribution": "https://www.darkhardwares.com/2021/01/three-best-g - mino445566 (Flickr Public)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "game_mech_keyboard",
+      "path": "curated/game_mech_keyboard.png",
+      "format": "png",
+      "animated": false,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 435090,
+      "categories": [
+        "gaming",
+        "desk"
+      ],
+      "presetIds": [],
+      "attribution": "Custom dark mechanical keyboard photography (Flickr)",
+      "sha256": "86c5e5ae943db141964cf49c7883a2d77bca9d4a6326eed0deb3fb2e4f0901b1",
+      "originalFilename": "game_mech_keyboard.png",
+      "frameCount": 1,
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "game_retro_arcade",
+      "path": "curated/game_retro_arcade.png",
+      "format": "png",
+      "animated": false,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 288946,
+      "categories": [
+        "gaming",
+        "retro"
+      ],
+      "presetIds": [],
+      "attribution": "Neon retro arcade cabinets (Wikimedia Commons, CC BY-SA 4.0)",
+      "sha256": "20f85a404f31a46e7eb786e3f4891c4232de3b42ce228291c1c7def6738c5c28",
+      "originalFilename": "game_retro_arcade.png",
+      "frameCount": 1,
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "game_retro_cartridge",
+      "path": "curated/game_retro_cartridge.png",
+      "originalFilename": "game_retro_cartridge.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 232145,
+      "sha256": "4f4697812ff5e84b82edd27af95d5291627c693b61ff5b8b6abd6c7b320fcda5",
+      "categories": [
+        "gaming",
+        "retro"
+      ],
+      "presetIds": [],
+      "attribution": "My old friend - JaaniicB (Flickr Public)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "game_retro_handheld",
+      "path": "curated/game_retro_handheld.png",
+      "format": "png",
+      "animated": false,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 435160,
+      "categories": [
+        "gaming",
+        "retro"
+      ],
+      "presetIds": [],
+      "attribution": "Classic Nintendo Game Boy and retro handhelds (Wikimedia Commons, CC0)",
+      "sha256": "9e5180f0d78db8806e28347b8b0076d46c856a86b282d763921af22e1d103216",
+      "originalFilename": "game_retro_handheld.png",
+      "frameCount": 1,
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "game_rpg_dice",
+      "path": "curated/game_rpg_dice.png",
+      "format": "png",
+      "animated": false,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 236542,
+      "categories": [
+        "gaming",
+        "tabletop"
+      ],
+      "presetIds": [],
+      "attribution": "Sunlit D20 polyhedral tabletop RPG die photography (Flickr)",
+      "sha256": "470b5b0a4c276bc6daa762cd0c4c0ffc741f9f30f3f7090b4e92e81d71f80795",
+      "originalFilename": "game_rpg_dice.png",
+      "frameCount": 1,
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "game_tabletop_board",
+      "path": "curated/game_tabletop_board.png",
+      "originalFilename": "game_tabletop_board.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 499841,
+      "sha256": "2ab2a1372ac0a964becf93861b7d8976e5a6152dee4dffee4fdb5afcb58c5411",
+      "categories": [
+        "gaming",
+        "tabletop"
+      ],
+      "presetIds": [],
+      "attribution": "The Royal Assembly: Premium Teak Chess Pieces (Alt - teakchess (Flickr Public)",
+      "permission": "owner-authorized-public"
+    },
     {
       "id": "gif_anime_cpk_kaguya_peace",
       "path": "gif/anime/cpk_kaguya_peace.gif",
@@ -1676,1611 +3682,21 @@
       "permission": "owner-authorized-public"
     },
     {
-      "id": "anime_anya_cruise",
-      "path": "anime/anime_anya_cruise_v2.png",
-      "originalFilename": "anime_anya_cruise.png",
+      "id": "music_acoustic_folk",
+      "path": "curated/music_acoustic_folk.png",
+      "originalFilename": "music_acoustic_folk.png",
       "format": "png",
       "animated": false,
       "frameCount": 1,
       "width": 512,
       "height": 512,
-      "sizeBytes": 267612,
-      "sha256": "e2f92f3f1b09a14da1cf3f9bf859a5bc7af3c5fd1421bce7d1e889983cbfc8ec",
+      "sizeBytes": 366149,
+      "sha256": "9544f3d2976369d96df628a683931a6717d07c8c90c8545f48cf9185a40e7e6a",
       "categories": [
-        "meme-seasonal",
-        "anime"
+        "music"
       ],
       "presetIds": [],
-      "attribution": "Curated static anime artwork (Spy x Family)",
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "anime_blade_monochrome",
-      "path": "anime/anime_blade_monochrome.png",
-      "originalFilename": "anime_blade_monochrome.png",
-      "format": "png",
-      "animated": false,
-      "frameCount": 1,
-      "width": 512,
-      "height": 512,
-      "sizeBytes": 231911,
-      "sha256": "30d0e8da20b443c6e5c27a14c8b21d93fa3c9468aef696dbc8eb436f91519663",
-      "categories": [
-        "emo-gothic",
-        "gaming"
-      ],
-      "presetIds": [],
-      "attribution": "Curated anime illustration by あかん (via nekos.best)",
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "anime_cyber_strategist",
-      "path": "anime/anime_cyber_strategist.png",
-      "originalFilename": "anime_cyber_strategist.png",
-      "format": "png",
-      "animated": false,
-      "frameCount": 1,
-      "width": 512,
-      "height": 512,
-      "sizeBytes": 387393,
-      "sha256": "b5b647d099ebd5812bc38374016df2848fcbd7e4863ad7a6a16726b3c9889755",
-      "categories": [
-        "cybercore",
-        "gaming"
-      ],
-      "presetIds": [],
-      "attribution": "Curated anime illustration by ふぉむなんと (via nekos.best)",
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "anime_dream_ribbon",
-      "path": "anime/anime_dream_ribbon.png",
-      "originalFilename": "anime_dream_ribbon.png",
-      "format": "png",
-      "animated": false,
-      "frameCount": 1,
-      "width": 512,
-      "height": 512,
-      "sizeBytes": 215219,
-      "sha256": "6d8a54ded91425f8f0d44e32c321c6334bc84367de29d9d6e2541711b84048c4",
-      "categories": [
-        "romantic-soft",
-        "eboy-egirl"
-      ],
-      "presetIds": [],
-      "attribution": "Curated anime illustration by kihane_oekaki (via nekos.best)",
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "anime_frieren_forest",
-      "path": "anime/anime_frieren_forest.png",
-      "originalFilename": "anime_frieren_forest.png",
-      "format": "png",
-      "animated": false,
-      "frameCount": 1,
-      "width": 512,
-      "height": 512,
-      "sizeBytes": 356965,
-      "sha256": "acc3250d85dd296b01a0e5a12252e8850dc3b9941af1f6d4ab9eba8e9f4e3b2a",
-      "categories": [
-        "romantic-soft",
-        "anime"
-      ],
-      "presetIds": [],
-      "attribution": "Curated static anime artwork (Frieren forest)",
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "anime_frieren_stars",
-      "path": "anime/anime_frieren_stars.png",
-      "originalFilename": "anime_frieren_stars.png",
-      "format": "png",
-      "animated": false,
-      "frameCount": 1,
-      "width": 512,
-      "height": 512,
-      "sizeBytes": 218927,
-      "sha256": "add86168ffe910d31cb7caad05a1b0fe8fdbd4179744191f6651464218bd80d7",
-      "categories": [
-        "lofi-dreamcore",
-        "anime"
-      ],
-      "presetIds": [],
-      "attribution": "Curated static anime artwork (Frieren starry sky)",
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "anime_ghibli_train",
-      "path": "anime/anime_ghibli_train_v2.png",
-      "originalFilename": "anime_ghibli_train.png",
-      "format": "png",
-      "animated": false,
-      "frameCount": 1,
-      "width": 512,
-      "height": 512,
-      "sizeBytes": 391188,
-      "sha256": "458b017d2d6b0b6614919f1ec32f3babbe565d1089e784b00bd08af44046ab66",
-      "categories": [
-        "lofi-dreamcore",
-        "minimal-retro"
-      ],
-      "presetIds": [],
-      "attribution": "Curated static anime artwork (Ocean train)",
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "anime_gojo_six_eyes",
-      "path": "anime/anime_gojo_six_eyes.png",
-      "originalFilename": "anime_gojo_six_eyes.png",
-      "format": "png",
-      "animated": false,
-      "frameCount": 1,
-      "width": 512,
-      "height": 512,
-      "sizeBytes": 283199,
-      "sha256": "8720af713698466844c0c8a8dbcced8c8d09ad23fb3b1b175643fe2bca6b3742",
-      "categories": [
-        "gaming",
-        "anime"
-      ],
-      "presetIds": [],
-      "attribution": "Curated static anime artwork (Six Eyes glow)",
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "anime_kaguya_blush",
-      "path": "anime/anime_kaguya_blush.png",
-      "originalFilename": "anime_kaguya_blush.png",
-      "format": "png",
-      "animated": false,
-      "frameCount": 1,
-      "width": 512,
-      "height": 512,
-      "sizeBytes": 247218,
-      "sha256": "f9d614eb8460be194d230944364613d416410f3b66ea264d9b779512d76765ed",
-      "categories": [
-        "eboy-egirl",
-        "anime"
-      ],
-      "presetIds": [],
-      "attribution": "Curated static anime artwork (Cosmic Princess Kaguya!)",
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "anime_kaguya_silhouette",
-      "path": "anime/anime_kaguya_silhouette.png",
-      "originalFilename": "anime_kaguya_silhouette.png",
-      "format": "png",
-      "animated": false,
-      "frameCount": 1,
-      "width": 512,
-      "height": 512,
-      "sizeBytes": 381800,
-      "sha256": "18aae499f1a521021f642a4cf45abaf9e7d228ef7f9b7b689a1fae99a229e255",
-      "categories": [
-        "anime",
-        "rhythm-indie"
-      ],
-      "presetIds": [],
-      "attribution": "Curated static anime artwork (Cosmic Princess Kaguya!)",
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "anime_kitsune_amber",
-      "path": "anime/anime_kitsune_amber.png",
-      "originalFilename": "anime_kitsune_amber.png",
-      "format": "png",
-      "animated": false,
-      "frameCount": 1,
-      "width": 512,
-      "height": 512,
-      "sizeBytes": 302255,
-      "sha256": "d9b75bfd855e55ee1c48b87bd60201db7c0b6f5bf5ff9ca0906f5439976b5383",
-      "categories": [
-        "minimal-retro",
-        "anime"
-      ],
-      "presetIds": [],
-      "attribution": "Curated anime illustration by くろひかげ (via nekos.best)",
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "anime_kitsune_lantern",
-      "path": "anime/anime_kitsune_lantern.png",
-      "originalFilename": "anime_kitsune_lantern.png",
-      "format": "png",
-      "animated": false,
-      "frameCount": 1,
-      "width": 512,
-      "height": 512,
-      "sizeBytes": 287219,
-      "sha256": "8f74af9ef1cc41632f8ba9b7b543ebcf623e2a1b016d2c44a9b1786e3bdd53cd",
-      "categories": [
-        "romantic-soft",
-        "anime"
-      ],
-      "presetIds": [],
-      "attribution": "Curated anime illustration by ボスモンキー (via nekos.best)",
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "anime_kitsune_shrine",
-      "path": "anime/anime_kitsune_shrine.png",
-      "originalFilename": "anime_kitsune_shrine.png",
-      "format": "png",
-      "animated": false,
-      "frameCount": 1,
-      "width": 512,
-      "height": 512,
-      "sizeBytes": 206506,
-      "sha256": "51beb1505c37391fd78a76ed86b3dce040d122632540b695ddcd3322b893b431",
-      "categories": [
-        "anime",
-        "emo-gothic"
-      ],
-      "presetIds": [],
-      "attribution": "Curated anime illustration by 谿玄 (via nekos.best)",
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "anime_kitsune_snow",
-      "path": "anime/anime_kitsune_snow.png",
-      "originalFilename": "anime_kitsune_snow.png",
-      "format": "png",
-      "animated": false,
-      "frameCount": 1,
-      "width": 512,
-      "height": 512,
-      "sizeBytes": 184464,
-      "sha256": "26d5100cded780c182c4be740d1eab4d5488c920a4f6824b4cbd089f72e40af7",
-      "categories": [
-        "emo-gothic",
-        "minimal-retro"
-      ],
-      "presetIds": [],
-      "attribution": "Curated anime illustration by 蒼ウサギ (via nekos.best)",
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "anime_kitsune_twilight",
-      "path": "anime/anime_kitsune_twilight.png",
-      "originalFilename": "anime_kitsune_twilight.png",
-      "format": "png",
-      "animated": false,
-      "frameCount": 1,
-      "width": 512,
-      "height": 512,
-      "sizeBytes": 371773,
-      "sha256": "aea09d9628fbbd80a2bc1ec5480be88294244b184fe6ed9f16e70ca38a1d6caa",
-      "categories": [
-        "lofi-dreamcore",
-        "anime"
-      ],
-      "presetIds": [],
-      "attribution": "Curated anime illustration by さめ (via nekos.best)",
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "anime_lucy_cyber_dive",
-      "path": "anime/anime_lucy_cyber_dive.png",
-      "originalFilename": "anime_lucy_cyber_dive.png",
-      "format": "png",
-      "animated": false,
-      "frameCount": 1,
-      "width": 512,
-      "height": 512,
-      "sizeBytes": 375965,
-      "sha256": "fee0152dbf8c0784fa052d541c20a2af1603c8a6a4abdeefa1f836144be1c414",
-      "categories": [
-        "cybercore",
-        "gaming"
-      ],
-      "presetIds": [],
-      "attribution": "Curated static anime artwork (Cyberpunk Edgerunners)",
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "anime_midnight_jacket",
-      "path": "anime/anime_midnight_jacket.png",
-      "originalFilename": "anime_midnight_jacket.png",
-      "format": "png",
-      "animated": false,
-      "frameCount": 1,
-      "width": 512,
-      "height": 512,
-      "sizeBytes": 354577,
-      "sha256": "26da3fb47d390f22bf37b7d3342687090e1a44ea914d1ae99db8074c2e95ec87",
-      "categories": [
-        "lofi-dreamcore",
-        "eboy-egirl"
-      ],
-      "presetIds": [],
-      "attribution": "Curated anime illustration by srm (via nekos.best)",
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "anime_miku_stage",
-      "path": "anime/anime_miku_stage_v2.png",
-      "originalFilename": "anime_miku_stage.png",
-      "format": "png",
-      "animated": false,
-      "frameCount": 1,
-      "width": 512,
-      "height": 512,
-      "sizeBytes": 315232,
-      "sha256": "f02a4ab004cb41b663f7c2bdfaa6b351fec83967f3b24c8d03d90f358e400b27",
-      "categories": [
-        "eboy-egirl",
-        "meme-seasonal"
-      ],
-      "presetIds": [],
-      "attribution": "Curated static anime artwork (Pastel plushie)",
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "anime_neko_cyber",
-      "path": "anime/anime_neko_cyber.png",
-      "originalFilename": "anime_neko_cyber.png",
-      "format": "png",
-      "animated": false,
-      "frameCount": 1,
-      "width": 512,
-      "height": 512,
-      "sizeBytes": 359785,
-      "sha256": "9d15dd4fb7bfaafb47efbfedcea4bc79f73942a90487be53df39cfda4d76dd0b",
-      "categories": [
-        "cybercore",
-        "eboy-egirl"
-      ],
-      "presetIds": [],
-      "attribution": "Curated anime illustration by こみ (via nekos.best)",
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "anime_neko_midnight",
-      "path": "anime/anime_neko_midnight.png",
-      "originalFilename": "anime_neko_midnight.png",
-      "format": "png",
-      "animated": false,
-      "frameCount": 1,
-      "width": 512,
-      "height": 512,
-      "sizeBytes": 162029,
-      "sha256": "88921115360a868b29479674e75dc8482a7d06d1a56820c556f9b9e1b9ae8ba6",
-      "categories": [
-        "lofi-dreamcore",
-        "anime"
-      ],
-      "presetIds": [],
-      "attribution": "Curated anime illustration by 白滝SEAICE (via nekos.best)",
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "anime_neko_moonlight",
-      "path": "anime/anime_neko_moonlight.png",
-      "originalFilename": "anime_neko_moonlight.png",
-      "format": "png",
-      "animated": false,
-      "frameCount": 1,
-      "width": 512,
-      "height": 512,
-      "sizeBytes": 371606,
-      "sha256": "ac9218139f3f681b4f08c31e4d19738c34c44064a35686be7b54d42601f7fdec",
-      "categories": [
-        "anime",
-        "romantic-soft"
-      ],
-      "presetIds": [],
-      "attribution": "Curated anime illustration by Kusi (via nekos.best)",
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "anime_neko_pastel",
-      "path": "anime/anime_neko_pastel.png",
-      "originalFilename": "anime_neko_pastel.png",
-      "format": "png",
-      "animated": false,
-      "frameCount": 1,
-      "width": 512,
-      "height": 512,
-      "sizeBytes": 262315,
-      "sha256": "068f9e63dfd5a253378369afea13cf14adcbbeecccf3d0fc012d6488eb3c36ce",
-      "categories": [
-        "eboy-egirl",
-        "anime"
-      ],
-      "presetIds": [],
-      "attribution": "Curated anime illustration by ひなた (via nekos.best)",
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "anime_neko_sakura",
-      "path": "anime/anime_neko_sakura.png",
-      "originalFilename": "anime_neko_sakura.png",
-      "format": "png",
-      "animated": false,
-      "frameCount": 1,
-      "width": 512,
-      "height": 512,
-      "sizeBytes": 362654,
-      "sha256": "712ae73ac46da7b1bc80dc782f4fbb5fa662b10e72aaad28c4f6afc9a5fcaefb",
-      "categories": [
-        "romantic-soft",
-        "anime"
-      ],
-      "presetIds": [],
-      "attribution": "Curated anime illustration by あん豆 (via nekos.best)",
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "anime_neon_portrait",
-      "path": "anime/anime_neon_portrait.png",
-      "originalFilename": "anime_neon_portrait.png",
-      "format": "png",
-      "animated": false,
-      "frameCount": 1,
-      "width": 512,
-      "height": 512,
-      "sizeBytes": 348739,
-      "sha256": "064ea7ac080475298130e287d8afca7535eefae4823f6911a8d605d095ecdcfe",
-      "categories": [
-        "cybercore",
-        "eboy-egirl"
-      ],
-      "presetIds": [],
-      "attribution": "Curated anime illustration by 広瀬 りよ (via nekos.best)",
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "anime_quiet_coffee",
-      "path": "anime/anime_quiet_coffee.png",
-      "originalFilename": "anime_quiet_coffee.png",
-      "format": "png",
-      "animated": false,
-      "frameCount": 1,
-      "width": 512,
-      "height": 512,
-      "sizeBytes": 285442,
-      "sha256": "36c8ccc7847ca301b68e120e604b274dfa0b799dc884ab5945f4a81256c9d279",
-      "categories": [
-        "minimal-retro",
-        "lofi-dreamcore"
-      ],
-      "presetIds": [],
-      "attribution": "Curated anime illustration by nokkusuart (via nekos.best)",
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "anime_shinkai_clouds",
-      "path": "anime/anime_shinkai_clouds.png",
-      "originalFilename": "anime_shinkai_clouds.png",
-      "format": "png",
-      "animated": false,
-      "frameCount": 1,
-      "width": 512,
-      "height": 512,
-      "sizeBytes": 469685,
-      "sha256": "bb2e7e1cca1e3ecc5ff11cd1ade91efa6529529812d04351039656f40d1dfc35",
-      "categories": [
-        "lofi-dreamcore",
-        "romantic-soft"
-      ],
-      "presetIds": [],
-      "attribution": "Curated static anime artwork (Rainy pavilion)",
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "anime_shinobu_butterfly",
-      "path": "anime/anime_shinobu_butterfly.png",
-      "originalFilename": "anime_shinobu_butterfly.png",
-      "format": "png",
-      "animated": false,
-      "frameCount": 1,
-      "width": 512,
-      "height": 512,
-      "sizeBytes": 435338,
-      "sha256": "4a5d717ac12b146f3c0e23ce229d322d025e73652939c1473bc19ed8af07efe7",
-      "categories": [
-        "anime",
-        "emo-gothic"
-      ],
-      "presetIds": [],
-      "attribution": "Curated static anime artwork (Demon Slayer)",
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "anime_silver_gaze",
-      "path": "anime/anime_silver_gaze.png",
-      "originalFilename": "anime_silver_gaze.png",
-      "format": "png",
-      "animated": false,
-      "frameCount": 1,
-      "width": 512,
-      "height": 512,
-      "sizeBytes": 340451,
-      "sha256": "b1fedaaf7df342aeb6e7d3f942bbc5c01fe4ec6960be4d2e53ed9239f6a6a8a6",
-      "categories": [
-        "gaming",
-        "anime"
-      ],
-      "presetIds": [],
-      "attribution": "Curated anime illustration by およ (via nekos.best)",
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "anime_starlight_girl",
-      "path": "anime/anime_starlight_girl.png",
-      "originalFilename": "anime_starlight_girl.png",
-      "format": "png",
-      "animated": false,
-      "frameCount": 1,
-      "width": 512,
-      "height": 512,
-      "sizeBytes": 275507,
-      "sha256": "b471cf084564bf93360fbb146b195d51e7e05ca2209e729fae414892c0dea971",
-      "categories": [
-        "anime",
-        "romantic-soft"
-      ],
-      "presetIds": [],
-      "attribution": "Curated anime illustration by とき (via nekos.best)",
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "anime_studio_vibe",
-      "path": "anime/anime_studio_vibe.png",
-      "originalFilename": "anime_studio_vibe.png",
-      "format": "png",
-      "animated": false,
-      "frameCount": 1,
-      "width": 512,
-      "height": 512,
-      "sizeBytes": 298715,
-      "sha256": "d05a843c4076051c7bb188fe656ac6118f79e7721621efd279290c0b50392f3c",
-      "categories": [
-        "rhythm-indie",
-        "minimal-retro"
-      ],
-      "presetIds": [],
-      "attribution": "Curated anime illustration by ryoga_kk (via nekos.best)",
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "anime_sukuna_shrine",
-      "path": "anime/anime_sukuna_shrine_v2.png",
-      "originalFilename": "anime_sukuna_shrine.png",
-      "format": "png",
-      "animated": false,
-      "frameCount": 1,
-      "width": 512,
-      "height": 512,
-      "sizeBytes": 292459,
-      "sha256": "5f179fb4a01ac1eb9e24e780a0966b7348c3f832825d05285677c8e45c13f435",
-      "categories": [
-        "gaming",
-        "emo-gothic"
-      ],
-      "presetIds": [],
-      "attribution": "Curated static anime artwork (Shibuya night)",
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "anime_tokyo_neon_street",
-      "path": "anime/anime_tokyo_neon_street.png",
-      "originalFilename": "anime_tokyo_neon_street.png",
-      "format": "png",
-      "animated": false,
-      "frameCount": 1,
-      "width": 512,
-      "height": 512,
-      "sizeBytes": 487309,
-      "sha256": "3b101af6fae493a70fbae11b21193c5f29dedf336c7cca010ec9dea354f4c731",
-      "categories": [
-        "cybercore",
-        "minimal-retro"
-      ],
-      "presetIds": [],
-      "attribution": "Curated static anime artwork (Neo-Tokyo skyline)",
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "anime_totoro_rain",
-      "path": "anime/anime_totoro_rain.png",
-      "originalFilename": "anime_totoro_rain.png",
-      "format": "png",
-      "animated": false,
-      "frameCount": 1,
-      "width": 512,
-      "height": 512,
-      "sizeBytes": 171333,
-      "sha256": "cf57798c69a0e1f59f00605f69f49e79b706bea76bc57d2e1a6d93451fd1c76f",
-      "categories": [
-        "lofi-dreamcore",
-        "minimal-retro"
-      ],
-      "presetIds": [],
-      "attribution": "Curated static anime artwork (Rainy bus stop)",
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "anime_velvet_night",
-      "path": "anime/anime_velvet_night.png",
-      "originalFilename": "anime_velvet_night.png",
-      "format": "png",
-      "animated": false,
-      "frameCount": 1,
-      "width": 512,
-      "height": 512,
-      "sizeBytes": 366365,
-      "sha256": "5d51902c23bd9748d5840ca4dfdad25edc4d9f147abd35312aab7e107a4aee56",
-      "categories": [
-        "emo-gothic",
-        "lofi-dreamcore"
-      ],
-      "presetIds": [],
-      "attribution": "Curated anime illustration by ぱる野 (via nekos.best)",
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "anime_violet_snowfall",
-      "path": "anime/anime_violet_snowfall_v2.png",
-      "originalFilename": "anime_violet_snowfall.png",
-      "format": "png",
-      "animated": false,
-      "frameCount": 1,
-      "width": 512,
-      "height": 512,
-      "sizeBytes": 246071,
-      "sha256": "e7a7bec310050b03ccc561574c4c026b68b5a1e4f05148fed38990642f289dd9",
-      "categories": [
-        "romantic-soft",
-        "emo-gothic"
-      ],
-      "presetIds": [],
-      "attribution": "Curated static anime artwork (Winter snowfall)",
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "anime_yourname_twilight",
-      "path": "anime/anime_yourname_twilight.png",
-      "originalFilename": "anime_yourname_twilight.png",
-      "format": "png",
-      "animated": false,
-      "frameCount": 1,
-      "width": 512,
-      "height": 512,
-      "sizeBytes": 374922,
-      "sha256": "a42fcf7256a0487cfb7706de53503abeffcd615dcf2b4b22974a64897aacf2b3",
-      "categories": [
-        "romantic-soft",
-        "lofi-dreamcore"
-      ],
-      "presetIds": [],
-      "attribution": "Curated static anime artwork (Comet twilight)",
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "art_great_wave",
-      "path": "curated/art_great_wave.png",
-      "format": "png",
-      "animated": false,
-      "width": 512,
-      "height": 512,
-      "sizeBytes": 536887,
-      "categories": [
-        "fine_art",
-        "painting"
-      ],
-      "presetIds": [],
-      "attribution": "Under the Wave off Kanagawa - Katsushika Hokusai (The Met, CC0)",
-      "sha256": "7911eedd78d5727757f6861800972802401ab1cb32cd95f4f8628897e662a290",
-      "originalFilename": "art_great_wave.png",
-      "frameCount": 1,
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "art_impressionist_garden",
-      "path": "curated/art_impressionist_garden.png",
-      "format": "png",
-      "animated": false,
-      "width": 512,
-      "height": 512,
-      "sizeBytes": 379761,
-      "categories": [
-        "fine_art",
-        "painting"
-      ],
-      "presetIds": [],
-      "attribution": "Water Lilies (Agapanthus) - Claude Monet (Cleveland Museum of Art, CC0)",
-      "sha256": "f3b23602d3638da31b1880e247fd24cc844856843f25e1c540b75b4319668065",
-      "originalFilename": "art_impressionist_garden.png",
-      "frameCount": 1,
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "art_moonlight_sea",
-      "path": "curated/art_moonlight_sea.png",
-      "format": "png",
-      "animated": false,
-      "width": 512,
-      "height": 512,
-      "sizeBytes": 330884,
-      "categories": [
-        "fine_art",
-        "painting"
-      ],
-      "presetIds": [],
-      "attribution": "Point Judith, Rhode Island - Martin Johnson Heade (Cleveland Museum of Art, CC0)",
-      "sha256": "0cd6caab99264f53ea44d4631573814bd40b29699d52e6ed27e486512169843e",
-      "originalFilename": "art_moonlight_sea.png",
-      "frameCount": 1,
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "art_oil_palette",
-      "path": "curated/art_oil_palette.png",
-      "format": "png",
-      "animated": false,
-      "width": 512,
-      "height": 512,
-      "sizeBytes": 488533,
-      "categories": [
-        "fine_art",
-        "painting"
-      ],
-      "presetIds": [],
-      "attribution": "Artist studio oil paint jars and brushes (Flickr public photography)",
-      "sha256": "2122038a3c44896ebad6e9988a5504af2f447163ff034ab0cc6be22d8beabf0b",
-      "originalFilename": "art_oil_palette.png",
-      "frameCount": 1,
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "art_starry_night",
-      "path": "curated/art_starry_night.png",
-      "format": "png",
-      "animated": false,
-      "width": 512,
-      "height": 512,
-      "sizeBytes": 638030,
-      "categories": [
-        "fine_art",
-        "painting"
-      ],
-      "presetIds": [],
-      "attribution": "The Starry Night - Vincent van Gogh (1889, Public Domain)",
-      "sha256": "109cb3a9e67f295994bb0675ba1acee0a73159b7a902021f16c9cce4296d39e7",
-      "originalFilename": "art_starry_night.png",
-      "frameCount": 1,
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "art_wheat_cypresses",
-      "path": "curated/art_wheat_cypresses.png",
-      "format": "png",
-      "animated": false,
-      "width": 512,
-      "height": 512,
-      "sizeBytes": 603571,
-      "categories": [
-        "fine_art",
-        "painting"
-      ],
-      "presetIds": [],
-      "attribution": "Wheat Field with Cypresses - Vincent van Gogh (The Met, CC0)",
-      "sha256": "054d66eaa84f0582d2d52439adb8f257016ad437aea72073f1fe1888b90af7a7",
-      "originalFilename": "art_wheat_cypresses.png",
-      "frameCount": 1,
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "avatar_aki_kon",
-      "path": "avatar/avatar_aki_kon_v2.png",
-      "originalFilename": "avatar_aki_kon.png",
-      "format": "png",
-      "animated": false,
-      "frameCount": 1,
-      "width": 256,
-      "height": 256,
-      "sizeBytes": 134141,
-      "sha256": "8598a903d8f6c7ff6a7ba9d3818583dd3499049e16365e811a5bb62ea1f9fafa",
-      "categories": [
-        "avatar",
-        "anime"
-      ],
-      "presetIds": [],
-      "attribution": "Curated anime character portrait avatar",
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "avatar_bocchi_kita",
-      "path": "avatar/avatar_bocchi_kita_v2.png",
-      "originalFilename": "avatar_bocchi_kita.png",
-      "format": "png",
-      "animated": false,
-      "frameCount": 1,
-      "width": 256,
-      "height": 256,
-      "sizeBytes": 110658,
-      "sha256": "29cef18e78b05bf0bfb8b7d7643662b0edcdf6666b2b8508bb830044b5f2862e",
-      "categories": [
-        "avatar",
-        "anime"
-      ],
-      "presetIds": [],
-      "attribution": "Curated anime character portrait avatar",
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "avatar_bocchi_ryo",
-      "path": "avatar/avatar_bocchi_ryo.png",
-      "originalFilename": "avatar_bocchi_ryo.png",
-      "format": "png",
-      "animated": false,
-      "frameCount": 1,
-      "width": 256,
-      "height": 256,
-      "sizeBytes": 121749,
-      "sha256": "c2a24e5968cc7dca27f555b02d0e22497e44a06cede40315ed71f72cb8ae3a15",
-      "categories": [
-        "avatar",
-        "anime"
-      ],
-      "presetIds": [],
-      "attribution": "Curated anime character portrait avatar",
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "avatar_david_cyber",
-      "path": "avatar/avatar_david_cyber_v2.png",
-      "originalFilename": "avatar_david_cyber.png",
-      "format": "png",
-      "animated": false,
-      "frameCount": 1,
-      "width": 256,
-      "height": 256,
-      "sizeBytes": 113947,
-      "sha256": "5dc38251a3931b851b586839d21663ffe961ecf92c729cb3ffa434fbba736876",
-      "categories": [
-        "avatar",
-        "anime"
-      ],
-      "presetIds": [],
-      "attribution": "Curated anime character portrait avatar",
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "avatar_fern_calm",
-      "path": "avatar/avatar_fern_calm.png",
-      "originalFilename": "avatar_fern_calm.png",
-      "format": "png",
-      "animated": false,
-      "frameCount": 1,
-      "width": 256,
-      "height": 256,
-      "sizeBytes": 93528,
-      "sha256": "3d4b87674c166425fc07b3737111bf019d8f565be6b5806f32b437bf3a036031",
-      "categories": [
-        "avatar",
-        "anime"
-      ],
-      "presetIds": [],
-      "attribution": "Curated anime character portrait avatar",
-      "permission": "owner-authorized-public",
-      "url": "https://phaindcrd.github.io/PresenceForge-assets/assets/avatar/avatar_fern_calm.png",
-      "category": "anime"
-    },
-    {
-      "id": "avatar_frieren_soft",
-      "path": "avatar/avatar_frieren_soft_v2.png",
-      "originalFilename": "avatar_frieren_soft.png",
-      "format": "png",
-      "animated": false,
-      "frameCount": 1,
-      "width": 256,
-      "height": 256,
-      "sizeBytes": 102902,
-      "sha256": "f954356150125369493648e5791d6f6232711ee0c65b962d537cb32de5be65b5",
-      "categories": [
-        "avatar",
-        "anime"
-      ],
-      "presetIds": [],
-      "attribution": "Curated anime character portrait avatar",
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "avatar_gojo_void",
-      "path": "avatar/avatar_gojo_void.png",
-      "originalFilename": "avatar_gojo_void.png",
-      "format": "png",
-      "animated": false,
-      "frameCount": 1,
-      "width": 256,
-      "height": 256,
-      "sizeBytes": 66947,
-      "sha256": "a07062fd5a3ad9c13eb814d7408bf053c15c31702f801e76b7207dddff7835ed",
-      "categories": [
-        "avatar",
-        "anime"
-      ],
-      "presetIds": [],
-      "attribution": "Curated anime character portrait avatar",
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "avatar_kaguya_catphones",
-      "path": "avatar/avatar_kaguya_catphones_v2.png",
-      "originalFilename": "avatar_kaguya_catphones.png",
-      "format": "png",
-      "animated": false,
-      "frameCount": 1,
-      "width": 256,
-      "height": 256,
-      "sizeBytes": 90823,
-      "sha256": "f574dc07ce5b7f6b50074e24f9349eae82028a01d692b2db945e19248a43df03",
-      "categories": [
-        "avatar",
-        "anime"
-      ],
-      "presetIds": [],
-      "attribution": "Curated anime character portrait avatar",
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "avatar_kaguya_peace",
-      "path": "avatar/avatar_kaguya_peace.png",
-      "originalFilename": "avatar_kaguya_peace.png",
-      "format": "png",
-      "animated": false,
-      "frameCount": 1,
-      "width": 256,
-      "height": 256,
-      "sizeBytes": 87653,
-      "sha256": "6c02fe711c4091302aac5b99b99cecf4cfe8a49b6605fcea3e0ab5118be53cd2",
-      "categories": [
-        "avatar",
-        "anime"
-      ],
-      "presetIds": [],
-      "attribution": "Curated anime character portrait avatar",
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "avatar_kaneki_mask",
-      "path": "avatar/avatar_kaneki_mask_v2.png",
-      "originalFilename": "avatar_kaneki_mask.png",
-      "format": "png",
-      "animated": false,
-      "frameCount": 1,
-      "width": 256,
-      "height": 256,
-      "sizeBytes": 94168,
-      "sha256": "27508ea93e777df2408303aab989e4954f12345e402092b036223f3da0dcb01b",
-      "categories": [
-        "avatar",
-        "anime"
-      ],
-      "presetIds": [],
-      "attribution": "Curated anime character portrait avatar",
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "avatar_killua_spark",
-      "path": "avatar/avatar_killua_spark.png",
-      "originalFilename": "avatar_killua_spark.png",
-      "format": "png",
-      "animated": false,
-      "frameCount": 1,
-      "width": 256,
-      "height": 256,
-      "sizeBytes": 114264,
-      "sha256": "e8a5246d09d46a754be89cf1f2cc055591caebe702efe31902dc06137cf1baf8",
-      "categories": [
-        "avatar",
-        "anime"
-      ],
-      "presetIds": [],
-      "attribution": "Curated anime character portrait avatar",
-      "permission": "owner-authorized-public",
-      "url": "https://phaindcrd.github.io/PresenceForge-assets/assets/avatar/avatar_killua_spark.png",
-      "category": "gaming"
-    },
-    {
-      "id": "avatar_lofi_girl",
-      "path": "avatar/avatar_lofi_girl_v2.png",
-      "originalFilename": "avatar_lofi_girl.png",
-      "format": "png",
-      "animated": false,
-      "frameCount": 1,
-      "width": 256,
-      "height": 256,
-      "sizeBytes": 106527,
-      "sha256": "555de4ab49b18632c5bb21d7193eb9cf71f3ee695d96aca376732599c9ec0376",
-      "categories": [
-        "avatar",
-        "anime"
-      ],
-      "presetIds": [],
-      "attribution": "Curated anime character portrait avatar",
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "avatar_lucy_moon",
-      "path": "avatar/avatar_lucy_moon_v2.png",
-      "originalFilename": "avatar_lucy_moon.png",
-      "format": "png",
-      "animated": false,
-      "frameCount": 1,
-      "width": 256,
-      "height": 256,
-      "sizeBytes": 114402,
-      "sha256": "9fb33fcacfb399578a73bb3ebc32868f10b0fb84944ad7d1070b8ffa9b47857f",
-      "categories": [
-        "avatar",
-        "anime"
-      ],
-      "presetIds": [],
-      "attribution": "Curated anime character portrait avatar",
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "avatar_makima_pastel",
-      "path": "avatar/avatar_makima_pastel_v2.png",
-      "originalFilename": "avatar_makima_pastel.png",
-      "format": "png",
-      "animated": false,
-      "frameCount": 1,
-      "width": 256,
-      "height": 256,
-      "sizeBytes": 119179,
-      "sha256": "1351191398a15fb7f96dcd277970277547328688c3487f7073f135c3982bd8fc",
-      "categories": [
-        "avatar",
-        "anime"
-      ],
-      "presetIds": [],
-      "attribution": "Curated anime character portrait avatar",
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "avatar_marin_smile",
-      "path": "avatar/avatar_marin_smile.png",
-      "originalFilename": "avatar_marin_smile.png",
-      "format": "png",
-      "animated": false,
-      "frameCount": 1,
-      "width": 256,
-      "height": 256,
-      "sizeBytes": 120141,
-      "sha256": "5c252d94ab02c8cc31766faaede98a1effca74d386c0e42503d4add5d2a21f64",
-      "categories": [
-        "avatar",
-        "anime"
-      ],
-      "presetIds": [],
-      "attribution": "Curated anime character portrait avatar",
-      "permission": "owner-authorized-public",
-      "url": "https://phaindcrd.github.io/PresenceForge-assets/assets/avatar/avatar_marin_smile.png",
-      "category": "eboy-egirl"
-    },
-    {
-      "id": "avatar_oshi_ai_eyes",
-      "path": "avatar/avatar_oshi_ai_eyes_v2.png",
-      "originalFilename": "avatar_oshi_ai_eyes.png",
-      "format": "png",
-      "animated": false,
-      "frameCount": 1,
-      "width": 256,
-      "height": 256,
-      "sizeBytes": 128342,
-      "sha256": "d6fe7eb2bc66dc21f53f54a05c3e7be178f7e71259112bae8af01d8df2eecea5",
-      "categories": [
-        "avatar",
-        "anime"
-      ],
-      "presetIds": [],
-      "attribution": "Curated anime character portrait avatar",
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "avatar_oshi_ai_wink",
-      "path": "avatar/avatar_oshi_ai_wink.png",
-      "originalFilename": "avatar_oshi_ai_wink.png",
-      "format": "png",
-      "animated": false,
-      "frameCount": 1,
-      "width": 256,
-      "height": 256,
-      "sizeBytes": 115918,
-      "sha256": "ada5092629e4eea7192b98cb6eefc3bec2b832b56b9895e16db48ac084fdf9b0",
-      "categories": [
-        "avatar",
-        "anime"
-      ],
-      "presetIds": [],
-      "attribution": "Curated anime character portrait avatar",
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "avatar_oshi_ruby",
-      "path": "avatar/avatar_oshi_ruby_v2.png",
-      "originalFilename": "avatar_oshi_ruby.png",
-      "format": "png",
-      "animated": false,
-      "frameCount": 1,
-      "width": 256,
-      "height": 256,
-      "sizeBytes": 140131,
-      "sha256": "794a60cf60253d0baafcfc6540677e4077153799b7f6ee3547a417c8f61d620f",
-      "categories": [
-        "avatar",
-        "anime"
-      ],
-      "presetIds": [],
-      "attribution": "Curated anime character portrait avatar",
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "avatar_shinobu_grace",
-      "path": "avatar/avatar_shinobu_grace_v2.png",
-      "originalFilename": "avatar_shinobu_grace.png",
-      "format": "png",
-      "animated": false,
-      "frameCount": 1,
-      "width": 256,
-      "height": 256,
-      "sizeBytes": 98908,
-      "sha256": "90aac7e04fe5d02e3a965a50049f594cc03252471057ce7e1d2ec4b94c4b3280",
-      "categories": [
-        "avatar",
-        "anime"
-      ],
-      "presetIds": [],
-      "attribution": "Curated anime character portrait avatar",
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "avatar_totoro_cozy",
-      "path": "avatar/avatar_totoro_cozy_v2.png",
-      "originalFilename": "avatar_totoro_cozy.png",
-      "format": "png",
-      "animated": false,
-      "frameCount": 1,
-      "width": 256,
-      "height": 256,
-      "sizeBytes": 94327,
-      "sha256": "710889650618324c38f5dd9588e7049396f8b0a457bd9f777a7b3b98e0af9bbd",
-      "categories": [
-        "avatar",
-        "anime"
-      ],
-      "presetIds": [],
-      "attribution": "Curated anime character portrait avatar",
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "avatar_violet_snow",
-      "path": "avatar/avatar_violet_snow_v2.png",
-      "originalFilename": "avatar_violet_snow.png",
-      "format": "png",
-      "animated": false,
-      "frameCount": 1,
-      "width": 256,
-      "height": 256,
-      "sizeBytes": 116078,
-      "sha256": "f18141a62d291f2fd173b22a980a6c8fd99275254e5d2457e2292200be290603",
-      "categories": [
-        "avatar",
-        "anime"
-      ],
-      "presetIds": [],
-      "attribution": "Curated anime character portrait avatar",
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "avatar_yachiyo_moon",
-      "path": "avatar/avatar_yachiyo_moon_v2.png",
-      "originalFilename": "avatar_yachiyo_moon.png",
-      "format": "png",
-      "animated": false,
-      "frameCount": 1,
-      "width": 256,
-      "height": 256,
-      "sizeBytes": 94528,
-      "sha256": "637351fce497ee39f5532ef8cbc8fc86c4448089c971a27d4b56a4e8184bc8de",
-      "categories": [
-        "avatar",
-        "anime"
-      ],
-      "presetIds": [],
-      "attribution": "Curated anime character portrait avatar",
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "avatar_yachiyo_smile",
-      "path": "avatar/avatar_yachiyo_smile_v2.png",
-      "originalFilename": "avatar_yachiyo_smile.png",
-      "format": "png",
-      "animated": false,
-      "frameCount": 1,
-      "width": 256,
-      "height": 256,
-      "sizeBytes": 123790,
-      "sha256": "2868b699d830adf12d5d88344f39f5be637def5f8a67390d1333e6f3e20bee7a",
-      "categories": [
-        "avatar",
-        "anime"
-      ],
-      "presetIds": [],
-      "attribution": "Curated anime character portrait avatar",
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "avatar_zerotwo_pink",
-      "path": "avatar/avatar_zerotwo_pink.png",
-      "originalFilename": "avatar_zerotwo_pink.png",
-      "format": "png",
-      "animated": false,
-      "frameCount": 1,
-      "width": 256,
-      "height": 256,
-      "sizeBytes": 103637,
-      "sha256": "8ed67866fa59ccd4be14ada3eb70c4ba292c55a25d1021fa08bc3b9261f59c11",
-      "categories": [
-        "avatar",
-        "anime"
-      ],
-      "presetIds": [],
-      "attribution": "Curated anime character portrait avatar",
-      "permission": "owner-authorized-public",
-      "url": "https://phaindcrd.github.io/PresenceForge-assets/assets/avatar/avatar_zerotwo_pink.png",
-      "category": "eboy-egirl"
-    },
-    {
-      "id": "book_classic_library",
-      "path": "curated/book_classic_library.png",
-      "format": "png",
-      "animated": false,
-      "width": 512,
-      "height": 512,
-      "sizeBytes": 416075,
-      "categories": [
-        "books",
-        "study"
-      ],
-      "presetIds": [],
-      "attribution": "Historic wooden library hall (Wikimedia Commons, CC BY-SA 4.0)",
-      "sha256": "f4cf9e4239a5caad516f8262c53f982d51a94bd247107750d3de7c4b558994b7",
-      "originalFilename": "book_classic_library.png",
-      "frameCount": 1,
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "book_coffee_study",
-      "path": "curated/book_coffee_study.png",
-      "format": "png",
-      "animated": false,
-      "width": 512,
-      "height": 512,
-      "sizeBytes": 354013,
-      "categories": [
-        "books",
-        "study"
-      ],
-      "presetIds": [],
-      "attribution": "Warm cafe reading with coffee photography (Flickr)",
-      "sha256": "a61a32d9d569ffbbdaad727b3fdecf165af5f9979aabbb289451a60bea32b7ab",
-      "originalFilename": "book_coffee_study.png",
-      "frameCount": 1,
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "book_cozy_bookshop",
-      "path": "curated/book_cozy_bookshop.png",
-      "format": "png",
-      "animated": false,
-      "width": 512,
-      "height": 512,
-      "sizeBytes": 388665,
-      "categories": [
-        "books",
-        "literature"
-      ],
-      "presetIds": [],
-      "attribution": "Stacked novels on cozy bookshop shelf photography (Flickr)",
-      "sha256": "cc9dc56ff52a9f6c128307bee7cb7188045f0dcd3d41c9a09e1c9923188c9fdf",
-      "originalFilename": "book_cozy_bookshop.png",
-      "frameCount": 1,
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "book_open_reading",
-      "path": "curated/book_open_reading.png",
-      "format": "png",
-      "animated": false,
-      "width": 512,
-      "height": 512,
-      "sizeBytes": 247757,
-      "categories": [
-        "books",
-        "literature"
-      ],
-      "presetIds": [],
-      "attribution": "Illuminated open book in atmospheric hall photography (Flickr)",
-      "sha256": "735f21ba17e63dfffdb96a577be863abaad9a93ab8ddfd501dc422f402323529",
-      "originalFilename": "book_open_reading.png",
-      "frameCount": 1,
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "book_vintage_typewriter",
-      "path": "curated/book_vintage_typewriter.png",
-      "format": "png",
-      "animated": false,
-      "width": 512,
-      "height": 512,
-      "sizeBytes": 171594,
-      "categories": [
-        "books",
-        "writing"
-      ],
-      "presetIds": [],
-      "attribution": "Monochrome vintage mechanical typewriter keys photography (Flickr)",
-      "sha256": "8fc95f941786423e550c3cf18ce481bc4b364281e9dc596cde443e5e24abf0b1",
-      "originalFilename": "book_vintage_typewriter.png",
-      "frameCount": 1,
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "cpk_yachiyo_mendako",
-      "path": "cpk_yachiyo_mendako.png",
-      "originalFilename": "cpk_yachiyo_mendako.png",
-      "format": "png",
-      "animated": false,
-      "frameCount": 1,
-      "width": 220,
-      "height": 250,
-      "sizeBytes": 80337,
-      "sha256": "7d12ff0372b9dfcc1bb7c7d7eb5198d74d1e1281b440ed5ca2b0938049950cb8",
-      "categories": [
-        "anime",
-        "romantic-soft"
-      ],
-      "presetIds": [
-        "aes_cpk_yachiyo_mendako"
-      ],
-      "attribution": "Owner-uploaded Cosmic Princess Kaguya! frame",
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "cpk_yachiyo_torii",
-      "path": "cpk_yachiyo_torii.png",
-      "originalFilename": "cpk_yachiyo_torii.png",
-      "format": "png",
-      "animated": false,
-      "frameCount": 1,
-      "width": 540,
-      "height": 400,
-      "sizeBytes": 310728,
-      "sha256": "af8ee7b4359ac87e6da04534dbca06006942b99dc33e02190cb3f06ebf6667a2",
-      "categories": [
-        "anime",
-        "romantic-soft"
-      ],
-      "presetIds": [
-        "aes_cpk_yachiyo_torii"
-      ],
-      "attribution": "Owner-uploaded Cosmic Princess Kaguya! frame",
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "film_35mm_reel",
-      "path": "curated/film_35mm_reel.png",
-      "format": "png",
-      "animated": false,
-      "width": 512,
-      "height": 512,
-      "sizeBytes": 411545,
-      "categories": [
-        "cinema",
-        "film"
-      ],
-      "presetIds": [],
-      "attribution": "Vintage 35mm film canisters and analog lenses photography (Flickr)",
-      "sha256": "135d043e51ed2b636147bbc1c1778fb6549cb10f2cd0bfb64d08188dbb4a5497",
-      "originalFilename": "film_35mm_reel.png",
-      "frameCount": 1,
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "film_cinema_projector",
-      "path": "curated/film_cinema_projector.png",
-      "format": "png",
-      "animated": false,
-      "width": 512,
-      "height": 512,
-      "sizeBytes": 479003,
-      "categories": [
-        "cinema",
-        "film"
-      ],
-      "presetIds": [],
-      "attribution": "1920s vintage 35mm cinema projector (Wikimedia Commons, CC BY-SA 4.0)",
-      "sha256": "250727e1a38a07816c2148452ed4a6ce62e5f5a439f77d0925775a07918e74e2",
-      "originalFilename": "film_cinema_projector.png",
-      "frameCount": 1,
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "film_clapperboard",
-      "path": "curated/film_clapperboard.png",
-      "format": "png",
-      "animated": false,
-      "width": 512,
-      "height": 512,
-      "sizeBytes": 330252,
-      "categories": [
-        "cinema",
-        "film"
-      ],
-      "presetIds": [],
-      "attribution": "Classic multi-lens vintage movie camera photography (Flickr)",
-      "sha256": "f50ae3594a75d8b5e1400ae123a2811caf4f4580a78987c78780d6dae5f0c5b6",
-      "originalFilename": "film_clapperboard.png",
-      "frameCount": 1,
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "film_movie_theater",
-      "path": "curated/film_movie_theater.png",
-      "format": "png",
-      "animated": false,
-      "width": 512,
-      "height": 512,
-      "sizeBytes": 326436,
-      "categories": [
-        "cinema",
-        "film"
-      ],
-      "presetIds": [],
-      "attribution": "Classic red cinema theater hall photography (Flickr)",
-      "sha256": "747a888008e264b535ab80fea88f23073ff9cbe89a658202aa851e283c1522a5",
-      "originalFilename": "film_movie_theater.png",
-      "frameCount": 1,
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "film_neon_marquee",
-      "path": "curated/film_neon_marquee.png",
-      "format": "png",
-      "animated": false,
-      "width": 512,
-      "height": 512,
-      "sizeBytes": 445840,
-      "categories": [
-        "cinema",
-        "film"
-      ],
-      "presetIds": [],
-      "attribution": "Retro neon cinema theater marquee photography (Flickr)",
-      "sha256": "dea0c4ae355801ef67bbcdf24d61de7dd9a1876d265557b5b95bef50987b9b06",
-      "originalFilename": "film_neon_marquee.png",
-      "frameCount": 1,
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "game_chess_board",
-      "path": "curated/game_chess_board.png",
-      "format": "png",
-      "animated": false,
-      "width": 512,
-      "height": 512,
-      "sizeBytes": 316739,
-      "categories": [
-        "gaming",
-        "tabletop"
-      ],
-      "presetIds": [],
-      "attribution": "Wooden chess board and pieces (Wikimedia Commons, CC BY-SA 4.0)",
-      "sha256": "32c3a76c0de52732e971a393b7b837833ada83361ed68ae2ca538d4a30091b4e",
-      "originalFilename": "game_chess_board.png",
-      "frameCount": 1,
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "game_controller",
-      "path": "curated/game_controller.png",
-      "format": "png",
-      "animated": false,
-      "width": 512,
-      "height": 512,
-      "sizeBytes": 296125,
-      "categories": [
-        "gaming",
-        "esports"
-      ],
-      "presetIds": [],
-      "attribution": "Classic PlayStation DualShock controller photography (Flickr)",
-      "sha256": "6f0dbcc9b5eba8f7a32743879678fc8863e38a6d3429a32da5e37b13b67a5250",
-      "originalFilename": "game_controller.png",
-      "frameCount": 1,
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "game_mech_keyboard",
-      "path": "curated/game_mech_keyboard.png",
-      "format": "png",
-      "animated": false,
-      "width": 512,
-      "height": 512,
-      "sizeBytes": 435090,
-      "categories": [
-        "gaming",
-        "desk"
-      ],
-      "presetIds": [],
-      "attribution": "Custom dark mechanical keyboard photography (Flickr)",
-      "sha256": "86c5e5ae943db141964cf49c7883a2d77bca9d4a6326eed0deb3fb2e4f0901b1",
-      "originalFilename": "game_mech_keyboard.png",
-      "frameCount": 1,
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "game_retro_arcade",
-      "path": "curated/game_retro_arcade.png",
-      "format": "png",
-      "animated": false,
-      "width": 512,
-      "height": 512,
-      "sizeBytes": 288946,
-      "categories": [
-        "gaming",
-        "retro"
-      ],
-      "presetIds": [],
-      "attribution": "Neon retro arcade cabinets (Wikimedia Commons, CC BY-SA 4.0)",
-      "sha256": "20f85a404f31a46e7eb786e3f4891c4232de3b42ce228291c1c7def6738c5c28",
-      "originalFilename": "game_retro_arcade.png",
-      "frameCount": 1,
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "game_retro_handheld",
-      "path": "curated/game_retro_handheld.png",
-      "format": "png",
-      "animated": false,
-      "width": 512,
-      "height": 512,
-      "sizeBytes": 435160,
-      "categories": [
-        "gaming",
-        "retro"
-      ],
-      "presetIds": [],
-      "attribution": "Classic Nintendo Game Boy and retro handhelds (Wikimedia Commons, CC0)",
-      "sha256": "9e5180f0d78db8806e28347b8b0076d46c856a86b282d763921af22e1d103216",
-      "originalFilename": "game_retro_handheld.png",
-      "frameCount": 1,
-      "permission": "owner-authorized-public"
-    },
-    {
-      "id": "game_rpg_dice",
-      "path": "curated/game_rpg_dice.png",
-      "format": "png",
-      "animated": false,
-      "width": 512,
-      "height": 512,
-      "sizeBytes": 236542,
-      "categories": [
-        "gaming",
-        "tabletop"
-      ],
-      "presetIds": [],
-      "attribution": "Sunlit D20 polyhedral tabletop RPG die photography (Flickr)",
-      "sha256": "470b5b0a4c276bc6daa762cd0c4c0ffc741f9f30f3f7090b4e92e81d71f80795",
-      "originalFilename": "game_rpg_dice.png",
-      "frameCount": 1,
+      "attribution": "An old Gypsy guitar on the couch - dejankrsmanovic (Flickr Public)",
       "permission": "owner-authorized-public"
     },
     {
@@ -3322,6 +3738,24 @@
       "permission": "owner-authorized-public"
     },
     {
+      "id": "music_classical_violin",
+      "path": "curated/music_classical_violin.png",
+      "originalFilename": "music_classical_violin.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 218569,
+      "sha256": "3c8aba97f54715cea35c0eb6ff2f301d306d7af36951005397426ddbac27b83a",
+      "categories": [
+        "music"
+      ],
+      "presetIds": [],
+      "attribution": "DSC_1009.jpg - tim_perdue (Flickr Public)",
+      "permission": "owner-authorized-public"
+    },
+    {
       "id": "music_concert_stage",
       "path": "curated/music_concert_stage.png",
       "format": "png",
@@ -3338,6 +3772,24 @@
       "sha256": "9e72302c225732b6ea08ef80ad2a00ef3894a15cb13081767859b954f79bc2b6",
       "originalFilename": "music_concert_stage.png",
       "frameCount": 1,
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "music_dj_mixer",
+      "path": "curated/music_dj_mixer.png",
+      "originalFilename": "music_dj_mixer.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 422555,
+      "sha256": "bf0a2f13d4da1a34770631bd87e8dceff35d9ba8161b95a29a0d50e1588d4bd1",
+      "categories": [
+        "music"
+      ],
+      "presetIds": [],
+      "attribution": "Stephen Wilmans Sound Engineer - stephenwilmans (Flickr Public)",
       "permission": "owner-authorized-public"
     },
     {
@@ -3379,6 +3831,42 @@
       "permission": "owner-authorized-public"
     },
     {
+      "id": "music_jazz_sax",
+      "path": "curated/music_jazz_sax.png",
+      "originalFilename": "music_jazz_sax.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 122711,
+      "sha256": "b7b0796c0071ac95d62a97f59815cff79fcab9b17bbf2ceef657ed98c5392a9f",
+      "categories": [
+        "music"
+      ],
+      "presetIds": [],
+      "attribution": "Gabriel Kerekes, Musician: Clarinet, Sax, Trumpet  - toropano (Flickr Public)",
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "music_studio_mic",
+      "path": "curated/music_studio_mic.png",
+      "originalFilename": "music_studio_mic.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 512,
+      "height": 512,
+      "sizeBytes": 365739,
+      "sha256": "8e265db0058a954ffa36f6e9afd7cd4e080919c218b4b81ccf1d47594c326758",
+      "categories": [
+        "music"
+      ],
+      "presetIds": [],
+      "attribution": "condenser microphone in recording studio - meadowsmedia1 (Flickr Public)",
+      "permission": "owner-authorized-public"
+    },
+    {
       "id": "music_vinyl_turntable",
       "path": "curated/music_vinyl_turntable.png",
       "format": "png",
@@ -3395,6 +3883,25 @@
       "sha256": "a235c27310e2da6350b04433569701f004a88e85d80f1f32d503a92aa220284a",
       "originalFilename": "music_vinyl_turntable.png",
       "frameCount": 1,
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "small_camera_lens",
+      "path": "curated-small/small_camera_lens.png",
+      "originalFilename": "small_camera_lens.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 256,
+      "height": 256,
+      "sizeBytes": 88307,
+      "sha256": "26ff0e006bf09d8d2a4e2ea331949039756cd30c68f0ca25945a07f9736b4846",
+      "categories": [
+        "small",
+        "cinema"
+      ],
+      "presetIds": [],
+      "attribution": "Pentax-M 50mm 1.4 - dexteriany (Flickr Public)",
       "permission": "owner-authorized-public"
     },
     {
@@ -3472,6 +3979,25 @@
       "permission": "owner-authorized-public"
     },
     {
+      "id": "small_dice",
+      "path": "curated-small/small_dice.png",
+      "originalFilename": "small_dice.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 256,
+      "height": 256,
+      "sizeBytes": 113108,
+      "sha256": "61058d1a7222060f9e7b38c3926f28522a6e02d5021a6732e76f9a55641120ca",
+      "categories": [
+        "small",
+        "gaming"
+      ],
+      "presetIds": [],
+      "attribution": "Red with Orange Glitter Die Set - Funkomaticphototron (Flickr Public)",
+      "permission": "owner-authorized-public"
+    },
+    {
       "id": "small_film_reel",
       "path": "curated-small/small_film_reel.png",
       "format": "png",
@@ -3487,6 +4013,25 @@
       "sha256": "b4728f1667484a295fe5f60fd9051064092fe91c342de37f3bb1fc3249a96e64",
       "originalFilename": "small_film_reel.png",
       "frameCount": 1,
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "small_fountain_pen",
+      "path": "curated-small/small_fountain_pen.png",
+      "originalFilename": "small_fountain_pen.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 256,
+      "height": 256,
+      "sizeBytes": 129639,
+      "sha256": "b0791b393679f5cc8b6a663bc2f6f3a46272393132bfd14d45b34c4d03fac4f2",
+      "categories": [
+        "small",
+        "books"
+      ],
+      "presetIds": [],
+      "attribution": "6M7A0925 - janhallback (Flickr Public)",
       "permission": "owner-authorized-public"
     },
     {
@@ -3615,6 +4160,25 @@
       "sha256": "a78c9a08b7f6646e158785da9be8004e88df85d3ebf2c2bdbb6bf386db131a66",
       "originalFilename": "small_vinyl.png",
       "frameCount": 1,
+      "permission": "owner-authorized-public"
+    },
+    {
+      "id": "small_violin",
+      "path": "curated-small/small_violin.png",
+      "originalFilename": "small_violin.png",
+      "format": "png",
+      "animated": false,
+      "frameCount": 1,
+      "width": 256,
+      "height": 256,
+      "sizeBytes": 98927,
+      "sha256": "bfe4c41ee56f27d106f894e70a5f62406c6bd6dd072a1e7087dda54844926fe2",
+      "categories": [
+        "small",
+        "music"
+      ],
+      "presetIds": [],
+      "attribution": "Bowed 337/376 - Marked_man (Flickr Public)",
       "permission": "owner-authorized-public"
     }
   ],

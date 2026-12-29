@@ -586,4 +586,29 @@ class PresetManagerAndPreviewTest {
         assertTrue(LocalImageStorage.isPathInsideDirectory("/data/user/0/pkg/files/library_images/a.png", "/data/user/0/pkg/files/library_images"))
         assertFalse(LocalImageStorage.isPathInsideDirectory("/data/user/0/pkg/files/library_images_evil/a.png", "/data/user/0/pkg/files/library_images"))
     }
+
+    @Test
+    fun compactFriendsDmStatusLineNormalizesOnlinePrefixSpacing() {
+        // Android aapt2 strips trailing whitespace from unquoted XML strings ("Online · " -> "Online ·")
+        assertEquals(
+            "Online · Playing Elden Ring",
+            PresencePreviewFormatter.formatCompactStatusLine("Playing", "Elden Ring", "Online ·")
+        )
+        assertEquals(
+            "Online · Listening to Midnight Vinyl",
+            PresencePreviewFormatter.formatCompactStatusLine("Listening to", "Midnight Vinyl", "Online · ")
+        )
+        assertEquals(
+            "Trực tuyến · Competing in Ranked Cup",
+            PresencePreviewFormatter.formatCompactStatusLine("Competing in", "Ranked Cup", "Trực tuyến ·")
+        )
+        assertEquals(
+            "Watching Cinema Night",
+            PresencePreviewFormatter.formatCompactStatusLine("Watching", "Cinema Night", null)
+        )
+        assertEquals(
+            "Online",
+            PresencePreviewFormatter.formatCompactStatusLine("", "", "Online ·")
+        )
+    }
 }

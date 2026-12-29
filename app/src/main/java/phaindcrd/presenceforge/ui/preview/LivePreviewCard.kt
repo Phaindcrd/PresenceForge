@@ -19,11 +19,15 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.PlatformTextStyle
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -341,10 +345,10 @@ private fun LivePopoutPreview(
                         contentDescription = userLabel,
                         targetSizePx = 192,
                         showLoadingSpinner = false,
-                        modifier = Modifier.size(26.dp).align(Alignment.TopStart).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer)
+                        modifier = Modifier.size(26.dp).align(Alignment.Center).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer)
                     )
                 } else {
-                    Box(Modifier.size(26.dp).align(Alignment.TopStart).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(26.dp).align(Alignment.Center).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
                         Icon(Icons.Rounded.Person, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(15.dp))
                     }
                 }
@@ -437,6 +441,40 @@ private fun CompactRowPreview(
     tp: Color,
     ts: Color
 ) {
+    val cleanStatus = remember(data.verb, data.compactSubject, prefix) {
+        PresencePreviewFormatter.formatCompactStatusLine(
+            verb = data.verb,
+            compactSubject = data.compactSubject,
+            onlinePrefix = prefix
+        )
+    }
+    val styledStatus = remember(cleanStatus, prefix, textStyle) {
+        val cleanOnline = prefix?.trim()?.trimEnd('·', '•', '-', ' ')?.trim().orEmpty()
+        val activitySpan = SpanStyle(
+            fontWeight = previewFontWeight(textStyle, FontWeight.Normal),
+            fontStyle = previewFontStyle(textStyle),
+            fontFamily = previewFontFamilyOverride(textStyle),
+            letterSpacing = previewLetterSpacing(textStyle)
+        )
+        buildAnnotatedString {
+            if (cleanOnline.isNotEmpty() && cleanStatus.startsWith("$cleanOnline · ")) {
+                withStyle(SpanStyle(fontWeight = FontWeight.Medium)) {
+                    append(cleanOnline)
+                }
+                append(" · ")
+                withStyle(activitySpan) {
+                    append(cleanStatus.removePrefix("$cleanOnline · "))
+                }
+            } else {
+                withStyle(activitySpan) {
+                    append(cleanStatus)
+                }
+            }
+        }
+    }
+    val compactTextStyle = LocalTextStyle.current.copy(
+        platformStyle = PlatformTextStyle(includeFontPadding = false)
+    )
     Row(
         Modifier.fillMaxWidth().clip(MaterialTheme.shapes.small).background(bg).padding(horizontal = 10.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -450,10 +488,10 @@ private fun CompactRowPreview(
                     contentDescription = userLabel,
                     targetSizePx = 192,
                     showLoadingSpinner = false,
-                    modifier = Modifier.size(36.dp).align(Alignment.TopStart).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer)
+                    modifier = Modifier.size(36.dp).align(Alignment.Center).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer)
                 )
             } else {
-                Box(Modifier.size(36.dp).align(Alignment.TopStart).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(36.dp).align(Alignment.Center).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
                     Icon(Icons.Rounded.Person, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
                 }
             }
@@ -466,16 +504,28 @@ private fun CompactRowPreview(
                     .background(onlineColor, CircleShape)
             )
         }
-        Column(Modifier.weight(1f)) {
-            Text(userLabel, color = tp, fontWeight = FontWeight.SemiBold, fontSize = 13.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
             Text(
-                text = "${prefix.orEmpty()}${data.verb} ${data.compactSubject}".trim(),
+                text = userLabel,
+                color = tp,
+                style = compactTextStyle,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 13.5.sp,
+                lineHeight = 18.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = styledStatus,
                 color = ts,
-                fontWeight = previewFontWeight(textStyle, FontWeight.Normal),
-                fontStyle = previewFontStyle(textStyle),
-                fontFamily = previewFontFamilyOverride(textStyle),
-                letterSpacing = previewLetterSpacing(textStyle),
-                fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
+                style = compactTextStyle,
+                fontSize = 12.sp,
+                lineHeight = 16.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
         }
     }

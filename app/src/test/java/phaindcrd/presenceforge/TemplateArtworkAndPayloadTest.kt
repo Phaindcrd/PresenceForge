@@ -24,7 +24,7 @@ class TemplateArtworkAndPayloadTest {
 
     @Test
     fun allBuiltInTemplatesResolvePublicGitHubPagesUrlsWithoutMutatingModel() {
-        assertEquals(180, BuiltInTemplates.all.size)
+        assertEquals(175, BuiltInTemplates.all.size)
         BuiltInTemplates.all.forEach { tpl ->
             val originalLarge = tpl.activity.largeImage
             val originalSmall = tpl.activity.smallImage
@@ -263,9 +263,10 @@ class TemplateArtworkAndPayloadTest {
     @Test
     fun builtInTemplatesHaveHighArtworkDiversityAndZeroLargeSmallOverlap() {
         val uniqueLarge = BuiltInTemplates.all.map { it.activity.largeImage }.toSet()
-        assertTrue(
-            "Expected >= 140 unique largeImage artworks across 180 templates, found ${uniqueLarge.size}",
-            uniqueLarge.size >= 140
+        assertEquals(
+            "Every built-in template must use a unique largeImage without duplicates",
+            BuiltInTemplates.all.size,
+            uniqueLarge.size
         )
         BuiltInTemplates.all.forEach { tpl ->
             assertNotEquals(

@@ -128,6 +128,30 @@ object PresencePreviewFormatter {
         ActivityType.HANG_STATUS -> "Hanging out:"
     }
 
+    /**
+     * Formats the compact Member List / Friends & DM status line with crisp spacing even when
+     * Android XML string resources strip trailing whitespace from [onlinePrefix] (e.g. `"Online ·"`).
+     */
+    fun formatCompactStatusLine(
+        verb: String,
+        compactSubject: String,
+        onlinePrefix: String? = null
+    ): String {
+        val activityLine = listOf(verb.trim(), compactSubject.trim())
+            .filter { it.isNotEmpty() }
+            .joinToString(" ")
+        val cleanOnline = onlinePrefix
+            ?.trim()
+            ?.trimEnd('·', '•', '-', ' ')
+            ?.trim()
+            .orEmpty()
+        return when {
+            cleanOnline.isNotEmpty() && activityLine.isNotEmpty() -> "$cleanOnline · $activityLine"
+            cleanOnline.isNotEmpty() -> cleanOnline
+            else -> activityLine
+        }
+    }
+
     fun computeTimer(a: ActivityModel, now: Long, start: Long): String? = when (a.timeMode) {
         TimeMode.NONE -> null
         TimeMode.COUNT_UP_NOW -> "${formatDuration((now - start).coerceAtLeast(0L))} elapsed"

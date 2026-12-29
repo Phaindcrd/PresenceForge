@@ -107,7 +107,7 @@ data class AestheticTemplate(
 }
 
 object BuiltInTemplates {
-    const val CATALOG_VERSION: Int = 9
+    const val CATALOG_VERSION: Int = 10
 
     /**
      * Expressive default Rich Presence shown when the user has not customized or loaded a preset yet.
@@ -126,9 +126,6 @@ object BuiltInTemplates {
     )
 
     val all: List<AestheticTemplate> = listOf(
-        // =========================================================================
-        // 0. COSMIC PRINCESS KAGUYA! (超かぐや姫！) & TRENDING ANIME GIF SHOWCASE (14 presets)
-        // =========================================================================
         AestheticTemplate(
             id = "aes_cpk_kaguya_peace",
             title = "✦ Kaguya Peace Sign (超かぐや姫)",
@@ -152,6 +149,94 @@ object BuiltInTemplates {
             artworkAttribution = "Cosmic Princess Kaguya! fan GIF (PresenceForge-assets)"
         ),
         AestheticTemplate(
+            id = "film_midnight_screening",
+            title = "▶ Midnight Theater Screening",
+            folder = "Cinema",
+            description = "Velvet theater rows, dimmed lights, and an uninterrupted director's cut",
+            iconCategory = TemplateIconCategory.WATCHING,
+            tags = listOf("film", "cinema", "movie", "theater", "screening", "watching", "director cut"),
+            activity = ActivityModel(
+                type = ActivityType.WATCHING,
+                name = "▶ Midnight Screening",
+                details = "Director's Cut · Lights dimmed",
+                state = "Row G · Phones on silent",
+                timeMode = TimeMode.COUNT_UP_NOW,
+                largeImage = "film_movie_theater",
+                largeText = "Classic Cinema Hall",
+                smallImage = "small_film_reel",
+                smallText = "35mm Feature"
+            ),
+            aestheticCategory = AestheticCategory.CINEMA_FILM,
+            decorationStyle = AestheticDecorationStyle.MINIMAL,
+            artworkAttribution = "Classic cinema theater photography"
+        ),
+        AestheticTemplate(
+            id = "book_historic_library_hall",
+            title = "✦ Quiet Archives · Library",
+            folder = "Books",
+            description = "Floor-to-ceiling wooden shelves and hours of focused reading in silence",
+            iconCategory = TemplateIconCategory.STUDYING,
+            tags = listOf("books", "reading", "library", "study", "dark academia", "literature", "quiet"),
+            activity = ActivityModel(
+                type = ActivityType.PLAYING,
+                name = "✦ Quiet Library Hall",
+                details = "Deep reading · Annotated edition",
+                state = "Pages turning · Offline mode",
+                timeMode = TimeMode.COUNT_UP_NOW,
+                largeImage = "book_classic_library",
+                largeText = "Historic Wooden Library",
+                smallImage = "small_open_book",
+                smallText = "Reading"
+            ),
+            aestheticCategory = AestheticCategory.BOOKS_LITERATURE,
+            decorationStyle = AestheticDecorationStyle.MINIMAL,
+            artworkAttribution = "Historic library hall (Wikimedia Commons, CC BY-SA 4.0)"
+        ),
+        AestheticTemplate(
+            id = "game_gameboy_pocket_nights",
+            title = "▸ Purple Handheld Run",
+            folder = "Retro Gaming",
+            description = "Classic translucent purple handheld cartridge nostalgia",
+            iconCategory = TemplateIconCategory.GAMING,
+            tags = listOf("gaming", "retro", "handheld", "gameboy", "pixel", "nostalgia", "indie"),
+            activity = ActivityModel(
+                type = ActivityType.PLAYING,
+                name = "▸ 8-Bit Pocket Quest",
+                details = "Translucent purple handheld · No saves",
+                state = "Chiptune soundtrack · Retro run",
+                timeMode = TimeMode.COUNT_UP_NOW,
+                largeImage = "game_retro_cartridge",
+                largeText = "Classic Purple Game Boy Color",
+                smallImage = "small_controller",
+                smallText = "8-Bit Era"
+            ),
+            aestheticCategory = AestheticCategory.RHYTHM_INDIE_RETRO,
+            decorationStyle = AestheticDecorationStyle.RETRO_PIXEL,
+            artworkAttribution = "Classic Handheld Gaming Photography (Flickr Public)"
+        ),
+        AestheticTemplate(
+            id = "music_late_night_jazz_sax",
+            title = "🎷 Midnight Jazz Sax",
+            folder = "Music",
+            description = "Smoky monochrome club session and slow tenor saxophone solos",
+            iconCategory = TemplateIconCategory.MUSIC,
+            tags = listOf("music", "jazz", "saxophone", "midnight", "club", "vinyl", "monochrome"),
+            activity = ActivityModel(
+                type = ActivityType.LISTENING,
+                name = "🎷 Blue Note Midnight",
+                details = "Tenor saxophone · Live quartet",
+                state = "Slow swing · Late-night session",
+                timeMode = TimeMode.COUNT_UP_NOW,
+                largeImage = "music_jazz_sax",
+                largeText = "Live Monochrome Jazz Saxophone",
+                smallImage = "small_vinyl",
+                smallText = "33 RPM Jazz"
+            ),
+            aestheticCategory = AestheticCategory.LOFI_MUSIC_DRIVE,
+            decorationStyle = AestheticDecorationStyle.LOFI_NIGHT,
+            artworkAttribution = "Jazz Saxophone Photography (Flickr Public)"
+        ),
+        AestheticTemplate(
             id = "aes_cpk_yachiyo_bridge",
             title = "☾ Yachiyo Lantern Bridge (月見ヤチヨ)",
             folder = "Cosmic Kaguya",
@@ -172,6 +257,28 @@ object BuiltInTemplates {
             aestheticCategory = AestheticCategory.ANIME_MANGA,
             decorationStyle = AestheticDecorationStyle.ANIME,
             artworkAttribution = "Cosmic Princess Kaguya! fan GIF (PresenceForge-assets)"
+        ),
+        AestheticTemplate(
+            id = "book_antique_leather_folio",
+            title = "❦ Antique Leather Folios",
+            folder = "Books",
+            description = "Gold-leaf spines, vintage film, and dusty dark academia archives",
+            iconCategory = TemplateIconCategory.STUDYING,
+            tags = listOf("books", "reading", "antique", "dark academia", "literature", "archive"),
+            activity = ActivityModel(
+                type = ActivityType.PLAYING,
+                name = "❦ Archival Reading",
+                details = "Gold-tooled spines & annotated margins",
+                state = "Chapter IV · Quiet study",
+                timeMode = TimeMode.COUNT_UP_NOW,
+                largeImage = "book_antique_stack",
+                largeText = "Antique Leather Books & Vintage Camera",
+                smallImage = "small_fountain_pen",
+                smallText = "Marginalia"
+            ),
+            aestheticCategory = AestheticCategory.BOOKS_LITERATURE,
+            decorationStyle = AestheticDecorationStyle.DARK_ACADEMIA,
+            artworkAttribution = "Antique Leather Books Photography (Flickr Public)"
         ),
         AestheticTemplate(
             id = "aes_cpk_yachiyo_torii",
@@ -437,10 +544,6 @@ object BuiltInTemplates {
             decorationStyle = AestheticDecorationStyle.CYBER,
             artworkAttribution = "Cyberpunk Edgerunners fan GIF (PresenceForge-assets)"
         ),
-
-        // =========================================================================
-        // 0B. VIRAL ANIME GIF EXPANSION (7 fresh curated GIFs + status badges)
-        // =========================================================================
         AestheticTemplate(
             id = "aes_anime_ds_butterfly",
             title = "🦋 Crimson Butterfly (胡蝶の舞)",
@@ -595,10 +698,6 @@ object BuiltInTemplates {
             decorationStyle = AestheticDecorationStyle.Y2K,
             artworkAttribution = "Curated anime GIF (PresenceForge-assets)"
         ),
-
-        // =========================================================================
-        // 1. E-BOY / E-GIRL / Y2K (6 presets)
-        // =========================================================================
         AestheticTemplate(
             id = "y2k_chrome_heart",
             title = "୨୧ Chrome Heart Y2K (クローム)",
@@ -652,34 +751,6 @@ object BuiltInTemplates {
             decorationStyle = AestheticDecorationStyle.Y2K
         ),
         AestheticTemplate(
-            id = "y2k_gloss_radio",
-            title = "♫ CD Walkman 2004 (ウォークマン)",
-            folder = "Y2K",
-            description = "Nostalgic 2000s portable CD listening vibe with crisp anime duo art",
-            iconCategory = TemplateIconCategory.MUSIC,
-            tags = listOf("y2k", "music", "retro", "cd", "nostalgia"),
-            activity = ActivityModel(ActivityType.LISTENING, "♫ 𝑻𝒓𝒂𝒄𝒌 07.𝒎𝒑3 ⋆", "✦ burned CD · wired earbuds & nostalgia", state = "「replay all」 ✧ volume up", statusDisplay = StatusDisplay.DETAILS, timeMode = TimeMode.START_AND_END, durationSec = 204, largeImage = "anime_kaguya_silhouette", largeText = "♫ CD Walkman 2004 · Duo ♫", smallImage = "gif_eboy_marin_smile", smallText = "♫ Anti-Skip ON"),
-            aestheticCategory = AestheticCategory.EBOY_EGIRL_Y2K,
-            decorationStyle = AestheticDecorationStyle.Y2K
-        ),
-        AestheticTemplate(
-            id = "egirl_pixel_crush",
-            title = "♡ Pixel Heartbeat (ピクセル恋)",
-            folder = "Y2K",
-            description = "Cute anime blush portrait for pink-LED late-night queues",
-            iconCategory = TemplateIconCategory.AESTHETIC,
-            tags = listOf("egirl", "pixel", "y2k", "cute", "gaming"),
-            activity = ActivityModel(ActivityType.PLAYING, "♡ 𝒑𝒊𝒙𝒆𝒍 𝒉𝒆𝒂𝒓𝒕𝒃𝒆𝒂𝒕 ♡", "୨୧ pink LEDs, iced matcha & cozy queue", state = "afk getting boba ⋆｡°✩", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "anime_kaguya_blush", largeText = "♡ Pixel Heartbeat · Soft Blush ♡",
-                smallImage = "gif_eboy_zerotwo_smile",
-                smallText = "♡ AFK Boba"),
-            aestheticCategory = AestheticCategory.EBOY_EGIRL_Y2K,
-            decorationStyle = AestheticDecorationStyle.SOFT
-        ),
-
-        // =========================================================================
-        // 2. EMO / GRUNGE / SADCORE / DARK ACADEMIA (6 presets)
-        // =========================================================================
-        AestheticTemplate(
             id = "emo_static_rain",
             title = "† Static Rain (静かな雨)",
             folder = "Emo & Grunge",
@@ -717,30 +788,6 @@ object BuiltInTemplates {
             decorationStyle = AestheticDecorationStyle.MINIMAL
         ),
         AestheticTemplate(
-            id = "dark_academia_library",
-            title = "✦ Candlelit Archive (冬の書斎)",
-            folder = "Dark Academia",
-            description = "Poetic winter anime snowfall artwork for deep reading & dark academia",
-            iconCategory = TemplateIconCategory.STUDYING,
-            tags = listOf("dark academia", "books", "study", "classic", "quote"),
-            activity = ActivityModel(ActivityType.WATCHING, "✦ 𝑨𝒓𝒄𝒉𝒊𝒗𝒆 𝑰𝑽 · 栞 ✦", "✧ marginalia in faded ink while snow falls", state = "lost between chapters ⋆", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "anime_violet_snowfall", largeText = "✦ Candlelit Archive · Snowfall ✦",
-                smallImage = "avatar_makima_pastel",
-                smallText = "✦ Chapter IV"),
-            aestheticCategory = AestheticCategory.EMO_GRUNGE_DARK_ACADEMIA,
-            decorationStyle = AestheticDecorationStyle.GOTHIC
-        ),
-        AestheticTemplate(
-            id = "dark_academia_ink",
-            title = "✧ Rainy Essay Draft (雨の書斎)",
-            folder = "Dark Academia",
-            description = "Lush Makoto-style rainy green pavilion art with 45m focus countdown",
-            iconCategory = TemplateIconCategory.STUDYING,
-            tags = listOf("dark academia", "writing", "coffee", "study"),
-            activity = ActivityModel(ActivityType.PLAYING, "✧ 𝑭𝒐𝒖𝒏𝒕𝒂𝒊𝒏 𝑷𝒆𝒏 𝑫𝒓𝒂𝒇𝒕 ✧", "☾ autumn rain against tall quiet glass", state = "black coffee gone cold", timeMode = TimeMode.COUNTDOWN_DURATION, durationSec = 2700, largeImage = "anime_shinkai_clouds", largeText = "✧ Midnight Essay · Rain Pavilion ✧", smallImage = "avatar_makima_pastel", smallText = "☕ Black Coffee"),
-            aestheticCategory = AestheticCategory.EMO_GRUNGE_DARK_ACADEMIA,
-            decorationStyle = AestheticDecorationStyle.MINIMAL
-        ),
-        AestheticTemplate(
             id = "emo_midnight_diary",
             title = "† Unsent Drafts (届かない言葉)",
             folder = "Emo & Grunge",
@@ -753,10 +800,6 @@ object BuiltInTemplates {
             aestheticCategory = AestheticCategory.EMO_GRUNGE_DARK_ACADEMIA,
             decorationStyle = AestheticDecorationStyle.GOTHIC
         ),
-
-        // =========================================================================
-        // 3. CYBERCORE / GLITCH / NEON / CYBERPUNK (6 presets)
-        // =========================================================================
         AestheticTemplate(
             id = "cyberpunk",
             title = "⚡ Cyberpunk Signal 2099 (電脳)",
@@ -767,17 +810,6 @@ object BuiltInTemplates {
             activity = ActivityModel(ActivityType.PLAYING, "⚡ 𝑵𝑬𝑶𝑵 // 2099 ⚡", "⌁ Sector 07 · rain protocol & chrome dreams", state = "「信号ロック」 · locked in", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "gif_cyber_neon_car", largeText = "⚡ NEON // 2099 · Synth Drive ⚡",
                 smallImage = "avatar_gojo_void",
                 smallText = "⚡ Signal Locked"),
-            aestheticCategory = AestheticCategory.CYBERCORE_NEON,
-            decorationStyle = AestheticDecorationStyle.CYBER
-        ),
-        AestheticTemplate(
-            id = "cyber_neural_link",
-            title = "⌁ Neural Uplink · Night Coder",
-            folder = "Cybercore",
-            description = "Glowing dark-room anime coder/gamer GIF with encrypted terminal aura",
-            iconCategory = TemplateIconCategory.CODING,
-            tags = listOf("cybercore", "terminal", "neon", "tech", "hacker"),
-            activity = ActivityModel(ActivityType.PLAYING, "⌁ 𝑵𝑶𝑫𝑬_09 // 𝑼𝑷𝑳𝑰𝑵𝑲 ⌁", "✦ syncing midnight telemetry · dual monitors", state = "latency 4ms · 「接続中」", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "gif_gaming_cpk_coder", largeText = "⌁ NODE_09 // Late Night Link ⌁", smallImage = "avatar_david_cyber", smallText = "⌁ 4ms Ping"),
             aestheticCategory = AestheticCategory.CYBERCORE_NEON,
             decorationStyle = AestheticDecorationStyle.CYBER
         ),
@@ -795,32 +827,6 @@ object BuiltInTemplates {
             decorationStyle = AestheticDecorationStyle.CYBER
         ),
         AestheticTemplate(
-            id = "cyber_chrome_drift",
-            title = "⚡ Neo-Tokyo Overpass (ネオ東京)",
-            folder = "Cybercore",
-            description = "Iconic crimson-laser cyber Tokyo skyline artwork for synthwave nights",
-            iconCategory = TemplateIconCategory.MUSIC,
-            tags = listOf("cyberpunk", "drive", "synthwave", "neon"),
-            activity = ActivityModel(ActivityType.LISTENING, "⚡ 𝑶𝑼𝑻𝑹𝑼𝑵 // 03:00 ⚡", "⌁ wet asphalt beneath crimson skyscraper lasers", state = "cruise control · 「疾走」", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "anime_tokyo_neon_street", largeText = "⚡ Neo-Tokyo Overpass (ネオ東京)",
-                smallImage = "avatar_lucy_moon",
-                smallText = "⚡ Outrun 03:00"),
-            aestheticCategory = AestheticCategory.CYBERCORE_NEON,
-            decorationStyle = AestheticDecorationStyle.CYBER
-        ),
-        AestheticTemplate(
-            id = "cyber_netrunner_ops",
-            title = "⌁ Ghost in Subnets (ネットランナー)",
-            folder = "Cybercore",
-            description = "Crisp Edgerunners neon sky-dive artwork for stealth netrunner status",
-            iconCategory = TemplateIconCategory.CODING,
-            tags = listOf("cybercore", "netrunner", "cyberpunk", "code"),
-            activity = ActivityModel(ActivityType.PLAYING, "⌁ 𝑺𝑼𝑩𝑵𝑬𝑻 // 𝒁𝑬𝑹𝑶 ⌁", "✦ diving past black-ice · neon breadcrumbs", state = "firewall active · zero trace", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "anime_lucy_cyber_dive", largeText = "⌁ Ghost in Subnets · Cyber Dive ⌁",
-                smallImage = "avatar_gojo_void",
-                smallText = "⚡ Firewall ON"),
-            aestheticCategory = AestheticCategory.CYBERCORE_NEON,
-            decorationStyle = AestheticDecorationStyle.CYBER
-        ),
-        AestheticTemplate(
             id = "cyber_synth_horizon",
             title = "✦ Space Cowboy Synth FM (宇宙)",
             folder = "Cybercore",
@@ -831,10 +837,6 @@ object BuiltInTemplates {
             aestheticCategory = AestheticCategory.CYBERCORE_NEON,
             decorationStyle = AestheticDecorationStyle.CYBER
         ),
-
-        // =========================================================================
-        // 4. ANIME / MANGA / WAIFU / HUSBANDO (6 presets — 100% original lines)
-        // =========================================================================
         AestheticTemplate(
             id = "anime_binge",
             title = "★ Series Marathon (一気見)",
@@ -901,21 +903,6 @@ object BuiltInTemplates {
             decorationStyle = AestheticDecorationStyle.ANIME
         ),
         AestheticTemplate(
-            id = "anime_rooftop_breeze",
-            title = "✧ After-School Sunset (放課後)",
-            folder = "Anime & Manga",
-            description = "Warm golden anime sunset silhouette GIF for nostalgic OST replay",
-            iconCategory = TemplateIconCategory.MUSIC,
-            tags = listOf("anime", "ost", "sunset", "waifu", "japanese"),
-            activity = ActivityModel(ActivityType.LISTENING, "✧ 放課後 · 𝑮𝒐𝒍𝒅𝒆𝒏 𝑯𝒐𝒖𝒓 ✧", "♡ warm rooftop breeze & anime OST on loop", state = "「夕焼け」 ⋆ replay on", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "gif_lofi_golden_sunset", largeText = "✧ 放課後 · Golden Sunset ✧", smallImage = "avatar_oshi_ruby", smallText = "♫ Anime OST"),
-            aestheticCategory = AestheticCategory.ANIME_MANGA,
-            decorationStyle = AestheticDecorationStyle.ANIME
-        ),
-
-        // =========================================================================
-        // 5. DARK FANTASY / VILLAIN / GOTHIC (6 presets)
-        // =========================================================================
-        AestheticTemplate(
             id = "gothic_cathedral_bell",
             title = "☾ Obsidian Bell (黒曜の月)",
             folder = "Dark Fantasy",
@@ -942,19 +929,6 @@ object BuiltInTemplates {
             decorationStyle = AestheticDecorationStyle.GOTHIC
         ),
         AestheticTemplate(
-            id = "dark_fantasy_eclipse",
-            title = "⛧ Ashen Eclipse (紅蓮の夜)",
-            folder = "Dark Fantasy",
-            description = "Dramatic crimson night-battle anime artwork for soulslike/boss sessions",
-            iconCategory = TemplateIconCategory.GAMING,
-            tags = listOf("dark fantasy", "eclipse", "rpg", "gothic", "bonfire"),
-            activity = ActivityModel(ActivityType.PLAYING, "⛧ 𝑨𝒔𝒉𝒆𝒏 𝑬𝒄𝒍𝒊𝒑𝒔𝒆 ⛧", "† resting beside fading crimson embers", state = "boss fog ahead · 「決戦」", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "anime_sukuna_shrine", largeText = "⛧ Ashen Eclipse · Shibuya Fire ⛧",
-                smallImage = "avatar_kaneki_mask",
-                smallText = "⚔ Boss Fog"),
-            aestheticCategory = AestheticCategory.DARK_FANTASY_GOTHIC,
-            decorationStyle = AestheticDecorationStyle.GOTHIC
-        ),
-        AestheticTemplate(
             id = "gothic_velvet_oath",
             title = "☾ Velvet Requiem (星夜の鎮魂歌)",
             folder = "Dark Fantasy",
@@ -965,34 +939,6 @@ object BuiltInTemplates {
             aestheticCategory = AestheticCategory.DARK_FANTASY_GOTHIC,
             decorationStyle = AestheticDecorationStyle.GOTHIC
         ),
-        AestheticTemplate(
-            id = "villain_shadow_ledger",
-            title = "✦ Shadow Ledger (森の秘録)",
-            folder = "Dark Fantasy",
-            description = "Mystical glowing blue anime forest artwork for peaceful stealth mode",
-            iconCategory = TemplateIconCategory.WORKING,
-            tags = listOf("villain", "gothic", "dark", "focus", "quote"),
-            activity = ActivityModel(ActivityType.PLAYING, "✦ 𝑺𝒉𝒂𝒅𝒐𝒘 𝑳𝒆𝒅𝒈𝒆𝒓 ✦", "☾ plotting quietly in emerald silence", state = "do not summon ⋆", timeMode = TimeMode.NONE, largeImage = "anime_frieren_forest", largeText = "✦ Shadow Ledger · Forest Ruins ✦", smallImage = "avatar_shinobu_grace", smallText = "† Do Not Summon"),
-            aestheticCategory = AestheticCategory.DARK_FANTASY_GOTHIC,
-            decorationStyle = AestheticDecorationStyle.GOTHIC
-        ),
-        AestheticTemplate(
-            id = "dark_fantasy_astral_blade",
-            title = "☄ Astral Warden (星影の誓い)",
-            folder = "Dark Fantasy",
-            description = "Luminous twilight comet sky anime art for celestial dark-fantasy vibes",
-            iconCategory = TemplateIconCategory.AESTHETIC,
-            tags = listOf("dark fantasy", "astral", "stars", "gothic"),
-            activity = ActivityModel(ActivityType.PLAYING, "☄ 𝑨𝒔𝒕𝒓𝒂𝒍 𝑾𝒂𝒓𝒅𝒆𝒏 ☄", "✧ walking the razor edge of starlight", state = "「誓い」 · oath unbroken", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "anime_yourname_twilight", largeText = "☄ Astral Warden · Comet Oath ☄",
-                smallImage = "avatar_oshi_ai_eyes",
-                smallText = "✦ Oath Unbroken"),
-            aestheticCategory = AestheticCategory.DARK_FANTASY_GOTHIC,
-            decorationStyle = AestheticDecorationStyle.GOTHIC
-        ),
-
-        // =========================================================================
-        // 6. GAMING / RANKED GRIND / ESPORTS / FPS (6 presets)
-        // =========================================================================
         AestheticTemplate(
             id = "gaming_ranked",
             title = "♛ Ranked Grind (ランク戦)",
@@ -1022,8 +968,8 @@ object BuiltInTemplates {
             description = "Playful Gojo victory-dance anime GIF for bracket & weekend cup matches",
             iconCategory = TemplateIconCategory.GAMING,
             tags = listOf("gaming", "competing", "esports", "tournament"),
-            activity = ActivityModel(ActivityType.COMPETING, "♛ 𝑾𝒆𝒆𝒌𝒆𝒏𝒅 𝑪𝒖𝒑 · 𝑩𝑶3 ♛", "✦ bracket round · warming up the diff", state = "「優勝狙い」 · locked in", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "gif_meme_gojo_dance", largeText = "♛ Weekend Cup · Victory Dance ♛",
-                smallImage = "avatar_david_cyber",
+            activity = ActivityModel(ActivityType.COMPETING, "♛ 𝑾𝒆𝒆𝒌𝒆𝒏𝒅 𝑪𝒖𝒑 · 𝑩𝑶3 ♛", "✦ bracket round · warming up the diff", state = "「優勝狙い」 · locked in", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "game_esports_desk", largeText = "♛ Weekend Cup · Victory Dance ♛",
+                smallImage = "small_controller",
                 smallText = "♛ Best of 3"),
             aestheticCategory = AestheticCategory.GAMING_ESPORTS,
             decorationStyle = AestheticDecorationStyle.GAMING
@@ -1061,10 +1007,6 @@ object BuiltInTemplates {
             aestheticCategory = AestheticCategory.GAMING_ESPORTS,
             decorationStyle = AestheticDecorationStyle.GAMING
         ),
-
-        // =========================================================================
-        // 7. RHYTHM GAMES / INDIE GAMES / RETRO GAMING (6 presets)
-        // =========================================================================
         AestheticTemplate(
             id = "gaming_chill_rpg",
             title = "Story Mode RPG",
@@ -1088,19 +1030,6 @@ object BuiltInTemplates {
             activity = ActivityModel(ActivityType.COMPETING, "★ 𝑭𝒖𝒍𝒍 𝑪𝒐𝒎𝒃𝒐 𝑹𝒖𝒏 ★", "✦ chasing 99.8% accuracy · hands flying", state = "180 BPM · 「キラキラ」", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "gif_rhythm_kita_sparkle", largeText = "★ Full Combo Run · Kita Aura ★", smallImage = "avatar_bocchi_kita", smallText = "★ 180 BPM"),
             aestheticCategory = AestheticCategory.RHYTHM_INDIE_RETRO,
             decorationStyle = AestheticDecorationStyle.GAMING
-        ),
-        AestheticTemplate(
-            id = "indie_pixel_odyssey",
-            title = "Pixel Dungeon",
-            folder = "Rhythm & Indie",
-            description = "Handcrafted 16-bit indie adventure mood",
-            iconCategory = TemplateIconCategory.GAMING,
-            tags = listOf("indie", "pixel", "roguelike", "gaming"),
-            activity = ActivityModel(ActivityType.PLAYING, "Indie Run", "One more room before bed", state = "100% achievements", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "anime_ghibli_train", largeText = "✧ Pixel Odyssey · Ocean Train ✧",
-                smallImage = "gif_rhythm_kita_sparkle",
-                smallText = "✧ 100% Run"),
-            aestheticCategory = AestheticCategory.RHYTHM_INDIE_RETRO,
-            decorationStyle = AestheticDecorationStyle.MINIMAL
         ),
         AestheticTemplate(
             id = "retro_crt_arcade",
@@ -1128,23 +1057,6 @@ object BuiltInTemplates {
             aestheticCategory = AestheticCategory.RHYTHM_INDIE_RETRO,
             decorationStyle = AestheticDecorationStyle.GAMING
         ),
-        AestheticTemplate(
-            id = "indie_cozy_farm",
-            title = "Cozy Valley",
-            folder = "Rhythm & Indie",
-            description = "Relaxed cozy indie sim evening",
-            iconCategory = TemplateIconCategory.AESTHETIC,
-            tags = listOf("indie", "cozy", "farming", "relax", "gaming"),
-            activity = ActivityModel(ActivityType.PLAYING, "Cozy Valley", "Watering crops & fishing at dusk", state = "Zero stress", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "anime_totoro_rain", largeText = "❀ Cozy Valley · Rainy Dusk ❀",
-                smallImage = "avatar_totoro_cozy",
-                smallText = "❀ Zero Stress"),
-            aestheticCategory = AestheticCategory.RHYTHM_INDIE_RETRO,
-            decorationStyle = AestheticDecorationStyle.SOFT
-        ),
-
-        // =========================================================================
-        // 8. LO-FI / MUSIC / NIGHT DRIVE (6 presets)
-        // =========================================================================
         AestheticTemplate(
             id = "music",
             title = "♫ Midnight Study Radio (音楽)",
@@ -1217,10 +1129,6 @@ object BuiltInTemplates {
             aestheticCategory = AestheticCategory.LOFI_MUSIC_DRIVE,
             decorationStyle = AestheticDecorationStyle.CYBER
         ),
-
-        // =========================================================================
-        // 9. ROMANTIC / SOFT / DREAMCORE (6 presets)
-        // =========================================================================
         AestheticTemplate(
             id = "chill",
             title = "❀ Sakura Latte Chill (まったり)",
@@ -1241,8 +1149,8 @@ object BuiltInTemplates {
             description = "Warm slice-of-life anime kitchen GIF for relaxed evening wind-down",
             iconCategory = TemplateIconCategory.AESTHETIC,
             tags = listOf("cozy", "warm", "soft", "evening"),
-            activity = ActivityModel(ActivityType.PLAYING, "☕ 𝑪𝒐𝒛𝒚 𝑬𝒗𝒆𝒏𝒊𝒏𝒈 ☕", "✧ warm tea, soft lamp & zero rush tonight", state = "「のんびり」 · unwinding", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "gif_retro_cpk_kitchen", largeText = "☕ Cozy Anime Evening (おうち)",
-                smallImage = "avatar_marin_smile",
+            activity = ActivityModel(ActivityType.PLAYING, "☕ 𝑪𝒐𝒛𝒚 𝑬𝒗𝒆𝒏𝒊𝒏𝒈 ☕", "✧ warm tea, soft lamp & zero rush tonight", state = "「のんびり」 · unwinding", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "music_acoustic_folk", largeText = "☕ Cozy Anime Evening (おうち)",
+                smallImage = "small_guitar",
                 smallText = "☕ Unwinding"),
             aestheticCategory = AestheticCategory.ROMANTIC_SOFT_DREAMCORE,
             decorationStyle = AestheticDecorationStyle.SOFT
@@ -1297,10 +1205,6 @@ object BuiltInTemplates {
             aestheticCategory = AestheticCategory.ROMANTIC_SOFT_DREAMCORE,
             decorationStyle = AestheticDecorationStyle.SOFT
         ),
-
-        // =========================================================================
-        // 10. MINIMALIST / CLEAN / MONOCHROME & FOCUS (17 presets — all legacy preserved)
-        // =========================================================================
         AestheticTemplate(
             id = "minimal",
             title = "Minimal Clean",
@@ -1395,8 +1299,8 @@ object BuiltInTemplates {
             description = "25-minute countdown Pomodoro block",
             iconCategory = TemplateIconCategory.STUDYING,
             tags = listOf("study", "focus", "pomodoro"),
-            activity = ActivityModel(ActivityType.PLAYING, "Study Session", "Pomodoro • 25 min block", state = "Do not disturb", timeMode = TimeMode.COUNTDOWN_DURATION, durationSec = 1500, largeImage = "gif_lofi_study_desk", largeText = "✦ Deep Study · 25m Pomodoro ✦", smallImage = "avatar_yachiyo_moon", smallText = "☕ 25m Block"),
-            aestheticCategory = AestheticCategory.MINIMALIST_CLEAN,
+            activity = ActivityModel(ActivityType.PLAYING, "Study Session", "Pomodoro • 25 min block", state = "Do not disturb", timeMode = TimeMode.COUNTDOWN_DURATION, durationSec = 1500, largeImage = "book_library_desk", largeText = "✦ Deep Study · 25m Pomodoro ✦", smallImage = "small_open_book", smallText = "☕ 25m Block"),
+            aestheticCategory = AestheticCategory.BOOKS_LITERATURE,
             decorationStyle = AestheticDecorationStyle.MINIMAL
         ),
         AestheticTemplate(
@@ -1406,7 +1310,7 @@ object BuiltInTemplates {
             description = "Auto-looping 25-minute focus sprints",
             iconCategory = TemplateIconCategory.STUDYING,
             tags = listOf("pomodoro", "study", "focus"),
-            activity = ActivityModel(ActivityType.PLAYING, "Focus Loop", "25m Sprint • Auto-loop", state = "Deep work", timeMode = TimeMode.LOOPING, durationSec = 1500, largeImage = "anime_shinkai_clouds", largeText = "✧ Loop Pomodoro · Focus ✧", smallImage = "avatar_oshi_ai_wink", smallText = "✧ Auto-Loop"),
+            activity = ActivityModel(ActivityType.PLAYING, "Focus Loop", "25m Sprint • Auto-loop", state = "Deep work", timeMode = TimeMode.LOOPING, durationSec = 1500, largeImage = "book_poetry_journal", largeText = "✧ Loop Pomodoro · Focus ✧", smallImage = "small_coffee_cup", smallText = "✧ Auto-Loop"),
             aestheticCategory = AestheticCategory.MINIMALIST_CLEAN,
             decorationStyle = AestheticDecorationStyle.MINIMAL
         ),
@@ -1431,9 +1335,9 @@ object BuiltInTemplates {
             iconCategory = TemplateIconCategory.STUDYING,
             tags = listOf("books", "reading", "minimal"),
             activity = ActivityModel(ActivityType.WATCHING, "Reading", "Chapter by chapter", state = "Quiet mode", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "gif_retro_anime_nom", largeText = "✧ Reading Hour · Chapters ✧",
-                smallImage = "avatar_aki_kon",
+                smallImage = "small_open_book",
                 smallText = "✧ Quiet"),
-            aestheticCategory = AestheticCategory.MINIMALIST_CLEAN,
+            aestheticCategory = AestheticCategory.BOOKS_LITERATURE,
             decorationStyle = AestheticDecorationStyle.MINIMAL
         ),
         AestheticTemplate(
@@ -1443,8 +1347,8 @@ object BuiltInTemplates {
             description = "Heads-down productivity indicator",
             iconCategory = TemplateIconCategory.WORKING,
             tags = listOf("work", "focus", "clean"),
-            activity = ActivityModel(ActivityType.PLAYING, "Work Mode", "Heads down on tasks", state = "Reply after meeting", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "anime_tokyo_neon_street", largeText = "✦ Deep Work · Heads Down ✦",
-                smallImage = "avatar_kaguya_peace",
+            activity = ActivityModel(ActivityType.PLAYING, "Work Mode", "Heads down on tasks", state = "Reply after meeting", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "book_fountain_pen", largeText = "✦ Deep Work · Heads Down ✦",
+                smallImage = "small_fountain_pen",
                 smallText = "✦ Focused"),
             aestheticCategory = AestheticCategory.MINIMALIST_CLEAN,
             decorationStyle = AestheticDecorationStyle.MINIMAL
@@ -1456,7 +1360,7 @@ object BuiltInTemplates {
             description = "30-minute countdown while on a call",
             iconCategory = TemplateIconCategory.WORKING,
             tags = listOf("work", "call", "meeting"),
-            activity = ActivityModel(ActivityType.PLAYING, "Team Sync", "On a call right now", state = "Ping if urgent", timeMode = TimeMode.COUNTDOWN_DURATION, durationSec = 1800, largeImage = "anime_ghibli_train", largeText = "● In a Meeting · 30m ●", smallImage = "avatar_fern_calm", smallText = "● On Call"),
+            activity = ActivityModel(ActivityType.PLAYING, "Team Sync", "On a call right now", state = "Ping if urgent", timeMode = TimeMode.COUNTDOWN_DURATION, durationSec = 1800, largeImage = "music_studio_mic", largeText = "● In a Meeting · 30m ●", smallImage = "small_headphones", smallText = "● On Call"),
             aestheticCategory = AestheticCategory.MINIMALIST_CLEAN,
             decorationStyle = AestheticDecorationStyle.NONE
         ),
@@ -1510,10 +1414,6 @@ object BuiltInTemplates {
             aestheticCategory = AestheticCategory.MINIMALIST_CLEAN,
             decorationStyle = AestheticDecorationStyle.MINIMAL
         ),
-
-        // =========================================================================
-        // 11. MEME-INSPIRED / INTERNET CULTURE (6 presets)
-        // =========================================================================
         AestheticTemplate(
             id = "meme_touch_grass",
             title = "🌿 Touching Grass (草を食べる)",
@@ -1592,10 +1492,6 @@ object BuiltInTemplates {
             aestheticCategory = AestheticCategory.MEME_INTERNET,
             decorationStyle = AestheticDecorationStyle.MINIMAL
         ),
-
-        // =========================================================================
-        // 12. SEASONAL & EXPERIMENTAL AESTHETICS + LIFESTYLE (12 presets)
-        // =========================================================================
         AestheticTemplate(
             id = "cinema",
             title = "Movie Night",
@@ -1688,8 +1584,8 @@ object BuiltInTemplates {
             description = "Late-night warm tea & calm relaxation",
             iconCategory = TemplateIconCategory.BREAK,
             tags = listOf("chill", "lifestyle", "tea", "cozy"),
-            activity = ActivityModel(ActivityType.PLAYING, "Midnight Tea", "Steeping oolong & unwinding", state = "Slow evening", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "gif_retro_sakura_latte", largeText = "❀ Midnight Tea · Oolong ❀",
-                smallImage = "gif_eboy_makima_pop",
+            activity = ActivityModel(ActivityType.PLAYING, "Midnight Tea", "Steeping oolong & unwinding", state = "Slow evening", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "book_rainy_reading", largeText = "❀ Midnight Tea · Oolong ❀",
+                smallImage = "small_coffee_cup",
                 smallText = "❀ Slow Evening"),
             aestheticCategory = AestheticCategory.SEASONAL_EXPERIMENTAL,
             decorationStyle = AestheticDecorationStyle.SOFT
@@ -1719,32 +1615,6 @@ object BuiltInTemplates {
                 smallText = "❄ Staying Warm"),
             aestheticCategory = AestheticCategory.SEASONAL_EXPERIMENTAL,
             decorationStyle = AestheticDecorationStyle.SOFT
-        ),
-        AestheticTemplate(
-            id = "seasonal_sakura_spring",
-            title = "Spring Petals",
-            folder = "Seasonal",
-            description = "Fresh spring breeze & blossom avenue",
-            iconCategory = TemplateIconCategory.AESTHETIC,
-            tags = listOf("seasonal", "spring", "sakura", "blossom", "soft"),
-            activity = ActivityModel(ActivityType.WATCHING, "Spring Breeze", "blossom petals along the canal", state = "fresh start", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "gif_soft_moon_sakura", largeText = "❀ Spring Petals · Full Moon ❀",
-                smallImage = "avatar_violet_snow",
-                smallText = "❀ Fresh Start"),
-            aestheticCategory = AestheticCategory.SEASONAL_EXPERIMENTAL,
-            decorationStyle = AestheticDecorationStyle.ANIME
-        ),
-        AestheticTemplate(
-            id = "experimental_void_signal",
-            title = "Liminal Frequency",
-            folder = "Experimental",
-            description = "Abstract radio-static experimental aesthetic",
-            iconCategory = TemplateIconCategory.AESTHETIC,
-            tags = listOf("experimental", "liminal", "void", "radio", "aesthetic"),
-            activity = ActivityModel(ActivityType.LISTENING, "FREQ // 108.4", "tuning between midnight stations", state = "signal fading", timeMode = TimeMode.COUNT_UP_NOW, largeImage = "gif_cyber_lucy_moon", largeText = "☾ FREQ // 108.4 · Lunar Void ☾",
-                smallImage = "avatar_violet_snow",
-                smallText = "☾ Tuning..."),
-            aestheticCategory = AestheticCategory.SEASONAL_EXPERIMENTAL,
-            decorationStyle = AestheticDecorationStyle.CYBER
         ),
         AestheticTemplate(
             id = "eboy_zerotwo_darling",
@@ -2165,10 +2035,7 @@ object BuiltInTemplates {
             ),
             aestheticCategory = AestheticCategory.SEASONAL_EXPERIMENTAL,
             decorationStyle = AestheticDecorationStyle.LOFI_NIGHT
-        )        ,
-        // =========================================================================
-        // 13. EXPANDED SIGNATURE COLLECTION (20 curated templates — 150 total)
-        // =========================================================================
+        ),
         AestheticTemplate(
             id = "emo_velvet_static",
             title = "Velvet Rose Static",
@@ -2231,27 +2098,6 @@ object BuiltInTemplates {
             ),
             aestheticCategory = AestheticCategory.EMO_GRUNGE_DARK_ACADEMIA,
             decorationStyle = AestheticDecorationStyle.DARK_ACADEMIA
-        ),
-        AestheticTemplate(
-            id = "emo_crimson_afterhours",
-            title = "Crimson Rain Afterhours",
-            folder = "Emo & Dark",
-            description = "Moody crimson rainloop for late-night grunge playlists",
-            iconCategory = TemplateIconCategory.MUSIC,
-            tags = listOf("emo", "grunge", "crimson", "rain", "night", "gif"),
-            activity = ActivityModel(
-                ActivityType.LISTENING,
-                "† 𝐶𝑟𝑖𝑚𝑠𝑜𝑛 𝐴𝑓𝑡𝑒𝑟ℎ𝑜𝑢𝑟𝑠 †",
-                "「 static fuzz & echoing chords 」",
-                state = "𖤐 awake past 03:00 again 𖤐",
-                timeMode = TimeMode.COUNT_UP_NOW,
-                largeImage = "gif_goth_crimson_rain",
-                largeText = "† Crimson Rain †",
-                smallImage = "avatar_makima_pastel",
-                smallText = "𖤐 Afterhours"
-            ),
-            aestheticCategory = AestheticCategory.EMO_GRUNGE_DARK_ACADEMIA,
-            decorationStyle = AestheticDecorationStyle.GOTHIC
         ),
         AestheticTemplate(
             id = "lofi_midnight_vinyl",
@@ -2359,27 +2205,6 @@ object BuiltInTemplates {
             decorationStyle = AestheticDecorationStyle.Y2K
         ),
         AestheticTemplate(
-            id = "meme_delulu_arc",
-            title = "Main Character Delulu",
-            folder = "Meme & Chaos",
-            description = "Smug Anya stage GIF for unapologetic main-character lore",
-            iconCategory = TemplateIconCategory.AESTHETIC,
-            tags = listOf("meme", "anya", "heh", "delulu", "viral", "gif"),
-            activity = ActivityModel(
-                ActivityType.PLAYING,
-                "✦ 𝐻𝑒ℎ · 𝑃𝑙𝑜𝑡 𝐴𝑟𝑚𝑜𝑟 ✦",
-                "「 delulu is the solulu ♡ 」",
-                state = "⋆ peanut budget critically low ✧",
-                timeMode = TimeMode.COUNT_UP_NOW,
-                largeImage = "gif_meme_anya_stage",
-                largeText = "✦ Smug Energy · Peak ✦",
-                smallImage = "gif_chibi_anya_heh",
-                smallText = "✦ Heh."
-            ),
-            aestheticCategory = AestheticCategory.MEME_INTERNET,
-            decorationStyle = AestheticDecorationStyle.COQUETTE
-        ),
-        AestheticTemplate(
             id = "gaming_clutch_1v5",
             title = "1v5 Clutch Lock-In",
             folder = "Gaming & Esports",
@@ -2401,90 +2226,6 @@ object BuiltInTemplates {
             decorationStyle = AestheticDecorationStyle.GAMING
         ),
         AestheticTemplate(
-            id = "gaming_aimlab_zen",
-            title = "Warmup & Aim Routine",
-            folder = "Gaming & Esports",
-            description = "Clean competitive warmup session before ranked queue",
-            iconCategory = TemplateIconCategory.GAMING,
-            tags = listOf("gaming", "aim", "fps", "warmup", "esports", "gif"),
-            activity = ActivityModel(
-                ActivityType.PLAYING,
-                "【 𝐴𝑖𝑚 𝑊𝑎𝑟𝑚𝑢𝑝 · 100% 】",
-                "▸ flicks & micro-tracking · no whiff",
-                state = "⋆ queue opens in 10m ▸",
-                timeMode = TimeMode.COUNT_UP_NOW,
-                largeImage = "gif_gaming_anime_controller",
-                largeText = "【 Ranked Warmup 】",
-                smallImage = "avatar_killua_spark",
-                smallText = "▸ Warmup"
-            ),
-            aestheticCategory = AestheticCategory.GAMING_ESPORTS,
-            decorationStyle = AestheticDecorationStyle.GAMING
-        ),
-        AestheticTemplate(
-            id = "gaming_midnight_scrims",
-            title = "Midnight Duo Scrims",
-            folder = "Gaming & Esports",
-            description = "Late-night duo queue grind with clean cyber-esports vibe",
-            iconCategory = TemplateIconCategory.GAMING,
-            tags = listOf("gaming", "duo", "scrims", "night", "ranked", "gif"),
-            activity = ActivityModel(
-                ActivityType.COMPETING,
-                "【 𝑀𝑖𝑑𝑛𝑖𝑔ℎ𝑡 𝑆𝑐𝑟𝑖𝑚𝑠 】",
-                "▸ duo queue · win streak active",
-                state = "⋆ one more win before sleep ✧",
-                timeMode = TimeMode.COUNT_UP_NOW,
-                largeImage = "gif_gaming_cpk_coder",
-                largeText = "【 Late-Night Lobby 】",
-                smallImage = "avatar_david_cyber",
-                smallText = "▸ Duo Queue"
-            ),
-            aestheticCategory = AestheticCategory.GAMING_ESPORTS,
-            decorationStyle = AestheticDecorationStyle.GAMING
-        ),
-        AestheticTemplate(
-            id = "rhythm_osu_bpm220",
-            title = "220 BPM Stream Map",
-            folder = "Rhythm & Indie",
-            description = "High-BPM rhythm grind with energetic live guitar loop",
-            iconCategory = TemplateIconCategory.GAMING,
-            tags = listOf("rhythm", "osu", "bpm", "guitar", "indie", "gif"),
-            activity = ActivityModel(
-                ActivityType.PLAYING,
-                "『 220 𝐵𝑃𝑀 · 𝑆𝑆 𝑅𝑢𝑛 』",
-                "▸ 99.4% acc · fingers flying ♪",
-                state = "✦ chasing full combo · no choke ✦",
-                timeMode = TimeMode.COUNT_UP_NOW,
-                largeImage = "gif_rhythm_bocchi_guitar",
-                largeText = "『 Live Rhythm Stream 』",
-                smallImage = "avatar_bocchi_kita",
-                smallText = "♪ 220 BPM"
-            ),
-            aestheticCategory = AestheticCategory.RHYTHM_INDIE_RETRO,
-            decorationStyle = AestheticDecorationStyle.RETRO_PIXEL
-        ),
-        AestheticTemplate(
-            id = "rhythm_arcade_token",
-            title = "Neon Arcade Highscore",
-            folder = "Rhythm & Indie",
-            description = "Retro synthwave drift for arcade & indie night sessions",
-            iconCategory = TemplateIconCategory.GAMING,
-            tags = listOf("retro", "arcade", "synthwave", "indie", "neon", "gif"),
-            activity = ActivityModel(
-                ActivityType.PLAYING,
-                "『 𝐼𝑁𝑆𝐸𝑅𝑇 𝐶𝑂𝐼𝑁 · 𝑃1 』",
-                "▸ neon cabinet · stage 09 clear",
-                state = "⋆ chasing top 1 leaderboard ✧",
-                timeMode = TimeMode.COUNT_UP_NOW,
-                largeImage = "gif_cyber_neon_car",
-                largeText = "『 Retro Arcade · 1998 』",
-                smallImage = "avatar_zerotwo_pink",
-                smallText = "▸ P1 Ready"
-            ),
-            aestheticCategory = AestheticCategory.RHYTHM_INDIE_RETRO,
-            decorationStyle = AestheticDecorationStyle.RETRO_PIXEL
-        ),
-        AestheticTemplate(
             id = "gothic_eclipse_vow",
             title = "Blood Moon Eclipse",
             folder = "Dark Fantasy",
@@ -2504,27 +2245,6 @@ object BuiltInTemplates {
             ),
             aestheticCategory = AestheticCategory.DARK_FANTASY_GOTHIC,
             decorationStyle = AestheticDecorationStyle.ROYAL_ORNATE
-        ),
-        AestheticTemplate(
-            id = "gothic_obsidian_throne",
-            title = "Obsidian Kakugan",
-            folder = "Dark Fantasy",
-            description = "Dark Tokyo Ghoul intensity for midnight phantom energy",
-            iconCategory = TemplateIconCategory.AESTHETIC,
-            tags = listOf("gothic", "kaneki", "dark fantasy", "villain", "gif"),
-            activity = ActivityModel(
-                ActivityType.WATCHING,
-                "† 𝑂𝑏𝑠𝑖𝑑𝑖𝑎𝑛 𝑇ℎ𝑟𝑜𝑛𝑒 †",
-                "「 counting down from 1000 」",
-                state = "𖤐 shadow realm · untouchable 𖤐",
-                timeMode = TimeMode.COUNT_UP_NOW,
-                largeImage = "gif_goth_kaneki_kakugan",
-                largeText = "† Midnight Kakugan †",
-                smallImage = "avatar_kaneki_mask",
-                smallText = "† Phantom"
-            ),
-            aestheticCategory = AestheticCategory.DARK_FANTASY_GOTHIC,
-            decorationStyle = AestheticDecorationStyle.GOTHIC
         ),
         AestheticTemplate(
             id = "eboy_chrome_heart",
@@ -2588,11 +2308,7 @@ object BuiltInTemplates {
             ),
             aestheticCategory = AestheticCategory.ANIME_MANGA,
             decorationStyle = AestheticDecorationStyle.ANIME
-        )
-        ,
-        // =========================================================================
-        // 13. FINE ART & PAINTING (6 curated museum & gallery presets)
-        // =========================================================================
+        ),
         AestheticTemplate(
             id = "art_starry_night_gallery",
             title = "✦ Starry Night Nocturne",
@@ -2725,32 +2441,6 @@ object BuiltInTemplates {
             decorationStyle = AestheticDecorationStyle.MINIMAL,
             artworkAttribution = "Artist studio pigments photography"
         ),
-
-        // =========================================================================
-        // 14. CINEMA & FILM (6 curated movie & analog photography presets)
-        // =========================================================================
-        AestheticTemplate(
-            id = "film_midnight_screening",
-            title = "▶ Midnight Theater Screening",
-            folder = "Cinema",
-            description = "Velvet theater rows, dimmed lights, and an uninterrupted director's cut",
-            iconCategory = TemplateIconCategory.WATCHING,
-            tags = listOf("film", "cinema", "movie", "theater", "screening", "watching", "director cut"),
-            activity = ActivityModel(
-                type = ActivityType.WATCHING,
-                name = "▶ Midnight Screening",
-                details = "Director's Cut · Lights dimmed",
-                state = "Row G · Phones on silent",
-                timeMode = TimeMode.COUNT_UP_NOW,
-                largeImage = "film_movie_theater",
-                largeText = "Classic Cinema Hall",
-                smallImage = "small_film_reel",
-                smallText = "35mm Feature"
-            ),
-            aestheticCategory = AestheticCategory.CINEMA_FILM,
-            decorationStyle = AestheticDecorationStyle.MINIMAL,
-            artworkAttribution = "Classic cinema theater photography"
-        ),
         AestheticTemplate(
             id = "film_35mm_projector_booth",
             title = "◎ 35mm Projection Booth",
@@ -2853,40 +2543,14 @@ object BuiltInTemplates {
                 state = "Headphones on · Do not disturb",
                 timeMode = TimeMode.COUNTDOWN_DURATION,
                 durationSec = 7200L,
-                largeImage = "film_movie_theater",
+                largeImage = "film_cozy_marquee",
                 largeText = "Trilogy Watchlist",
-                smallImage = "small_headphones",
+                smallImage = "small_film_reel",
                 smallText = "Surround Audio"
             ),
             aestheticCategory = AestheticCategory.CINEMA_FILM,
             decorationStyle = AestheticDecorationStyle.MINIMAL,
             artworkAttribution = "Classic cinema theater photography"
-        ),
-
-        // =========================================================================
-        // 15. BOOKS & LITERATURE (6 curated reading, library & writing presets)
-        // =========================================================================
-        AestheticTemplate(
-            id = "book_historic_library_hall",
-            title = "✦ Quiet Archives · Library",
-            folder = "Books",
-            description = "Floor-to-ceiling wooden shelves and hours of focused reading in silence",
-            iconCategory = TemplateIconCategory.STUDYING,
-            tags = listOf("books", "reading", "library", "study", "dark academia", "literature", "quiet"),
-            activity = ActivityModel(
-                type = ActivityType.PLAYING,
-                name = "✦ Quiet Library Hall",
-                details = "Deep reading · Annotated edition",
-                state = "Pages turning · Offline mode",
-                timeMode = TimeMode.COUNT_UP_NOW,
-                largeImage = "book_classic_library",
-                largeText = "Historic Wooden Library",
-                smallImage = "small_open_book",
-                smallText = "Reading"
-            ),
-            aestheticCategory = AestheticCategory.BOOKS_LITERATURE,
-            decorationStyle = AestheticDecorationStyle.MINIMAL,
-            artworkAttribution = "Historic library hall (Wikimedia Commons, CC BY-SA 4.0)"
         ),
         AestheticTemplate(
             id = "book_midnight_one_more_chapter",
@@ -2990,19 +2654,15 @@ object BuiltInTemplates {
                 state = "Focus timer running · Silent",
                 timeMode = TimeMode.COUNTDOWN_DURATION,
                 durationSec = 2700L,
-                largeImage = "book_classic_library",
+                largeImage = "book_bookstore_aisle",
                 largeText = "Quiet Study Archive",
-                smallImage = "small_coffee_cup",
+                smallImage = "small_open_book",
                 smallText = "45m Focus"
             ),
             aestheticCategory = AestheticCategory.BOOKS_LITERATURE,
             decorationStyle = AestheticDecorationStyle.MINIMAL,
             artworkAttribution = "Historic library hall (Wikimedia Commons, CC BY-SA 4.0)"
         ),
-
-        // =========================================================================
-        // 16. GAMING & TABLETOP (6 non-anime hardware, arcade, chess & RPG presets)
-        // =========================================================================
         AestheticTemplate(
             id = "game_console_story_mode",
             title = "▶ Console Story Mode",
@@ -3139,10 +2799,6 @@ object BuiltInTemplates {
             decorationStyle = AestheticDecorationStyle.GOTHIC,
             artworkAttribution = "Polyhedral D20 die photography"
         ),
-
-        // =========================================================================
-        // 17. MUSIC & AUDIO (6 non-anime vinyl, guitar, piano, synth & live presets)
-        // =========================================================================
         AestheticTemplate(
             id = "music_vinyl_midnight_spin",
             title = "♪ Midnight Vinyl · 33 RPM",
@@ -3274,6 +2930,314 @@ object BuiltInTemplates {
             aestheticCategory = AestheticCategory.LOFI_MUSIC_DRIVE,
             decorationStyle = AestheticDecorationStyle.MINIMAL,
             artworkAttribution = "Live concert stage photography"
+        ),
+        AestheticTemplate(
+            id = "art_monet_normandy_cliffs",
+            title = "✦ Monet's Normandy Cliffs",
+            folder = "Fine Art",
+            description = "Sunlit turquoise sea and chalk cliffs by Claude Monet",
+            iconCategory = TemplateIconCategory.AESTHETIC,
+            tags = listOf("art", "painting", "monet", "normandy", "impressionism", "sea", "gallery"),
+            activity = ActivityModel(
+                type = ActivityType.WATCHING,
+                name = "✦ Normandy Coastline",
+                details = "Sunlight over turquoise cliffs",
+                state = "Claude Monet · Oil on canvas",
+                timeMode = TimeMode.COUNT_UP_NOW,
+                largeImage = "art_monet_cliffs",
+                largeText = "Claude Monet · Cleveland Museum CC0",
+                smallImage = "small_palette",
+                smallText = "Impressionism"
+            ),
+            aestheticCategory = AestheticCategory.FINE_ART_PAINTING,
+            decorationStyle = AestheticDecorationStyle.SOFT,
+            artworkAttribution = "Claude Monet Landscape (Cleveland Museum of Art, CC0)"
+        ),
+        AestheticTemplate(
+            id = "art_turner_coastal_storm",
+            title = "☾ Turner's Coastal Horizon",
+            folder = "Fine Art",
+            description = "Dramatic windswept rocks and Romantic skies by J.M.W. Turner",
+            iconCategory = TemplateIconCategory.AESTHETIC,
+            tags = listOf("art", "painting", "turner", "romanticism", "sea", "clouds", "museum"),
+            activity = ActivityModel(
+                type = ActivityType.WATCHING,
+                name = "☾ Romantic Seascape",
+                details = "Dramatic sky over coastal cliffs",
+                state = "J.M.W. Turner · Museum study",
+                timeMode = TimeMode.COUNT_UP_NOW,
+                largeImage = "art_turner_sea",
+                largeText = "J.M.W. Turner · Cleveland Museum CC0",
+                smallImage = "small_palette",
+                smallText = "Romantic Era"
+            ),
+            aestheticCategory = AestheticCategory.FINE_ART_PAINTING,
+            decorationStyle = AestheticDecorationStyle.MINIMAL,
+            artworkAttribution = "J.M.W. Turner Coastal Study (Cleveland Museum of Art, CC0)"
+        ),
+        AestheticTemplate(
+            id = "art_degas_ballet_rehearsal",
+            title = "❀ Degas Ballet Pastels",
+            folder = "Fine Art",
+            description = "Luminous pastel choreography and stage movement by Edgar Degas",
+            iconCategory = TemplateIconCategory.AESTHETIC,
+            tags = listOf("art", "painting", "degas", "ballet", "pastel", "impressionism", "dance"),
+            activity = ActivityModel(
+                type = ActivityType.WATCHING,
+                name = "❀ Ballet Rehearsal",
+                details = "Warm stage light & pastel motion",
+                state = "Edgar Degas · Fine Art archive",
+                timeMode = TimeMode.COUNT_UP_NOW,
+                largeImage = "art_degas_ballet",
+                largeText = "Edgar Degas · Cleveland Museum CC0",
+                smallImage = "small_palette",
+                smallText = "Pastel Study"
+            ),
+            aestheticCategory = AestheticCategory.FINE_ART_PAINTING,
+            decorationStyle = AestheticDecorationStyle.SOFT,
+            artworkAttribution = "Edgar Degas Ballet Dancers (Cleveland Museum of Art, CC0)"
+        ),
+        AestheticTemplate(
+            id = "art_rembrandt_golden_age",
+            title = "❦ Chiaroscuro Portrait",
+            folder = "Fine Art",
+            description = "Warm candlelight and deep velvet shadow from the Dutch Golden Age",
+            iconCategory = TemplateIconCategory.AESTHETIC,
+            tags = listOf("art", "painting", "rembrandt", "portrait", "baroque", "dark academia", "oil"),
+            activity = ActivityModel(
+                type = ActivityType.WATCHING,
+                name = "❦ Dutch Golden Age",
+                details = "Chiaroscuro study in oil & shadow",
+                state = "Old Master gallery · Quiet viewing",
+                timeMode = TimeMode.COUNT_UP_NOW,
+                largeImage = "art_dutch_portrait",
+                largeText = "Rembrandt Circle · Cleveland Museum CC0",
+                smallImage = "small_palette",
+                smallText = "Baroque Oil"
+            ),
+            aestheticCategory = AestheticCategory.FINE_ART_PAINTING,
+            decorationStyle = AestheticDecorationStyle.DARK_ACADEMIA,
+            artworkAttribution = "Dutch Golden Age Portrait (Cleveland Museum of Art, CC0)"
+        ),
+        AestheticTemplate(
+            id = "art_hiroshige_evening_rain",
+            title = "☔ Evening Rain on Ohashi",
+            folder = "Fine Art",
+            description = "Utagawa Hiroshige's timeless Edo woodblock print in sudden summer rain",
+            iconCategory = TemplateIconCategory.AESTHETIC,
+            tags = listOf("art", "ukiyoe", "hiroshige", "woodblock", "rain", "japan", "museum"),
+            activity = ActivityModel(
+                type = ActivityType.WATCHING,
+                name = "☔ Sudden Evening Shower",
+                details = "Crossing Ohashi Bridge in the rain",
+                state = "Hiroshige · Edo woodblock print",
+                timeMode = TimeMode.COUNT_UP_NOW,
+                largeImage = "art_ukiyoe_rain",
+                largeText = "Utagawa Hiroshige · Cleveland Museum CC0",
+                smallImage = "small_moon_night",
+                smallText = "Ukiyo-e Archive"
+            ),
+            aestheticCategory = AestheticCategory.FINE_ART_PAINTING,
+            decorationStyle = AestheticDecorationStyle.MINIMAL,
+            artworkAttribution = "Sudden Evening Shower - Utagawa Hiroshige (Cleveland Museum of Art, CC0)"
+        ),
+        AestheticTemplate(
+            id = "art_classical_sculpture_hall",
+            title = "🏛 Classical Marble Hall",
+            folder = "Fine Art",
+            description = "Quiet museum afternoon among carved Roman marble portraits",
+            iconCategory = TemplateIconCategory.AESTHETIC,
+            tags = listOf("art", "sculpture", "marble", "classical", "museum", "dark academia", "history"),
+            activity = ActivityModel(
+                type = ActivityType.WATCHING,
+                name = "🏛 Marble Sculpture Wing",
+                details = "Carved stone & quiet gallery echoes",
+                state = "Antiquity collection · Sketching",
+                timeMode = TimeMode.COUNT_UP_NOW,
+                largeImage = "art_classical_marble",
+                largeText = "Classical Marble Bust · Cleveland Museum CC0",
+                smallImage = "small_palette",
+                smallText = "Sculpture Study"
+            ),
+            aestheticCategory = AestheticCategory.FINE_ART_PAINTING,
+            decorationStyle = AestheticDecorationStyle.DARK_ACADEMIA,
+            artworkAttribution = "Classical Marble Portrait Bust (Cleveland Museum of Art, CC0)"
+        ),
+        AestheticTemplate(
+            id = "film_stage_spotlight_premiere",
+            title = "✦ Opening Night Spotlight",
+            folder = "Cinema",
+            description = "Crisp silver theater beams cutting through a darkened screening room",
+            iconCategory = TemplateIconCategory.WATCHING,
+            tags = listOf("film", "cinema", "theater", "spotlight", "premiere", "stage", "movie"),
+            activity = ActivityModel(
+                type = ActivityType.WATCHING,
+                name = "✦ Feature Presentation",
+                details = "House lights down · Curtain up",
+                state = "Premiere screening · Act I",
+                timeMode = TimeMode.COUNT_UP_NOW,
+                largeImage = "film_spotlight_stage",
+                largeText = "Theater Spotlight Beams",
+                smallImage = "small_camera_lens",
+                smallText = "Premiere"
+            ),
+            aestheticCategory = AestheticCategory.CINEMA_FILM,
+            decorationStyle = AestheticDecorationStyle.MINIMAL,
+            artworkAttribution = "Stage Spotlight Photography (Flickr Public)"
+        ),
+        AestheticTemplate(
+            id = "film_35mm_celluloid_cut",
+            title = "🎞 35mm Celluloid Edit",
+            folder = "Cinema",
+            description = "Sprocket holes, monochrome grain, and late-night director's cuts",
+            iconCategory = TemplateIconCategory.WATCHING,
+            tags = listOf("film", "35mm", "celluloid", "analog", "cinema", "editing", "monochrome"),
+            activity = ActivityModel(
+                type = ActivityType.WATCHING,
+                name = "🎞 35mm Director's Cut",
+                details = "Silver halide grain · 24fps",
+                state = "Reviewing reel 02 · Letterboxd night",
+                timeMode = TimeMode.COUNT_UP_NOW,
+                largeImage = "film_strip_negative",
+                largeText = "35mm Monochrome Celluloid Strip",
+                smallImage = "small_film_reel",
+                smallText = "24fps Analog"
+            ),
+            aestheticCategory = AestheticCategory.CINEMA_FILM,
+            decorationStyle = AestheticDecorationStyle.MINIMAL,
+            artworkAttribution = "35mm Film Strip Macro (Flickr Public)"
+        ),
+        AestheticTemplate(
+            id = "film_noir_slr_studio",
+            title = "📷 Monochrome SLR Study",
+            folder = "Cinema",
+            description = "Vintage mechanical shutter, 50mm prime lens, and noir framing",
+            iconCategory = TemplateIconCategory.WATCHING,
+            tags = listOf("film", "camera", "photography", "slr", "noir", "monochrome", "cinema"),
+            activity = ActivityModel(
+                type = ActivityType.PLAYING,
+                name = "📷 Analog Darkroom",
+                details = "50mm f/1.4 · Manual focus",
+                state = "Framing shadows · Monochrome roll",
+                timeMode = TimeMode.COUNT_UP_NOW,
+                largeImage = "film_studio_lens",
+                largeText = "Vintage Mechanical SLR Camera",
+                smallImage = "small_camera_lens",
+                smallText = "50mm Prime"
+            ),
+            aestheticCategory = AestheticCategory.CINEMA_FILM,
+            decorationStyle = AestheticDecorationStyle.MINIMAL,
+            artworkAttribution = "Vintage SLR Camera Photography (Flickr Public)"
+        ),
+        AestheticTemplate(
+            id = "film_rangefinder_street_walk",
+            title = "✦ Rangefinder 35mm Walk",
+            folder = "Cinema",
+            description = "Classic rangefinder camera loaded with black-and-white cinema stock",
+            iconCategory = TemplateIconCategory.WATCHING,
+            tags = listOf("film", "rangefinder", "leica", "35mm", "photography", "cinema", "street"),
+            activity = ActivityModel(
+                type = ActivityType.PLAYING,
+                name = "✦ 35mm Street Frames",
+                details = "Rangefinder loaded · ISO 400",
+                state = "36 exposures · Golden hour walk",
+                timeMode = TimeMode.COUNT_UP_NOW,
+                largeImage = "film_leica_rangefinder",
+                largeText = "Classic 35mm Rangefinder Camera",
+                smallImage = "small_camera_lens",
+                smallText = "ISO 400"
+            ),
+            aestheticCategory = AestheticCategory.CINEMA_FILM,
+            decorationStyle = AestheticDecorationStyle.MINIMAL,
+            artworkAttribution = "35mm Rangefinder Photography (Flickr Public)"
+        ),
+        AestheticTemplate(
+            id = "music_chamber_violin_etude",
+            title = "🎻 Chamber Violin Etude",
+            folder = "Music",
+            description = "String quartet rehearsal, rosin dust, and classical concertos",
+            iconCategory = TemplateIconCategory.MUSIC,
+            tags = listOf("music", "violin", "classical", "orchestra", "strings", "study", "symphony"),
+            activity = ActivityModel(
+                type = ActivityType.LISTENING,
+                name = "🎻 String Quartet No. 4",
+                details = "Violin & cello · Adagio movement",
+                state = "Concert hall acoustics · Deep focus",
+                timeMode = TimeMode.COUNT_UP_NOW,
+                largeImage = "music_classical_violin",
+                largeText = "Orchestra Violinist Rehearsal",
+                smallImage = "small_violin",
+                smallText = "Classical Strings"
+            ),
+            aestheticCategory = AestheticCategory.LOFI_MUSIC_DRIVE,
+            decorationStyle = AestheticDecorationStyle.DARK_ACADEMIA,
+            artworkAttribution = "Classical Violinist Photography (Flickr Public)"
+        ),
+        AestheticTemplate(
+            id = "music_midnight_dj_set",
+            title = "🎛 Analog Console Mix",
+            folder = "Music",
+            description = "Glowing faders, warm analog EQ sweeps, and midnight electronic mixes",
+            iconCategory = TemplateIconCategory.MUSIC,
+            tags = listOf("music", "dj", "mixer", "electronic", "house", "synth", "studio"),
+            activity = ActivityModel(
+                type = ActivityType.LISTENING,
+                name = "🎛 Afterhours Console",
+                details = "124 BPM · Live analog mixdown",
+                state = "Warm filters · Studio desk",
+                timeMode = TimeMode.COUNT_UP_NOW,
+                largeImage = "music_dj_mixer",
+                largeText = "Lit Analog Studio Mixing Console",
+                smallImage = "small_headphones",
+                smallText = "Live Mix"
+            ),
+            aestheticCategory = AestheticCategory.LOFI_MUSIC_DRIVE,
+            decorationStyle = AestheticDecorationStyle.CYBER,
+            artworkAttribution = "Analog Mixing Console Photography (Flickr Public)"
+        ),
+        AestheticTemplate(
+            id = "game_atari_arcade_classic",
+            title = "▸ Classic Cartridge Highscore",
+            folder = "Retro Gaming",
+            description = "Vintage 1980s cartridge chase for the arcade leaderboard",
+            iconCategory = TemplateIconCategory.GAMING,
+            tags = listOf("gaming", "retro", "arcade", "cartridge", "classic", "highscore", "vintage"),
+            activity = ActivityModel(
+                type = ActivityType.PLAYING,
+                name = "▸ Retro Cartridge Vault",
+                details = "1980s arcade classic · 1CC attempt",
+                state = "Chasing top score · CRT vibes",
+                timeMode = TimeMode.COUNT_UP_NOW,
+                largeImage = "game_atari_cartridge",
+                largeText = "Vintage Retro Arcade Cartridge",
+                smallImage = "small_controller",
+                smallText = "Arcade Classic"
+            ),
+            aestheticCategory = AestheticCategory.RHYTHM_INDIE_RETRO,
+            decorationStyle = AestheticDecorationStyle.RETRO_PIXEL,
+            artworkAttribution = "Retro Console Cartridge Photography (Flickr Public)"
+        ),
+        AestheticTemplate(
+            id = "game_grandmaster_wood_chess",
+            title = "♞ Classical Endgame Study",
+            folder = "Gaming",
+            description = "Carved wooden chessmen, quiet calculation, and classical time controls",
+            iconCategory = TemplateIconCategory.GAMING,
+            tags = listOf("gaming", "chess", "tabletop", "strategy", "boardgame", "ranked", "focus"),
+            activity = ActivityModel(
+                type = ActivityType.COMPETING,
+                name = "♞ Classical Chess Match",
+                details = "15+10 Rapid · Endgame calculation",
+                state = "Searching for the winning tactic",
+                timeMode = TimeMode.COUNT_UP_NOW,
+                largeImage = "game_tabletop_board",
+                largeText = "Polished Wooden Chess Pieces",
+                smallImage = "small_dice",
+                smallText = "Strategy Board"
+            ),
+            aestheticCategory = AestheticCategory.GAMING_ESPORTS,
+            decorationStyle = AestheticDecorationStyle.GAMING,
+            artworkAttribution = "Wooden Chess Pieces Photography (Flickr Public)"
         )
     )
 

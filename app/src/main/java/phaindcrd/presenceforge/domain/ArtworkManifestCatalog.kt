@@ -49,19 +49,44 @@ data class ManifestArtworkEntry(
 @Immutable
 class AnimatedArtworkIndex internal constructor(
     private val byPresetId: Map<String, ManifestArtworkEntry>,
+    private val byAssetId: Map<String, ManifestArtworkEntry>,
     private val byCategorySlug: Map<String, ManifestArtworkEntry>
 ) {
-    val isEmpty: Boolean get() = byPresetId.isEmpty() && byCategorySlug.isEmpty()
+    val isEmpty: Boolean get() = byPresetId.isEmpty() && byAssetId.isEmpty() && byCategorySlug.isEmpty()
 
+    /**
+     * Deterministic exact resolution for [template]:
+     * 1. Explicit `presetIds` binding in `manifest.json` (highest priority; allows remote override).
+     * 2. Exact `asset.id` match against `template.activity.largeImage` (matches animated assets
+     *    already assigned to the template).
+     * 3. Returns `null` when no exact match exists — category fallback is NEVER silently applied
+     *    so static templates are never falsely marked animated or swapped to an unrelated GIF.
+     */
     fun resolve(template: AestheticTemplate): ManifestArtworkEntry? {
         if (isEmpty) return null
         byPresetId[template.id.lowercase(Locale.ROOT)]?.let { return it }
-        val slug = ArtworkManifestCatalog.categorySlugByAesthetic[template.aestheticCategory] ?: return null
+        val declaredKey = BuiltInArtworkUrlResolver.normalizeKey(template.activity.largeImage)
+        if (declaredKey.isNotEmpty()) {
+            byAssetId[declaredKey]?.let { return it }
+        }
+        return null
+    }
+
+    /** Returns true only when [manifest] has an explicit `presetIds` binding for [templateId]. */
+    fun hasExplicitPresetBinding(templateId: String): Boolean =
+        templateId.trim().lowercase(Locale.ROOT) in byPresetId
+
+    /**
+     * Explicit opt-in category lookup for callers that intentionally want a representative
+     * animated asset for [category]. Not used by [resolve] so unrelated presets are never hijacked.
+     */
+    fun resolveCategoryFallback(category: AestheticCategory): ManifestArtworkEntry? {
+        val slug = ArtworkManifestCatalog.categorySlugByAesthetic[category] ?: return null
         return byCategorySlug[slug]
     }
 
     companion object {
-        val EMPTY = AnimatedArtworkIndex(emptyMap(), emptyMap())
+        val EMPTY = AnimatedArtworkIndex(emptyMap(), emptyMap(), emptyMap())
     }
 }
 
@@ -237,9 +262,12 @@ object ArtworkManifestCatalog {
     fun buildAnimatedIndex(manifest: ArtworkManifest?): AnimatedArtworkIndex {
         if (manifest == null) return AnimatedArtworkIndex.EMPTY
         val byPreset = HashMap<String, ManifestArtworkEntry>()
+        val byAssetId = HashMap<String, ManifestArtworkEntry>()
         val byCategory = HashMap<String, ManifestArtworkEntry>()
         for (entry in manifest.assets) {
             if (!entry.isAnimatedGifOrWebp) continue
+            val cleanId = BuiltInArtworkUrlResolver.normalizeKey(entry.id)
+            if (cleanId.isNotEmpty() && cleanId !in byAssetId) byAssetId[cleanId] = entry
             for (pid in entry.presetIds) {
                 val clean = pid.trim().lowercase(Locale.ROOT)
                 if (clean.isNotEmpty() && clean !in byPreset) byPreset[clean] = entry
@@ -249,14 +277,15 @@ object ArtworkManifestCatalog {
                 if (clean.isNotEmpty() && clean !in byCategory) byCategory[clean] = entry
             }
         }
-        return if (byPreset.isEmpty() && byCategory.isEmpty()) AnimatedArtworkIndex.EMPTY
-        else AnimatedArtworkIndex(byPreset, byCategory)
+        return if (byPreset.isEmpty() && byAssetId.isEmpty() && byCategory.isEmpty()) AnimatedArtworkIndex.EMPTY
+        else AnimatedArtworkIndex(byPreset, byAssetId, byCategory)
     }
 
     /**
-     * Finds the best authorized public animated asset in [manifest] for [template]:
-     * 1. Exact `presetIds` binding (highest priority).
-     * 2. Matching category slug (e.g. `anime`, `cybercore`, `gaming`, `emo-gothic`).
+     * Finds the exact authorized public animated asset in [manifest] for [template]:
+     * 1. Explicit `presetIds` binding (highest priority).
+     * 2. Exact `asset.id` matching `template.activity.largeImage`.
+     * Returns `null` when no exact match exists so unrelated category GIFs are never assigned silently.
      */
     fun resolveAnimatedAssetForTemplate(
         template: AestheticTemplate,

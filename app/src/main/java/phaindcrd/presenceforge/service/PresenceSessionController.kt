@@ -76,6 +76,8 @@ class PresenceSessionController(
     private var backoffJob: Job? = null
     private var initializedAppId: Long = 0L
     private var lastEngine: PresenceEngine? = null
+    private var gatewayConnectedAppId: Long = 0L
+    private var gatewayConnectedTokenHash: Int = 0
     private var lastPublishedSignature: String? = null
     private var lastRequestedActivity: ActivityModel? = null
     private var lastRequestedSource: PublishedPresenceSource? = null
@@ -327,8 +329,15 @@ class PresenceSessionController(
         }
     }
 
+    fun invalidateGatewayCache() {
+        gatewayConnectedAppId = 0L
+        gatewayConnectedTokenHash = 0
+    }
+
     fun cancelAll() {
         opSeq.incrementAndGet()
+        gatewayConnectedAppId = 0L
+        gatewayConnectedTokenHash = 0
         backoffJob?.cancel()
         userLookupJob?.cancel()
         userLookupAppId = 0L
@@ -495,6 +504,8 @@ class PresenceSessionController(
                 cachedUser = null
                 cachedUserAppId = 0L
                 cachedUserAtMs = 0L
+                gatewayConnectedAppId = 0L
+                gatewayConnectedTokenHash = 0
                 userLookupJob?.cancel()
                 userLookupAppId = 0L
             }
@@ -503,18 +514,37 @@ class PresenceSessionController(
         }
 
         if (useRealSdk && gatewayToken != null) {
-            val gwRes = try {
-                engine.connectWithToken(appId, gatewayToken)
-            } catch (ce: CancellationException) {
-                throw ce
-            } catch (t: Throwable) {
-                EngineResult.Failure(t.message ?: "Gateway connect error", kind = EngineErrorKind.SDK_ERROR)
+            val tokenHash = gatewayToken.hashCode()
+            val alreadyConnected = !force &&
+                !needsInit &&
+                gatewayConnectedAppId == appId &&
+                gatewayConnectedTokenHash == tokenHash &&
+                engine.state.value !is EngineState.Error
+            if (!alreadyConnected) {
+                val gwRes = try {
+                    engine.connectWithToken(appId, gatewayToken)
+                } catch (ce: CancellationException) {
+                    throw ce
+                } catch (t: Throwable) {
+                    EngineResult.Failure(t.message ?: "Gateway connect error", kind = EngineErrorKind.SDK_ERROR)
+                }
+                if (seq != opSeq.get()) return
+                when (gwRes) {
+                    is EngineResult.Success -> {
+                        gatewayConnectedAppId = appId
+                        gatewayConnectedTokenHash = tokenHash
+                        onGatewayNote("Authenticated Discord Social SDK gateway ready")
+                    }
+                    is EngineResult.Failure -> {
+                        gatewayConnectedAppId = 0L
+                        gatewayConnectedTokenHash = 0
+                        onGatewayNote("Gateway auth fallback to local RPC: ${gwRes.message}")
+                    }
+                }
             }
-            if (seq != opSeq.get()) return
-            when (gwRes) {
-                is EngineResult.Success -> onGatewayNote("Authenticated Discord Social SDK gateway ready")
-                is EngineResult.Failure -> onGatewayNote("Gateway auth fallback to local RPC: ${gwRes.message}")
-            }
+        } else if (useRealSdk) {
+            gatewayConnectedAppId = 0L
+            gatewayConnectedTokenHash = 0
         }
 
         val keptUser = if (useRealSdk && cachedUserAppId == appId) cachedUser ?: _state.value.connectedUser else null

@@ -18,20 +18,24 @@ class PresenceForgeApp : Application(), ImageLoaderFactory {
         .okHttpClient { SafeImageHttpClient.shared }
         .memoryCache {
             MemoryCache.Builder(this)
-                .maxSizePercent(0.18)
+                .maxSizePercent(0.22)
                 .build()
         }
         .diskCache {
             DiskCache.Builder()
                 .directory(File(cacheDir, "pf_image_cache"))
-                .maxSizeBytes(24L * 1024L * 1024L)
+                // 96 MB keeps the full animated GIF + static anime template catalog cached on disk
+                // so scrolling templates stays instant without re-downloading evicted GIFs.
+                .maxSizeBytes(96L * 1024L * 1024L)
                 .build()
         }
-        .respectCacheHeaders(false)
+        // Honor GitHub Pages Cache-Control (max-age=600) + ETag/Last-Modified revalidation so
+        // images stay fast on disk/memory cache while in-place artwork replacements propagate cleanly.
+        .respectCacheHeaders(true)
         .components {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) add(ImageDecoderDecoder.Factory())
             else add(GifDecoder.Factory())
         }
-        .crossfade(true)
+        .crossfade(100)
         .build()
 }

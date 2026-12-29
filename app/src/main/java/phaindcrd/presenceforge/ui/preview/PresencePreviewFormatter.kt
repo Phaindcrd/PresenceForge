@@ -155,8 +155,8 @@ object PresencePreviewFormatter {
 
     private fun resolveImage(raw: String, portalUrls: Map<String, String>): String {
         val key = raw.trim().lowercase(Locale.ROOT)
-        return portalUrls[key]
-            ?: phaindcrd.presenceforge.engine.BuiltInArtworkUrlResolver.resolveDynamicPublicUrl(key)
+        return phaindcrd.presenceforge.engine.BuiltInArtworkUrlResolver.resolveDynamicPublicUrl(key)
+            ?: portalUrls[key]
             ?: raw
     }
 

@@ -142,7 +142,7 @@ class ArtworkManifestPipelineTest {
     }
 
     @Test
-    fun animatedArtworkIndexPrioritizesPresetIdOverCategoryAndMatchesFilter() {
+    fun animatedArtworkIndexPrioritizesPresetIdThenAssetIdAndNeverSilentlyAssignsUnrelatedCategoryGif() {
         val catEntry = ManifestArtworkEntry(
             id = "gif_anime_category_default",
             path = "gif/anime/category_default.gif",
@@ -168,20 +168,77 @@ class ArtworkManifestPipelineTest {
             categories = listOf("anime"),
             presetIds = listOf("anime_sakura_blade")
         )
+        val kaguyaTpl = BuiltInTemplates.all.first { it.id == "aes_cpk_kaguya_peace" }
+        val assetIdEntry = ManifestArtworkEntry(
+            id = kaguyaTpl.activity.largeImage,
+            path = "gif/anime/cpk_kaguya_peace.gif",
+            originalFilename = "cpk_kaguya_peace.gif",
+            format = "gif",
+            animated = true,
+            frameCount = 24,
+            width = 512,
+            height = 512,
+            sizeBytes = 180_000L,
+            categories = listOf("anime")
+        )
         val manifest = ArtworkManifest(
             schemaVersion = 1,
             baseUrl = BuiltInArtworkUrlResolver.BASE_URL,
-            assets = listOf(catEntry, directEntry)
+            assets = listOf(catEntry, directEntry, assetIdEntry)
         )
         val index = ArtworkManifestCatalog.buildAnimatedIndex(manifest)
         val sakuraTpl = BuiltInTemplates.all.first { it.id == "anime_sakura_blade" }
-        val otherAnimeTpl = BuiltInTemplates.all.first { it.aestheticCategory == AestheticCategory.ANIME_MANGA && it.id != "anime_sakura_blade" }
+        val staticAnimeTpl = BuiltInTemplates.all.first {
+            it.aestheticCategory == AestheticCategory.ANIME_MANGA &&
+                it.id != "anime_sakura_blade" &&
+                !it.hasHostedDiscordGif
+        }
 
+        // Priority 1: Explicit presetIds match takes precedence
         assertEquals(directEntry.id, index.resolve(sakuraTpl)?.id)
-        assertEquals(catEntry.id, index.resolve(otherAnimeTpl)?.id)
+        assertTrue(index.hasExplicitPresetBinding(sakuraTpl.id))
+
+        // Priority 2: Exact asset.id match resolves animated template deterministically without presetIds
+        assertEquals(assetIdEntry.id, index.resolve(kaguyaTpl)?.id)
+        assertFalse(index.hasExplicitPresetBinding(kaguyaTpl.id))
+
+        // Deterministic null when no exact match exists: category-only GIF MUST NOT hijack static anime template
+        assertNull(index.resolve(staticAnimeTpl))
+        assertEquals(
+            staticAnimeTpl.activity.largeImage,
+            staticAnimeTpl.activityWithManifestArtwork(DecorationLevel.CLEAN, manifest).largeImage
+        )
+        // Explicit opt-in category fallback remains available when callers deliberately request it
+        assertEquals(catEntry.id, index.resolveCategoryFallback(AestheticCategory.ANIME_MANGA)?.id)
+
+        // Animated-only filter MUST NOT falsely include static PNG templates when manifest has category GIFs
+        val animatedFiltered = BuiltInTemplates.filter(animatedOnly = true, animatedIndex = index)
+        assertFalse(
+            "Static anime template '${staticAnimeTpl.id}' must not be marked animated by category fallback",
+            animatedFiltered.any { it.id == staticAnimeTpl.id }
+        )
+
+        // Empty index always resolves to null
         assertNull(AnimatedArtworkIndex.EMPTY.resolve(sakuraTpl))
 
+        // Search by originalFilename finds only the explicitly matched preset
         val filteredByIndex = BuiltInTemplates.filter(query = "direct_sakura.gif", animatedIndex = index)
         assertEquals(listOf(sakuraTpl.id), filteredByIndex.map { it.id })
+    }
+
+    @Test
+    fun offlineFallbackManifestPreservesAll46BuiltInKeysAndNeverOverridesTemplates() {
+        val offlineManifest = ArtworkManifestCatalog.builtInFallbackManifest()
+        assertEquals(46, offlineManifest.assets.size)
+        assertEquals(BuiltInArtworkUrlResolver.supportedKeys, offlineManifest.assets.map { it.id }.toSet())
+        assertTrue(offlineManifest.assets.none { it.isAnimatedGifOrWebp })
+
+        val offlineIndex = ArtworkManifestCatalog.buildAnimatedIndex(offlineManifest)
+        assertTrue(offlineIndex.isEmpty)
+        BuiltInTemplates.all.forEach { tpl ->
+            assertNull("Offline fallback must not emit spurious animated overrides for ${tpl.id}", offlineIndex.resolve(tpl))
+            val act = tpl.activityWithManifestArtwork(DecorationLevel.CLEAN, offlineManifest)
+            assertEquals(tpl.activity.largeImage, act.largeImage)
+        }
     }
 }

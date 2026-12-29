@@ -2,6 +2,9 @@ package phaindcrd.presenceforge.domain
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -13,6 +16,7 @@ import java.net.HttpURLConnection
 import java.net.SocketTimeoutException
 import java.net.URL
 import java.net.UnknownHostException
+import java.util.concurrent.atomic.AtomicBoolean
 
 @Serializable
 data class GitHubReleaseDto(
@@ -32,6 +36,12 @@ data class UpdateReleaseInfo(
     val publishedDate: String,
     val releaseUrl: String
 )
+
+enum class UpdateVersionTone {
+    LATEST,
+    OUTDATED,
+    NEUTRAL
+}
 
 sealed interface UpdateCheckState {
     data object Idle : UpdateCheckState
@@ -249,5 +259,72 @@ object UpdateChecker {
         } catch (err: Exception) {
             UpdateCheckState.Failed(err.message ?: "Unexpected error while checking updates.")
         }
+    }
+
+    fun resolveVersionTone(state: UpdateCheckState): UpdateVersionTone = when (state) {
+        is UpdateCheckState.UpToDate,
+        is UpdateCheckState.NoReleases -> UpdateVersionTone.LATEST
+        is UpdateCheckState.UpdateAvailable -> UpdateVersionTone.OUTDATED
+        UpdateCheckState.Idle,
+        UpdateCheckState.Checking,
+        is UpdateCheckState.Failed -> UpdateVersionTone.NEUTRAL
+    }
+
+    fun hasUpdateAvailable(state: UpdateCheckState): Boolean =
+        state is UpdateCheckState.UpdateAvailable
+}
+
+/**
+ * Process-scoped update state holder shared between the bottom navigation bar (Settings update dot)
+ * and SettingsScreen's Check for Updates card. Performs at most one silent read-only check on startup
+ * without surfacing transient offline errors unless the user explicitly checks.
+ */
+object AppUpdateMonitor {
+    private val _state = MutableStateFlow<UpdateCheckState>(UpdateCheckState.Idle)
+    val state: StateFlow<UpdateCheckState> = _state.asStateFlow()
+
+    private val startupChecked = AtomicBoolean(false)
+    private val inFlight = AtomicBoolean(false)
+
+    suspend fun checkOnStartupIfNeeded(
+        currentVersion: String,
+        fetcher: suspend (String) -> UpdateCheckState = UpdateChecker::checkLatestRelease
+    ) {
+        if (!startupChecked.compareAndSet(false, true)) return
+        if (!inFlight.compareAndSet(false, true)) return
+        try {
+            val result = fetcher(currentVersion)
+            if (result !is UpdateCheckState.Failed) {
+                _state.value = result
+            }
+        } catch (ce: CancellationException) {
+            startupChecked.set(false)
+            throw ce
+        } finally {
+            inFlight.set(false)
+        }
+    }
+
+    suspend fun checkNow(
+        currentVersion: String,
+        fetcher: suspend (String) -> UpdateCheckState = UpdateChecker::checkLatestRelease
+    ) {
+        if (!inFlight.compareAndSet(false, true)) return
+        startupChecked.set(true)
+        _state.value = UpdateCheckState.Checking
+        try {
+            _state.value = fetcher(currentVersion)
+        } catch (ce: CancellationException) {
+            _state.value = UpdateCheckState.Idle
+            throw ce
+        } finally {
+            inFlight.set(false)
+        }
+    }
+
+    internal fun resetForTesting() {
+        startupChecked.set(false)
+        inFlight.set(false)
+        _state.value = UpdateCheckState.Idle
     }
 }

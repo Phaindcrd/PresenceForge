@@ -154,6 +154,7 @@ class LocalizationConsistencyTest {
             "settings_refresh_hz",
             "settings_sdk_section",
             "status_error_prefix",
+            "studio_tab_vars",
             "text_style_compact",
             "theme_cyberpunk_neon",
             "theme_discord_blurple",

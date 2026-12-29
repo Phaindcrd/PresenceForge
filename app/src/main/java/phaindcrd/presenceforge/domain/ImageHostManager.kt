@@ -6,6 +6,8 @@ import android.net.Uri
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import okhttp3.ConnectionPool
+import okhttp3.Dispatcher
 import okhttp3.Dns
 import okhttp3.Interceptor
 import okhttp3.MediaType
@@ -31,6 +33,7 @@ import java.net.UnknownHostException
 import java.security.KeyStore
 import java.util.Locale
 import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 import javax.net.SocketFactory
 import javax.net.ssl.HttpsURLConnection
@@ -347,12 +350,29 @@ object ImageUrlValidator {
  * before a TCP socket is opened.
  */
 internal class PublicAddressValidatingDns(
-    private val delegate: Dns = Dns.SYSTEM
+    private val delegate: Dns = Dns.SYSTEM,
+    private val cacheTtlMs: Long = 60_000L,
+    private val nowMsProvider: () -> Long = { System.currentTimeMillis() }
 ) : Dns {
+    private data class CachedEntry(val addresses: List<InetAddress>, val expiresAtMs: Long)
+    private val cache = ConcurrentHashMap<String, CachedEntry>()
+
     override fun lookup(hostname: String): List<InetAddress> {
+        val key = hostname.lowercase(Locale.ROOT)
+        val now = nowMsProvider()
+        if (cacheTtlMs > 0L) {
+            val hit = cache[key]
+            if (hit != null && hit.expiresAtMs > now && hit.addresses.isNotEmpty()) {
+                return hit.addresses
+            }
+        }
         val addresses = delegate.lookup(hostname)
         if (addresses.isEmpty() || addresses.any { !ImageUrlValidator.isPublicHostAddress(it) }) {
+            cache.remove(key)
             throw UnknownHostException("Blocked non-public address resolution for $hostname")
+        }
+        if (cacheTtlMs > 0L && cache.size < 64) {
+            cache[key] = CachedEntry(addresses, now + cacheTtlMs)
         }
         return addresses
     }
@@ -531,7 +551,13 @@ object SafeImageHttpClient {
             pinnedAddress = null,
             connectTimeoutMs = 8_000
         )
+        val dispatcher = Dispatcher().apply {
+            maxRequests = 48
+            maxRequestsPerHost = 12
+        }
         return OkHttpClient.Builder()
+            .dispatcher(dispatcher)
+            .connectionPool(ConnectionPool(12, 5, TimeUnit.MINUTES))
             .proxy(Proxy.NO_PROXY)
             .dns(dns)
             .socketFactory(PublicAddressEnforcingSocketFactory())
@@ -539,8 +565,8 @@ object SafeImageHttpClient {
             .followRedirects(true)
             .followSslRedirects(false)
             .connectTimeout(8, TimeUnit.SECONDS)
-            .readTimeout(8, TimeUnit.SECONDS)
-            .callTimeout(15, TimeUnit.SECONDS)
+            .readTimeout(10, TimeUnit.SECONDS)
+            .callTimeout(18, TimeUnit.SECONDS)
             .addInterceptor(guard)
             .addNetworkInterceptor(guard)
             .build()

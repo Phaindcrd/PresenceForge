@@ -11,7 +11,6 @@
     <string name="status_connected_simulated">연결됨 (시뮬레이션)</string>
     <string name="status_paused">일시정지됨</string>
     <string name="status_error_prefix">오류: %1$s</string>
-    <string name="connected_account_label">Discord 계정: %1$s</string>
     <string name="connected_account_unavailable">로컬 RPC로 연결됨 (Discord SDK가 사용자명을 반환하지 않음)</string>
     <string name="preview_approx_label">예상 미리보기</string>
     <string name="preview_tab_popout">팝아웃</string>
@@ -40,11 +39,8 @@
     <string name="action_delete">삭제</string>
     <string name="section_core">기본 활동 및 텍스트</string>
     <string name="section_artwork">아트워크 및 이미지</string>
-    <string name="section_links_buttons">링크 및 버튼 (최대 2개)</string>
     <string name="section_timer">타이머</string>
     <string name="section_party">파티 인원 및 공개 설정</string>
-    <string name="label_supported_types">지원되는 활동 유형</string>
-    <string name="label_experimental_types">실험적 SDK 유형 (제한적)</string>
     <string name="hint_experimental_warning">참고: Discord Social SDK에는 Streaming용 stream_url 필드가 없으며 일부 실험적 RPC 유형은 Discord 클라이언트에서 제한될 수 있습니다.</string>
     <string name="label_status_source">상태 줄 표시 기준 (멤버 목록)</string>
     <string name="field_name">이름 (상단 표시명)</string>
@@ -52,7 +48,6 @@
     <string name="field_state">상태 (3번째 줄, 2~128자)</string>
     <string name="field_details_url">상세 클릭 URL (https://)</string>
     <string name="field_state_url">상태 클릭 URL (https://)</string>
-    <string name="hint_artwork">Discord Developer Portal의 소문자 에셋 키 또는 공개 https:// 이미지 URL을 사용하세요.</string>
     <string name="field_large_image">큰 이미지 (메인 아트워크)</string>
     <string name="field_large_text">큰 이미지 툴팁</string>
     <string name="field_large_url">큰 이미지 클릭 URL (https://)</string>
@@ -175,7 +170,6 @@
     <string name="settings_font_label">앱 글꼴</string>
     <string name="lib_img_load_error">이미지를 불러올 수 없습니다</string>
     <string name="connected_account_loading">Discord 계정 불러오는 중…</string>
-    <string name="experimental_info_cd">실험적 SDK 유형 안내</string>
     <string name="timer_timezone_label">시간대: %1$s</string>
     <string name="timer_start_datetime">시작 날짜 및 시간</string>
     <string name="timer_end_datetime">종료 날짜 및 시간</string>
@@ -271,7 +265,7 @@
     <string name="cust_corner_hint">0dp는 각진 모서리를 적용하며, 값이 클수록 카드·버튼·대화상자가 더 둥글어집니다.</string>
     <string name="update_no_releases">아직 게시된 GitHub 릴리스가 없습니다 (현재: v%1$s).</string>
     <string name="update_egg_popup_headline">정말 계속 탭하셨네요?</string>
-    <string name="update_egg_popup_secret_note">최신 버전입니다 – 당신만을 위한 비밀 업데이트예요.</string>
+    <string name="update_egg_popup_secret_note">최신 버전입니다 - 당신만을 위한 비밀 업데이트예요.</string>
     <string name="lib_template_discord_note">템플릿 아이콘은 앱 내 미리보기 전용입니다. 실제 Discord Rich Presence에 이미지를 표시하려면 Discord Developer Portal에 업로드한 에셋이나 공개 https:// 이미지 URL을 사용하세요.</string>
     <string name="update_egg_no_browser">링크를 열 브라우저나 YouTube 앱을 찾을 수 없습니다.</string>
 
@@ -346,10 +340,6 @@
     <string name="lib_preset_parse_error">프리셋 활동 JSON을 해석할 수 없습니다.</string>
     <string name="studio_default_preset_name">내 프리셋</string>
     <string name="preview_online_prefix">온라인 · </string>
-    <string name="preview_note_tooltips">툴팁 · %1$s</string>
-    <string name="preview_note_large">큰 이미지: %1$s</string>
-    <string name="preview_note_small">작은 이미지: %1$s</string>
-    <string name="preview_note_invite_cover">초대 커버 설정됨 (Discord 초대에 표시되며 프로필 팝아웃에는 표시되지 않음)</string>
     <string name="preview_note_local_artwork">로컬 이미지는 앱 미리보기 전용입니다. Discord에 표시하려면 https:// 또는 Discord Portal에 업로드하세요.</string>
     <string name="preview_note_cleartext_url">http:// 이미지 URL은 미리보기에서 차단됩니다. https://를 사용하세요.</string>
     <string name="font_inter_name">Inter (모던)</string>
@@ -414,9 +404,6 @@
     <string name="vm_msg_preset_deleted">프리셋을 삭제했습니다</string>
     <string name="vm_err_qr_too_large">프리셋이 QR 코드에 너무 큽니다. 공유 또는 JSON 내보내기를 사용하세요.</string>
     <string name="vm_err_no_share_app_preset">프리셋 텍스트를 공유할 앱이 없습니다.</string>
-    <string name="vm_default_image_asset">이미지 에셋</string>
-    <string name="vm_msg_image_saved">이미지 에셋을 저장했습니다</string>
-    <string name="vm_msg_image_deleted">이미지 에셋을 삭제했습니다</string>
     <string name="vm_err_no_share_app_backup">공유 앱이 없습니다. .json 파일 내보내기를 사용하세요.</string>
     <string name="vm_err_open_dest_file">저장할 대상 파일을 열 수 없습니다.</string>
     <string name="vm_err_open_src_file">선택한 파일을 열 수 없습니다.</string>
@@ -461,19 +448,14 @@
     <string name="oauth_not_linked_hint">Discord 계정 미연결</string>
     <string name="oauth_open_portal_btn">Developer Portal OAuth2 열기</string>
     <string name="oauth_sign_in_btn">Discord로 로그인</string>
-    <string name="studio_artwork_quick_large">큰 이미지 빠른 선택</string>
-    <string name="studio_artwork_quick_small">작은 이미지 빠른 선택</string>
     <string name="studio_artwork_tab_gifs">애니 GIF</string>
-    <string name="studio_artwork_tab_anime">애니 이미지</string>
+    <string name="studio_artwork_tab_anime">정적 이미지</string>
     <string name="studio_artwork_tab_avatars">아바타</string>
     <string name="studio_artwork_tab_minigifs">미니 GIF</string>
     <string name="studio_artwork_swap">큰 이미지 ↔ 작은 이미지 전환</string>
     <string name="section_text_style">텍스트 스타일 및 기호</string>
-    <string name="studio_style_target_label">적용할 필드</string>
-    <string name="studio_style_fonts_label">유니코드 글꼴</string>
     <string name="studio_style_frames_label">장식 프레임</string>
     <string name="studio_style_symbols_label">빠른 기호</string>
-    <string name="studio_style_vars_label">실시간 변수</string>
     <string name="studio_style_plain_reset">기본 텍스트</string>
     <string name="section_advanced_rp">고급 RP 설정</string>
     <string name="studio_platforms_label">지원 Discord 플랫폼</string>
@@ -484,4 +466,34 @@
     <string name="oauth_dialog_step_public">2. OAuth2 -&gt; General에서 Public Client를 켜세요.</string>
     <string name="oauth_dialog_step_sdk">3. Android에서 Rich Presence를 안정적으로 동기화하려면 Developer Portal에서 Discord Social SDK를 활성화하세요.</string>
     <string name="oauth_profile_only_btn">프로필만 연결 (identify)</string>
+    <string name="studio_tab_large">큰 이미지</string>
+    <string name="studio_tab_small">작은 이미지</string>
+    <string name="studio_artwork_more_links">URL 및 초대 커버</string>
+    <string name="studio_tab_fonts">글꼴</string>
+    <string name="studio_tab_symbols">기호</string>
+    <string name="studio_tab_aura">분위기</string>
+    <string name="studio_tab_vars">변수</string>
+    <string name="studio_tab_buttons">버튼</string>
+    <string name="studio_tab_pro">고급</string>
+    <string name="studio_aura_hint">이름, 세부 정보, 상태를 한 번에 감성 스타일로 꾸미기</string>
+    <string name="studio_more_types">더보기</string>
+    <string name="studio_timer_quick_presets">빠른 프리셋</string>
+    <string name="studio_btn_quick_presets">빠른 링크</string>
+    <string name="studio_party_quick_presets">빠른 파티</string>
+    <string name="studio_style_live_preview">선택한 텍스트</string>
+    <string name="diag_egg_badge" formatted="false">오버드라이브 · 9999% 동기화</string>
+    <string name="diag_egg_title">진단 오버드라이브 잠금 해제!</string>
+    <string name="diag_egg_subtitle">모든 시스템 정상 - 인증된 완벽주의자.</string>
+    <string name="diag_egg_body">진단을 너무 열심히 돌려서 스캐너가 최대 출력에 도달했습니다. 이제 Discord Rich Presence가 완벽하게 빛날 준비가 됐어요.</string>
+    <string name="studio_style_dividers_label">구분선</string>
+    <string name="studio_sym_cat_stars">별</string>
+    <string name="studio_sym_cat_hearts">하트</string>
+    <string name="studio_sym_cat_gothic">고딕</string>
+    <string name="studio_sym_cat_music_game">음악 및 게임</string>
+    <string name="studio_sym_cat_arrows">화살표</string>
+    <string name="studio_sym_cat_kaomoji">이모티콘</string>
+    <string name="font_nunito_name">Nunito (기본값)</string>
+    <string name="font_nunito_sample">부드럽고 읽기 편한 둥근 산세리프 서체</string>
+    <string name="diag_egg_countdown">%1$d번 더 탭하세요...</string>
+    <string name="oauth_dialog_security_note">공식 Discord OAuth2 PKCE 사용 - 비밀번호나 사용자 토큰을 요구하지 않습니다.</string>
 </resources>

@@ -180,6 +180,25 @@ class AestheticPresetCatalogTest {
         assertEquals("Obsidian Spire", UnicodeDecorationEngine.toPlainFallback(expressive.name))
         assertEquals("vigil", UnicodeDecorationEngine.toPlainFallback(expressive.state))
 
+        // CLEAN, MEDIUM, and EXPRESSIVE must produce 3 clearly distinct tiers across every selectable style (including non-Latin titles)
+        val kaguyaTpl = BuiltInTemplates.all.first { it.id == "aes_cpk_kaguya_peace" }
+        val nonLatinAct = ActivityModel(type = ActivityType.WATCHING, name = "超かぐや姫", details = "月の光", state = "夜更かし")
+        for (st in AestheticDecorationStyle.entries.filter { it != AestheticDecorationStyle.NONE }) {
+            val clean = kaguyaTpl.decoratedActivity(DecorationLevel.CLEAN, st)
+            val medium = kaguyaTpl.decoratedActivity(DecorationLevel.MEDIUM, st)
+            val expressive = kaguyaTpl.decoratedActivity(DecorationLevel.EXPRESSIVE, st)
+            assertNotEquals("CLEAN != MEDIUM for $st", clean.name, medium.name)
+            assertNotEquals("MEDIUM != EXPRESSIVE for $st", medium.name, expressive.name)
+            assertNotEquals("CLEAN != EXPRESSIVE for $st", clean.state, expressive.state)
+
+            val jpClean = UnicodeDecorationEngine.decorateActivity(nonLatinAct, DecorationLevel.CLEAN, st)
+            val jpMedium = UnicodeDecorationEngine.decorateActivity(nonLatinAct, DecorationLevel.MEDIUM, st)
+            val jpExpr = UnicodeDecorationEngine.decorateActivity(nonLatinAct, DecorationLevel.EXPRESSIVE, st)
+            assertNotEquals("Non-Latin CLEAN != MEDIUM for $st", jpClean.name, jpMedium.name)
+            assertNotEquals("Non-Latin MEDIUM != EXPRESSIVE for $st", jpMedium.name, jpExpr.name)
+            assertEquals("Non-Latin EXPRESSIVE round-trips cleanly for $st", "超かぐや姫", UnicodeDecorationEngine.toPlainFallback(jpExpr.name))
+        }
+
         // Very long input stays strictly within DiscordLimits without corrupting surrogates
         val huge = ActivityModel(
             type = ActivityType.PLAYING,

@@ -2,6 +2,7 @@ package phaindcrd.presenceforge.engine
 
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicLong
 
 /**
  * Resolves the 46 built-in PresenceForge template artwork keys (`tpl_*`) and any validated
@@ -21,6 +22,11 @@ object BuiltInArtworkUrlResolver {
     private val safeKeyRegex = Regex("^[a-z0-9][a-z0-9_-]{1,63}$")
     private val safeRelPathRegex = Regex("^[a-z0-9][a-z0-9/_-]*\\.(png|gif|webp|avif)$")
     private val dynamicMappings = ConcurrentHashMap<String, String>()
+    private val dynamicVersionCounter = AtomicLong(0L)
+
+    /** Monotonically incremented whenever dynamic manifest entries are registered or cleared. */
+    val dynamicVersion: Long
+        get() = dynamicVersionCounter.get()
 
     val supportedKeys: Set<String> = linkedSetOf(
         "tpl_gaming_ranked",
@@ -83,24 +89,24 @@ object BuiltInArtworkUrlResolver {
         "gif_anime_cpk_yachiyo_bridge" to "gif/anime/cpk_yachiyo_bridge.gif",
         "gif_anime_cpk_yachiyo_night" to "gif/anime/cpk_yachiyo_night.gif",
         "gif_anime_cpk_yachiyo_moonlight" to "gif/anime/cpk_yachiyo_moonlight.gif",
-        "gif_anime_cpk_trio_stage" to "gif/anime/cpk_trio_stage_glow.gif",
+        "gif_anime_cpk_trio_stage" to "gif/anime/cpk_trio_stage_glow_v2.gif",
         "gif_eboy_cpk_kaguya_catphones" to "gif/eboy-egirl/cpk_kaguya_catphones.gif",
         "gif_cyber_cpk_kaguya_stage" to "gif/cybercore/cpk_kaguya_stage.gif",
         "gif_cyber_cpk_idol_dance" to "gif/cybercore/cpk_neon_idol_dance.gif",
-        "gif_soft_cpk_yachiyo_jellyfish" to "gif/romantic-soft/cpk_yachiyo_jellyfish.gif",
+        "gif_soft_cpk_yachiyo_jellyfish" to "gif/romantic-soft/cpk_yachiyo_jellyfish_v2.gif",
         "gif_gaming_cpk_coder" to "gif/gaming/cpk_late_night_coder.gif",
         "gif_retro_cpk_kitchen" to "gif/minimal-retro/cpk_cozy_kitchen.gif",
         "gif_lofi_cpk_tatami" to "gif/lofi-dreamcore/cpk_twilight_tatami.gif",
         "cpk_yachiyo_torii" to "cpk_yachiyo_torii.png",
         "cpk_yachiyo_mendako" to "cpk_yachiyo_mendako.png",
 
-        // Diverse curated anime GIF collection (53 total unique animated GIFs)
+        // Diverse curated anime GIF collection (73 total unique animated GIFs)
         "gif_anime_oshi_ruby" to "gif/anime/oshi_ruby_starlight.gif",
         "gif_anime_ds_butterfly" to "gif/anime/demon_slayer_butterfly.gif",
-        "gif_eboy_makima_pop" to "gif/eboy-egirl/anime_makima_pop.gif",
+        "gif_eboy_makima_pop" to "gif/eboy-egirl/anime_makima_pop_v2.gif",
         "gif_eboy_oshi_ai_eyes" to "gif/eboy-egirl/oshi_ai_star_eyes.gif",
         "gif_eboy_oshi_ai_wink" to "gif/eboy-egirl/oshi_ai_wink_idol.gif",
-        "gif_goth_crimson_rain" to "gif/emo-gothic/anime_crimson_rain.gif",
+        "gif_goth_crimson_rain" to "gif/emo-gothic/anime_crimson_rain_v2.gif",
         "gif_goth_csm_aki" to "gif/emo-gothic/chainsaw_aki_kon.gif",
         "gif_goth_csm_makima" to "gif/emo-gothic/chainsaw_makima_crimson.gif",
         "gif_goth_bebop_rose_rain" to "gif/emo-gothic/cowboy_bebop_rose_rain.gif",
@@ -125,65 +131,109 @@ object BuiltInArtworkUrlResolver {
         "gif_rhythm_kita_sparkle" to "gif/rhythm-indie/bocchi_kita_sparkle.gif",
         "gif_rhythm_pastel_chibi" to "gif/rhythm-indie/pastel_chibi_singing.gif",
         "gif_soft_frieren_petals" to "gif/romantic-soft/frieren_blue_petals.gif",
-        "gif_soft_sakura_rain" to "gif/romantic-soft/sakura_rain_petals.gif",
-        "gif_soft_yourname_comet" to "gif/romantic-soft/yourname_comet_sky.gif",
+        "gif_soft_sakura_rain" to "gif/romantic-soft/sakura_rain_petals_v2.gif",
+        "gif_soft_yourname_comet" to "gif/romantic-soft/yourname_comet_sky_v2.gif",
         "gif_soft_yourname_meteor" to "gif/romantic-soft/yourname_meteor_wish.gif",
         "gif_soft_moon_sakura" to "gif/romantic-soft/full_moon_sakura_night.gif",
         "gif_soft_shooting_stars" to "gif/romantic-soft/pastel_shooting_stars.gif",
-        "gif_retro_space_cowboy" to "gif/minimal-retro/space_cowboy_retro.gif",
+        "gif_retro_space_cowboy" to "gif/minimal-retro/space_cowboy_retro_v2.gif",
         "gif_retro_sakura_latte" to "gif/minimal-retro/sakura_latte_cup.gif",
         "gif_retro_steaming_coffee" to "gif/minimal-retro/retro_steaming_coffee.gif",
         "gif_meme_ryo_weeds" to "gif/meme-seasonal/bocchi_ryo_weeds.gif",
         "gif_meme_anya_stage" to "gif/meme-seasonal/anya_spotlight_stage.gif",
         "gif_meme_gojo_dance" to "gif/meme-seasonal/gojo_vibe_dance.gif",
         "gif_chibi_bocchi_panic" to "gif/rhythm-indie/chibi_bocchi_panic.gif",
-        "gif_chibi_anya_heh" to "gif/meme-seasonal/chibi_anya_heh.gif",
+        "gif_chibi_anya_heh" to "gif/meme-seasonal/chibi_anya_heh_v2.gif",
         "gif_chibi_fern_pout" to "gif/anime/chibi_fern_pout.gif",
         "gif_eboy_zerotwo_smile" to "gif/eboy-egirl/anime_zero_two_smile.gif",
         "gif_eboy_marin_smile" to "gif/eboy-egirl/anime_marin_smile.gif",
         "gif_gaming_killua_spark" to "gif/gaming/anime_killua_spark.gif",
         "gif_soft_howl_stars" to "gif/romantic-soft/anime_howl_stars.gif",
         "gif_lofi_pixel_ramen" to "gif/lofi-dreamcore/pixel_rain_ramen.gif",
+        "gif_rhythm_anime_dance" to "gif/rhythm-indie/anime_dance_vibe.gif",
+        "gif_soft_anime_happy" to "gif/romantic-soft/anime_happy_glow.gif",
+        "gif_soft_anime_smile" to "gif/romantic-soft/anime_warm_smile.gif",
+        "gif_eboy_anime_wink" to "gif/eboy-egirl/anime_star_wink.gif",
+        "gif_anime_friendly_wave" to "gif/anime/anime_friendly_wave.gif",
+        "gif_lofi_anime_think" to "gif/lofi-dreamcore/anime_deep_think.gif",
+        "gif_soft_anime_blush" to "gif/romantic-soft/anime_shy_blush.gif",
+        "gif_lofi_anime_sleep" to "gif/lofi-dreamcore/anime_midnight_sleep.gif",
+        "gif_meme_anime_laugh" to "gif/meme-seasonal/anime_bright_laugh.gif",
+        "gif_eboy_anime_smug" to "gif/eboy-egirl/anime_smug_grin.gif",
+        "gif_goth_anime_stare" to "gif/emo-gothic/anime_intense_stare.gif",
+        "gif_meme_anime_shrug" to "gif/meme-seasonal/anime_casual_shrug.gif",
+        "gif_retro_anime_nod" to "gif/minimal-retro/anime_calm_nod.gif",
+        "gif_gaming_anime_yeet" to "gif/gaming/anime_clutch_yeet.gif",
+        "gif_retro_anime_nom" to "gif/minimal-retro/anime_cozy_nom.gif",
+        "gif_cyber_anime_lurk" to "gif/cybercore/anime_shadow_lurk.gif",
+        "gif_gaming_anime_gg" to "gif/gaming/anime_gg_thumbsup.gif",
+        "gif_lofi_anime_bored" to "gif/lofi-dreamcore/anime_late_bored.gif",
+        "gif_lofi_anime_yawn" to "gif/lofi-dreamcore/anime_sleepy_yawn.gif",
+        "gif_eboy_anime_pout" to "gif/eboy-egirl/anime_cute_pout.gif",
+        "gif_gaming_anime_duo" to "gif/gaming/anime_duo_highfive.gif",
+        "gif_meme_anime_facepalm" to "gif/meme-seasonal/anime_tilt_facepalm.gif",
+        "gif_goth_anime_tears" to "gif/emo-gothic/anime_rain_tears.gif",
+        "gif_cyber_anime_dash" to "gif/cybercore/anime_neon_dash.gif",
 
-        // High-clarity 512x512 static anime artwork PNGs (16 unique scenes)
-        "anime_anya_cruise" to "anime/anime_anya_cruise.png",
+        // High-clarity 512x512 static anime artwork PNGs (36 unique scenes)
+        "anime_anya_cruise" to "anime/anime_anya_cruise_v2.png",
         "anime_frieren_forest" to "anime/anime_frieren_forest.png",
         "anime_frieren_stars" to "anime/anime_frieren_stars.png",
-        "anime_ghibli_train" to "anime/anime_ghibli_train.png",
+        "anime_ghibli_train" to "anime/anime_ghibli_train_v2.png",
         "anime_gojo_six_eyes" to "anime/anime_gojo_six_eyes.png",
         "anime_kaguya_blush" to "anime/anime_kaguya_blush.png",
         "anime_kaguya_silhouette" to "anime/anime_kaguya_silhouette.png",
         "anime_lucy_cyber_dive" to "anime/anime_lucy_cyber_dive.png",
-        "anime_miku_stage" to "anime/anime_miku_stage.png",
+        "anime_miku_stage" to "anime/anime_miku_stage_v2.png",
         "anime_shinkai_clouds" to "anime/anime_shinkai_clouds.png",
         "anime_shinobu_butterfly" to "anime/anime_shinobu_butterfly.png",
-        "anime_sukuna_shrine" to "anime/anime_sukuna_shrine.png",
+        "anime_sukuna_shrine" to "anime/anime_sukuna_shrine_v2.png",
         "anime_tokyo_neon_street" to "anime/anime_tokyo_neon_street.png",
         "anime_totoro_rain" to "anime/anime_totoro_rain.png",
-        "anime_violet_snowfall" to "anime/anime_violet_snowfall.png",
+        "anime_violet_snowfall" to "anime/anime_violet_snowfall_v2.png",
         "anime_yourname_twilight" to "anime/anime_yourname_twilight.png",
+        "anime_neko_moonlight" to "anime/anime_neko_moonlight.png",
+        "anime_neko_pastel" to "anime/anime_neko_pastel.png",
+        "anime_neko_midnight" to "anime/anime_neko_midnight.png",
+        "anime_neko_sakura" to "anime/anime_neko_sakura.png",
+        "anime_neko_cyber" to "anime/anime_neko_cyber.png",
+        "anime_kitsune_shrine" to "anime/anime_kitsune_shrine.png",
+        "anime_kitsune_twilight" to "anime/anime_kitsune_twilight.png",
+        "anime_kitsune_lantern" to "anime/anime_kitsune_lantern.png",
+        "anime_kitsune_snow" to "anime/anime_kitsune_snow.png",
+        "anime_kitsune_amber" to "anime/anime_kitsune_amber.png",
+        "anime_starlight_girl" to "anime/anime_starlight_girl.png",
+        "anime_neon_portrait" to "anime/anime_neon_portrait.png",
+        "anime_velvet_night" to "anime/anime_velvet_night.png",
+        "anime_dream_ribbon" to "anime/anime_dream_ribbon.png",
+        "anime_studio_vibe" to "anime/anime_studio_vibe.png",
+        "anime_blade_monochrome" to "anime/anime_blade_monochrome.png",
+        "anime_cyber_strategist" to "anime/anime_cyber_strategist.png",
+        "anime_midnight_jacket" to "anime/anime_midnight_jacket.png",
+        "anime_silver_gaze" to "anime/anime_silver_gaze.png",
+        "anime_quiet_coffee" to "anime/anime_quiet_coffee.png",
 
         // Natural 256x256 face-centered anime character portrait avatars for Discord small_image (24 portraits)
         "avatar_kaguya_peace" to "avatar/avatar_kaguya_peace.png",
-        "avatar_yachiyo_smile" to "avatar/avatar_yachiyo_smile.png",
-        "avatar_yachiyo_moon" to "avatar/avatar_yachiyo_moon.png",
-        "avatar_kaguya_catphones" to "avatar/avatar_kaguya_catphones.png",
-        "avatar_oshi_ai_eyes" to "avatar/avatar_oshi_ai_eyes.png",
+        "avatar_yachiyo_smile" to "avatar/avatar_yachiyo_smile_v2.png",
+        "avatar_yachiyo_moon" to "avatar/avatar_yachiyo_moon_v2.png",
+        "avatar_kaguya_catphones" to "avatar/avatar_kaguya_catphones_v2.png",
+        "avatar_oshi_ai_eyes" to "avatar/avatar_oshi_ai_eyes_v2.png",
         "avatar_oshi_ai_wink" to "avatar/avatar_oshi_ai_wink.png",
-        "avatar_oshi_ruby" to "avatar/avatar_oshi_ruby.png",
-        "avatar_bocchi_kita" to "avatar/avatar_bocchi_kita.png",
+        "avatar_oshi_ruby" to "avatar/avatar_oshi_ruby_v2.png",
+        "avatar_bocchi_kita" to "avatar/avatar_bocchi_kita_v2.png",
         "avatar_bocchi_ryo" to "avatar/avatar_bocchi_ryo.png",
         "avatar_gojo_void" to "avatar/avatar_gojo_void.png",
-        "avatar_aki_kon" to "avatar/avatar_aki_kon.png",
-        "avatar_kaneki_mask" to "avatar/avatar_kaneki_mask.png",
-        "avatar_lucy_moon" to "avatar/avatar_lucy_moon.png",
-        "avatar_david_cyber" to "avatar/avatar_david_cyber.png",
-        "avatar_makima_pastel" to "avatar/avatar_makima_pastel.png",
-        "avatar_frieren_soft" to "avatar/avatar_frieren_soft.png",
-        "avatar_shinobu_grace" to "avatar/avatar_shinobu_grace.png",
-        "avatar_violet_snow" to "avatar/avatar_violet_snow.png",
-        "avatar_totoro_cozy" to "avatar/avatar_totoro_cozy.png",
-        "avatar_lofi_girl" to "avatar/avatar_lofi_girl.png",
+        "avatar_aki_kon" to "avatar/avatar_aki_kon_v2.png",
+        "avatar_kaneki_mask" to "avatar/avatar_kaneki_mask_v2.png",
+        "avatar_lucy_moon" to "avatar/avatar_lucy_moon_v2.png",
+        "avatar_david_cyber" to "avatar/avatar_david_cyber_v2.png",
+        "avatar_makima_pastel" to "avatar/avatar_makima_pastel_v2.png",
+        "avatar_frieren_soft" to "avatar/avatar_frieren_soft_v2.png",
+        "avatar_shinobu_grace" to "avatar/avatar_shinobu_grace_v2.png",
+        "avatar_violet_snow" to "avatar/avatar_violet_snow_v2.png",
+        "avatar_totoro_cozy" to "avatar/avatar_totoro_cozy_v2.png",
+        "avatar_lofi_girl" to "avatar/avatar_lofi_girl_v2.png",
         "avatar_marin_smile" to "avatar/avatar_marin_smile.png",
         "avatar_zerotwo_pink" to "avatar/avatar_zerotwo_pink.png",
         "avatar_killua_spark" to "avatar/avatar_killua_spark.png",
@@ -221,6 +271,12 @@ object BuiltInArtworkUrlResolver {
         "gif_eboy_marin_smile",
         "gif_gaming_killua_spark",
         "gif_eboy_oshi_ai_wink",
+        "gif_eboy_anime_wink",
+        "gif_eboy_anime_smug",
+        "gif_eboy_anime_pout",
+        "gif_soft_anime_blush",
+        "gif_gaming_anime_gg",
+        "gif_meme_anime_laugh",
         "gif_anime_cpk_kaguya_peace",
         "gif_rhythm_kita_sparkle",
         "gif_meme_ryo_weeds",
@@ -304,11 +360,13 @@ object BuiltInArtworkUrlResolver {
         }
         dynamicMappings.clear()
         dynamicMappings.putAll(validated)
+        dynamicVersionCounter.incrementAndGet()
         return validated.size
     }
 
     fun clearDynamicEntries() {
         dynamicMappings.clear()
+        dynamicVersionCounter.incrementAndGet()
     }
 
     fun dynamicKeys(): Set<String> = dynamicMappings.keys.toSet()
@@ -323,7 +381,7 @@ object BuiltInArtworkUrlResolver {
         val clean = normalizeKey(rawKey)
         if (clean.isEmpty()) return null
         if (clean in supportedKeys) return "$BASE_URL$clean.png"
-        builtInHostedPaths[clean]?.let { return "$BASE_URL$it" }
-        return dynamicMappings[clean]
+        dynamicMappings[clean]?.let { return it }
+        return builtInHostedPaths[clean]?.let { "$BASE_URL$it" }
     }
 }

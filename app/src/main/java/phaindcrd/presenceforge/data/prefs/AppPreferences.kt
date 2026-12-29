@@ -113,7 +113,7 @@ data class UserPrefs(
     val languageTag: String = "en",
     val themeModeKey: String = ThemeMode.SYSTEM.name,
     val colorThemeKey: String = AppColorTheme.AMOLED_BLACK.name,
-    val fontFamilyKey: String = AppFontFamily.INTER.name,
+    val fontFamilyKey: String = AppFontFamily.NUNITO.name,
     val refreshRateHz: Int = 0,
     val customization: CustomizationPrefs = CustomizationPrefs(),
     val automation: PersistedAutomationPrefs = PersistedAutomationPrefs(),
@@ -179,7 +179,7 @@ class AppPreferences(private val context: Context) {
                 languageTag = d[keyLanguage] ?: "en",
                 themeModeKey = d[keyThemeMode] ?: ThemeMode.SYSTEM.name,
                 colorThemeKey = d[keyColorTheme] ?: AppColorTheme.AMOLED_BLACK.name,
-                fontFamilyKey = d[keyFontFamily] ?: AppFontFamily.INTER.name,
+                fontFamilyKey = d[keyFontFamily] ?: AppFontFamily.NUNITO.name,
                 refreshRateHz = d[keyRefreshRate] ?: 0,
                 customization = CustomizationPrefs(
                     globalUiScalePct = (d[keyGlobalUiScale] ?: CustomizationPrefs.DEFAULT_UI_SCALE_PCT)

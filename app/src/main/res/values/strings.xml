@@ -14,7 +14,6 @@
     <string name="status_connected_simulated">Connected (Simulated Mode)</string>
     <string name="status_paused">Paused</string>
     <string name="status_error_prefix">Error: %1$s</string>
-    <string name="connected_account_label">Discord account: %1$s</string>
     <string name="connected_account_unavailable">Connected via local RPC (Discord SDK did not return a username for this session)</string>
 
     <!-- Preview -->
@@ -49,21 +48,17 @@
     <!-- Studio Sections -->
     <string name="section_core">Core Activity &amp; Text</string>
     <string name="section_artwork">Artwork &amp; Images</string>
-    <string name="section_links_buttons">Clickable Links &amp; Buttons (Max 2)</string>
     <string name="section_timer">Timer</string>
     <string name="section_party">Party Size &amp; Privacy</string>
 
     <!-- Studio Fields &amp; Hints -->
-    <string name="label_supported_types">Supported Activity Types</string>
-    <string name="label_experimental_types">Experimental SDK types (limited)</string>
     <string name="hint_experimental_warning">Note: Discord Social SDK has no stream_url field for Streaming, and RPC Custom/Hang types are not Discord account Custom Status or Voice Hang Status.</string>
     <string name="label_status_source">Status line source (member list)</string>
     <string name="field_name">Name (top line override)</string>
-    <string name="field_details">Details (line 2, 2–128 chars)</string>
-    <string name="field_state">State (line 3, 2–128 chars)</string>
+    <string name="field_details">Details (line 2, 2-128 chars)</string>
+    <string name="field_state">State (line 3, 2-128 chars)</string>
     <string name="field_details_url">Details Click URL (https://)</string>
     <string name="field_state_url">State Click URL (https://)</string>
-    <string name="hint_artwork">Use a lowercase Discord Developer Portal Art Asset key OR a public https:// image/GIF URL. Default App Icon/Cover is set in Discord Developer Portal.</string>
     <string name="field_large_image">Large Image (main square artwork)</string>
     <string name="field_large_text">Large Image Tooltip (hover text)</string>
     <string name="field_large_url">Large Image Click URL (https://)</string>
@@ -71,10 +66,10 @@
     <string name="field_small_text">Small Image Tooltip (hover text)</string>
     <string name="field_small_url">Small Image Click URL (https://)</string>
     <string name="field_invite_cover">Invite Cover Banner (Game Invites only)</string>
-    <string name="hint_buttons_other_users">Buttons are only visible to other users – test with a second Discord account.</string>
-    <string name="field_btn1_label">Button 1 Label (1–32)</string>
+    <string name="hint_buttons_other_users">Buttons are only visible to other users - test with a second Discord account.</string>
+    <string name="field_btn1_label">Button 1 Label (1-32)</string>
     <string name="field_btn1_url">Button 1 URL (https://)</string>
-    <string name="field_btn2_label">Button 2 Label (1–32)</string>
+    <string name="field_btn2_label">Button 2 Label (1-32)</string>
     <string name="field_btn2_url">Button 2 URL (https://)</string>
     <string name="field_duration_min">Duration (minutes)</string>
     <string name="field_party_cur">Current</string>
@@ -179,7 +174,7 @@
     <string name="state_saved">Saved</string>
     <string name="state_unsaved">Unsaved changes</string>
     <string name="state_save_error">Invalid ID</string>
-    <string name="settings_app_id_invalid">Enter a valid 17–20 digit Discord Application ID.</string>
+    <string name="settings_app_id_invalid">Enter a valid 17-20 digit Discord Application ID.</string>
     <string name="settings_open_portal">Dev Portal</string>
     <string name="settings_appid_guide_toggle">How to get a Discord Application ID</string>
     <string name="settings_appid_guide_steps">1. Open the Discord Developer Portal.\n2. Select your application or create a new one.\n3. Copy the Application ID from the application\'s settings.</string>
@@ -199,7 +194,6 @@
     <string name="lib_img_load_error">Image could not be loaded</string>
 
     <string name="connected_account_loading">Fetching Discord account…</string>
-    <string name="experimental_info_cd">Experimental SDK types information</string>
     <string name="timer_timezone_label">Timezone: %1$s</string>
     <string name="timer_start_datetime">Start date &amp; time</string>
     <string name="timer_end_datetime">End date &amp; time</string>
@@ -225,11 +219,11 @@
     <string name="easter_egg_hint">%1$d more taps…</string>
     <string name="easter_egg_thanks">Thank you for crafting your presence with PresenceForge.</string>
     <string name="easter_egg_story_label">A Symbolic Forge Tale</string>
-    <string name="easter_egg_story_body">Every good tool has a quiet origin. In the myth of PresenceForge, it began past midnight on a dim screen – when a lone status dot refused to go dark while the rest of the room had already fallen asleep.
+    <string name="easter_egg_story_body">Every good tool has a quiet origin. In the myth of PresenceForge, it began past midnight on a dim screen - when a lone status dot refused to go dark while the rest of the room had already fallen asleep.
 
 Around that stubborn spark, a digital forge took shape. Lines of code became the anvil, late-night playlists kept the rhythm steady, and every custom status turned into a small signal fire: not just what app was open, but what you were actually building, listening to, or chasing.
 
-Because presence is never just metadata. It\'s the quiet nod across a server that tells a friend, \'Hey, I\'m still awake too – come say hi.\' Thanks for stepping inside the forge.</string>
+Because presence is never just metadata. It\'s the quiet nod across a server that tells a friend, \'Hey, I\'m still awake too - come say hi.\' Thanks for stepping inside the forge.</string>
     <string name="easter_egg_sound_cd">Toggle celebration chime</string>
     <string name="auto_engine_title">Automation Engine</string>
     <string name="auto_evaluate_now">Evaluate Now</string>
@@ -287,10 +281,10 @@ Because presence is never just metadata. It\'s the quiet nod across a server tha
     <string name="theme_rose_quartz">Rose Quartz</string>
     <string name="settings_refresh_helper_effective">Screen supports: %1$s Hz · Active target: %2$d Hz</string>
     <string name="update_egg_title">Secret Update Check</string>
-    <string name="update_egg_stage_1">Still the latest version – I checked twice just for you.</string>
+    <string name="update_egg_stage_1">Still the latest version - I checked twice just for you.</string>
     <string name="update_egg_stage_2">Clicking faster won\'t compile a new release, promise.</string>
     <string name="update_egg_stage_3">Okay, now you\'re just testing my button\'s durability.</string>
-    <string name="update_egg_stage_4">Alright, you win. Still the latest version – nothing hiding back here!</string>
+    <string name="update_egg_stage_4">Alright, you win. Still the latest version - nothing hiding back here!</string>
     <string name="lib_preview_btn">Preview</string>
     <string name="lib_apply_now_btn">Apply</string>
     <string name="lib_template_active_badge">Active</string>
@@ -299,7 +293,7 @@ Because presence is never just metadata. It\'s the quiet nod across a server tha
     <string name="cust_corner_hint">0dp gives sharp square corners; higher values round cards, buttons, and dialogs.</string>
     <string name="update_no_releases">No GitHub releases published yet (current: v%1$s).</string>
     <string name="update_egg_popup_headline">You really kept tapping, huh?</string>
-    <string name="update_egg_popup_secret_note">This is the latest version – a secret update made just for you.</string>
+    <string name="update_egg_popup_secret_note">This is the latest version - a secret update made just for you.</string>
     <string name="lib_template_discord_note">Template icons preview locally. To show artwork on real Discord Rich Presence, pick an asset uploaded to your Discord Developer Portal or use a public https:// image URL.</string>
     <string name="update_egg_no_browser">No browser or YouTube app found to open this link.</string>
 
@@ -342,7 +336,7 @@ Because presence is never just metadata. It\'s the quiet nod across a server tha
     <string name="auto_fallback_desc_clear">Clears your Rich Presence when triggers are checked and none match. Temporary permission or read errors will not clear it.</string>
     <string name="auto_edit_rule_title">Edit Rule</string>
     <string name="auto_delete_rule_confirm">Delete automation rule \"%1$s\"?</string>
-    <string name="auto_rule_invalid_preset">Referenced preset was deleted — edit or delete this rule.</string>
+    <string name="auto_rule_invalid_preset">Referenced preset was deleted - edit or delete this rule.</string>
     <string name="auto_status_label">Status: %1$s</string>
     <!-- Active Presence Identity, Motion &amp; Localized Labels -->
     <string name="connected_account_simulated">Mode: Simulated (no Discord account)</string>
@@ -374,10 +368,6 @@ Because presence is never just metadata. It\'s the quiet nod across a server tha
     <string name="lib_preset_parse_error">Preset activity JSON could not be parsed.</string>
     <string name="studio_default_preset_name">My Preset</string>
     <string name="preview_online_prefix">Online · </string>
-    <string name="preview_note_tooltips">Tooltips · %1$s</string>
-    <string name="preview_note_large">Large: %1$s</string>
-    <string name="preview_note_small">Small: %1$s</string>
-    <string name="preview_note_invite_cover">Invite cover configured (shown on Discord invites, not profile popout)</string>
     <string name="preview_note_local_artwork">Local image shown in app preview only; upload to https:// or Discord Portal for Discord.</string>
     <string name="preview_note_cleartext_url">http:// artwork URLs are blocked in app preview; prefer https://.</string>
     <string name="font_inter_name">Inter (Sans)</string>
@@ -442,9 +432,6 @@ Because presence is never just metadata. It\'s the quiet nod across a server tha
     <string name="vm_msg_preset_deleted">Deleted preset</string>
     <string name="vm_err_qr_too_large">Preset is too large for a QR code. Use Share or Export JSON instead.</string>
     <string name="vm_err_no_share_app_preset">No app available to share preset text.</string>
-    <string name="vm_default_image_asset">Image Asset</string>
-    <string name="vm_msg_image_saved">Saved image asset</string>
-    <string name="vm_msg_image_deleted">Deleted image asset</string>
     <string name="vm_err_no_share_app_backup">No share app available. Use Export .json file instead.</string>
     <string name="vm_err_open_dest_file">Could not open destination file for writing.</string>
     <string name="vm_err_open_src_file">Could not open selected file.</string>
@@ -481,27 +468,22 @@ Because presence is never just metadata. It\'s the quiet nod across a server tha
     <string name="deco_plain_fallback_toggle">Plain-text fallback (no special symbols)</string>
     <string name="oauth_connect_btn">Connect Discord</string>
     <string name="oauth_copied_btn">Copied</string>
-    <string name="oauth_dialog_body">Sign in with official Discord OAuth2 (read-only identify scope) to display your real Discord name and avatar. PresenceForge never asks for your password or user token.</string>
-    <string name="oauth_dialog_step_redirect">One-time setup: add this Redirect URI in Discord Developer Portal → OAuth2</string>
+    <string name="oauth_dialog_body">Sign in with official Discord OAuth2 to publish Rich Presence reliably on Android and display your real Discord name and avatar.</string>
+    <string name="oauth_dialog_step_redirect">Copy the Redirect URI below and add it under Discord Developer Portal -&gt; OAuth2 -&gt; Redirects.</string>
     <string name="oauth_dialog_title">Connect Discord account</string>
     <string name="oauth_disconnect_cd">Disconnect Discord account</string>
     <string name="oauth_linking_progress">Linking Discord account…</string>
     <string name="oauth_not_linked_hint">Discord account not linked</string>
     <string name="oauth_open_portal_btn">Open Developer Portal OAuth2</string>
     <string name="oauth_sign_in_btn">Sign in with Discord</string>
-    <string name="studio_artwork_quick_large">Quick Large Artwork</string>
-    <string name="studio_artwork_quick_small">Quick Small Picture</string>
     <string name="studio_artwork_tab_gifs">GIFs</string>
-    <string name="studio_artwork_tab_anime">Anime</string>
+    <string name="studio_artwork_tab_anime">Static</string>
     <string name="studio_artwork_tab_avatars">Avatars</string>
     <string name="studio_artwork_tab_minigifs">Mini GIFs</string>
     <string name="studio_artwork_swap">Swap Large ↔ Small</string>
     <string name="section_text_style">Text Style &amp; Symbols</string>
-    <string name="studio_style_target_label">Target field</string>
-    <string name="studio_style_fonts_label">Unicode Font</string>
     <string name="studio_style_frames_label">Aesthetic Frame</string>
     <string name="studio_style_symbols_label">Quick Symbols</string>
-    <string name="studio_style_vars_label">Live Variables</string>
     <string name="studio_style_plain_reset">Plain</string>
     <string name="section_advanced_rp">Advanced RP</string>
     <string name="studio_platforms_label">Supported Discord Platforms</string>
@@ -509,7 +491,37 @@ Because presence is never just metadata. It\'s the quiet nod across a server tha
     <string name="studio_join_secret_hint">Optional secret token for Discord join invites (requires Party size).</string>
     <string name="studio_payload_preview_label">Discord Payload Inspector</string>
     <string name="studio_payload_empty">None</string>
-    <string name="oauth_dialog_step_public">2. Turn ON Public Client under OAuth2 -&gt; General.</string>
-    <string name="oauth_dialog_step_sdk">3. Enable Discord Social SDK in Developer Portal so Rich Presence syncs reliably on Android.</string>
+    <string name="oauth_dialog_step_public">Open the Developer Portal, enable Public Client under OAuth2 -&gt; General, and save your changes.</string>
+    <string name="oauth_dialog_step_sdk">Return here and tap Sign in with Discord. Prefer profile display only? Use the profile-only option below.</string>
     <string name="oauth_profile_only_btn">Profile only (identify)</string>
+    <string name="studio_tab_large">Large</string>
+    <string name="studio_tab_small">Small</string>
+    <string name="studio_artwork_more_links">URLs &amp; Invite Cover</string>
+    <string name="studio_tab_fonts">Fonts</string>
+    <string name="studio_tab_symbols">Symbols</string>
+    <string name="studio_tab_aura">Aura</string>
+    <string name="studio_tab_vars">Variables</string>
+    <string name="studio_tab_buttons">Buttons</string>
+    <string name="studio_tab_pro">Pro</string>
+    <string name="studio_aura_hint">One-tap aesthetic style across Name, Details &amp; State</string>
+    <string name="studio_more_types">More</string>
+    <string name="studio_timer_quick_presets">Quick presets</string>
+    <string name="studio_btn_quick_presets">Quick links</string>
+    <string name="studio_party_quick_presets">Quick party</string>
+    <string name="studio_style_live_preview">Selected text</string>
+    <string name="diag_egg_badge" formatted="false">OVERDRIVE · 9999% SYNC</string>
+    <string name="diag_egg_title">Diagnostics Overdrive Unlocked!</string>
+    <string name="diag_egg_subtitle">All systems nominal - certified perfectionist.</string>
+    <string name="diag_egg_body">You ran health checks so many times that the scanner hit overdrive. Your Discord Rich Presence is ready for smooth performance.</string>
+    <string name="studio_style_dividers_label">Dividers</string>
+    <string name="studio_sym_cat_stars">Stars</string>
+    <string name="studio_sym_cat_hearts">Hearts</string>
+    <string name="studio_sym_cat_gothic">Gothic</string>
+    <string name="studio_sym_cat_music_game">Music &amp; Game</string>
+    <string name="studio_sym_cat_arrows">Arrows</string>
+    <string name="studio_sym_cat_kaomoji">Kaomoji</string>
+    <string name="font_nunito_name">Nunito (Default)</string>
+    <string name="font_nunito_sample">Soft rounded sans-serif, crisp and friendly</string>
+    <string name="diag_egg_countdown">%1$d more taps...</string>
+    <string name="oauth_dialog_security_note">Official Discord OAuth2 PKCE - never asks for your password or user token.</string>
 </resources>

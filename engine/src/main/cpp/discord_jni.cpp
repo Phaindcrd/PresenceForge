@@ -259,6 +259,7 @@ public:
         auto tokenFuture = tokenPromise->get_future();
         auto tokenSettled = std::make_shared<std::atomic<bool>>(false);
 
+        ActiveRpcGuard rpcGuard(*this);
         localClient->UpdateToken(
             discordpp::AuthorizationTokenType::Bearer,
             accessToken,
@@ -274,6 +275,7 @@ public:
                 tokenPromise->set_value(std::move(out));
             }
         );
+        wakePump();
 
         if (tokenFuture.wait_for(std::chrono::seconds(5)) == std::future_status::timeout) {
             if (!tokenSettled->exchange(true)) {
@@ -292,6 +294,7 @@ public:
             statusErrorCode_ = 0;
         }
         localClient->Connect();
+        wakePump();
 
         std::unique_lock<std::mutex> slock(statusMutex_);
         const bool reachedReady = statusCv_.wait_for(
@@ -366,6 +369,7 @@ public:
             return PublishOutcome{false, -1, 3, false, 0.0f, "Client not initialized"};
         }
         startPump();
+        ActiveRpcGuard rpcGuard(*this);
 
         auto promise = std::make_shared<std::promise<PublishOutcome>>();
         auto future = promise->get_future();
@@ -385,6 +389,7 @@ public:
                 promise->set_value(std::move(outcome));
             }
         );
+        wakePump();
 
         if (future.wait_for(std::chrono::seconds(10)) == std::future_status::timeout) {
             if (!settled->exchange(true)) {
@@ -544,20 +549,46 @@ private:
         return ss.str();
     }
 
+    struct ActiveRpcGuard {
+        NativeBridgeState& owner;
+        explicit ActiveRpcGuard(NativeBridgeState& o) : owner(o) {
+            owner.activeRpcCount_.fetch_add(1, std::memory_order_acq_rel);
+        }
+        ~ActiveRpcGuard() {
+            owner.activeRpcCount_.fetch_sub(1, std::memory_order_acq_rel);
+        }
+    };
+
+    void wakePump() {
+        {
+            std::lock_guard<std::mutex> lk(pumpWakeMutex_);
+            pumpWakeRequested_ = true;
+        }
+        pumpWakeCv_.notify_one();
+    }
+
     void startPump() {
         std::lock_guard<std::mutex> tlock(threadMutex_);
         if (pumping_.exchange(true)) return;
         callbackThread_ = std::thread([this]() {
-            while (pumping_.load()) {
+            while (pumping_.load(std::memory_order_acquire)) {
                 discordpp::RunCallbacks();
-                std::this_thread::sleep_for(std::chrono::milliseconds(16));
+                const auto waitMs = activeRpcCount_.load(std::memory_order_acquire) > 0
+                    ? std::chrono::milliseconds(6)
+                    : std::chrono::milliseconds(32);
+                std::unique_lock<std::mutex> lk(pumpWakeMutex_);
+                pumpWakeCv_.wait_for(lk, waitMs, [this]() {
+                    return !pumping_.load(std::memory_order_acquire) || pumpWakeRequested_;
+                });
+                pumpWakeRequested_ = false;
             }
         });
     }
 
     void stopPump() {
         std::lock_guard<std::mutex> tlock(threadMutex_);
-        pumping_.store(false);
+        pumping_.store(false, std::memory_order_release);
+        wakePump();
         if (callbackThread_.joinable()) {
             callbackThread_.join();
         }
@@ -568,6 +599,10 @@ private:
     std::mutex threadMutex_;
     std::mutex statusMutex_;
     std::condition_variable statusCv_;
+    std::mutex pumpWakeMutex_;
+    std::condition_variable pumpWakeCv_;
+    bool pumpWakeRequested_ = false;
+    std::atomic<int> activeRpcCount_{0};
     std::shared_ptr<discordpp::Client> client_;
     uint64_t currentAppId_ = 0;
     size_t lastTokenHash_ = 0;

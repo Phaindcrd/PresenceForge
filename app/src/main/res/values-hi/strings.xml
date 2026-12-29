@@ -11,7 +11,6 @@
     <string name="status_connected_simulated">कनेक्टेड (सिम्युलेटेड)</string>
     <string name="status_paused">रुका हुआ</string>
     <string name="status_error_prefix">त्रुटि: %1$s</string>
-    <string name="connected_account_label">Discord खाता: %1$s</string>
     <string name="connected_account_unavailable">लोकल RPC से कनेक्टेड (Discord SDK ने यूज़रनेम नहीं लौटाया)</string>
     <string name="preview_approx_label">अनुमानित पूर्वावलोकन</string>
     <string name="preview_tab_popout">कार्ड</string>
@@ -40,19 +39,15 @@
     <string name="action_delete">हटाएँ</string>
     <string name="section_core">मुख्य गतिविधि और टेक्स्ट</string>
     <string name="section_artwork">कवर और छवियाँ</string>
-    <string name="section_links_buttons">लिंक और बटन (अधिकतम 2)</string>
     <string name="section_timer">टाइमर</string>
     <string name="section_party">पार्टी और गोपनीयता</string>
-    <string name="label_supported_types">समर्थित गतिविधि प्रकार</string>
-    <string name="label_experimental_types">प्रायोगिक SDK प्रकार (सीमित)</string>
     <string name="hint_experimental_warning">नोट: Discord Social SDK में Streaming के लिए stream_url नहीं है और कुछ प्रायोगिक RPC प्रकार सीमित हो सकते हैं।</string>
     <string name="label_status_source">स्टेटस लाइन स्रोत</string>
     <string name="field_name">नाम (शीर्ष पंक्ति)</string>
-    <string name="field_details">विवरण (पंक्ति 2, 2–128 अक्षर)</string>
-    <string name="field_state">स्थिति (पंक्ति 3, 2–128 अक्षर)</string>
+    <string name="field_details">विवरण (पंक्ति 2, 2-128 अक्षर)</string>
+    <string name="field_state">स्थिति (पंक्ति 3, 2-128 अक्षर)</string>
     <string name="field_details_url">विवरण लिंक (https://)</string>
     <string name="field_state_url">स्थिति लिंक (https://)</string>
-    <string name="hint_artwork">Discord Developer Portal से लोअरकेस एसेट कुंजी या सार्वजनिक https:// छवि URL का उपयोग करें।</string>
     <string name="field_large_image">बड़ी छवि (मुख्य कवर)</string>
     <string name="field_large_text">बड़ी छवि टूलटिप</string>
     <string name="field_large_url">बड़ी छवि लिंक (https://)</string>
@@ -61,9 +56,9 @@
     <string name="field_small_url">छोटी छवि लिंक (https://)</string>
     <string name="field_invite_cover">आमंत्रण बैनर</string>
     <string name="hint_buttons_other_users">बटन केवल अन्य उपयोगकर्ताओं को दिखाई देते हैं।</string>
-    <string name="field_btn1_label">बटन 1 लेबल (1–32)</string>
+    <string name="field_btn1_label">बटन 1 लेबल (1-32)</string>
     <string name="field_btn1_url">बटन 1 URL (https://)</string>
-    <string name="field_btn2_label">बटन 2 लेबल (1–32)</string>
+    <string name="field_btn2_label">बटन 2 लेबल (1-32)</string>
     <string name="field_btn2_url">बटन 2 URL (https://)</string>
     <string name="field_duration_min">अवधि (मिनट)</string>
     <string name="field_party_cur">वर्तमान</string>
@@ -157,7 +152,7 @@
     <string name="state_saved">सहेजा गया</string>
     <string name="state_unsaved">असहेजे परिवर्तन</string>
     <string name="state_save_error">अमान्य ID</string>
-    <string name="settings_app_id_invalid">17–20 अंकों का मान्य Discord Application ID दर्ज करें।</string>
+    <string name="settings_app_id_invalid">17-20 अंकों का मान्य Discord Application ID दर्ज करें।</string>
     <string name="settings_open_portal">डेव पोर्टल</string>
     <string name="settings_appid_guide_toggle">Application ID कैसे प्राप्त करें</string>
     <string name="settings_appid_guide_steps">1. Discord Developer Portal खोलें।\n2. अपना एप्लिकेशन चुनें या नया बनाएँ।\n3. एप्लिकेशन की सेटिंग्स से Application ID कॉपी करें।</string>
@@ -175,7 +170,6 @@
     <string name="settings_font_label">ऐप फ़ॉन्ट</string>
     <string name="lib_img_load_error">छवि लोड नहीं हो सकी</string>
     <string name="connected_account_loading">Discord खाता प्राप्त हो रहा है…</string>
-    <string name="experimental_info_cd">प्रायोगिक SDK जानकारी</string>
     <string name="timer_timezone_label">समय क्षेत्र: %1$s</string>
     <string name="timer_start_datetime">प्रारंभ दिनांक और समय</string>
     <string name="timer_end_datetime">समाप्ति दिनांक और समय</string>
@@ -201,7 +195,7 @@
     <string name="easter_egg_hint">%1$d टैप और…</string>
     <string name="easter_egg_thanks">PresenceForge के साथ अपनी उपस्थिति सजाने के लिए धन्यवाद।</string>
     <string name="easter_egg_story_label">फ़ोर्ज की प्रतीकात्मक कहानी</string>
-    <string name="easter_egg_story_body">कहा जाता है कि PresenceForge की शुरुआत आधी रात की शांत स्क्रीन से हुई थी – जब एक छोटे स्टेटस बिंदु ने बुझने से इनकार कर दिया। उसी चिंगारी ने हमारे काम, संगीत और दोस्तों के बीच एक सेतु गढ़ा।</string>
+    <string name="easter_egg_story_body">कहा जाता है कि PresenceForge की शुरुआत आधी रात की शांत स्क्रीन से हुई थी - जब एक छोटे स्टेटस बिंदु ने बुझने से इनकार कर दिया। उसी चिंगारी ने हमारे काम, संगीत और दोस्तों के बीच एक सेतु गढ़ा।</string>
     <string name="easter_egg_sound_cd">ध्वनि चालू/बंद करें</string>
     <string name="auto_engine_title">ऑटोमेशन इंजन</string>
     <string name="auto_evaluate_now">अभी चलाएँ</string>
@@ -258,10 +252,10 @@
     <string name="theme_rose_quartz">रोज़ क्वार्ट्ज़</string>
     <string name="settings_refresh_helper_effective">स्क्रीन: %1$s Hz · सक्रिय लक्ष्य: %2$d Hz</string>
     <string name="update_egg_title">गुप्त अपडेट जाँच</string>
-    <string name="update_egg_stage_1">यह अभी भी नवीनतम संस्करण है — मैंने आपके लिए दो बार जाँच की।</string>
+    <string name="update_egg_stage_1">यह अभी भी नवीनतम संस्करण है - मैंने आपके लिए दो बार जाँच की।</string>
     <string name="update_egg_stage_2">तेज़ी से क्लिक करने पर नया संस्करण अपने आप नहीं बनेगा, वादा।</string>
     <string name="update_egg_stage_3">ठीक है, अब आप बस इस बटन की मजबूती जाँच रहे हैं।</string>
-    <string name="update_egg_stage_4">ठीक है, आप जीत गए। यह अभी भी नवीनतम संस्करण है — यहाँ कुछ छिपा नहीं है।</string>
+    <string name="update_egg_stage_4">ठीक है, आप जीत गए। यह अभी भी नवीनतम संस्करण है - यहाँ कुछ छिपा नहीं है।</string>
     <string name="lib_preview_btn">पूर्वावलोकन</string>
     <string name="lib_apply_now_btn">लागू करें</string>
     <string name="lib_template_active_badge">सक्रिय</string>
@@ -270,7 +264,7 @@
     <string name="cust_corner_hint">0dp तीखे चौकोर कोने देता है; अधिक मान कार्ड, बटन और डायलॉग को गोल बनाते हैं।</string>
     <string name="update_no_releases">GitHub पर अभी कोई रिलीज़ नहीं है (वर्तमान: v%1$s).</string>
     <string name="update_egg_popup_headline">आप सच में टैप करते ही रहे, है ना?</string>
-    <string name="update_egg_popup_secret_note">यह नवीनतम संस्करण है – खास आपके लिए एक गुप्त अपडेट।</string>
+    <string name="update_egg_popup_secret_note">यह नवीनतम संस्करण है - खास आपके लिए एक गुप्त अपडेट।</string>
     <string name="lib_template_discord_note">टेम्पलेट आइकन स्थानीय रूप से प्रीव्यू होते हैं। Discord Rich Presence पर आर्टवर्क दिखाने के लिए Discord Developer Portal पर अपलोड किया गया एसेट चुनें या सार्वजनिक https:// छवि URL उपयोग करें।</string>
     <string name="update_egg_no_browser">इस लिंक को खोलने के लिए कोई ब्राउज़र या YouTube ऐप नहीं मिला।</string>
 
@@ -313,7 +307,7 @@
     <string name="auto_fallback_desc_clear">कोई नियम मेल न खाने पर Rich Presence साफ़ करता है। अस्थायी अनुमति त्रुटि पर साफ़ नहीं होगा।</string>
     <string name="auto_edit_rule_title">नियम संपादित करें</string>
     <string name="auto_delete_rule_confirm">क्या ऑटोमेशन नियम \"%1$s\" हटाएं?</string>
-    <string name="auto_rule_invalid_preset">लक्ष्य प्रीसेट हटा दिया गया है — इस नियम को संपादित या हटाएं।</string>
+    <string name="auto_rule_invalid_preset">लक्ष्य प्रीसेट हटा दिया गया है - इस नियम को संपादित या हटाएं।</string>
     <string name="auto_status_label">स्थिति: %1$s</string>
     <!-- Active Presence Identity, Motion &amp; Localized Labels -->
     <string name="connected_account_simulated">मोड: सिमुलेशन (कोई Discord खाता नहीं)</string>
@@ -345,10 +339,6 @@
     <string name="lib_preset_parse_error">प्रीसेट एक्टिविटी JSON पढ़ा नहीं जा सका।</string>
     <string name="studio_default_preset_name">मेरा प्रीसेट</string>
     <string name="preview_online_prefix">ऑनलाइन · </string>
-    <string name="preview_note_tooltips">टूलटिप्स · %1$s</string>
-    <string name="preview_note_large">बड़ा: %1$s</string>
-    <string name="preview_note_small">छोटा: %1$s</string>
-    <string name="preview_note_invite_cover">इनवाइट कवर सेट है (Discord इनवाइट पर दिखता है, प्रोफ़ाइल कार्ड पर नहीं)</string>
     <string name="preview_note_local_artwork">स्थानीय छवि केवल ऐप प्रीव्यू में दिखती है; Discord के लिए https:// या Discord Portal पर अपलोड करें।</string>
     <string name="preview_note_cleartext_url">प्रीव्यू में http:// इमेज URL अवरुद्ध हैं; https:// का उपयोग करें।</string>
     <string name="font_inter_name">Inter (आधुनिक)</string>
@@ -413,9 +403,6 @@
     <string name="vm_msg_preset_deleted">प्रीसेट हटाया गया</string>
     <string name="vm_err_qr_too_large">प्रीसेट QR कोड के लिए बहुत बड़ा है। शेयर या JSON एक्सपोर्ट उपयोग करें।</string>
     <string name="vm_err_no_share_app_preset">प्रीसेट टेक्स्ट साझा करने के लिए कोई ऐप उपलब्ध नहीं है।</string>
-    <string name="vm_default_image_asset">छवि एसेट</string>
-    <string name="vm_msg_image_saved">छवि एसेट सहेजा गया</string>
-    <string name="vm_msg_image_deleted">छवि एसेट हटाया गया</string>
     <string name="vm_err_no_share_app_backup">कोई शेयर ऐप उपलब्ध नहीं है। .json फ़ाइल एक्सपोर्ट उपयोग करें।</string>
     <string name="vm_err_open_dest_file">लिखने के लिए गंतव्य फ़ाइल नहीं खोली जा सकी।</string>
     <string name="vm_err_open_src_file">चयनित फ़ाइल नहीं खोली जा सकी।</string>
@@ -460,19 +447,14 @@
     <string name="oauth_not_linked_hint">Discord खाता जुड़ा नहीं है</string>
     <string name="oauth_open_portal_btn">Developer Portal OAuth2 खोलें</string>
     <string name="oauth_sign_in_btn">Discord से साइन इन करें</string>
-    <string name="studio_artwork_quick_large">त्वरित बड़ी छवि</string>
-    <string name="studio_artwork_quick_small">त्वरित छोटी छवि</string>
     <string name="studio_artwork_tab_gifs">एनिमेटेड GIF</string>
-    <string name="studio_artwork_tab_anime">एनीमे कला</string>
+    <string name="studio_artwork_tab_anime">स्थिर</string>
     <string name="studio_artwork_tab_avatars">अवतार</string>
     <string name="studio_artwork_tab_minigifs">मिनी GIF</string>
     <string name="studio_artwork_swap">बड़ी ↔ छोटी बदलें</string>
     <string name="section_text_style">टेक्स्ट शैली और प्रतीक</string>
-    <string name="studio_style_target_label">लक्ष्य फ़ील्ड</string>
-    <string name="studio_style_fonts_label">यूनिकोड फ़ॉन्ट</string>
     <string name="studio_style_frames_label">सजावटी फ़्रेम</string>
     <string name="studio_style_symbols_label">त्वरित प्रतीक</string>
-    <string name="studio_style_vars_label">लाइव वेरिएबल</string>
     <string name="studio_style_plain_reset">साधारण</string>
     <string name="section_advanced_rp">उन्नत RP सेटिंग्स</string>
     <string name="studio_platforms_label">समर्थित Discord प्लेटफ़ॉर्म</string>
@@ -483,4 +465,34 @@
     <string name="oauth_dialog_step_public">2. OAuth2 -&gt; General में Public Client चालू करें।</string>
     <string name="oauth_dialog_step_sdk">3. Android पर विश्वसनीय Rich Presence के लिए Developer Portal में Discord Social SDK सक्षम करें।</string>
     <string name="oauth_profile_only_btn">केवल प्रोफ़ाइल (identify)</string>
+    <string name="studio_tab_large">बड़ी छवि</string>
+    <string name="studio_tab_small">छोटी छवि</string>
+    <string name="studio_artwork_more_links">URL और आमंत्रण कवर</string>
+    <string name="studio_tab_fonts">फ़ॉन्ट</string>
+    <string name="studio_tab_symbols">प्रतीक</string>
+    <string name="studio_tab_aura">शैली</string>
+    <string name="studio_tab_vars">वेरिएबल</string>
+    <string name="studio_tab_buttons">बटन</string>
+    <string name="studio_tab_pro">प्रो</string>
+    <string name="studio_aura_hint">नाम, विवरण और स्थिति पर एक-टैप सौंदर्य शैली</string>
+    <string name="studio_more_types">अधिक</string>
+    <string name="studio_timer_quick_presets">त्वरित प्रीसेट</string>
+    <string name="studio_btn_quick_presets">त्वरित लिंक</string>
+    <string name="studio_party_quick_presets">त्वरित पार्टी</string>
+    <string name="studio_style_live_preview">चयनित टेक्स्ट</string>
+    <string name="diag_egg_badge" formatted="false">ओवरड्राइव · 9999% सिंक</string>
+    <string name="diag_egg_title">डायग्नोस्टिक्स ओवरड्राइव अनलॉक!</string>
+    <string name="diag_egg_subtitle">सभी सिस्टम पूरी तरह दुरुस्त - सच्चे परफेक्शनिस्ट।</string>
+    <string name="diag_egg_body">आपने इतनी बार जांच चलाई कि स्कैनर पूरी ऊर्जा पर पहुंच गया। आपका Discord Rich Presence अब सुपर स्मूद मोड में है।</string>
+    <string name="studio_style_dividers_label">विभाजक</string>
+    <string name="studio_sym_cat_stars">तारे</string>
+    <string name="studio_sym_cat_hearts">दिल</string>
+    <string name="studio_sym_cat_gothic">गॉथिक</string>
+    <string name="studio_sym_cat_music_game">संगीत और गेम</string>
+    <string name="studio_sym_cat_arrows">तीर</string>
+    <string name="studio_sym_cat_kaomoji">काओमोजी</string>
+    <string name="font_nunito_name">Nunito (डिफ़ॉल्ट)</string>
+    <string name="font_nunito_sample">कोमल गोल फ़ॉन्ट, पढ़ने में साफ़ और आरामदायक</string>
+    <string name="diag_egg_countdown">%1$d टैप और बाकी...</string>
+    <string name="oauth_dialog_security_note">आधिकारिक Discord OAuth2 PKCE - कभी भी आपका पासवर्ड या टोकन नहीं मांगता।</string>
 </resources>

@@ -13,10 +13,10 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.VolumeOff
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.VolumeOff
-import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -46,58 +46,85 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.exp
 import kotlin.math.sin
+import kotlin.math.tanh
 
 /**
- * Custom synthesized "Digital Forge Ignition" SFX (100% original PCM via AudioTrack):
- * 1. Core energy ignition sweep (110 Hz -> 220 Hz warm sub-hum, 0.00s - 0.24s)
- * 2. Sparkling layered synth chord bloom (440 / 659.25 / 880 / 1318.5 Hz, 0.20s - 0.68s)
- * 3. Clean digital lock-in startup ping (1046.5 -> 1318.5 Hz, 0.64s - 0.96s)
- * Gain boosted +25% over initial build (~5000 peak / 32767 max, zero clipping).
- * Distinct from UpdateEasterEggSfxPlayer; cancels & releases cleanly.
+ * Custom synthesized "Digital Forge Ignition" SFX (100% original 44.1 kHz PCM via AudioTrack):
+ * 1. Deep sub-bass ignition sweep with harmonic warmth (73.4 Hz -> 220 Hz, 0.00s - 0.34s)
+ * 2. Rising crystalline 5-note synth arpeggio (A4 -> C#5 -> E5 -> A5 -> C#6, 0.16s - 0.72s)
+ * 3. Lush triumph chord bloom with chorus shimmer (A4/C#5/E5/A5/E6, 0.48s - 1.24s)
+ * 4. Dual-octave crystalline lock-in sparkle chime (1760 / 2637 Hz, 0.84s - 1.44s)
+ * Mastered through a smooth `tanh` soft-limiter peaking around ~26500 / 32767 for clear,
+ * punchy playback on mobile speakers with zero harsh digital clipping.
  */
 private object ForgeIgnitionSfxPlayer {
-    private const val SAMPLE_RATE = 22050
-    private const val PHASE_1_GAIN = 3250.0 // +25% from 2600.0
-    private const val PHASE_2_GAIN = 3000.0 // +25% from 2400.0
-    private const val PHASE_3_GAIN = 2750.0 // +25% from 2200.0
+    private const val SAMPLE_RATE = 44100
+    private const val MASTER_CEILING = 26500.0
 
     suspend fun playDigitalForgeIgnition() = withContext(Dispatchers.IO) {
-        val totalSec = 1.05
+        val totalSec = 1.48
         val totalSamples = (totalSec * SAMPLE_RATE).toInt()
         val pcm = ShortArray(totalSamples)
         var phaseLow = 0.0
 
+        val arpNotes = doubleArrayOf(440.0, 554.37, 659.25, 880.0, 1108.73)
+        val arpStartSec = 0.16
+        val arpStepSec = 0.075
+
         for (i in 0 until totalSamples) {
             val t = i.toDouble() / SAMPLE_RATE
-            var sample = 0.0
+            var mix = 0.0
 
-            if (t < 0.28) {
-                val frac = (t / 0.26).coerceIn(0.0, 1.0)
-                val freq = 110.0 + 130.0 * frac * frac
+            // Stage 1: Sub-bass ignition surge + harmonic punch
+            if (t < 0.36) {
+                val frac = (t / 0.34).coerceIn(0.0, 1.0)
+                val freq = 73.42 + 165.0 * frac * frac
                 phaseLow += 2.0 * PI * freq / SAMPLE_RATE
-                val env = (1.0 - exp(-t * 45.0)) * exp(-((t - 0.14).coerceAtLeast(0.0)) * 10.0)
-                sample += (sin(phaseLow) * 0.65 + sin(phaseLow * 2.0) * 0.25) * env * PHASE_1_GAIN
+                val env = (1.0 - exp(-t * 60.0)) * exp(-((t - 0.18).coerceAtLeast(0.0)) * 9.5)
+                val body = sin(phaseLow) * 0.72 + sin(phaseLow * 2.0) * 0.34 + sin(phaseLow * 3.0) * 0.14
+                mix += body * env * 0.82
             }
 
-            if (t >= 0.18 && t < 0.78) {
-                val lt = t - 0.18
-                val env = (1.0 - exp(-lt * 22.0)) * exp(-lt * 4.2)
-                val shimmer = 0.85 + 0.15 * sin(2.0 * PI * 9.0 * lt)
-                val chord = sin(2.0 * PI * 440.0 * lt) * 0.32 +
-                    sin(2.0 * PI * 659.25 * lt) * 0.28 +
-                    sin(2.0 * PI * 880.0 * lt) * 0.22 +
-                    sin(2.0 * PI * 1318.51 * lt) * 0.18
-                sample += chord * env * shimmer * PHASE_2_GAIN
+            // Stage 2: Rising crystalline 5-note FM bell arpeggio
+            for (nIdx in arpNotes.indices) {
+                val noteStart = arpStartSec + nIdx * arpStepSec
+                if (t >= noteStart && t < noteStart + 0.38) {
+                    val lt = t - noteStart
+                    val freq = arpNotes[nIdx]
+                    val env = (1.0 - exp(-lt * 140.0)) * exp(-lt * 8.5)
+                    val fmMod = sin(2.0 * PI * (freq * 2.0) * lt) * 0.65 * exp(-lt * 16.0)
+                    val bell = sin(2.0 * PI * freq * lt + fmMod) * 0.62 + sin(2.0 * PI * freq * 2.0 * lt) * 0.22
+                    mix += bell * env * 0.44
+                }
             }
 
-            if (t >= 0.62) {
-                val lt = t - 0.62
-                val env = (1.0 - exp(-lt * 90.0)) * exp(-lt * 7.5)
-                val ping = sin(2.0 * PI * 1046.50 * lt) * 0.55 + sin(2.0 * PI * 1567.98 * lt) * 0.30
-                sample += ping * env * PHASE_3_GAIN
+            // Stage 3: Full triumph synth chord bloom with subtle shimmer
+            if (t >= 0.46 && t < 1.32) {
+                val lt = t - 0.46
+                val env = (1.0 - exp(-lt * 26.0)) * exp(-lt * 3.2)
+                val shimmer = 0.88 + 0.12 * sin(2.0 * PI * 7.5 * lt)
+                val chord = sin(2.0 * PI * 220.0 * lt) * 0.26 +
+                    sin(2.0 * PI * 440.0 * lt) * 0.28 +
+                    sin(2.0 * PI * 554.37 * lt) * 0.24 +
+                    sin(2.0 * PI * 659.25 * lt) * 0.24 +
+                    sin(2.0 * PI * 880.0 * lt) * 0.20 +
+                    sin(2.0 * PI * 1318.51 * lt) * 0.16
+                mix += chord * env * shimmer * 0.68
             }
 
-            pcm[i] = sample.toInt().coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt()).toShort()
+            // Stage 4: Bright lock-in dual-octave sparkle chime
+            if (t >= 0.84) {
+                val lt = t - 0.84
+                val env = (1.0 - exp(-lt * 120.0)) * exp(-lt * 6.0)
+                val ping = sin(2.0 * PI * 1760.0 * lt) * 0.52 +
+                    sin(2.0 * PI * 2637.02 * lt) * 0.30 +
+                    sin(2.0 * PI * 1318.51 * lt) * 0.26
+                mix += ping * env * 0.62
+            }
+
+            // Smooth tanh soft-limiter for loud, warm, clip-free mobile speaker output
+            val limited = tanh(mix * 1.45) * MASTER_CEILING
+            pcm[i] = limited.toInt().coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt()).toShort()
         }
 
         val recommendedBufferBytes = AudioTrack.getMinBufferSize(
@@ -234,7 +261,7 @@ fun EasterEggDialog(onDismiss: () -> Unit) {
                     Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
                         IconButton(onClick = { isMuted = !isMuted; if (!isMuted) playNonce++ }) {
                             Icon(
-                                imageVector = if (!isMuted) Icons.Rounded.VolumeUp else Icons.Rounded.VolumeOff,
+                                imageVector = if (!isMuted) Icons.AutoMirrored.Rounded.VolumeUp else Icons.AutoMirrored.Rounded.VolumeOff,
                                 contentDescription = stringResource(R.string.easter_egg_sound_cd),
                                 tint = if (!isMuted) primary else semantic.mutedText
                             )

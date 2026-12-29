@@ -88,7 +88,62 @@ enum class RuleStatusBadge {
     NONE
 }
 
+/**
+ * Deterministic status badge for the Studio Live Preview card.
+ * Prevents false `EDITED` states caused by session-anchored `COUNT_UP_NOW` / `COUNTDOWN_DURATION`
+ * timestamps and avoids flickering back to `PREVIEW` during `CONNECTING` / `PUBLISHING` / `ERROR`.
+ */
+enum class PreviewStatusBadge {
+    LIVE,
+    EDITED,
+    SYNCING,
+    PAUSED,
+    ERROR,
+    PREVIEW,
+    PRESET
+}
+
 object ActivePresenceStateResolver {
+
+    /**
+     * Normalizes ephemeral session-anchored timestamps before comparing a Studio draft against
+     * the currently published [ActivityModel], so publishing a `COUNT_UP_NOW` or
+     * `COUNTDOWN_DURATION` presence immediately reports `LIVE` instead of `EDITED`.
+     */
+    private fun normalizeForEditComparison(model: phaindcrd.presenceforge.engine.ActivityModel): phaindcrd.presenceforge.engine.ActivityModel =
+        when (model.timeMode) {
+            phaindcrd.presenceforge.engine.TimeMode.COUNT_UP_NOW -> model.copy(startEpoch = null, endEpoch = null)
+            phaindcrd.presenceforge.engine.TimeMode.COUNTDOWN_DURATION,
+            phaindcrd.presenceforge.engine.TimeMode.LOOPING -> model.copy(startEpoch = null, endEpoch = null)
+            else -> model
+        }
+
+    fun hasUnpublishedEdits(
+        draft: phaindcrd.presenceforge.engine.ActivityModel,
+        published: phaindcrd.presenceforge.engine.ActivityModel?
+    ): Boolean {
+        if (published == null) return false
+        return normalizeForEditComparison(draft) != normalizeForEditComparison(published)
+    }
+
+    fun resolvePreviewBadge(
+        keeper: KeeperSnapshot,
+        draft: phaindcrd.presenceforge.engine.ActivityModel,
+        isPresetPreview: Boolean = false
+    ): PreviewStatusBadge {
+        if (isPresetPreview) return PreviewStatusBadge.PRESET
+        return when (keeper.status) {
+            KeeperPublishStatus.LIVE ->
+                if (hasUnpublishedEdits(draft, keeper.publishedActivity)) PreviewStatusBadge.EDITED
+                else PreviewStatusBadge.LIVE
+            KeeperPublishStatus.CONNECTING,
+            KeeperPublishStatus.PUBLISHING,
+            KeeperPublishStatus.CLEARING -> PreviewStatusBadge.SYNCING
+            KeeperPublishStatus.PAUSED -> PreviewStatusBadge.PAUSED
+            KeeperPublishStatus.ERROR -> PreviewStatusBadge.ERROR
+            KeeperPublishStatus.OFF -> PreviewStatusBadge.PREVIEW
+        }
+    }
 
     /**
      * Resolves the honest Discord account identity state from [KeeperSnapshot] and an optional

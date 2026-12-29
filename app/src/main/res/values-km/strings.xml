@@ -11,7 +11,6 @@
     <string name="status_connected_simulated">បានភ្ជាប់ (សាកល្បង)</string>
     <string name="status_paused">បានផ្អាក</string>
     <string name="status_error_prefix">កំហុស៖ %1$s</string>
-    <string name="connected_account_label">គណនី Discord៖ %1$s</string>
     <string name="connected_account_unavailable">បានភ្ជាប់តាម RPC (Discord SDK មិនបានត្រឡប់ឈ្មោះអ្នកប្រើទេ)</string>
     <string name="preview_approx_label">មើលជាមុនប្រហាក់ប្រហែល</string>
     <string name="preview_tab_popout">កាត</string>
@@ -40,19 +39,15 @@
     <string name="action_delete">លុប</string>
     <string name="section_core">សកម្មភាព និងអត្ថបទ</string>
     <string name="section_artwork">រូបភាព និងគម្រប</string>
-    <string name="section_links_buttons">តំណភ្ជាប់ និងប៊ូតុង (អតិបរមា 2)</string>
     <string name="section_timer">កម្មវិធីកំណត់ម៉ោង</string>
     <string name="section_party">ក្រុម និងឯកជនភាព</string>
-    <string name="label_supported_types">ប្រភេទសកម្មភាពដែលគាំទ្រ</string>
-    <string name="label_experimental_types">ប្រភេទ SDK សាកល្បង (មានកំណត់)</string>
     <string name="hint_experimental_warning">ចំណាំ៖ Discord Social SDK មិនមាន stream_url សម្រាប់ Streaming ទេ ហើយប្រភេទ RPC សាកល្បងខ្លះអាចត្រូវបានកំណត់ដោយ Discord។</string>
     <string name="label_status_source">ប្រភពបន្ទាត់ស្ថានភាព</string>
     <string name="field_name">ឈ្មោះ (ជួរខាងលើ)</string>
-    <string name="field_details">លម្អិត (ជួរទី 2, 2–128 តួអក្សរ)</string>
-    <string name="field_state">ស្ថានភាព (ជួរទី 3, 2–128 តួអក្សរ)</string>
+    <string name="field_details">លម្អិត (ជួរទី 2, 2-128 តួអក្សរ)</string>
+    <string name="field_state">ស្ថានភាព (ជួរទី 3, 2-128 តួអក្សរ)</string>
     <string name="field_details_url">តំណលម្អិត (https://)</string>
     <string name="field_state_url">តំណស្ថានភាព (https://)</string>
-    <string name="hint_artwork">ប្រើកូនសោរូបភាពអក្សរតូចពី Discord Developer Portal ឬតំណ https:// សាធារណៈ។</string>
     <string name="field_large_image">រូបភាពធំ (ចម្បង)</string>
     <string name="field_large_text">អត្ថបទរូបភាពធំ</string>
     <string name="field_large_url">តំណរូបភាពធំ (https://)</string>
@@ -61,9 +56,9 @@
     <string name="field_small_url">តំណរូបភាពតូច (https://)</string>
     <string name="field_invite_cover">បដាអញ្ជើញ</string>
     <string name="hint_buttons_other_users">ប៊ូតុងអាចមើលឃើញតែអ្នកប្រើផ្សេងទៀតប៉ុណ្ណោះ។</string>
-    <string name="field_btn1_label">ស្លាកប៊ូតុង 1 (1–32)</string>
+    <string name="field_btn1_label">ស្លាកប៊ូតុង 1 (1-32)</string>
     <string name="field_btn1_url">តំណប៊ូតុង 1 (https://)</string>
-    <string name="field_btn2_label">ស្លាកប៊ូតុង 2 (1–32)</string>
+    <string name="field_btn2_label">ស្លាកប៊ូតុង 2 (1-32)</string>
     <string name="field_btn2_url">តំណប៊ូតុង 2 (https://)</string>
     <string name="field_duration_min">រយៈពេល (នាទី)</string>
     <string name="field_party_cur">បច្ចុប្បន្ន</string>
@@ -157,7 +152,7 @@
     <string name="state_saved">បានរក្សាទុក</string>
     <string name="state_unsaved">មិនទាន់រក្សាទុក</string>
     <string name="state_save_error">ID មិនត្រឹមត្រូវ</string>
-    <string name="settings_app_id_invalid">សូមបញ្ចូល Discord Application ID ចំនួន 17–20 ខ្ទង់។</string>
+    <string name="settings_app_id_invalid">សូមបញ្ចូល Discord Application ID ចំនួន 17-20 ខ្ទង់។</string>
     <string name="settings_open_portal">គេហទំព័រ Dev</string>
     <string name="settings_appid_guide_toggle">របៀបយក Application ID</string>
     <string name="settings_appid_guide_steps">1. បើក Discord Developer Portal។\n2. ជ្រើសកម្មវិធីរបស់អ្នក ឬបង្កើតថ្មី។\n3. ចម្លង Application ID ពីការកំណត់នៃកម្មវិធី។</string>
@@ -175,7 +170,6 @@
     <string name="settings_font_label">ពុម្ពអក្សរកម្មវិធី</string>
     <string name="lib_img_load_error">មិនអាចផ្ទុករូបភាពបានទេ</string>
     <string name="connected_account_loading">កំពុងទាញយកគណនី Discord…</string>
-    <string name="experimental_info_cd">ព័ត៌មានប្រភេទ SDK សាកល្បង</string>
     <string name="timer_timezone_label">តំបន់ពេលវេលា៖ %1$s</string>
     <string name="timer_start_datetime">កាលបរិច្ឆេទ និងម៉ោងចាប់ផ្តើម</string>
     <string name="timer_end_datetime">កាលបរិច្ឆេទ និងម៉ោងបញ្ចប់</string>
@@ -201,7 +195,7 @@
     <string name="easter_egg_hint">ចុច %1$d ដងទៀត…</string>
     <string name="easter_egg_thanks">សូមអរគុណសម្រាប់ការបង្កើតស្ថានភាពរបស់អ្នកជាមួយ PresenceForge។</string>
     <string name="easter_egg_story_label">រឿងនិមិត្តសញ្ញានៃរោងជាង</string>
-    <string name="easter_egg_story_body">រឿងព្រេងនិទានថា PresenceForge ចាប់ផ្តើមពីអេក្រង់ពាក់កណ្តាលអធ្រាត្រដ៏ស្ងប់ស្ងាត់ – នៅពេលពន្លឺស្ថានភាពតូចមួយមិនព្រមរលត់។ ផ្កាភ្លើងតូចនោះបានតភ្ជាប់ស្ពានរវាងអ្វីដែលយើងបង្កើត បទភ្លេងដែលយើងស្តាប់ និងមិត្តភក្តិដែលដឹងថាយើងនៅទីនេះ។</string>
+    <string name="easter_egg_story_body">រឿងព្រេងនិទានថា PresenceForge ចាប់ផ្តើមពីអេក្រង់ពាក់កណ្តាលអធ្រាត្រដ៏ស្ងប់ស្ងាត់ - នៅពេលពន្លឺស្ថានភាពតូចមួយមិនព្រមរលត់។ ផ្កាភ្លើងតូចនោះបានតភ្ជាប់ស្ពានរវាងអ្វីដែលយើងបង្កើត បទភ្លេងដែលយើងស្តាប់ និងមិត្តភក្តិដែលដឹងថាយើងនៅទីនេះ។</string>
     <string name="easter_egg_sound_cd">បើក/បិទសំឡេង</string>
     <string name="auto_engine_title">ម៉ាស៊ីនស្វ័យប្រវត្តិកម្ម</string>
     <string name="auto_evaluate_now">ដំណើរការឥឡូវ</string>
@@ -258,10 +252,10 @@
     <string name="theme_rose_quartz">ផ្កាឈូកក្វាត</string>
     <string name="settings_refresh_helper_effective">អេក្រង់៖ %1$s Hz · គោលដៅ៖ %2$d Hz</string>
     <string name="update_egg_title">ការពិនិត្យសម្ងាត់</string>
-    <string name="update_egg_stage_1">នេះនៅតែជាកំណែចុងក្រោយបំផុត — ខ្ញុំបានពិនិត្យពីរដងសម្រាប់អ្នក។</string>
+    <string name="update_egg_stage_1">នេះនៅតែជាកំណែចុងក្រោយបំផុត - ខ្ញុំបានពិនិត្យពីរដងសម្រាប់អ្នក។</string>
     <string name="update_egg_stage_2">ចុចលឿនជាងមុនក៏មិនអាចបង្កើតកំណែថ្មីបានដែរ សន្យា។</string>
     <string name="update_egg_stage_3">អូខេ ឥឡូវអ្នកកំពុងសាកល្បងភាពធន់របស់ប៊ូតុងហើយ។</string>
-    <string name="update_egg_stage_4">បានហើយ អ្នកឈ្នះហើយ។ នេះនៅតែជាកំណែចុងក្រោយបំផុត — គ្មានអ្វីលាក់នៅទីនេះទេ!</string>
+    <string name="update_egg_stage_4">បានហើយ អ្នកឈ្នះហើយ។ នេះនៅតែជាកំណែចុងក្រោយបំផុត - គ្មានអ្វីលាក់នៅទីនេះទេ!</string>
     <string name="lib_preview_btn">មើលជាមុន</string>
     <string name="lib_apply_now_btn">អនុវត្ត</string>
     <string name="lib_template_active_badge">កំពុងប្រើ</string>
@@ -270,7 +264,7 @@
     <string name="cust_corner_hint">0dp ផ្តល់ជ្រុងជ្រុងស្រួច; តម្លៃខ្ពស់ជាងធ្វើឱ្យកាត ប៊ូតុង និងផ្ទាំងសារមូលជាងមុន។</string>
     <string name="update_no_releases">មិនទាន់មានកំណែចេញផ្សាយលើ GitHub នៅឡើយទេ (បច្ចុប្បន្ន: v%1$s)។</string>
     <string name="update_egg_popup_headline">អ្នកពិតជាចុចមិនឈប់មែនណ៎?</string>
-    <string name="update_egg_popup_secret_note">នេះជាកំណែចុងក្រោយបំផុត – កំណែសម្ងាត់ពិសេសសម្រាប់តែអ្នក។</string>
+    <string name="update_egg_popup_secret_note">នេះជាកំណែចុងក្រោយបំផុត - កំណែសម្ងាត់ពិសេសសម្រាប់តែអ្នក។</string>
     <string name="lib_template_discord_note">រូបតំណាងគំរូបង្ហាញតែជាការមើលជាមុនក្នុងឧបករណ៍។ ដើម្បីបង្ហាញរូបភាពលើ Discord Rich Presence សូមជ្រើសរើសរូបពី Discord Developer Portal ឬប្រើ URL https:// សាធារណៈ។</string>
     <string name="update_egg_no_browser">រកមិនឃើញកម្មវិធីរុករក ឬ YouTube ដើម្បីបើកតំណនេះទេ។</string>
 
@@ -313,7 +307,7 @@
     <string name="auto_fallback_desc_clear">លុប Rich Presence នៅពេលគ្មានច្បាប់ត្រូវគ្នា។ ការបាត់បង់សិទ្ធិបណ្តោះអាសន្ននឹងមិនលុបទេ។</string>
     <string name="auto_edit_rule_title">កែសម្រួលច្បាប់</string>
     <string name="auto_delete_rule_confirm">លុបច្បាប់ស្វ័យប្រវត្តិ \"%1$s\"?</string>
-    <string name="auto_rule_invalid_preset">Preset គោលដៅត្រូវបានលុប — សូមកែឬលុបច្បាប់នេះ។</string>
+    <string name="auto_rule_invalid_preset">Preset គោលដៅត្រូវបានលុប - សូមកែឬលុបច្បាប់នេះ។</string>
     <string name="auto_status_label">ស្ថានភាព៖ %1$s</string>
     <!-- Active Presence Identity, Motion &amp; Localized Labels -->
     <string name="connected_account_simulated">របៀប៖ សាកល្បង (គ្មានគណនី Discord)</string>
@@ -345,10 +339,6 @@
     <string name="lib_preset_parse_error">មិនអាចអាន JSON សកម្មភាពរបស់ Preset បានទេ។</string>
     <string name="studio_default_preset_name">Preset របស់ខ្ញុំ</string>
     <string name="preview_online_prefix">អនឡាញ · </string>
-    <string name="preview_note_tooltips">ព័ត៌មានជំនួយ · %1$s</string>
-    <string name="preview_note_large">ធំ៖ %1$s</string>
-    <string name="preview_note_small">តូច៖ %1$s</string>
-    <string name="preview_note_invite_cover">បានកំណត់រូបគម្របអញ្ជើញ (បង្ហាញលើការអញ្ជើញ Discord មិនមែនកាតប្រវត្តិរូបទេ)</string>
     <string name="preview_note_local_artwork">រូបភាពក្នុងឧបករណ៍បង្ហាញតែក្នុងការមើលជាមុនប៉ុណ្ណោះ; សូមផ្ទុកឡើង https:// ឬ Discord Portal សម្រាប់ Discord។</string>
     <string name="preview_note_cleartext_url">URL រូបភាព http:// ត្រូវបានរារាំងក្នុងការមើលជាមុន; សូមប្រើ https://។</string>
     <string name="font_inter_name">Inter (ទំនើប)</string>
@@ -413,9 +403,6 @@
     <string name="vm_msg_preset_deleted">បានលុបគំរូ</string>
     <string name="vm_err_qr_too_large">គំរូធំពេកសម្រាប់កូដ QR។ សូមប្រើ ចែករំលែក ឬ នាំចេញ JSON ជំនួសវិញ។</string>
     <string name="vm_err_no_share_app_preset">មិនមានកម្មវិធីសម្រាប់ចែករំលែកអត្ថបទគំរូទេ។</string>
-    <string name="vm_default_image_asset">ធនធានរូបភាព</string>
-    <string name="vm_msg_image_saved">បានរក្សាទុកធនធានរូបភាព</string>
-    <string name="vm_msg_image_deleted">បានលុបធនធានរូបភាព</string>
     <string name="vm_err_no_share_app_backup">មិនមានកម្មវិធីចែករំលែកទេ។ សូមប្រើ នាំចេញឯកសារ .json។</string>
     <string name="vm_err_open_dest_file">មិនអាចបើកឯកសារគោលដៅដើម្បីសរសេរបានទេ។</string>
     <string name="vm_err_open_src_file">មិនអាចបើកឯកសារដែលបានជ្រើសបានទេ។</string>
@@ -460,19 +447,14 @@
     <string name="oauth_not_linked_hint">មិនទាន់បានភ្ជាប់គណនី Discord</string>
     <string name="oauth_open_portal_btn">បើក Developer Portal OAuth2</string>
     <string name="oauth_sign_in_btn">ចូលប្រើដោយ Discord</string>
-    <string name="studio_artwork_quick_large">ជ្រើសរើសរូបភាពធំរហ័ស</string>
-    <string name="studio_artwork_quick_small">ជ្រើសរើសរូបភាពតូចរហ័ស</string>
     <string name="studio_artwork_tab_gifs">GIF មានចលនា</string>
-    <string name="studio_artwork_tab_anime">រូបភាពអានីមេ</string>
+    <string name="studio_artwork_tab_anime">រូបភាពឋិតិវន្ត</string>
     <string name="studio_artwork_tab_avatars">រូបតំណាង</string>
     <string name="studio_artwork_tab_minigifs">GIF តូច</string>
     <string name="studio_artwork_swap">ប្តូររូបធំ ↔ រូបតូច</string>
     <string name="section_text_style">រចនាប័ទ្មអក្សរ និងនិមិត្តសញ្ញា</string>
-    <string name="studio_style_target_label">វាលគោលដៅ</string>
-    <string name="studio_style_fonts_label">ពុម្ពអក្សរ Unicode</string>
     <string name="studio_style_frames_label">ស៊ុមតុបតែង</string>
     <string name="studio_style_symbols_label">និមិត្តសញ្ញារហ័ស</string>
-    <string name="studio_style_vars_label">អថេរផ្ទាល់</string>
     <string name="studio_style_plain_reset">ធម្មតា</string>
     <string name="section_advanced_rp">ការកំណត់ RP កម្រិតខ្ពស់</string>
     <string name="studio_platforms_label">វេទិកា Discord ដែលគាំទ្រ</string>
@@ -483,4 +465,34 @@
     <string name="oauth_dialog_step_public">2. បើក Public Client នៅក្នុង OAuth2 -&gt; General។</string>
     <string name="oauth_dialog_step_sdk">3. បើក Discord Social SDK នៅលើ Developer Portal ដើម្បីឱ្យ Rich Presence ដំណើរការល្អលើ Android។</string>
     <string name="oauth_profile_only_btn">តែប្រវត្តិរូបប៉ុណ្ណោះ (identify)</string>
+    <string name="studio_tab_large">រូបធំ</string>
+    <string name="studio_tab_small">រូបតូច</string>
+    <string name="studio_artwork_more_links">តំណ និងគម្របអញ្ជើញ</string>
+    <string name="studio_tab_fonts">ពុម្ពអក្សរ</string>
+    <string name="studio_tab_symbols">និមិត្តសញ្ញា</string>
+    <string name="studio_tab_aura">រចនាប័ទ្ម</string>
+    <string name="studio_tab_vars">អថេរ</string>
+    <string name="studio_tab_buttons">ប៊ូតុង</string>
+    <string name="studio_tab_pro">កម្រិតខ្ពស់</string>
+    <string name="studio_aura_hint">តុបតែងឈ្មោះ ព័ត៌មានលម្អិត និងស្ថានភាពដោយចុចតែម្តង</string>
+    <string name="studio_more_types">បន្ថែម</string>
+    <string name="studio_timer_quick_presets">ការកំណត់រហ័ស</string>
+    <string name="studio_btn_quick_presets">តំណរហ័ស</string>
+    <string name="studio_party_quick_presets">ក្រុមរហ័ស</string>
+    <string name="studio_style_live_preview">អត្ថបទដែលបានជ្រើស</string>
+    <string name="diag_egg_badge" formatted="false">លើសកម្លាំង · 9999% សមកាល</string>
+    <string name="diag_egg_title">បានដោះសោរបៀបពិនិត្យលើសកម្លាំង!</string>
+    <string name="diag_egg_subtitle">ប្រព័ន្ធទាំងអស់ដំណើរការល្អឥតខ្ចោះ។</string>
+    <string name="diag_egg_body">អ្នកបានចុចពិនិត្យច្រើនដងពេករហូតដល់ម៉ាស៊ីនស្កេនឡើងកម្លាំងអតិបរមា។ Rich Presence របស់អ្នកត្រៀមរួចរាល់ហើយ។</string>
+    <string name="studio_style_dividers_label">សញ្ញាបំបែក</string>
+    <string name="studio_sym_cat_stars">ផ្កាយ</string>
+    <string name="studio_sym_cat_hearts">បេះដូង</string>
+    <string name="studio_sym_cat_gothic">ហ្គោធិក</string>
+    <string name="studio_sym_cat_music_game">តន្ត្រី និងហ្គេម</string>
+    <string name="studio_sym_cat_arrows">ព្រួញ</string>
+    <string name="studio_sym_cat_kaomoji">កាអូម៉ូជី</string>
+    <string name="font_nunito_name">Nunito (លំនាំដើម)</string>
+    <string name="font_nunito_sample">ពុម្ពអក្សរមូលទន់ ស្រួលអាន និងស្អាត</string>
+    <string name="diag_egg_countdown">នៅសល់ %1$d ដងទៀត...</string>
+    <string name="oauth_dialog_security_note">ប្រើ Discord OAuth2 PKCE ផ្លូវការ - មិនសួរពាក្យសម្ងាត់ ឬ token ឡើយ។</string>
 </resources>

@@ -23,6 +23,7 @@
 | **Account name / avatar shows as unlinked** | Tap **Connect Discord** in **Studio** after registering `presenceforge://oauth/callback` under **OAuth2 &rarr; Redirects** in the Discord Developer Portal. |
 | **Custom local image is not visible to other users** | Locally cropped images (`local_covers` / `library_images`) preview only on-device for privacy. For public Discord visibility, pick a hosted artwork asset, enter a public HTTPS image URL, or use a Discord Developer Portal asset key. |
 | **Automation rule (Media / Foreground App) does not fire** | Open **Settings &rarr; Diagnostics** and confirm **Notification Access** (for Now Playing) or **Usage Access** (for Foreground App) is enabled in Android Settings, and exempt PresenceForge from aggressive battery optimization. |
+| **Google Play Protect prompts "Scan app" or "Unrecognized developer"** | Normal for open-source Android APKs distributed directly via GitHub Releases rather than Google Play. Tap **Scan app** (Google verifies the APK in seconds) or **More details &rarr; Install anyway**. PresenceForge is open-source, signed with APK Signature Scheme v2/v3, has zero ads/trackers, and never requests SMS, contacts, location, or Accessibility permissions. |
 | **Presence stops after screen-off** | Disable battery optimization for PresenceForge in Android Settings and ensure foreground notifications remain enabled (`POST_NOTIFICATIONS` on Android 13+). |
 
 > [!NOTE]

@@ -7,3 +7,9 @@
 -keep class phaindcrd.presenceforge.widget.** { *; }
 -keep class com.discord.socialsdk.** { *; }
 -dontwarn com.discord.socialsdk.**
+
+# Strip verbose/debug log calls from release builds
+-assumenosideeffects class android.util.Log {
+    public static int v(...);
+    public static int d(...);
+}

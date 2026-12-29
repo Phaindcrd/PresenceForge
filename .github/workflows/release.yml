@@ -127,7 +127,8 @@ jobs:
           RELEASE_REQUIRE_SIGNING: ${{ steps.keystore.outputs.has_prod_signing }}
         run: |
           python3 tools/assets-pipeline/validate_assets_manifest.py --manifest tools/assets-pipeline/baseline-manifest.json
-          gradle testDebugUnitTest lintDebug testReleaseUnitTest lintRelease licenseeAndroidRelease assembleRelease --no-daemon
+          gradle testDebugUnitTest lintDebug --no-daemon
+          gradle testReleaseUnitTest lintRelease licenseeAndroidRelease assembleRelease --no-daemon
 
       - name: Package release APK and SHA-256 checksums
         id: pkg

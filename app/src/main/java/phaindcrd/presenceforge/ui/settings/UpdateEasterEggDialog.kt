@@ -314,9 +314,7 @@ fun UpdateEasterEggDialog(onDismiss: () -> Unit) {
                                 val now = System.currentTimeMillis()
                                 if (now - lastOpenMs > 1200L) {
                                     lastOpenMs = now
-                                    val opened = runCatching {
-                                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(UPDATE_EGG_BAIT_URL)))
-                                    }.isSuccess
+                                    val opened = phaindcrd.presenceforge.domain.SafeBrowserLauncher.openHttpsUrl(context, UPDATE_EGG_BAIT_URL)
                                     linkError = !opened
                                 }
                             }

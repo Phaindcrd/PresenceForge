@@ -34,11 +34,6 @@ object ExternalImageSearchLauncher {
         return source.urlTemplate.format(encoded)
     }
 
-    fun openInBrowser(context: Context, source: Source, query: String): Boolean = runCatching {
-        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(buildSearchUrl(source, query))).apply {
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        }
-        context.startActivity(intent)
-        true
-    }.getOrDefault(false)
+    fun openInBrowser(context: Context, source: Source, query: String): Boolean =
+        SafeBrowserLauncher.openHttpsUrl(context, buildSearchUrl(source, query))
 }

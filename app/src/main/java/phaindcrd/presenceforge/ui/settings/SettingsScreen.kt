@@ -173,7 +173,7 @@ fun SettingsScreen(
                     )
                     PresenceOutlinedButton(
                         text = stringResource(R.string.settings_open_portal),
-                        onClick = { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(DISCORD_DEV_PORTAL_URL))) } }
+                        onClick = { phaindcrd.presenceforge.domain.SafeBrowserLauncher.openHttpsUrl(context, DISCORD_DEV_PORTAL_URL) }
                     )
                 }
                 Spacer(Modifier.height(4.dp))
@@ -202,9 +202,7 @@ fun SettingsScreen(
                                             )
                                         ),
                                         linkInteractionListener = {
-                                            runCatching {
-                                                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(DISCORD_DEV_PORTAL_URL)))
-                                            }
+                                            phaindcrd.presenceforge.domain.SafeBrowserLauncher.openHttpsUrl(context, DISCORD_DEV_PORTAL_URL)
                                         }
                                     )
                                 )
@@ -602,7 +600,7 @@ fun SettingsScreen(
                                 }
                                 Spacer(Modifier.height(4.dp))
                                 Button(
-                                    onClick = { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(us.release.releaseUrl))) } },
+                                    onClick = { phaindcrd.presenceforge.domain.SafeBrowserLauncher.openHttpsUrl(context, us.release.releaseUrl) },
                                     shape = MaterialTheme.shapes.small
                                 ) { Text(stringResource(R.string.update_view_release)) }
                             }
@@ -786,7 +784,7 @@ fun SettingsScreen(
             dismissButton = {
                 TextButton(onClick = {
                     showPrivacy = false
-                    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(ProjectLinks.PRIVACY_POLICY))) }
+                    phaindcrd.presenceforge.domain.SafeBrowserLauncher.openHttpsUrl(context, ProjectLinks.PRIVACY_POLICY)
                 }) { Text(stringResource(R.string.about_link_privacy)) }
             }
         )

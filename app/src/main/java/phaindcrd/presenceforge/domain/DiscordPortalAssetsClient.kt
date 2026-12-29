@@ -6,10 +6,10 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import phaindcrd.presenceforge.BuildConfig
-import java.net.HttpURLConnection
 import java.net.URL
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
+import javax.net.ssl.HttpsURLConnection
 
 @Serializable
 data class DiscordPortalAssetDto(
@@ -77,14 +77,15 @@ object DiscordPortalAssetsClient {
             if (!forceRefresh && cached != null && (now - cached.fetchedAtMs) < CACHE_TTL_MS) {
                 return@withContext Result.success(cached.assets)
             }
-            var conn: HttpURLConnection? = null
+            var conn: HttpsURLConnection? = null
             try {
                 val url = URL("https://discord.com/api/v10/oauth2/applications/$appId/assets")
-                conn = (url.openConnection() as HttpURLConnection).apply {
+                conn = (url.openConnection() as HttpsURLConnection).apply {
                     requestMethod = "GET"
                     connectTimeout = 6000
                     readTimeout = 6000
                     instanceFollowRedirects = false
+                    useCaches = false
                     setRequestProperty("Accept", "application/json")
                     setRequestProperty("User-Agent", "PresenceForge-Android/${BuildConfig.VERSION_NAME}")
                 }

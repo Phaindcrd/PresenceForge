@@ -24,10 +24,10 @@ import phaindcrd.presenceforge.engine.ConnectedDiscordUser
 import phaindcrd.presenceforge.engine.DiscordAssetSanitizer
 import phaindcrd.presenceforge.service.DiagnosticsLogger
 import java.io.OutputStreamWriter
-import java.net.HttpURLConnection
 import java.net.URI
 import java.net.URL
 import java.net.URLEncoder
+import javax.net.ssl.HttpsURLConnection
 import java.nio.charset.StandardCharsets
 import java.security.KeyStore
 import java.security.MessageDigest
@@ -274,13 +274,16 @@ private class DiscordOAuthTokenVault(context: Context) {
         val createdAtMs: Long
     )
 
-    fun savePendingPkce(pending: PendingPkce) {
+    fun savePendingPkce(pending: PendingPkce): Boolean {
+        val encState = encrypt(pending.state) ?: return false
+        val encVerifier = encrypt(pending.verifier) ?: return false
         prefs.edit()
             .putLong(KEY_PENDING_APP_ID, pending.appId)
-            .putString(KEY_PENDING_STATE, encrypt(pending.state))
-            .putString(KEY_PENDING_VERIFIER, encrypt(pending.verifier))
+            .putString(KEY_PENDING_STATE, encState)
+            .putString(KEY_PENDING_VERIFIER, encVerifier)
             .putLong(KEY_PENDING_CREATED_AT, pending.createdAtMs)
             .apply()
+        return true
     }
 
     fun consumePendingPkce(nowMs: Long = System.currentTimeMillis()): PendingPkce? {
@@ -301,8 +304,8 @@ private class DiscordOAuthTokenVault(context: Context) {
         return PendingPkce(appId, state, verifier, createdAt)
     }
 
-    fun saveTokens(tokens: StoredTokens) {
-        val encAccess = encrypt(tokens.accessToken) ?: return
+    fun saveTokens(tokens: StoredTokens): Boolean {
+        val encAccess = encrypt(tokens.accessToken) ?: return false
         val encRefresh = if (tokens.refreshToken.isNotBlank()) encrypt(tokens.refreshToken).orEmpty() else ""
         prefs.edit()
             .putLong(KEY_TOKEN_APP_ID, tokens.appId)
@@ -311,6 +314,7 @@ private class DiscordOAuthTokenVault(context: Context) {
             .putLong(KEY_EXPIRES_AT, tokens.expiresAtMs)
             .putString(KEY_SCOPE, tokens.scope)
             .apply()
+        return true
     }
 
     fun loadTokens(): StoredTokens? {
@@ -339,6 +343,7 @@ private class DiscordOAuthTokenVault(context: Context) {
         )
             .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
             .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+            .setRandomizedEncryptionRequired(true)
             .setKeySize(256)
             .build()
         gen.init(spec)
@@ -412,7 +417,7 @@ class DiscordOAuthManager @Inject constructor(
         val verifier = DiscordOAuthProtocol.generateCodeVerifier()
         val challenge = DiscordOAuthProtocol.computeS256Challenge(verifier)
         val state = DiscordOAuthProtocol.generateState()
-        vault.savePendingPkce(
+        val saved = vault.savePendingPkce(
             DiscordOAuthTokenVault.PendingPkce(
                 appId = appId,
                 state = state,
@@ -420,6 +425,12 @@ class DiscordOAuthManager @Inject constructor(
                 createdAtMs = System.currentTimeMillis()
             )
         )
+        if (!saved) {
+            val msg = "Unable to initialize Android Keystore encryption for Discord OAuth."
+            _oauthState.value = DiscordOAuthState.Error(msg)
+            DiagnosticsLogger.error("OAuth", msg, code = "OAUTH_KEYSTORE_FAIL")
+            return null
+        }
         _oauthState.value = DiscordOAuthState.Idle
         return Uri.parse(DiscordOAuthProtocol.buildAuthorizeUrl(appId, state, challenge, includePresenceScope))
     }
@@ -467,22 +478,28 @@ class DiscordOAuthManager @Inject constructor(
                         DiagnosticsLogger.error("OAuth", msg, code = "OAUTH_TOKEN_FAIL")
                         return@withLock Result.failure(err)
                     }
-                    val expiresAtMs = System.currentTimeMillis() + (token.expiresIn.coerceAtLeast(60L) * 1000L)
-                    vault.saveTokens(
-                        DiscordOAuthTokenVault.StoredTokens(
-                            appId = pending.appId,
-                            accessToken = token.accessToken,
-                            refreshToken = token.refreshToken,
-                            expiresAtMs = expiresAtMs,
-                            scope = token.scope
-                        )
-                    )
                     val userResult = fetchUserMe(token.accessToken)
                     val user = userResult.getOrElse { err ->
                         val msg = err.message ?: "Failed to fetch Discord profile"
                         _oauthState.value = DiscordOAuthState.Error(msg)
                         DiagnosticsLogger.error("OAuth", msg, code = "OAUTH_PROFILE_FAIL")
                         return@withLock Result.failure(err)
+                    }
+                    val expiresAtMs = System.currentTimeMillis() + (token.expiresIn.coerceAtLeast(60L) * 1000L)
+                    if (!vault.saveTokens(
+                            DiscordOAuthTokenVault.StoredTokens(
+                                appId = pending.appId,
+                                accessToken = token.accessToken,
+                                refreshToken = token.refreshToken,
+                                expiresAtMs = expiresAtMs,
+                                scope = token.scope
+                            )
+                        )
+                    ) {
+                        val msg = "Unable to store encrypted Discord session in Android Keystore."
+                        _oauthState.value = DiscordOAuthState.Error(msg)
+                        DiagnosticsLogger.error("OAuth", msg, code = "OAUTH_KEYSTORE_SAVE_FAIL")
+                        return@withLock Result.failure(IllegalStateException(msg))
                     }
                     appPreferences.setLinkedDiscordAccount(pending.appId, user)
                     _oauthState.value = DiscordOAuthState.Connected(user)
@@ -501,7 +518,8 @@ class DiscordOAuthManager @Inject constructor(
     /**
      * Returns a fresh OAuth2 Bearer access token authorized for `sdk.social_layer_presence`
      * for [appId], automatically refreshing via `refresh_token` if near expiry.
-     * Returns `null` if no account is linked for [appId] or if the granted token lacks presence scope.
+     * Returns `null` if no account is linked for [appId], if the granted token lacks presence scope,
+     * or if the token is already expired and cannot be refreshed.
      */
     suspend fun getPresenceAccessToken(appId: Long): String? = withContext(Dispatchers.IO) {
         if (!AppIdValidator.isConfigured(appId)) return@withContext null
@@ -515,14 +533,15 @@ class DiscordOAuthManager @Inject constructor(
             if (now < stored.expiresAtMs - 60_000L) {
                 return@withLock stored.accessToken
             }
-            if (stored.refreshToken.isBlank()) return@withLock stored.accessToken
+            val fallbackUnexpired = if (now < stored.expiresAtMs) stored.accessToken else null
+            if (stored.refreshToken.isBlank()) return@withLock fallbackUnexpired
             val refreshed = postTokenForm(
                 mapOf(
                     "client_id" to stored.appId.toString(),
                     "grant_type" to "refresh_token",
                     "refresh_token" to stored.refreshToken
                 )
-            ).getOrNull() ?: return@withLock stored.accessToken
+            ).getOrNull() ?: return@withLock fallbackUnexpired
             val nextScope = refreshed.scope.ifBlank { stored.scope }
             vault.saveTokens(
                 DiscordOAuthTokenVault.StoredTokens(
@@ -603,18 +622,20 @@ class DiscordOAuthManager @Inject constructor(
     }
 
     private fun postTokenForm(params: Map<String, String>): Result<DiscordTokenResponseDto> {
-        var conn: HttpURLConnection? = null
+        var conn: HttpsURLConnection? = null
         return try {
             val url = URL(DiscordOAuthProtocol.TOKEN_ENDPOINT)
             val body = DiscordOAuthProtocol.buildFormBody(params)
-            conn = (url.openConnection() as HttpURLConnection).apply {
+            conn = (url.openConnection() as HttpsURLConnection).apply {
                 requestMethod = "POST"
                 connectTimeout = 8000
                 readTimeout = 8000
                 instanceFollowRedirects = false
+                useCaches = false
                 doOutput = true
                 setRequestProperty("Content-Type", "application/x-www-form-urlencoded")
                 setRequestProperty("Accept", "application/json")
+                setRequestProperty("Cache-Control", "no-store")
                 setRequestProperty("User-Agent", "PresenceForge-Android/${BuildConfig.VERSION_NAME}")
             }
             OutputStreamWriter(conn.outputStream, StandardCharsets.UTF_8).use { it.write(body) }
@@ -645,16 +666,18 @@ class DiscordOAuthManager @Inject constructor(
     }
 
     private fun fetchUserMe(accessToken: String): Result<ConnectedDiscordUser> {
-        var conn: HttpURLConnection? = null
+        var conn: HttpsURLConnection? = null
         return try {
             val url = URL(DiscordOAuthProtocol.USERS_ME_ENDPOINT)
-            conn = (url.openConnection() as HttpURLConnection).apply {
+            conn = (url.openConnection() as HttpsURLConnection).apply {
                 requestMethod = "GET"
                 connectTimeout = 8000
                 readTimeout = 8000
                 instanceFollowRedirects = false
+                useCaches = false
                 setRequestProperty("Authorization", "Bearer $accessToken")
                 setRequestProperty("Accept", "application/json")
+                setRequestProperty("Cache-Control", "no-store")
                 setRequestProperty("User-Agent", "PresenceForge-Android/${BuildConfig.VERSION_NAME}")
             }
             val code = conn.responseCode

@@ -1464,7 +1464,7 @@ fun StudioScreen(
                             leadingIcon = Icons.AutoMirrored.Rounded.OpenInNew,
                             onClick = {
                                 val portalUrl = DiscordOAuthProtocol.buildPortalOAuth2Url(state.userPrefs.appId)
-                                runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(portalUrl))) }
+                                phaindcrd.presenceforge.domain.SafeBrowserLauncher.openHttpsUrl(context, portalUrl)
                             },
                             modifier = Modifier.fillMaxWidth()
                         )
@@ -1481,9 +1481,7 @@ fun StudioScreen(
                             onClick = {
                                 showConnectDiscordDialog = false
                                 val authUri = viewModel.beginDiscordOAuth(includePresenceScope = false)
-                                if (authUri != null) {
-                                    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, authUri)) }
-                                }
+                                phaindcrd.presenceforge.domain.SafeBrowserLauncher.openHttpsUri(context, authUri)
                             },
                             contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)
                         ) {
@@ -1500,9 +1498,7 @@ fun StudioScreen(
                     onClick = {
                         showConnectDiscordDialog = false
                         val authUri = viewModel.beginDiscordOAuth(includePresenceScope = true)
-                        if (authUri != null) {
-                            runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, authUri)) }
-                        }
+                        phaindcrd.presenceforge.domain.SafeBrowserLauncher.openHttpsUri(context, authUri)
                     }
                 )
             },

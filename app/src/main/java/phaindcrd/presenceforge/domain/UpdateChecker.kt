@@ -12,11 +12,11 @@ import kotlinx.serialization.json.Json
 import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.io.InputStream
-import java.net.HttpURLConnection
 import java.net.SocketTimeoutException
 import java.net.URL
 import java.net.UnknownHostException
 import java.util.concurrent.atomic.AtomicBoolean
+import javax.net.ssl.HttpsURLConnection
 
 @Serializable
 data class GitHubReleaseDto(
@@ -216,13 +216,14 @@ object UpdateChecker {
         var hops = 0
         try {
             while (hops <= 2) {
-                var conn: HttpURLConnection? = null
+                var conn: HttpsURLConnection? = null
                 try {
-                    conn = (URL(currentUrl).openConnection() as HttpURLConnection).apply {
+                    conn = (URL(currentUrl).openConnection() as HttpsURLConnection).apply {
                         requestMethod = "GET"
                         connectTimeout = 8000
                         readTimeout = 8000
                         instanceFollowRedirects = false
+                        useCaches = false
                         setRequestProperty("Accept", "application/vnd.github+json")
                         setRequestProperty("X-GitHub-Api-Version", "2022-11-28")
                         setRequestProperty("User-Agent", "PresenceForge-Android/$currentVersion")

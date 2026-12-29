@@ -104,10 +104,14 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun handleOAuthIntentIfPresent(intent: Intent?) {
-        val data = intent?.data ?: return
+        if (intent == null) return
+        if ((intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return
+        val data = intent.data ?: return
         if (data.scheme.equals(DiscordOAuthProtocol.REDIRECT_SCHEME, ignoreCase = true) &&
-            data.host.equals(DiscordOAuthProtocol.REDIRECT_HOST, ignoreCase = true)
+            data.host.equals(DiscordOAuthProtocol.REDIRECT_HOST, ignoreCase = true) &&
+            data.path == DiscordOAuthProtocol.REDIRECT_PATH
         ) {
+            intent.data = null
             lifecycleScope.launch {
                 discordOAuthManager.handleRedirectUri(data).onSuccess {
                     val snap = PresenceKeeperService.snapshot.value
@@ -119,7 +123,6 @@ class MainActivity : AppCompatActivity() {
                     }
                 }
             }
-            intent.data = null
         }
     }
 

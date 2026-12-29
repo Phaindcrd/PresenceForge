@@ -108,9 +108,7 @@ fun AboutSection() {
 
     val openExternalUrl: (String, Int) -> Unit = remember(context) {
         { url, sectionId ->
-            val opened = runCatching {
-                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
-            }.isSuccess
+            val opened = phaindcrd.presenceforge.domain.SafeBrowserLauncher.openHttpsUrl(context, url)
             openLinkFailedSection = if (opened) 0 else sectionId
         }
     }

@@ -368,12 +368,14 @@ fun ThemedCard(
     modifier: Modifier = Modifier,
     cornerDp: Int? = null,
     containerColor: Color = LocalPresenceColors.current.cardSurface,
+    borderColor: Color? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val colors = LocalPresenceColors.current
     val customShape = remember(cornerDp) { cornerDp?.let { RoundedCornerShape(it.dp) } }
     val shape = customShape ?: MaterialTheme.shapes.medium
-    val border = remember(colors.border) { BorderStroke(1.dp, colors.border) }
+    val effectiveBorderColor = borderColor ?: colors.border
+    val border = remember(effectiveBorderColor) { BorderStroke(1.dp, effectiveBorderColor) }
     Surface(
         color = containerColor,
         shape = shape,
@@ -597,8 +599,8 @@ fun PresenceSlider(
 
             // Centered soft radial press glow + crisp outer ring (only while pressed/dragging)
             val thumbCenter = Offset(thumbX, centerY)
-            if (glowProgress > 0.01f) {
-                val outerGlowRadius = baseThumbRadiusPx * (1.55f + 0.70f * glowProgress)
+            if (glowProgress > 0.01f && size.width > 1f && size.height > 1f) {
+                val outerGlowRadius = (baseThumbRadiusPx * (1.55f + 0.70f * glowProgress)).coerceAtLeast(1f)
                 drawCircle(
                     brush = Brush.radialGradient(
                         0.0f to primary.copy(alpha = 0.34f * glowProgress),

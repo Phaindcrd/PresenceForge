@@ -184,10 +184,8 @@
     <string name="notif_action_clear">Cancella</string>
     <string name="notif_action_next">Avanti</string>
     <string name="update_section_title">Aggiornamenti app</string>
-    <string name="update_current_version">Versione attuale: v%1$s</string>
     <string name="update_check_btn">Controlla</string>
     <string name="update_checking">Controllo…</string>
-    <string name="update_up_to_date">Sei aggiornato all’ultima versione (v%1$s).</string>
     <string name="update_available_title">Aggiornamento disponibile: v%1$s</string>
     <string name="update_published_date">Pubblicato il: %1$s</string>
     <string name="update_view_release">Apri GitHub Release</string>
@@ -262,7 +260,6 @@
     <string name="cust_scale_hint">Ridimensiona layout, testo, spaziature e controlli in tutta l\'app (100% = predefinito compatto).</string>
     <string name="cust_scale_zero_hint" formatted="false">0% mantiene una dimensione minima sicura così Impostazioni resta leggibile e facile da ripristinare.</string>
     <string name="cust_corner_hint">0dp imposta angoli retti; valori più alti arrotondano schede, pulsanti e finestre di dialogo.</string>
-    <string name="update_no_releases">Nessuna release pubblicata su GitHub (attuale: v%1$s).</string>
     <string name="update_egg_popup_headline">Continui davvero a premere?</string>
     <string name="update_egg_popup_secret_note">Questa è l\'ultima versione - un aggiornamento segreto solo per te.</string>
     <string name="lib_template_discord_note">Le icone dei modelli hanno anteprima locale. Per mostrare immagini su Discord Rich Presence, scegli una risorsa caricata sul Discord Developer Portal o un URL pubblico https://.</string>
@@ -495,4 +492,21 @@
     <string name="font_nunito_sample">Carattere arrotondato, chiaro e leggibile</string>
     <string name="diag_egg_countdown">Mancano %1$d tocchi…</string>
     <string name="oauth_dialog_security_note">Discord OAuth2 PKCE ufficiale - non chiede mai password o token utente.</string>
+
+    <string name="update_status_idle">Release GitHub</string>
+    <string name="update_status_latest">Aggiornato</string>
+    <string name="update_status_no_releases">Nessuna release pubblicata</string>
+    <string name="studio_swap_lines">Scambia righe</string>
+    <string name="studio_core_links_toggle">Link cliccabili</string>
+    <string name="studio_artwork_random_pair">Coppia immagini casuale</string>
+    <string name="studio_artwork_tab_portal">Portale</string>
+    <string name="studio_style_target_all">Tutti</string>
+    <string name="studio_font_cat_all">Tutti</string>
+    <string name="studio_font_cat_classic">Grassetto e Serif</string>
+    <string name="studio_font_cat_expressive">Corsivo e Gotico</string>
+    <string name="studio_font_cat_special">Speciale e Mono</string>
+    <string name="studio_vars_hint">Tocca una variabile per inserire valori live alla pubblicazione.</string>
+    <string name="studio_btn_slot_label">Pulsante %1$d</string>
+    <string name="studio_save_as_new">Salva nuovo</string>
+    <string name="studio_save_update_existing">Aggiorna</string>
 </resources>

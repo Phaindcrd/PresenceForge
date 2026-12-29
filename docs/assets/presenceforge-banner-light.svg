@@ -3,62 +3,126 @@
     <pattern id="pf-grid-light" width="40" height="40" patternUnits="userSpaceOnUse">
       <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#E4E4E7" stroke-width="1"/>
     </pattern>
+    <radialGradient id="pf-spot-light" cx="12%" cy="46%" r="36%">
+      <stop offset="0%" stop-color="#18181B" stop-opacity="0.06"/>
+      <stop offset="55%" stop-color="#71717A" stop-opacity="0.02"/>
+      <stop offset="100%" stop-color="#FAFAFA" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="pf-card-glow-light" cx="84%" cy="44%" r="28%">
+      <stop offset="0%" stop-color="#16A34A" stop-opacity="0.06"/>
+      <stop offset="60%" stop-color="#16A34A" stop-opacity="0.015"/>
+      <stop offset="100%" stop-color="#FAFAFA" stop-opacity="0"/>
+    </radialGradient>
     <linearGradient id="pf-fade-light" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#FAFAFA" stop-opacity="0.92"/>
-      <stop offset="50%" stop-color="#FAFAFA" stop-opacity="0.22"/>
-      <stop offset="100%" stop-color="#FAFAFA" stop-opacity="0.92"/>
+      <stop offset="0%" stop-color="#FAFAFA" stop-opacity="0.86"/>
+      <stop offset="45%" stop-color="#FAFAFA" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#FAFAFA" stop-opacity="0.86"/>
+    </linearGradient>
+    <linearGradient id="pf-frame-light" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#D4D4D8"/>
+      <stop offset="50%" stop-color="#E4E4E7"/>
+      <stop offset="100%" stop-color="#D4D4D8"/>
+    </linearGradient>
+    <linearGradient id="pf-card-top-light" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#18181B" stop-opacity="0"/>
+      <stop offset="30%" stop-color="#18181B" stop-opacity="0.16"/>
+      <stop offset="70%" stop-color="#18181B" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#18181B" stop-opacity="0"/>
     </linearGradient>
     <linearGradient id="pf-rule-light" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#18181B" stop-opacity="0"/>
-      <stop offset="15%" stop-color="#18181B" stop-opacity="0.18"/>
-      <stop offset="85%" stop-color="#18181B" stop-opacity="0.18"/>
-      <stop offset="100%" stop-color="#18181B" stop-opacity="0"/>
+      <stop offset="0%" stop-color="#18181B" stop-opacity="0.04"/>
+      <stop offset="15%" stop-color="#18181B" stop-opacity="0.22"/>
+      <stop offset="85%" stop-color="#18181B" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#18181B" stop-opacity="0.04"/>
     </linearGradient>
   </defs>
 
-  <!-- Canvas -->
+  <!-- Canvas & subtle dimensional depth -->
   <rect width="1200" height="320" rx="14" fill="#FAFAFA"/>
   <rect width="1200" height="320" rx="14" fill="url(#pf-grid-light)"/>
   <rect width="1200" height="320" rx="14" fill="url(#pf-fade-light)"/>
-  <rect x="0.75" y="0.75" width="1198.5" height="318.5" rx="13.5" fill="none" stroke="#E4E4E7" stroke-width="1.5"/>
+  <rect width="1200" height="320" rx="14" fill="url(#pf-spot-light)"/>
+  <rect width="1200" height="320" rx="14" fill="url(#pf-card-glow-light)"/>
+  <rect x="0.75" y="0.75" width="1198.5" height="318.5" rx="13.5" fill="none" stroke="url(#pf-frame-light)" stroke-width="1.5"/>
+
+  <!-- Subtle architectural edge lines -->
+  <g stroke="#E4E4E7" stroke-width="1" opacity="0.9">
+    <line x1="0" y1="244" x2="72" y2="244"/>
+    <line x1="1128" y1="244" x2="1200" y2="244"/>
+  </g>
 
   <!-- Corner registration ticks -->
   <g stroke="#A1A1AA" stroke-width="1.25" fill="none">
-    <path d="M 28 40 L 28 28 L 40 28"/>
-    <path d="M 1172 40 L 1172 28 L 1160 28"/>
-    <path d="M 28 280 L 28 292 L 40 292"/>
-    <path d="M 1172 280 L 1172 292 L 1160 292"/>
+    <path d="M 28 42 L 28 28 L 42 28"/>
+    <path d="M 1172 42 L 1172 28 L 1158 28"/>
+    <path d="M 28 278 L 28 292 L 42 292"/>
+    <path d="M 1172 278 L 1172 292 L 1158 292"/>
   </g>
 
-  <!-- Left geometric monogram emblem -->
-  <g transform="translate(76, 90)">
-    <rect x="0" y="0" width="112" height="112" rx="22" fill="#09090B" stroke="#27272A" stroke-width="1.5"/>
-    <rect x="10" y="10" width="92" height="92" rx="14" fill="none" stroke="#27272A" stroke-width="1"/>
-    <path d="M 36 82 L 36 30 L 63 30 C 74 30 81 36.5 81 46.5 C 81 56.5 74 63 63 63 L 49 63 L 49 82 Z M 49 41 L 49 52 L 61.5 52 C 66 52 68.5 49.8 68.5 46.5 C 68.5 43.2 66 41 61.5 41 Z" fill="#FAFAFA"/>
-    <polygon points="75,67 81,74 75,81 69,74" fill="#FAFAFA"/>
+  <!-- Left official PresenceForge app logo emblem (winking headphones mascot) -->
+  <g transform="translate(76, 86)">
+    <!-- Soft outer architectural halo -->
+    <rect x="-4" y="-4" width="120" height="120" rx="26" fill="none" stroke="#18181B" stroke-opacity="0.07" stroke-width="1"/>
+    <!-- Squircle housing -->
+    <rect x="0" y="0" width="112" height="112" rx="24" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1.5"/>
+    <!-- Circular app icon badge -->
+    <circle cx="56" cy="56" r="46" fill="#09090B"/>
+    <!-- Real app logo vector paths (normalized 100x100 centered at 56,56) -->
+    <g transform="translate(7, 8) scale(0.98)">
+      <!-- Headphone band arc -->
+      <path d="M 20 39 C 28 21, 72 21, 80 39" fill="none" stroke="#FFFFFF" stroke-width="4.0" stroke-linecap="round"/>
+      <!-- Mascot body silhouette -->
+      <path d="M 24 35 C 39 29, 61 29, 76 35 L 82 65 C 76 70, 69 73, 62 75 L 58 68 C 53 69.5, 47 69.5, 42 68 L 38 75 C 31 73, 24 70, 18 65 Z" fill="#FFFFFF"/>
+      <!-- Left earcup with dark inner contour -->
+      <path d="M 21 34 C 12 35, 8 44, 10 54 C 12 61, 18 63, 22 60 L 26 40 C 26 36, 24 34, 21 34 Z" fill="#FFFFFF" stroke="#09090B" stroke-width="2.5" stroke-linejoin="round"/>
+      <!-- Right earcup with dark inner contour -->
+      <path d="M 79 34 C 88 35, 92 44, 90 54 C 88 61, 82 63, 78 60 L 74 40 C 74 36, 76 34, 79 34 Z" fill="#FFFFFF" stroke="#09090B" stroke-width="2.5" stroke-linejoin="round"/>
+      <!-- Left round eye -->
+      <ellipse cx="39" cy="52" rx="6.0" ry="6.8" fill="#09090B"/>
+      <!-- Right winking chevron eye (<) -->
+      <path d="M 67.5 47 L 54.5 52 L 67.5 57" fill="none" stroke="#09090B" stroke-width="4.2" stroke-linecap="butt" stroke-linejoin="miter"/>
+      <!-- Subtle curved smile -->
+      <path d="M 33.5 64.5 C 43 70.5, 57 70.5, 66.5 64.5" fill="none" stroke="#09090B" stroke-width="2.6" stroke-linecap="round"/>
+    </g>
   </g>
 
-  <!-- Brand title & tagline -->
-  <g transform="translate(218, 134)">
-    <text x="0" y="0" fill="#09090B" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="50" font-weight="700" letter-spacing="-1.4">PresenceForge</text>
-    <text x="2" y="34" fill="#52525B" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="17" font-weight="400" letter-spacing="0.1">Custom Discord Rich Presence Studio for Android</text>
+  <!-- Brand title, micro eyebrow & tagline -->
+  <g transform="translate(216, 114)">
+    <g transform="translate(2, -16)">
+      <rect x="0" y="0" width="6" height="6" rx="1.5" fill="#18181B" opacity="0.85"/>
+      <text x="14" y="6.5" fill="#71717A" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" font-weight="600" letter-spacing="1.8">OPEN-SOURCE ANDROID STUDIO</text>
+    </g>
+    <text x="0" y="34" fill="#09090B" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="52" font-weight="700" letter-spacing="-1.6">PresenceForge</text>
+    <text x="2" y="66" fill="#52525B" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="17" font-weight="400" letter-spacing="0.15">Custom Discord Rich Presence Studio for Android</text>
   </g>
 
-  <!-- Right architectural spec card (wide 300px layout with generous label-to-value clearance) -->
-  <g transform="translate(824, 86)">
-    <rect x="0" y="0" width="300" height="120" rx="12" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1.25"/>
-    <circle cx="24" cy="27" r="4" fill="#16A34A"/>
-    <text x="38" y="31" fill="#18181B" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="600" letter-spacing="0.6">DISCORD SOCIAL SDK</text>
-    <line x1="18" y1="48" x2="282" y2="48" stroke="#E4E4E7" stroke-width="1"/>
-    <text x="18" y="74" fill="#71717A" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12">RELEASE</text>
-    <text x="282" y="74" text-anchor="end" fill="#09090B" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="600">v1.0</text>
-    <text x="18" y="100" fill="#71717A" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12">ANDROID</text>
-    <text x="282" y="100" text-anchor="end" fill="#09090B" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="600">7.0+ (API 24-35)</text>
+  <!-- Right architectural spec card (wide 300px layout with live pulse & signal bars) -->
+  <g transform="translate(824, 82)">
+    <rect x="0" y="0" width="300" height="126" rx="12" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1.25"/>
+    <rect x="16" y="0.5" width="268" height="1" fill="url(#pf-card-top-light)"/>
+    <!-- Live green pulse dot -->
+    <circle cx="24" cy="29" r="8" fill="#16A34A" fill-opacity="0.16"/>
+    <circle cx="24" cy="29" r="4" fill="#16A34A"/>
+    <text x="39" y="33" fill="#18181B" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="600" letter-spacing="0.6">DISCORD SOCIAL SDK</text>
+    <!-- Mini live activity signal bars -->
+    <g transform="translate(256, 21)">
+      <rect x="0" y="9" width="3" height="6" rx="1.5" fill="#D4D4D8"/>
+      <rect x="6" y="5" width="3" height="10" rx="1.5" fill="#A1A1AA"/>
+      <rect x="12" y="2" width="3" height="13" rx="1.5" fill="#52525B"/>
+      <rect x="18" y="6" width="3" height="9" rx="1.5" fill="#16A34A"/>
+    </g>
+    <line x1="18" y1="50" x2="282" y2="50" stroke="#E4E4E7" stroke-width="1"/>
+    <text x="18" y="77" fill="#71717A" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12">RELEASE</text>
+    <text x="282" y="77" text-anchor="end" fill="#09090B" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="600">v1.0</text>
+    <text x="18" y="104" fill="#71717A" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12">ANDROID</text>
+    <text x="282" y="104" text-anchor="end" fill="#09090B" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="600">7.0+ (API 24-35)</text>
   </g>
 
-  <!-- Bottom rule & centered technical strip -->
-  <line x1="76" y1="244" x2="1124" y2="244" stroke="url(#pf-rule-light)" stroke-width="1"/>
-  <text x="600" y="276" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" fill="#52525B" letter-spacing="0.8">
-    KOTLIN · JETPACK COMPOSE<tspan fill="#D4D4D8">   /   </tspan>OAUTH2 PKCE + IPC<tspan fill="#D4D4D8">   /   </tspan>150 TEMPLATES · 207 ASSETS<tspan fill="#D4D4D8">   /   </tspan>13 LOCALES · MIT
+  <!-- Bottom rule (rect avoids 0-height gradient bug) & centered technical strip -->
+  <rect x="76" y="243.5" width="1048" height="1" fill="url(#pf-rule-light)"/>
+  <polygon points="76,240.5 79.5,244 76,247.5 72.5,244" fill="#A1A1AA"/>
+  <polygon points="1124,240.5 1127.5,244 1124,247.5 1120.5,244" fill="#A1A1AA"/>
+  <text x="600" y="277" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" fill="#52525B" letter-spacing="0.8">
+    KOTLIN · JETPACK COMPOSE<tspan dx="14" fill="#A1A1AA">/</tspan><tspan dx="14">OAUTH2 PKCE + IPC</tspan><tspan dx="14" fill="#A1A1AA">/</tspan><tspan dx="14">150 TEMPLATES · 207 ASSETS</tspan><tspan dx="14" fill="#A1A1AA">/</tspan><tspan dx="14">13 LOCALES · MIT</tspan>
   </text>
 </svg>

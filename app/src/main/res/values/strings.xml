@@ -208,10 +208,8 @@
     <string name="notif_action_clear">Clear</string>
     <string name="notif_action_next">Next</string>
     <string name="update_section_title">App Updates</string>
-    <string name="update_current_version">Current version: v%1$s</string>
     <string name="update_check_btn">Check for updates</string>
     <string name="update_checking">Checking…</string>
-    <string name="update_up_to_date">You are up to date (v%1$s).</string>
     <string name="update_available_title">Update available: v%1$s</string>
     <string name="update_published_date">Published: %1$s</string>
     <string name="update_view_release">Open GitHub Release</string>
@@ -291,7 +289,6 @@ Because presence is never just metadata. It\'s the quiet nod across a server tha
     <string name="cust_scale_hint">Scales layout, text, padding, and controls across the entire app (100% = compact default).</string>
     <string name="cust_scale_zero_hint" formatted="false">0% uses a safe minimum display size so Settings stays readable and easy to restore.</string>
     <string name="cust_corner_hint">0dp gives sharp square corners; higher values round cards, buttons, and dialogs.</string>
-    <string name="update_no_releases">No GitHub releases published yet (current: v%1$s).</string>
     <string name="update_egg_popup_headline">You really kept tapping, huh?</string>
     <string name="update_egg_popup_secret_note">This is the latest version - a secret update made just for you.</string>
     <string name="lib_template_discord_note">Template icons preview locally. To show artwork on real Discord Rich Presence, pick an asset uploaded to your Discord Developer Portal or use a public https:// image URL.</string>
@@ -524,4 +521,21 @@ Because presence is never just metadata. It\'s the quiet nod across a server tha
     <string name="font_nunito_sample">Soft rounded sans-serif, crisp and friendly</string>
     <string name="diag_egg_countdown">%1$d more taps…</string>
     <string name="oauth_dialog_security_note">Official Discord OAuth2 PKCE - never asks for your password or user token.</string>
+
+    <string name="update_status_idle">GitHub Releases</string>
+    <string name="update_status_latest">Up to date</string>
+    <string name="update_status_no_releases">No releases published yet</string>
+    <string name="studio_swap_lines">Swap lines</string>
+    <string name="studio_core_links_toggle">Clickable field links</string>
+    <string name="studio_artwork_random_pair">Randomize artwork pair</string>
+    <string name="studio_artwork_tab_portal">Portal</string>
+    <string name="studio_style_target_all">All fields</string>
+    <string name="studio_font_cat_all">All</string>
+    <string name="studio_font_cat_classic">Bold &amp; Serif</string>
+    <string name="studio_font_cat_expressive">Script &amp; Gothic</string>
+    <string name="studio_font_cat_special">Fancy &amp; Mono</string>
+    <string name="studio_vars_hint">Tap a variable to insert live values automatically when publishing.</string>
+    <string name="studio_btn_slot_label">Button %1$d</string>
+    <string name="studio_save_as_new">Save as new</string>
+    <string name="studio_save_update_existing">Update</string>
 </resources>

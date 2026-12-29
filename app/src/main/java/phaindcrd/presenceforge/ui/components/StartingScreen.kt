@@ -115,9 +115,10 @@ fun PresenceStartingScreen(
     ) {
         // Subtle architectural radial ambience + precision orbital ring
         Canvas(modifier = Modifier.fillMaxSize()) {
+            if (size.minDimension <= 1f) return@Canvas
             val p = ringProgress.value
             val center = Offset(size.width * 0.5f, size.height * 0.45f)
-            val glowRadius = size.minDimension * (0.34f + 0.12f * p)
+            val glowRadius = (size.minDimension * (0.34f + 0.12f * p)).coerceAtLeast(1f)
             drawCircle(
                 brush = Brush.radialGradient(
                     0.0f to primary.copy(alpha = (if (semantic.isDark) 0.16f else 0.10f) * entrance.value),

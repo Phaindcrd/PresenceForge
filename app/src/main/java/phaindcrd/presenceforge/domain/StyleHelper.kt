@@ -4,21 +4,27 @@ import androidx.annotation.StringRes
 import phaindcrd.presenceforge.R
 import java.util.Locale
 
-enum class UnicodeFontStyle(val label: String) {
-    BOLD("𝗕𝗼𝗹𝗱"),
-    ITALIC("𝘐𝘵𝘢𝘭𝘪𝘤"),
-    BOLD_ITALIC("𝘽𝙤𝙡𝙙 𝙄𝙩𝙖𝙡𝙞𝙘"),
-    SERIF_BOLD("𝐒𝐞𝐫𝐢𝐟 𝐁𝐨𝐥𝐝"),
-    SERIF_ITALIC("𝑆𝑒𝑟𝑖𝑓 𝐼𝑡𝑎𝑙𝑖𝑐"),
-    SCRIPT("𝓢𝓬𝓻𝓲𝓹𝓽"),
-    FRAKTUR("𝔊𝔬𝔱𝔥𝔦𝔠"),
-    FRAKTUR_BOLD("𝕭𝖔𝖑𝖉 𝕲𝖔𝖙𝖍"),
-    DOUBLE_STRUCK("𝔻𝕠𝕦𝕓𝕝𝕖"),
-    MONOSPACE("𝙼𝚘𝚗𝚘"),
-    SMALL_CAPS("Sᴍᴀʟʟ Cᴀᴘs"),
-    FULLWIDTH("Ｗｉｄｅ"),
-    CIRCLED("Ⓒⓘⓡⓒⓛⓔ"),
-    SQUARED("🅂🅀🅄🄰🅁🄴")
+enum class UnicodeFontCategory {
+    CLASSIC,
+    EXPRESSIVE,
+    SPECIAL
+}
+
+enum class UnicodeFontStyle(val label: String, val category: UnicodeFontCategory) {
+    BOLD("𝗕𝗼𝗹𝗱", UnicodeFontCategory.CLASSIC),
+    ITALIC("𝘐𝘵𝘢𝘭𝘪𝘤", UnicodeFontCategory.CLASSIC),
+    BOLD_ITALIC("𝘽𝙤𝙡𝙙 𝙄𝙩𝙖𝙡𝙞𝙘", UnicodeFontCategory.CLASSIC),
+    SERIF_BOLD("𝐒𝐞𝐫𝐢𝐟 𝐁𝐨𝐥𝐝", UnicodeFontCategory.CLASSIC),
+    SERIF_ITALIC("𝑆𝑒𝑟𝑖𝑓 𝐼𝑡𝑎𝑙𝑖𝑐", UnicodeFontCategory.CLASSIC),
+    SCRIPT("𝓢𝓬𝓻𝓲𝓹𝓽", UnicodeFontCategory.EXPRESSIVE),
+    FRAKTUR("𝔊𝔬𝔱𝔥𝔦𝔠", UnicodeFontCategory.EXPRESSIVE),
+    FRAKTUR_BOLD("𝕭𝖔𝖑𝖉 𝕲𝖔𝖙𝖍", UnicodeFontCategory.EXPRESSIVE),
+    DOUBLE_STRUCK("𝔻𝕠𝕦𝕓𝕝𝕖", UnicodeFontCategory.EXPRESSIVE),
+    MONOSPACE("𝙼𝚘𝚗𝚘", UnicodeFontCategory.SPECIAL),
+    SMALL_CAPS("Sᴍᴀʟʟ Cᴀᴘs", UnicodeFontCategory.SPECIAL),
+    FULLWIDTH("Ｗｉｄｅ", UnicodeFontCategory.SPECIAL),
+    CIRCLED("Ⓒⓘⓡⓒⓛⓔ", UnicodeFontCategory.SPECIAL),
+    SQUARED("🅂🅀🅄🄰🅁🄴", UnicodeFontCategory.SPECIAL)
 }
 
 /**
@@ -84,6 +90,20 @@ object StyleHelper {
                 UnicodeFontStyle.SQUARED -> appendCodePoint(shiftSquared(ch))
             }
         }
+    }
+
+    /**
+     * Builds a short live preview label for a font chip using the user's current field text
+     * (first word/segment containing ASCII letters, up to 10 chars), falling back to the font's built-in label.
+     */
+    fun previewChipLabel(sampleText: String, style: UnicodeFontStyle): String {
+        val plain = UnicodeDecorationEngine.toPlainFallback(sampleText).trim()
+        val token = plain.split(Regex("\\s+"))
+            .firstOrNull { word -> word.any { it in 'A'..'Z' || it in 'a'..'z' } }
+            ?.take(10)
+            ?.trim()
+            .orEmpty()
+        return if (token.length >= 2) transform(token, style) else style.label
     }
 
     /**

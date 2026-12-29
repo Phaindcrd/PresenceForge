@@ -1,12 +1,14 @@
 package phaindcrd.presenceforge
 
 import android.app.Application
+import android.content.ComponentCallbacks2
 import android.os.Build
 import coil.ImageLoader
 import coil.ImageLoaderFactory
 import coil.decode.GifDecoder
 import coil.decode.ImageDecoderDecoder
 import coil.disk.DiskCache
+import coil.imageLoader
 import coil.memory.MemoryCache
 import dagger.hilt.android.HiltAndroidApp
 import phaindcrd.presenceforge.domain.SafeImageHttpClient
@@ -18,7 +20,8 @@ class PresenceForgeApp : Application(), ImageLoaderFactory {
         .okHttpClient { SafeImageHttpClient.shared }
         .memoryCache {
             MemoryCache.Builder(this)
-                .maxSizePercent(0.22)
+                // 15% cap keeps animated GIF frame decoding safe from OOM on 3-6 GB Android devices
+                .maxSizePercent(0.15)
                 .build()
         }
         .diskCache {
@@ -38,4 +41,17 @@ class PresenceForgeApp : Application(), ImageLoaderFactory {
         }
         .crossfade(100)
         .build()
+
+    @Suppress("DEPRECATION")
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (level >= ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) {
+            runCatching { imageLoader.memoryCache?.clear() }
+        }
+    }
+
+    override fun onLowMemory() {
+        super.onLowMemory()
+        runCatching { imageLoader.memoryCache?.clear() }
+    }
 }

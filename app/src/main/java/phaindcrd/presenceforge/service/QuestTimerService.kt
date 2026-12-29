@@ -234,7 +234,11 @@ class QuestTimerService : Service() {
         }
         fun togglePause(context: Context) {
             if (_timer.value.questId <= 0L) return
-            runCatching { ContextCompat.startForegroundService(context, Intent(context, QuestTimerService::class.java).setAction(ACTION_TOGGLE_PAUSE)) }
+            val i = Intent(context, QuestTimerService::class.java).setAction(ACTION_TOGGLE_PAUSE)
+            val sent = runCatching { context.startService(i); true }.getOrDefault(false)
+            if (!sent) {
+                runCatching { ContextCompat.startForegroundService(context, i) }
+            }
         }
         fun stop(context: Context) {
             val stopIntent = Intent(context, QuestTimerService::class.java).setAction(ACTION_STOP)

@@ -50,24 +50,28 @@ class LibraryViewModel @Inject constructor(
     private val _qrPreview = MutableStateFlow<QrPreviewState?>(null)
     val qrPreview: StateFlow<QrPreviewState?> = _qrPreview.asStateFlow()
 
-    val presets: StateFlow<List<PresetEntity>> = presetDao.observeAll().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    val presets: StateFlow<List<PresetEntity>> = presetDao.observeAll()
+        .catch { emit(emptyList()) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     init {
         refreshPublicArtworkCatalog()
         viewModelScope.launch {
-            appPreferences.prefs.collect { p ->
-                val prevAppId = _uiState.value.configuredAppId
-                _uiState.update {
-                    it.copy(
-                        customization = p.customization,
-                        configuredAppId = p.appId,
-                        favoriteTemplateIds = p.favoriteTemplateIds
-                    )
+            appPreferences.prefs
+                .catch { /* keep default state on transient prefs error */ }
+                .collect { p ->
+                    val prevAppId = _uiState.value.configuredAppId
+                    _uiState.update {
+                        it.copy(
+                            customization = p.customization,
+                            configuredAppId = p.appId,
+                            favoriteTemplateIds = p.favoriteTemplateIds
+                        )
+                    }
+                    if (AppIdValidator.isConfigured(p.appId) && prevAppId != p.appId) {
+                        loadPortalAssets(forceRefresh = false)
+                    }
                 }
-                if (AppIdValidator.isConfigured(p.appId) && prevAppId != p.appId) {
-                    loadPortalAssets(forceRefresh = false)
-                }
-            }
         }
     }
 

@@ -184,10 +184,8 @@
     <string name="notif_action_clear">សម្អាត</string>
     <string name="notif_action_next">បន្ទាប់</string>
     <string name="update_section_title">បច្ចុប្បន្នភាពកម្មវិធី</string>
-    <string name="update_current_version">កំណែបច្ចុប្បន្ន៖ v%1$s</string>
     <string name="update_check_btn">ពិនិត្យ</string>
     <string name="update_checking">កំពុងពិនិត្យ…</string>
-    <string name="update_up_to_date">អ្នកកំពុងប្រើកំណែចុងក្រោយហើយ (v%1$s)។</string>
     <string name="update_available_title">មានកំណែថ្មី៖ v%1$s</string>
     <string name="update_published_date">ចេញផ្សាយ៖ %1$s</string>
     <string name="update_view_release">បើក GitHub Release</string>
@@ -262,7 +260,6 @@
     <string name="cust_scale_hint">ប្ដូរទំហំប្លង់ អក្សរ គម្លាត និងប៊ូតុងទូទាំងកម្មវិធី (100% = លំនាំដើមតូចល្មម)។</string>
     <string name="cust_scale_zero_hint" formatted="false">0% រក្សាទំហំអប្បបរមាសុវត្ថិភាព ដើម្បីឱ្យការកំណត់នៅតែអាចអាន និងស្តារវិញបានងាយ។</string>
     <string name="cust_corner_hint">0dp ផ្តល់ជ្រុងជ្រុងស្រួច; តម្លៃខ្ពស់ជាងធ្វើឱ្យកាត ប៊ូតុង និងផ្ទាំងសារមូលជាងមុន។</string>
-    <string name="update_no_releases">មិនទាន់មានកំណែចេញផ្សាយលើ GitHub នៅឡើយទេ (បច្ចុប្បន្ន: v%1$s)។</string>
     <string name="update_egg_popup_headline">អ្នកពិតជាចុចមិនឈប់មែនណ៎?</string>
     <string name="update_egg_popup_secret_note">នេះជាកំណែចុងក្រោយបំផុត - កំណែសម្ងាត់ពិសេសសម្រាប់តែអ្នក។</string>
     <string name="lib_template_discord_note">រូបតំណាងគំរូបង្ហាញតែជាការមើលជាមុនក្នុងឧបករណ៍។ ដើម្បីបង្ហាញរូបភាពលើ Discord Rich Presence សូមជ្រើសរើសរូបពី Discord Developer Portal ឬប្រើ URL https:// សាធារណៈ។</string>
@@ -495,4 +492,21 @@
     <string name="font_nunito_sample">ពុម្ពអក្សរមូលទន់ ស្រួលអាន និងស្អាត</string>
     <string name="diag_egg_countdown">នៅសល់ %1$d ដងទៀត…</string>
     <string name="oauth_dialog_security_note">ប្រើ Discord OAuth2 PKCE ផ្លូវការ - មិនសួរពាក្យសម្ងាត់ ឬ token ឡើយ។</string>
+
+    <string name="update_status_idle">កំណែចេញផ្សាយ GitHub</string>
+    <string name="update_status_latest">កំណែចុងក្រោយបំផុត</string>
+    <string name="update_status_no_releases">មិនទាន់មានកំណែចេញផ្សាយទេ</string>
+    <string name="studio_swap_lines">ប្តូរជួរទាំងពីរ</string>
+    <string name="studio_core_links_toggle">តំណភ្ជាប់ចុចបាន</string>
+    <string name="studio_artwork_random_pair">ជ្រើសគូរូបភាពចៃដន្យ</string>
+    <string name="studio_artwork_tab_portal">រូប Portal</string>
+    <string name="studio_style_target_all">ទាំងអស់</string>
+    <string name="studio_font_cat_all">ទាំងអស់</string>
+    <string name="studio_font_cat_classic">ដិត និង Serif</string>
+    <string name="studio_font_cat_expressive">Script និង Gothic</string>
+    <string name="studio_font_cat_special">ពិសេស និង Mono</string>
+    <string name="studio_vars_hint">ប៉ះអថេរដើម្បីបញ្ចូលតម្លៃផ្ទាល់ដោយស្វ័យប្រវត្តិពេលផ្សាយ។</string>
+    <string name="studio_btn_slot_label">ប៊ូតុង %1$d</string>
+    <string name="studio_save_as_new">រក្សាទុកថ្មី</string>
+    <string name="studio_save_update_existing">ធ្វើបច្ចុប្បន្នភាព</string>
 </resources>

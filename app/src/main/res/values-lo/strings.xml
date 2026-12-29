@@ -184,10 +184,8 @@
     <string name="notif_action_clear">ລ້າງ</string>
     <string name="notif_action_next">ຕໍ່ໄປ</string>
     <string name="update_section_title">ອັບເດດແອັບ</string>
-    <string name="update_current_version">ເວີຊັນປັດຈຸບັນ: v%1$s</string>
     <string name="update_check_btn">ກວດສອບ</string>
     <string name="update_checking">ກຳລັງກວດສອບ…</string>
-    <string name="update_up_to_date">ທ່ານໃຊ້ເວີຊັນລ່າສຸດແລ້ວ (v%1$s).</string>
     <string name="update_available_title">ມີອັບເດດໃໝ່: v%1$s</string>
     <string name="update_published_date">ເຜີຍແຜ່: %1$s</string>
     <string name="update_view_release">ເປີດ GitHub Release</string>
@@ -262,7 +260,6 @@
     <string name="cust_scale_hint">ປັບຂະໜາດໂຄງຮ່າງ, ຂໍ້ຄວາມ, ໄລຍະຫ່າງ ແລະ ປຸ່ມທົ່ວແອັບ (100% = ຄ່າເລີ່ມຕົ້ນກະທັດຮັດ).</string>
     <string name="cust_scale_zero_hint" formatted="false">0% ຮັກສາຂະໜາດຕ່ຳສຸດທີ່ປອດໄພ ເພື່ອໃຫ້ການຕັ້ງຄ່າຍັງອ່ານໄດ້ ແລະ ກູ້ຄືນງ່າຍ.</string>
     <string name="cust_corner_hint">0dp ໃຫ້ມຸມສາກແຫຼມ; ຄ່າທີ່ສູງຂຶ້ນເຮັດໃຫ້ກາດ, ປຸ່ມ ແລະ ກ່ອງໂຕ້ຕອບມົນຂຶ້ນ.</string>
-    <string name="update_no_releases">ຍັງບໍ່ມີເວີຊັນເຜີຍແຜ່ໃນ GitHub ເທື່ອ (ປັດຈຸບັນ: v%1$s).</string>
     <string name="update_egg_popup_headline">ທ່ານແຕະຕໍ່ເນື່ອງແທ້ໆເລີຍນໍ?</string>
     <string name="update_egg_popup_secret_note">ນີ້ແມ່ນເວີຊັນຫຼ້າສຸດ - ອັບເດດລັບພິເສດສຳລັບທ່ານ.</string>
     <string name="lib_template_discord_note">ໄອຄອນແມ່ແບບສະແດງຕົວຢ່າງໃນເຄື່ອງເທົ່ານັ້ນ. ເພື່ອສະແດງຮູບໃນ Discord Rich Presence, ໃຫ້ເລືອກຊັບສິນຈາກ Discord Developer Portal ຫຼື ໃຊ້ URL ຮູບ https:// ສາທາລະນະ.</string>
@@ -495,4 +492,21 @@
     <string name="font_nunito_sample">ຟອນມົນນຸ່ມ ອ່ານງ່າຍ ແລະ ສະບາຍຕາ</string>
     <string name="diag_egg_countdown">ເຫຼືອອີກ %1$d ຄັ້ງ…</string>
     <string name="oauth_dialog_security_note">ໃຊ້ Discord OAuth2 PKCE ທາງການ - ບໍ່ຂໍລະຫັດຜ່ານ ຫຼື ໂທເຄັນຜູ້ໃຊ້.</string>
+
+    <string name="update_status_idle">ເວີຊັນໃນ GitHub</string>
+    <string name="update_status_latest">ເປັນເວີຊັນລ່າສຸດແລ້ວ</string>
+    <string name="update_status_no_releases">ຍັງບໍ່ມີເວີຊັນເຜີຍແຜ່ເທື່ອ</string>
+    <string name="studio_swap_lines">ສະຫຼັບ 2 ແຖວ</string>
+    <string name="studio_core_links_toggle">ລິ້ງທີ່ກົດໄດ້</string>
+    <string name="studio_artwork_random_pair">ສຸ່ມຄູ່ຮູບພາບ</string>
+    <string name="studio_artwork_tab_portal">ຮູប Portal</string>
+    <string name="studio_style_target_all">ທັງໝົດ</string>
+    <string name="studio_font_cat_all">ທັງໝົດ</string>
+    <string name="studio_font_cat_classic">ໜາ ແລະ Serif</string>
+    <string name="studio_font_cat_expressive">Script ແລະ Gothic</string>
+    <string name="studio_font_cat_special">ພິເສດ ແລະ Mono</string>
+    <string name="studio_vars_hint">ແຕະຕົວປ່ຽນເພື່ອໃສ່ຄ່າສົດໂດຍອັດຕະໂນມັດເມື່ອເຜີຍແຜ່.</string>
+    <string name="studio_btn_slot_label">ປຸ່ມ %1$d</string>
+    <string name="studio_save_as_new">ບັນທຶກໃໝ່</string>
+    <string name="studio_save_update_existing">ອັບເດດ</string>
 </resources>

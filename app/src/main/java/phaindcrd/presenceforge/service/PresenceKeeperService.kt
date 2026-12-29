@@ -136,7 +136,7 @@ class PresenceKeeperService : Service() {
                     anchoredActivity = anchored
                     lastSource = resolvedSource
                     scope.launch {
-                        appPreferences.setLastActivityJson(raw)
+                        runCatching { appPreferences.setLastActivityJson(raw) }
                         runCatching { appPreferences.setLastPublishedSourceJson(json.encodeToString(resolvedSource)) }
                     }
                     controller.requestPublish(anchored, force = force, coalesceDelayMs = coalesceMs, source = resolvedSource)
@@ -475,11 +475,28 @@ class PresenceKeeperService : Service() {
         }
 
         fun sendAction(context: Context, action: String): Boolean {
-            if (action == ACTION_CLEAR && !_snapshot.value.running) {
-                _snapshot.value = KeeperSnapshot()
-                return true
+            val isRunning = _snapshot.value.running
+            if (!isRunning) {
+                when (action) {
+                    ACTION_CLEAR -> {
+                        _snapshot.value = KeeperSnapshot()
+                        return true
+                    }
+                    ACTION_PAUSE,
+                    ACTION_FOREGROUND_SYNC,
+                    ACTION_REFRESH_ACCOUNT,
+                    ACTION_REFRESH_ACCOUNT_IF_STALE,
+                    ACTION_DISCONNECT_GATEWAY -> return true
+                }
             }
             val i = Intent(context, PresenceKeeperService::class.java).setAction(action)
+            if (isRunning) {
+                val sent = runCatching {
+                    context.startService(i)
+                    true
+                }.getOrDefault(false)
+                if (sent) return true
+            }
             return runCatching {
                 ContextCompat.startForegroundService(context, i)
                 true

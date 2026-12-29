@@ -219,10 +219,7 @@ public:
     }
 
     std::string init(uint64_t appId) {
-        {
-            std::lock_guard<std::mutex> lock(mutex_);
-            ensureClientLocked(appId);
-        }
+        ensureClientReady(appId);
         startPump();
         __android_log_print(ANDROID_LOG_INFO, kLogTag, "Initialized Discord Social SDK client");
         return "OK|Initialized";
@@ -237,21 +234,19 @@ public:
             return "ERR|-1|3|0|0|Missing application ID or OAuth token";
         }
         const size_t tokenHash = std::hash<std::string>{}(accessToken);
-        std::shared_ptr<discordpp::Client> localClient;
+        std::shared_ptr<discordpp::Client> localClient = ensureClientReady(appId);
+        if (!localClient) {
+            return "ERR|-1|3|0|0|Client not initialized";
+        }
         {
             std::lock_guard<std::mutex> lock(mutex_);
-            ensureClientLocked(appId);
-            localClient = client_;
-            if (localClient &&
-                currentAppId_ == appId &&
+            std::lock_guard<std::recursive_mutex> sdkLock(sdkCallMutex_);
+            if (currentAppId_ == appId &&
                 lastTokenHash_ == tokenHash &&
                 localClient->IsAuthenticated() &&
                 localClient->GetStatus() == discordpp::Client::Status::Ready) {
                 return "OK|Gateway ready";
             }
-        }
-        if (!localClient) {
-            return "ERR|-1|3|0|0|Client not initialized";
         }
         startPump();
 
@@ -260,21 +255,24 @@ public:
         auto tokenSettled = std::make_shared<std::atomic<bool>>(false);
 
         ActiveRpcGuard rpcGuard(*this);
-        localClient->UpdateToken(
-            discordpp::AuthorizationTokenType::Bearer,
-            accessToken,
-            [tokenPromise, tokenSettled](discordpp::ClientResult result) {
-                if (tokenSettled->exchange(true)) return;
-                PublishOutcome out;
-                out.ok = result.Successful();
-                out.errorCode = result.ErrorCode();
-                out.errorType = static_cast<int32_t>(result.Type());
-                out.retryable = result.Retryable();
-                out.retryAfterSec = result.RetryAfter();
-                out.message = out.ok ? "Token updated" : result.ToString();
-                tokenPromise->set_value(std::move(out));
-            }
-        );
+        {
+            std::lock_guard<std::recursive_mutex> sdkLock(sdkCallMutex_);
+            localClient->UpdateToken(
+                discordpp::AuthorizationTokenType::Bearer,
+                accessToken,
+                [tokenPromise, tokenSettled](discordpp::ClientResult result) {
+                    if (tokenSettled->exchange(true)) return;
+                    PublishOutcome out;
+                    out.ok = result.Successful();
+                    out.errorCode = result.ErrorCode();
+                    out.errorType = static_cast<int32_t>(result.Type());
+                    out.retryable = result.Retryable();
+                    out.retryAfterSec = result.RetryAfter();
+                    out.message = out.ok ? "Token updated" : result.ToString();
+                    tokenPromise->set_value(std::move(out));
+                }
+            );
+        }
         wakePump();
 
         if (tokenFuture.wait_for(std::chrono::seconds(5)) == std::future_status::timeout) {
@@ -293,7 +291,10 @@ public:
             lastStatusError_.clear();
             statusErrorCode_ = 0;
         }
-        localClient->Connect();
+        {
+            std::lock_guard<std::recursive_mutex> sdkLock(sdkCallMutex_);
+            localClient->Connect();
+        }
         wakePump();
 
         std::unique_lock<std::mutex> slock(statusMutex_);
@@ -301,23 +302,29 @@ public:
             slock,
             std::chrono::seconds(8),
             [&]() {
-                const auto st = localClient->GetStatus();
-                return st == discordpp::Client::Status::Ready || !lastStatusError_.empty();
+                return lastStatus_ == discordpp::Client::Status::Ready || !lastStatusError_.empty();
             }
         );
+        const std::string statusErrCopy = lastStatusError_;
+        const int32_t statusErrCodeCopy = statusErrorCode_;
+        slock.unlock();
 
-        const auto finalStatus = localClient->GetStatus();
+        discordpp::Client::Status finalStatus = discordpp::Client::Status::Disconnected;
+        {
+            std::lock_guard<std::recursive_mutex> sdkLock(sdkCallMutex_);
+            finalStatus = localClient->GetStatus();
+        }
         if (finalStatus == discordpp::Client::Status::Ready) {
             std::lock_guard<std::mutex> lock(mutex_);
             lastTokenHash_ = tokenHash;
             __android_log_print(ANDROID_LOG_INFO, kLogTag, "Discord Social SDK gateway Ready");
             return "OK|Gateway ready";
         }
-        const std::string errMsg = !lastStatusError_.empty()
-            ? lastStatusError_
+        const std::string errMsg = !statusErrCopy.empty()
+            ? statusErrCopy
             : ("Gateway status: " + discordpp::Client::StatusToString(finalStatus) + (reachedReady ? "" : " (timeout)"));
         __android_log_print(ANDROID_LOG_WARN, kLogTag, "Discord Social SDK Connect did not reach Ready: %s", errMsg.c_str());
-        return "ERR|" + std::to_string(statusErrorCode_ != 0 ? statusErrorCode_ : -3) +
+        return "ERR|" + std::to_string(statusErrCodeCopy != 0 ? statusErrCodeCopy : -3) +
                "|9|1|2|" + sanitizePipe(errMsg);
     }
 
@@ -329,6 +336,7 @@ public:
             lastTokenHash_ = 0;
         }
         if (localClient) {
+            std::lock_guard<std::recursive_mutex> sdkLock(sdkCallMutex_);
             localClient->Disconnect();
         }
         {
@@ -349,8 +357,13 @@ public:
         if (!localClient) {
             return "Uninitialized|0|";
         }
-        const std::string statusName = sanitizePipe(discordpp::Client::StatusToString(localClient->GetStatus()));
-        const int authed = localClient->IsAuthenticated() ? 1 : 0;
+        std::string statusName;
+        int authed = 0;
+        {
+            std::lock_guard<std::recursive_mutex> sdkLock(sdkCallMutex_);
+            statusName = sanitizePipe(discordpp::Client::StatusToString(localClient->GetStatus()));
+            authed = localClient->IsAuthenticated() ? 1 : 0;
+        }
         std::string errCopy;
         {
             std::lock_guard<std::mutex> slock(statusMutex_);
@@ -375,20 +388,23 @@ public:
         auto future = promise->get_future();
         auto settled = std::make_shared<std::atomic<bool>>(false);
 
-        localClient->UpdateRichPresence(
-            activity,
-            [promise, settled](const discordpp::ClientResult& result) {
-                if (settled->exchange(true)) return;
-                PublishOutcome outcome;
-                outcome.ok = result.Successful();
-                outcome.errorCode = result.ErrorCode();
-                outcome.errorType = static_cast<int32_t>(result.Type());
-                outcome.retryable = result.Retryable();
-                outcome.retryAfterSec = result.RetryAfter();
-                outcome.message = outcome.ok ? "Rich Presence updated" : result.ToString();
-                promise->set_value(std::move(outcome));
-            }
-        );
+        {
+            std::lock_guard<std::recursive_mutex> sdkLock(sdkCallMutex_);
+            localClient->UpdateRichPresence(
+                activity,
+                [promise, settled](const discordpp::ClientResult& result) {
+                    if (settled->exchange(true)) return;
+                    PublishOutcome outcome;
+                    outcome.ok = result.Successful();
+                    outcome.errorCode = result.ErrorCode();
+                    outcome.errorType = static_cast<int32_t>(result.Type());
+                    outcome.retryable = result.Retryable();
+                    outcome.retryAfterSec = result.RetryAfter();
+                    outcome.message = outcome.ok ? "Rich Presence updated" : result.ToString();
+                    promise->set_value(std::move(outcome));
+                }
+            );
+        }
         wakePump();
 
         if (future.wait_for(std::chrono::seconds(10)) == std::future_status::timeout) {
@@ -415,12 +431,15 @@ public:
         }
         startPump();
 
-        if (localClient->IsAuthenticated()) {
-            const auto currentUser = localClient->GetCurrentUserV2();
-            if (currentUser.has_value()) {
-                const std::string formatted = formatUserHandle(*currentUser);
-                if (!formatted.empty()) {
-                    return formatted;
+        {
+            std::lock_guard<std::recursive_mutex> sdkLock(sdkCallMutex_);
+            if (localClient->IsAuthenticated()) {
+                const auto currentUser = localClient->GetCurrentUserV2();
+                if (currentUser.has_value()) {
+                    const std::string formatted = formatUserHandle(*currentUser);
+                    if (!formatted.empty()) {
+                        return formatted;
+                    }
                 }
             }
         }
@@ -429,22 +448,26 @@ public:
         auto future = promise->get_future();
         auto settled = std::make_shared<std::atomic<bool>>(false);
 
-        localClient->GetDiscordClientConnectedUser(
-            appId,
-            [promise, settled](discordpp::ClientResult result, std::optional<discordpp::UserHandle> user) {
-                if (settled->exchange(true)) return;
-                if (result.Successful() && user.has_value()) {
-                    const std::string formatted = formatUserHandle(*user);
-                    if (!formatted.empty()) {
-                        promise->set_value(formatted);
-                        return;
+        {
+            std::lock_guard<std::recursive_mutex> sdkLock(sdkCallMutex_);
+            localClient->GetDiscordClientConnectedUser(
+                appId,
+                [promise, settled](discordpp::ClientResult result, std::optional<discordpp::UserHandle> user) {
+                    if (settled->exchange(true)) return;
+                    if (result.Successful() && user.has_value()) {
+                        const std::string formatted = formatUserHandle(*user);
+                        if (!formatted.empty()) {
+                            promise->set_value(formatted);
+                            return;
+                        }
                     }
+                    const std::string reason = sanitizePipe(result.Successful() ? "No user returned" : result.ToString());
+                    __android_log_print(ANDROID_LOG_WARN, kLogTag, "GetDiscordClientConnectedUser unavailable: %s", reason.c_str());
+                    promise->set_value("NONE|" + reason);
                 }
-                const std::string reason = sanitizePipe(result.Successful() ? "No user returned" : result.ToString());
-                __android_log_print(ANDROID_LOG_WARN, kLogTag, "GetDiscordClientConnectedUser unavailable: %s", reason.c_str());
-                promise->set_value("NONE|" + reason);
-            }
-        );
+            );
+        }
+        wakePump();
 
         if (future.wait_for(std::chrono::seconds(4)) == std::future_status::timeout) {
             if (!settled->exchange(true)) {
@@ -465,10 +488,16 @@ public:
             stopPump();
             return "OK|Already cleared";
         }
-        localClient->ClearRichPresence();
+        bool stillAuthed = false;
+        {
+            std::lock_guard<std::recursive_mutex> sdkLock(sdkCallMutex_);
+            localClient->ClearRichPresence();
+            stillAuthed = localClient->IsAuthenticated();
+        }
+        wakePump();
         // Give the SDK one callback drain pass before pausing the background pump thread.
         std::this_thread::sleep_for(std::chrono::milliseconds(32));
-        if (!localClient->IsAuthenticated()) {
+        if (!stillAuthed) {
             stopPump();
         }
         return "OK|Cleared";
@@ -477,6 +506,7 @@ public:
     void shutdown() {
         stopPump();
         std::lock_guard<std::mutex> lock(mutex_);
+        std::lock_guard<std::recursive_mutex> sdkLock(sdkCallMutex_);
         if (client_) {
             client_->Disconnect();
         }
@@ -486,7 +516,21 @@ public:
     }
 
 private:
-    void ensureClientLocked(uint64_t appId) {
+    std::shared_ptr<discordpp::Client> ensureClientReady(uint64_t appId) {
+        bool needsRecreate = false;
+        {
+            std::lock_guard<std::mutex> lock(mutex_);
+            needsRecreate = !client_ || currentAppId_ != appId;
+            if (!needsRecreate) {
+                std::lock_guard<std::recursive_mutex> sdkLock(sdkCallMutex_);
+                client_->SetApplicationId(appId);
+                return client_;
+            }
+        }
+        // Stop callback pump BEFORE tearing down / replacing the native SDK client to prevent concurrent RunCallbacks races.
+        stopPump();
+        std::lock_guard<std::mutex> lock(mutex_);
+        std::lock_guard<std::recursive_mutex> sdkLock(sdkCallMutex_);
         if (!client_ || currentAppId_ != appId) {
             if (client_) {
                 client_->Disconnect();
@@ -536,6 +580,7 @@ private:
             lastTokenHash_ = 0;
         }
         client_->SetApplicationId(appId);
+        return client_;
     }
 
     static std::string encodeOutcome(const PublishOutcome& o) {
@@ -572,7 +617,14 @@ private:
         if (pumping_.exchange(true)) return;
         callbackThread_ = std::thread([this]() {
             while (pumping_.load(std::memory_order_acquire)) {
-                discordpp::RunCallbacks();
+                try {
+                    std::lock_guard<std::recursive_mutex> sdkLock(sdkCallMutex_);
+                    discordpp::RunCallbacks();
+                } catch (const std::exception& e) {
+                    __android_log_print(ANDROID_LOG_ERROR, kLogTag, "RunCallbacks exception: %s", e.what());
+                } catch (...) {
+                    __android_log_print(ANDROID_LOG_ERROR, kLogTag, "RunCallbacks unknown exception");
+                }
                 const auto waitMs = activeRpcCount_.load(std::memory_order_acquire) > 0
                     ? std::chrono::milliseconds(6)
                     : std::chrono::milliseconds(32);
@@ -596,6 +648,7 @@ private:
 
     std::atomic<bool> alive_{true};
     std::mutex mutex_;
+    std::recursive_mutex sdkCallMutex_;
     std::mutex threadMutex_;
     std::mutex statusMutex_;
     std::condition_variable statusCv_;

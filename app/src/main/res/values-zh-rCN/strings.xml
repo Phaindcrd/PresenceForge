@@ -184,10 +184,8 @@
     <string name="notif_action_clear">清除</string>
     <string name="notif_action_next">下一个</string>
     <string name="update_section_title">应用更新</string>
-    <string name="update_current_version">当前版本：v%1$s</string>
     <string name="update_check_btn">检查更新</string>
     <string name="update_checking">正在检查…</string>
-    <string name="update_up_to_date">已是最新版本 (v%1$s)。</string>
     <string name="update_available_title">发现新版本：v%1$s</string>
     <string name="update_published_date">发布日期：%1$s</string>
     <string name="update_view_release">打开 GitHub 发布页</string>
@@ -263,7 +261,6 @@
     <string name="cust_scale_hint">缩放整个应用的布局、文本、间距和控件（100% = 紧凑默认）。</string>
     <string name="cust_scale_zero_hint" formatted="false">0% 仍保留安全最小显示尺寸，确保设置页面清晰可读并易于恢复。</string>
     <string name="cust_corner_hint">0dp 为直角；数值越大，卡片、按钮和对话框的圆角越明显。</string>
-    <string name="update_no_releases">GitHub 暂无正式发布版本（当前：v%1$s）。</string>
     <string name="update_egg_popup_headline">你真的停不下来一直点呢？</string>
     <string name="update_egg_popup_secret_note">已是最新版本 - 专为你准备的隐藏彩蛋更新。</string>
     <string name="lib_template_discord_note">模板图标仅在本地预览显示。若要在真实 Discord Rich Presence 中显示图片，请选择已上传至 Discord Developer Portal 的素材或使用公开的 https:// 图片链接。</string>
@@ -496,4 +493,21 @@
     <string name="font_nunito_sample">圆润柔和的无衬线字体，清晰耐看</string>
     <string name="diag_egg_countdown">还差 %1$d 次点击…</string>
     <string name="oauth_dialog_security_note">采用官方 Discord OAuth2 PKCE - 绝不索取密码或用户令牌。</string>
+
+    <string name="update_status_idle">GitHub 发布页</string>
+    <string name="update_status_latest">已是最新版本</string>
+    <string name="update_status_no_releases">暂无正式发布版本</string>
+    <string name="studio_swap_lines">交换两行</string>
+    <string name="studio_core_links_toggle">可点击字段链接</string>
+    <string name="studio_artwork_random_pair">随机搭配图片</string>
+    <string name="studio_artwork_tab_portal">开发者门户</string>
+    <string name="studio_style_target_all">全部字段</string>
+    <string name="studio_font_cat_all">全部</string>
+    <string name="studio_font_cat_classic">粗体与衬线</string>
+    <string name="studio_font_cat_expressive">花体与哥特</string>
+    <string name="studio_font_cat_special">趣味与等宽</string>
+    <string name="studio_vars_hint">点击变量即可在发布状态时自动填入实时数据。</string>
+    <string name="studio_btn_slot_label">按钮 %1$d</string>
+    <string name="studio_save_as_new">另存为新预设</string>
+    <string name="studio_save_update_existing">更新当前</string>
 </resources>

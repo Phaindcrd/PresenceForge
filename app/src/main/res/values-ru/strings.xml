@@ -184,10 +184,8 @@
     <string name="notif_action_clear">Очистить</string>
     <string name="notif_action_next">Далее</string>
     <string name="update_section_title">Обновления</string>
-    <string name="update_current_version">Текущая версия: v%1$s</string>
     <string name="update_check_btn">Проверить</string>
     <string name="update_checking">Проверка…</string>
-    <string name="update_up_to_date">У вас последняя версия (v%1$s).</string>
     <string name="update_available_title">Доступно обновление: v%1$s</string>
     <string name="update_published_date">Дата выхода: %1$s</string>
     <string name="update_view_release">Открыть GitHub Release</string>
@@ -262,7 +260,6 @@
     <string name="cust_scale_hint">Масштабирует макет, текст, отступы и элементы управления по всему приложению (100% = компактный стандарт).</string>
     <string name="cust_scale_zero_hint" formatted="false">0% сохраняет безопасный минимальный размер, чтобы Настройки оставались читаемыми и легко восстанавливались.</string>
     <string name="cust_corner_hint">0dp задаёт острые углы; большие значения скругляют карточки, кнопки и диалоги.</string>
-    <string name="update_no_releases">На GitHub ещё нет релизов (текущая: v%1$s).</string>
     <string name="update_egg_popup_headline">Серьёзно продолжаешь нажимать?</string>
     <string name="update_egg_popup_secret_note">Это последняя версия - секретное обновление специально для тебя.</string>
     <string name="lib_template_discord_note">Значки шаблонов отображаются локально в предпросмотре. Чтобы показать изображение в Discord Rich Presence, выберите ресурс из Discord Developer Portal или публичный https:// URL.</string>
@@ -495,4 +492,21 @@
     <string name="font_nunito_sample">Мягкий округлый шрифт, удобный для чтения</string>
     <string name="diag_egg_countdown">Осталось нажатий: %1$d…</string>
     <string name="oauth_dialog_security_note">Официальный Discord OAuth2 PKCE - никогда не запрашивает пароль или токен.</string>
+
+    <string name="update_status_idle">Релизы GitHub</string>
+    <string name="update_status_latest">Последняя версия</string>
+    <string name="update_status_no_releases">Релизов пока нет</string>
+    <string name="studio_swap_lines">Поменять строки</string>
+    <string name="studio_core_links_toggle">Кликабельные ссылки</string>
+    <string name="studio_artwork_random_pair">Случайная пара картинок</string>
+    <string name="studio_artwork_tab_portal">Портал</string>
+    <string name="studio_style_target_all">Все поля</string>
+    <string name="studio_font_cat_all">Все</string>
+    <string name="studio_font_cat_classic">Жирный и Serif</string>
+    <string name="studio_font_cat_expressive">Курсив и Готика</string>
+    <string name="studio_font_cat_special">Стили и Mono</string>
+    <string name="studio_vars_hint">Нажмите на переменную для автоподстановки данных при публикации.</string>
+    <string name="studio_btn_slot_label">Кнопка %1$d</string>
+    <string name="studio_save_as_new">Как новый</string>
+    <string name="studio_save_update_existing">Обновить</string>
 </resources>

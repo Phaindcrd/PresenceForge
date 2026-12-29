@@ -15,6 +15,7 @@ import phaindcrd.presenceforge.data.prefs.AppPreferences
 import phaindcrd.presenceforge.data.prefs.UserPrefs
 import phaindcrd.presenceforge.domain.*
 import phaindcrd.presenceforge.engine.ActivityModel
+import phaindcrd.presenceforge.engine.BuiltInArtworkUrlResolver
 import phaindcrd.presenceforge.service.AutomationCoordinator
 import phaindcrd.presenceforge.service.KeeperPublishStatus
 import phaindcrd.presenceforge.service.KeeperSnapshot
@@ -79,34 +80,36 @@ class StudioViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            appPreferences.prefs.collect { p ->
-                _uiState.update { state ->
-                    val shouldRestore = !restoredOnce
-                    val act = if (shouldRestore) {
-                        restoredOnce = true
-                        if (p.lastActivityJson.isNotBlank()) {
-                            runCatching { json.decodeFromString<ActivityModel>(p.lastActivityJson) }.getOrDefault(state.activity)
+            appPreferences.prefs
+                .catch { _ -> _uiState.update { it.copy(prefsLoaded = true) } }
+                .collect { p ->
+                    _uiState.update { state ->
+                        val shouldRestore = !restoredOnce
+                        val act = if (shouldRestore) {
+                            restoredOnce = true
+                            if (p.lastActivityJson.isNotBlank()) {
+                                runCatching { json.decodeFromString<ActivityModel>(p.lastActivityJson) }.getOrDefault(state.activity)
+                            } else {
+                                state.activity
+                            }
+                        } else state.activity
+                        val nextValidation = if (shouldRestore || act != state.activity) {
+                            ActivityValidator.validate(act, state.portalAssetUrls.keys)
                         } else {
-                            state.activity
+                            state.validation
                         }
-                    } else state.activity
-                    val nextValidation = if (shouldRestore || act != state.activity) {
-                        ActivityValidator.validate(act, state.portalAssetUrls.keys)
-                    } else {
-                        state.validation
+                        state.copy(
+                            prefsLoaded = true,
+                            userPrefs = p,
+                            activity = act,
+                            validation = nextValidation
+                        )
                     }
-                    state.copy(
-                        prefsLoaded = true,
-                        userPrefs = p,
-                        activity = act,
-                        validation = nextValidation
-                    )
+                    if (AppIdValidator.isConfigured(p.appId) && loadedPortalAppId != p.appId) {
+                        loadedPortalAppId = p.appId
+                        refreshPortalAssetPreviews(p.appId)
+                    }
                 }
-                if (AppIdValidator.isConfigured(p.appId) && loadedPortalAppId != p.appId) {
-                    loadedPortalAppId = p.appId
-                    refreshPortalAssetPreviews(p.appId)
-                }
-            }
         }
         viewModelScope.launch {
             PresenceKeeperService.snapshot.collect { snap ->
@@ -124,19 +127,21 @@ class StudioViewModel @Inject constructor(
             }
         }
         viewModelScope.launch {
-            presetDao.observeAll().collect { presets ->
-                _uiState.update { cur ->
-                    val selId = cur.activePresetId ?: return@update cur
-                    val match = presets.firstOrNull { it.id == selId }
-                    if (match == null) {
-                        cur.copy(activePresetId = null, activePresetTitle = null)
-                    } else if (match.title != cur.activePresetTitle) {
-                        cur.copy(activePresetTitle = match.title)
-                    } else {
-                        cur
+            presetDao.observeAll()
+                .catch { /* keep current Studio draft intact if DB emits transient error */ }
+                .collect { presets ->
+                    _uiState.update { cur ->
+                        val selId = cur.activePresetId ?: return@update cur
+                        val match = presets.firstOrNull { it.id == selId }
+                        if (match == null) {
+                            cur.copy(activePresetId = null, activePresetTitle = null)
+                        } else if (match.title != cur.activePresetTitle) {
+                            cur.copy(activePresetTitle = match.title)
+                        } else {
+                            cur
+                        }
                     }
                 }
-            }
         }
     }
 
@@ -265,11 +270,26 @@ class StudioViewModel @Inject constructor(
                 validation = ActivityValidator.validate(upd, it.portalAssetUrls.keys),
                 canUndo = undoStack.isNotEmpty(),
                 canRedo = redoStack.isNotEmpty(),
-                activeTemplateId = if (clearActiveMarkers) null else it.activeTemplateId,
-                activePresetId = if (clearActiveMarkers) null else it.activePresetId,
-                activePresetTitle = if (clearActiveMarkers) null else it.activePresetTitle
+                activeTemplateId = if (clearActiveMarkers) null else it.activeTemplateId
             )
         }
+    }
+
+    fun randomizeArtworkPair() {
+        val largePool = BuiltInArtworkUrlResolver.builtInHostedAnimatedKeys.toList() +
+            BuiltInArtworkUrlResolver.curatedStaticAnimeKeys
+        val smallPool = BuiltInArtworkUrlResolver.curatedSmallPictureKeys
+        if (largePool.isEmpty() && smallPool.isEmpty()) return
+        val cur = _uiState.value.activity
+        val nextLarge = largePool.filter { !it.equals(cur.largeImage, ignoreCase = true) }.randomOrNull()
+            ?: largePool.randomOrNull()
+            ?: cur.largeImage
+        val nextSmall = smallPool.filter {
+            !it.equals(cur.smallImage, ignoreCase = true) && !it.equals(nextLarge, ignoreCase = true)
+        }.randomOrNull()
+            ?: smallPool.randomOrNull()
+            ?: cur.smallImage
+        updateActivity { it.copy(largeImage = nextLarge, smallImage = nextSmall) }
     }
 
     fun onToggleRichPresence(enabled: Boolean) {
@@ -280,7 +300,7 @@ class StudioViewModel @Inject constructor(
         val cur = _uiState.value
         if (!cur.prefsLoaded) {
             viewModelScope.launch {
-                val loaded = appPreferences.prefs.first()
+                val loaded = runCatching { appPreferences.prefs.first() }.getOrDefault(UserPrefs())
                 _uiState.update { it.copy(prefsLoaded = true, userPrefs = loaded) }
                 applyPresenceInternal(_uiState.value, overrideReason = "Manual apply")
             }
@@ -331,27 +351,80 @@ class StudioViewModel @Inject constructor(
         val fallbackTitle = _uiState.value.activity.name.ifBlank { context.getString(phaindcrd.presenceforge.R.string.vm_untitled_preset) }
         val normalizedFolder = PresetTransfer.normalizeFolder(folder)
         viewModelScope.launch {
-            val existingTitles = presetDao.observeAll().first().map { it.title }
-            val uniqueTitle = PresetTransfer.deduplicateTitle(
-                desired = title.trim().ifEmpty { fallbackTitle },
-                existingTitles = existingTitles
-            )
-            val now = System.currentTimeMillis()
-            val id = presetDao.upsert(
-                PresetEntity(
-                    title = uniqueTitle,
-                    folder = normalizedFolder,
-                    activityJson = json.encodeToString(_uiState.value.activity),
-                    createdAt = now,
-                    updatedAt = now
+            runCatching {
+                val existingTitles = presetDao.observeAll().first().map { it.title }
+                val uniqueTitle = PresetTransfer.deduplicateTitle(
+                    desired = title.trim().ifEmpty { fallbackTitle },
+                    existingTitles = existingTitles
                 )
-            )
-            _uiState.update {
-                it.copy(
-                    activePresetId = id,
-                    activePresetTitle = uniqueTitle,
-                    statusBanner = "Saved \"$uniqueTitle\" ($normalizedFolder)"
+                val now = System.currentTimeMillis()
+                val id = presetDao.upsert(
+                    PresetEntity(
+                        title = uniqueTitle,
+                        folder = normalizedFolder,
+                        activityJson = json.encodeToString(_uiState.value.activity),
+                        createdAt = now,
+                        updatedAt = now
+                    )
                 )
+                id to uniqueTitle
+            }.onSuccess { (id, uniqueTitle) ->
+                _uiState.update {
+                    it.copy(
+                        activePresetId = id,
+                        activePresetTitle = uniqueTitle,
+                        statusBanner = "Saved \"$uniqueTitle\" ($normalizedFolder)"
+                    )
+                }
+            }.onFailure { e ->
+                _uiState.update { it.copy(statusBanner = "Save failed: ${e.message}") }
+            }
+        }
+    }
+
+    fun updateActivePreset(title: String, folder: String = "General") {
+        val targetId = _uiState.value.activePresetId
+        if (targetId == null) {
+            saveAsPreset(title, folder)
+            return
+        }
+        val fallbackTitle = _uiState.value.activePresetTitle.orEmpty()
+            .ifBlank { _uiState.value.activity.name }
+            .ifBlank { context.getString(phaindcrd.presenceforge.R.string.vm_untitled_preset) }
+        val desiredTitle = title.trim().ifEmpty { fallbackTitle }
+        val normalizedFolder = PresetTransfer.normalizeFolder(folder)
+        viewModelScope.launch {
+            runCatching {
+                val existing = presetDao.getById(targetId)
+                val now = System.currentTimeMillis()
+                val updated = if (existing != null) {
+                    existing.copy(
+                        title = desiredTitle,
+                        folder = normalizedFolder,
+                        activityJson = json.encodeToString(_uiState.value.activity),
+                        updatedAt = now
+                    )
+                } else {
+                    PresetEntity(
+                        title = desiredTitle,
+                        folder = normalizedFolder,
+                        activityJson = json.encodeToString(_uiState.value.activity),
+                        createdAt = now,
+                        updatedAt = now
+                    )
+                }
+                val id = presetDao.upsert(updated)
+                id to desiredTitle
+            }.onSuccess { (id, finalTitle) ->
+                _uiState.update {
+                    it.copy(
+                        activePresetId = id,
+                        activePresetTitle = finalTitle,
+                        statusBanner = "Updated \"$finalTitle\" ($normalizedFolder)"
+                    )
+                }
+            }.onFailure { e ->
+                _uiState.update { it.copy(statusBanner = "Save failed: ${e.message}") }
             }
         }
     }

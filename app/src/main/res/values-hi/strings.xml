@@ -184,10 +184,8 @@
     <string name="notif_action_clear">साफ़ करें</string>
     <string name="notif_action_next">अगला</string>
     <string name="update_section_title">ऐप अपडेट</string>
-    <string name="update_current_version">वर्तमान संस्करण: v%1$s</string>
     <string name="update_check_btn">जाँचें</string>
     <string name="update_checking">जाँच हो रही है…</string>
-    <string name="update_up_to_date">आपका ऐप नवीनतम है (v%1$s)।</string>
     <string name="update_available_title">नया अपडेट उपलब्ध: v%1$s</string>
     <string name="update_published_date">प्रकाशित: %1$s</string>
     <string name="update_view_release">GitHub रिलीज़ खोलें</string>
@@ -262,7 +260,6 @@
     <string name="cust_scale_hint">पूरे ऐप में लेआउट, टेक्स्ट, पैडिंग और कंट्रोल को स्केल करता है (100% = कॉम्पैक्ट डिफ़ॉल्ट)।</string>
     <string name="cust_scale_zero_hint" formatted="false">0% एक सुरक्षित न्यूनतम आकार रखता है ताकि सेटिंग्स पढ़ने योग्य और रीसेट करने में आसान रहें।</string>
     <string name="cust_corner_hint">0dp तीखे चौकोर कोने देता है; अधिक मान कार्ड, बटन और डायलॉग को गोल बनाते हैं।</string>
-    <string name="update_no_releases">GitHub पर अभी कोई रिलीज़ नहीं है (वर्तमान: v%1$s).</string>
     <string name="update_egg_popup_headline">आप सच में टैप करते ही रहे, है ना?</string>
     <string name="update_egg_popup_secret_note">यह नवीनतम संस्करण है - खास आपके लिए एक गुप्त अपडेट।</string>
     <string name="lib_template_discord_note">टेम्पलेट आइकन स्थानीय रूप से प्रीव्यू होते हैं। Discord Rich Presence पर आर्टवर्क दिखाने के लिए Discord Developer Portal पर अपलोड किया गया एसेट चुनें या सार्वजनिक https:// छवि URL उपयोग करें।</string>
@@ -495,4 +492,21 @@
     <string name="font_nunito_sample">कोमल गोल फ़ॉन्ट, पढ़ने में साफ़ और आरामदायक</string>
     <string name="diag_egg_countdown">%1$d टैप और बाकी…</string>
     <string name="oauth_dialog_security_note">आधिकारिक Discord OAuth2 PKCE - कभी भी आपका पासवर्ड या टोकन नहीं मांगता।</string>
+
+    <string name="update_status_idle">GitHub रिलीज़</string>
+    <string name="update_status_latest">नवीनतम संस्करण</string>
+    <string name="update_status_no_releases">अभी कोई रिलीज़ उपलब्ध नहीं</string>
+    <string name="studio_swap_lines">पंक्तियां बदलें</string>
+    <string name="studio_core_links_toggle">क्लिक करने योग्य लिंक</string>
+    <string name="studio_artwork_random_pair">रैंडम छवि जोड़ी</string>
+    <string name="studio_artwork_tab_portal">पोर्टल</string>
+    <string name="studio_style_target_all">सभी फ़ील्ड</string>
+    <string name="studio_font_cat_all">सभी</string>
+    <string name="studio_font_cat_classic">बोल्ड और सेरिफ़</string>
+    <string name="studio_font_cat_expressive">स्क्रिप्ट और गॉथिक</string>
+    <string name="studio_font_cat_special">फ़ैंसी और मोनो</string>
+    <string name="studio_vars_hint">प्रकाशन के समय लाइव मान जोड़ने के लिए किसी वेरिएबल पर टैप करें।</string>
+    <string name="studio_btn_slot_label">बटन %1$d</string>
+    <string name="studio_save_as_new">नया सहेजें</string>
+    <string name="studio_save_update_existing">अपडेट करें</string>
 </resources>

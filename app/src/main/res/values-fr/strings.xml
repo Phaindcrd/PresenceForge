@@ -184,10 +184,8 @@
     <string name="notif_action_clear">Effacer</string>
     <string name="notif_action_next">Suivant</string>
     <string name="update_section_title">Mises à jour</string>
-    <string name="update_current_version">Version actuelle : v%1$s</string>
     <string name="update_check_btn">Vérifier</string>
     <string name="update_checking">Vérification…</string>
-    <string name="update_up_to_date">Vous êtes à jour (v%1$s).</string>
     <string name="update_available_title">Mise à jour disponible : v%1$s</string>
     <string name="update_published_date">Publiée le : %1$s</string>
     <string name="update_view_release">Ouvrir GitHub Release</string>
@@ -262,7 +260,6 @@
     <string name="cust_scale_hint">Ajuste la mise en page, le texte, les marges et les contrôles dans toute l\'application (100% = compact par défaut).</string>
     <string name="cust_scale_zero_hint" formatted="false">0% conserve une taille minimale lisible afin que Paramètres reste accessible et facile à restaurer.</string>
     <string name="cust_corner_hint">0dp donne des angles droits ; des valeurs plus élevées arrondissent cartes, boutons et boîtes de dialogue.</string>
-    <string name="update_no_releases">Aucune version publiée sur GitHub (actuelle : v%1$s).</string>
     <string name="update_egg_popup_headline">Tu continues vraiment à appuyer ?</string>
     <string name="update_egg_popup_secret_note">C\'est déjà la dernière version - une mise à jour secrète rien que pour toi.</string>
     <string name="lib_template_discord_note">Les icônes de modèle s\'affichent en aperçu local. Pour afficher une image dans Discord Rich Presence, utilisez une ressource importée sur Discord Developer Portal ou une URL publique https://.</string>
@@ -495,4 +492,21 @@
     <string name="font_nunito_sample">Police arrondie, claire et agréable à lire</string>
     <string name="diag_egg_countdown">Encore %1$d appuis…</string>
     <string name="oauth_dialog_security_note">OAuth2 PKCE officiel de Discord - ne demande jamais votre mot de passe ni votre jeton.</string>
+
+    <string name="update_status_idle">Versions GitHub</string>
+    <string name="update_status_latest">À jour</string>
+    <string name="update_status_no_releases">Aucune version publiée</string>
+    <string name="studio_swap_lines">Inverser les lignes</string>
+    <string name="studio_core_links_toggle">Liens cliquables</string>
+    <string name="studio_artwork_random_pair">Paire d\'images aléatoire</string>
+    <string name="studio_artwork_tab_portal">Portail</string>
+    <string name="studio_style_target_all">Tous</string>
+    <string name="studio_font_cat_all">Tous</string>
+    <string name="studio_font_cat_classic">Gras &amp; Serif</string>
+    <string name="studio_font_cat_expressive">Script &amp; Gothique</string>
+    <string name="studio_font_cat_special">Fantaisie &amp; Mono</string>
+    <string name="studio_vars_hint">Touchez une variable pour insérer des valeurs en direct lors de la publication.</string>
+    <string name="studio_btn_slot_label">Bouton %1$d</string>
+    <string name="studio_save_as_new">Nouveau</string>
+    <string name="studio_save_update_existing">Mettre à jour</string>
 </resources>

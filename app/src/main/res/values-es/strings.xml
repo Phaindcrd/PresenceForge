@@ -184,10 +184,8 @@
     <string name="notif_action_clear">Limpiar</string>
     <string name="notif_action_next">Siguiente</string>
     <string name="update_section_title">Actualizaciones</string>
-    <string name="update_current_version">Versión actual: v%1$s</string>
     <string name="update_check_btn">Buscar</string>
     <string name="update_checking">Buscando…</string>
-    <string name="update_up_to_date">Tienes la última versión (v%1$s).</string>
     <string name="update_available_title">Actualización disponible: v%1$s</string>
     <string name="update_published_date">Publicada: %1$s</string>
     <string name="update_view_release">Abrir GitHub Release</string>
@@ -262,7 +260,6 @@
     <string name="cust_scale_hint">Escala el diseño, el texto, el espaciado y los controles en toda la app (100% = compacto predeterminado).</string>
     <string name="cust_scale_zero_hint" formatted="false">0% usa un tamaño mínimo seguro para que Ajustes siga siendo legible y fácil de restaurar.</string>
     <string name="cust_corner_hint">0dp ofrece esquinas rectas; valores más altos redondean tarjetas, botones y diálogos.</string>
-    <string name="update_no_releases">Aún no hay versiones publicadas en GitHub (actual: v%1$s).</string>
     <string name="update_egg_popup_headline">¿De verdad sigues tocando?</string>
     <string name="update_egg_popup_secret_note">Esta es la última versión - una actualización secreta solo para ti.</string>
     <string name="lib_template_discord_note">Los iconos de plantilla se previsualizan localmente. Para mostrar imágenes en Discord Rich Presence, usa un recurso subido a tu Discord Developer Portal o una URL pública https://.</string>
@@ -495,4 +492,21 @@
     <string name="font_nunito_sample">Tipografía redondeada, limpia y amigable</string>
     <string name="diag_egg_countdown">Faltan %1$d toques…</string>
     <string name="oauth_dialog_security_note">OAuth2 PKCE oficial de Discord - nunca pide tu contraseña ni tu token.</string>
+
+    <string name="update_status_idle">Lanzamientos de GitHub</string>
+    <string name="update_status_latest">Actualizado</string>
+    <string name="update_status_no_releases">Sin versiones publicadas aún</string>
+    <string name="studio_swap_lines">Intercambiar líneas</string>
+    <string name="studio_core_links_toggle">Enlaces clicables</string>
+    <string name="studio_artwork_random_pair">Par de imágenes aleatorio</string>
+    <string name="studio_artwork_tab_portal">Portal Discord</string>
+    <string name="studio_style_target_all">Todos</string>
+    <string name="studio_font_cat_all">Todos</string>
+    <string name="studio_font_cat_classic">Negrita y Serif</string>
+    <string name="studio_font_cat_expressive">Script y Gótica</string>
+    <string name="studio_font_cat_special">Especial y Mono</string>
+    <string name="studio_vars_hint">Toca una variable para insertar valores en vivo al publicar.</string>
+    <string name="studio_btn_slot_label">Botón %1$d</string>
+    <string name="studio_save_as_new">Guardar nuevo</string>
+    <string name="studio_save_update_existing">Actualizar</string>
 </resources>

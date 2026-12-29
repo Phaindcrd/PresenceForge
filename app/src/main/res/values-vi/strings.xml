@@ -208,10 +208,8 @@
     <string name="notif_action_clear">Tắt</string>
     <string name="notif_action_next">Tiếp theo</string>
     <string name="update_section_title">Cập nhật ứng dụng</string>
-    <string name="update_current_version">Phiên bản hiện tại: v%1$s</string>
     <string name="update_check_btn">Kiểm tra cập nhật</string>
     <string name="update_checking">Đang kiểm tra…</string>
-    <string name="update_up_to_date">Bạn đang dùng phiên bản mới nhất (v%1$s).</string>
     <string name="update_available_title">Có bản cập nhật mới: v%1$s</string>
     <string name="update_published_date">Ngày phát hành: %1$s</string>
     <string name="update_view_release">Mở GitHub Release</string>
@@ -291,7 +289,6 @@ Vì trạng thái không chỉ là vài dòng chữ vô tri. Đó là lời chà
     <string name="cust_scale_hint">Điều chỉnh chữ, khoảng cách và thành phần trên toàn ứng dụng (100% = mặc định gọn gàng).</string>
     <string name="cust_scale_zero_hint" formatted="false">Mức 0% giữ kích thước hiển thị tối thiểu an toàn để bạn luôn đọc và khôi phục được cài đặt.</string>
     <string name="cust_corner_hint">0dp cho giao diện vuông góc; kéo cao hơn để bo tròn thẻ, nút và hộp thoại.</string>
-    <string name="update_no_releases">Chưa có bản phát hành nào trên GitHub (hiện tại: v%1$s).</string>
     <string name="update_egg_popup_headline">Bấm kiên trì thật sự luôn đó hả?</string>
     <string name="update_egg_popup_secret_note">Đây là bản mới nhất rồi - có một món quà bí mật nhỏ dành riêng cho bạn đây.</string>
     <string name="lib_template_discord_note">Ảnh mẫu chỉ hiển thị ở bản xem trước cục bộ. Để hiện ảnh trên Discord Rich Presence thật, hãy chọn ảnh đã tải lên Discord Developer Portal hoặc dùng đường dẫn ảnh https:// công khai.</string>
@@ -524,4 +521,21 @@ Vì trạng thái không chỉ là vài dòng chữ vô tri. Đó là lời chà
     <string name="font_nunito_sample">Nét bo tròn thân thiện, rõ dấu tiếng Việt</string>
     <string name="diag_egg_countdown">Còn %1$d lần chạm nữa…</string>
     <string name="oauth_dialog_security_note">Dùng Discord OAuth2 PKCE chính thức - không bao giờ hỏi mật khẩu hay user token.</string>
+
+    <string name="update_status_idle">Bản phát hành GitHub</string>
+    <string name="update_status_latest">Đã là bản mới nhất</string>
+    <string name="update_status_no_releases">Chưa có bản phát hành nào</string>
+    <string name="studio_swap_lines">Đổi 2 dòng</string>
+    <string name="studio_core_links_toggle">Liên kết bấm được</string>
+    <string name="studio_artwork_random_pair">Ngẫu nhiên cặp ảnh</string>
+    <string name="studio_artwork_tab_portal">Kho Portal</string>
+    <string name="studio_style_target_all">Tất cả</string>
+    <string name="studio_font_cat_all">Tất cả</string>
+    <string name="studio_font_cat_classic">Đậm &amp; Serif</string>
+    <string name="studio_font_cat_expressive">Nghệ thuật &amp; Gothic</string>
+    <string name="studio_font_cat_special">Độc đáo &amp; Mono</string>
+    <string name="studio_vars_hint">Chạm vào biến để tự động chèn giá trị thực khi phát RP.</string>
+    <string name="studio_btn_slot_label">Nút %1$d</string>
+    <string name="studio_save_as_new">Lưu bản mới</string>
+    <string name="studio_save_update_existing">Cập nhật</string>
 </resources>

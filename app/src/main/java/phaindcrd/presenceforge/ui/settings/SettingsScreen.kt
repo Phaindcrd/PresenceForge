@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -29,6 +30,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -474,48 +476,141 @@ fun SettingsScreen(
         // 4. Check for Updates (GitHub Releases - no auto-install)
         item(key = "settings_updates") {
             val versionTone = UpdateChecker.resolveVersionTone(updateState)
-            val versionColor = when (versionTone) {
-                UpdateVersionTone.LATEST -> semantic.success
-                UpdateVersionTone.OUTDATED -> semantic.warning
-                UpdateVersionTone.NEUTRAL -> semantic.mutedText
-            }
+            val availableRelease = (updateState as? UpdateCheckState.UpdateAvailable)?.release
+            val hasUpdate = availableRelease != null
             val versionTag = "v${BuildConfig.VERSION_NAME}"
-            val currentVersionLine = stringResource(R.string.update_current_version, BuildConfig.VERSION_NAME)
-            val styledVersionLine = remember(currentVersionLine, versionTag, versionColor) {
-                buildAnnotatedString {
-                    val idx = currentVersionLine.indexOf(versionTag)
-                    if (idx >= 0) {
-                        append(currentVersionLine.substring(0, idx))
-                        pushStyle(SpanStyle(color = versionColor, fontWeight = FontWeight.Bold))
-                        append(versionTag)
-                        pop()
-                        append(currentVersionLine.substring(idx + versionTag.length))
-                    } else {
-                        append(currentVersionLine)
-                    }
-                }
+            val pillLabel = if (availableRelease != null) {
+                "$versionTag → v${availableRelease.version}"
+            } else {
+                versionTag
             }
-            ThemedCard {
-                Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+            val pillBg = when (versionTone) {
+                UpdateVersionTone.OUTDATED -> semantic.warning.copy(alpha = 0.16f)
+                UpdateVersionTone.LATEST, UpdateVersionTone.NEUTRAL -> semantic.elevatedSurface
+            }
+            val pillBorder = when (versionTone) {
+                UpdateVersionTone.OUTDATED -> semantic.warning.copy(alpha = 0.55f)
+                UpdateVersionTone.LATEST, UpdateVersionTone.NEUTRAL -> semantic.border
+            }
+            val pillTextColor = when (versionTone) {
+                UpdateVersionTone.OUTDATED -> semantic.warning
+                UpdateVersionTone.LATEST, UpdateVersionTone.NEUTRAL -> MaterialTheme.colorScheme.onSurfaceVariant
+            }
+            val dotColor = when (versionTone) {
+                UpdateVersionTone.OUTDATED -> semantic.warning
+                UpdateVersionTone.LATEST -> semantic.success
+                UpdateVersionTone.NEUTRAL -> null
+            }
+
+            ThemedCard(
+                borderColor = if (hasUpdate) semantic.warning.copy(alpha = 0.65f) else null
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
                     Column(
-                        Modifier
+                        modifier = Modifier
                             .weight(1f)
-                            .padding(vertical = 2.dp, horizontal = 4.dp),
-                        verticalArrangement = Arrangement.spacedBy(3.dp)
+                            .padding(end = 10.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Text(stringResource(R.string.update_section_title), fontWeight = FontWeight.SemiBold)
-                            PresenceStatusBadge(
-                                label = versionTag,
-                                color = versionColor,
-                                showDot = versionTone != UpdateVersionTone.NEUTRAL
+                            Text(
+                                text = stringResource(R.string.update_section_title),
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Surface(
+                                color = pillBg,
+                                shape = RoundedCornerShape(999.dp),
+                                border = BorderStroke(1.dp, pillBorder)
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(5.dp)
+                                ) {
+                                    if (dotColor != null) {
+                                        Box(
+                                            modifier = Modifier
+                                                .size(if (hasUpdate) 7.dp else 6.dp)
+                                                .clip(CircleShape)
+                                                .background(dotColor)
+                                        )
+                                    }
+                                    Text(
+                                        text = pillLabel,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = if (hasUpdate) FontWeight.Bold else FontWeight.Medium,
+                                        color = pillTextColor,
+                                        maxLines = 1
+                                    )
+                                }
+                            }
+                        }
+
+                        when (val us = updateState) {
+                            UpdateCheckState.Idle -> Text(
+                                text = stringResource(R.string.update_status_idle),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = semantic.mutedText,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            UpdateCheckState.Checking -> Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(12.dp),
+                                    strokeWidth = 1.8.dp
+                                )
+                                Text(
+                                    text = stringResource(R.string.update_checking),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = semantic.mutedText,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                            is UpdateCheckState.UpToDate -> Text(
+                                text = stringResource(R.string.update_status_latest),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = semantic.mutedText,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            is UpdateCheckState.NoReleases -> Text(
+                                text = stringResource(R.string.update_status_no_releases),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = semantic.mutedText,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            is UpdateCheckState.Failed -> Text(
+                                text = stringResource(R.string.update_failed, us.reason),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = semantic.error,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            is UpdateCheckState.UpdateAvailable -> Text(
+                                text = stringResource(R.string.update_available_title, us.release.version),
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                color = semantic.warning,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
-                        Text(styledVersionLine, style = MaterialTheme.typography.labelSmall, color = semantic.mutedText)
                     }
+
                     OutlinedButton(
                         onClick = {
                             if (updateState is UpdateCheckState.UpdateAvailable) {
@@ -538,11 +633,22 @@ fun SettingsScreen(
                             }
                         },
                         enabled = updateState !is UpdateCheckState.Checking,
-                        shape = MaterialTheme.shapes.small
+                        border = if (hasUpdate) BorderStroke(1.dp, semantic.warning.copy(alpha = 0.65f)) else null,
+                        colors = if (hasUpdate) {
+                            ButtonDefaults.outlinedButtonColors(contentColor = semantic.warning)
+                        } else {
+                            ButtonDefaults.outlinedButtonColors()
+                        },
+                        shape = MaterialTheme.shapes.small,
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
                     ) {
-                        Text(stringResource(if (updateState is UpdateCheckState.Checking) R.string.update_checking else R.string.update_check_btn), maxLines = 1)
+                        Text(
+                            text = stringResource(if (updateState is UpdateCheckState.Checking) R.string.update_checking else R.string.update_check_btn),
+                            maxLines = 1
+                        )
                     }
                 }
+
                 if (updateEggStage in 1..4) {
                     val stageRes = when (updateEggStage) {
                         1 -> R.string.update_egg_stage_1
@@ -555,54 +661,61 @@ fun SettingsScreen(
                         style = MaterialTheme.typography.bodySmall,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(top = 6.dp)
+                        modifier = Modifier.padding(top = 8.dp)
                     )
                 }
-                when (val us = updateState) {
-                    UpdateCheckState.Idle -> Unit
-                    UpdateCheckState.Checking -> Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
-                        Text(stringResource(R.string.update_checking), style = MaterialTheme.typography.bodySmall, color = semantic.mutedText)
-                    }
-                    is UpdateCheckState.UpToDate -> Text(
-                        text = stringResource(R.string.update_up_to_date, us.currentVersion),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = semantic.success,
-                        modifier = Modifier.padding(top = 8.dp)
-                    )
-                    is UpdateCheckState.NoReleases -> Text(
-                        text = stringResource(R.string.update_no_releases, us.currentVersion),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = semantic.success,
-                        modifier = Modifier.padding(top = 8.dp)
-                    )
-                    is UpdateCheckState.Failed -> Text(
-                        text = stringResource(R.string.update_failed, us.reason),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = semantic.error,
-                        modifier = Modifier.padding(top = 8.dp)
-                    )
-                    is UpdateCheckState.UpdateAvailable -> {
-                        Spacer(Modifier.height(8.dp))
-                        Surface(
-                            color = semantic.warning.copy(alpha = 0.12f),
-                            shape = MaterialTheme.shapes.small,
-                            border = BorderStroke(1.dp, semantic.warning.copy(alpha = 0.45f)),
-                            modifier = Modifier.fillMaxWidth()
+
+                if (availableRelease != null) {
+                    Spacer(Modifier.height(10.dp))
+                    Surface(
+                        color = semantic.warning.copy(alpha = 0.10f),
+                        shape = MaterialTheme.shapes.small,
+                        border = BorderStroke(1.dp, semantic.warning.copy(alpha = 0.45f)),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(5.dp)
                         ) {
-                            Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text(stringResource(R.string.update_available_title, us.release.version), fontWeight = FontWeight.Bold, color = semantic.warning)
-                                if (us.release.publishedDate.isNotBlank()) {
-                                    Text(stringResource(R.string.update_published_date, us.release.publishedDate), style = MaterialTheme.typography.labelSmall, color = semantic.mutedText)
-                                }
-                                if (us.release.releaseNotes.isNotBlank()) {
-                                    Text(us.release.releaseNotes, style = MaterialTheme.typography.bodySmall, maxLines = 5, overflow = TextOverflow.Ellipsis)
-                                }
-                                Spacer(Modifier.height(4.dp))
-                                Button(
-                                    onClick = { phaindcrd.presenceforge.domain.SafeBrowserLauncher.openHttpsUrl(context, us.release.releaseUrl) },
-                                    shape = MaterialTheme.shapes.small
-                                ) { Text(stringResource(R.string.update_view_release)) }
+                            if (availableRelease.publishedDate.isNotBlank()) {
+                                Text(
+                                    text = stringResource(R.string.update_published_date, availableRelease.publishedDate),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = semantic.mutedText
+                                )
+                            }
+                            if (availableRelease.releaseNotes.isNotBlank()) {
+                                Text(
+                                    text = availableRelease.releaseNotes,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    maxLines = 5,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                            Spacer(Modifier.height(2.dp))
+                            Button(
+                                onClick = {
+                                    phaindcrd.presenceforge.domain.SafeBrowserLauncher.openHttpsUrl(
+                                        context,
+                                        availableRelease.releaseUrl
+                                    )
+                                },
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = semantic.warning,
+                                    contentColor = Color(0xFF1A1200)
+                                ),
+                                shape = MaterialTheme.shapes.small
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.SystemUpdateAlt,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Spacer(Modifier.width(6.dp))
+                                Text(
+                                    text = stringResource(R.string.update_view_release),
+                                    fontWeight = FontWeight.SemiBold
+                                )
                             }
                         }
                     }

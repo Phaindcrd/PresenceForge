@@ -318,33 +318,38 @@ fun LibraryScreen(
                         snapshotFlow { tplListState.firstVisibleItemIndex }
                             .distinctUntilChanged()
                             .collect { firstIdx ->
-                                // Offset by 3 header items (search, categories, filter controls)
-                                val start = (firstIdx - 3).coerceAtLeast(0)
-                                val end = (start + 9).coerceAtMost(shown.size)
-                                for (i in start until end) {
-                                    val tpl = shown[i]
-                                    val lgUrl = animatedIndex.resolve(tpl)?.publicUrl
-                                        ?: BuiltInArtworkUrlResolver.resolvePublicUrl(tpl.activity.largeImage)
-                                    if (!lgUrl.isNullOrBlank()) {
-                                        val animated = lgUrl.endsWith(".gif", true) || lgUrl.endsWith(".webp", true)
-                                        loader.enqueue(
-                                            ImageRequest.Builder(prefetchContext)
-                                                .data(lgUrl)
-                                                .size(cardPx)
-                                                .allowHardware(!animated)
-                                                .build()
-                                        )
-                                    }
-                                    val smUrl = BuiltInArtworkUrlResolver.resolvePublicUrl(tpl.activity.smallImage)
-                                    if (!smUrl.isNullOrBlank()) {
-                                        val animated = smUrl.endsWith(".gif", true) || smUrl.endsWith(".webp", true)
-                                        loader.enqueue(
-                                            ImageRequest.Builder(prefetchContext)
-                                                .data(smUrl)
-                                                .size(smallPx)
-                                                .allowHardware(!animated)
-                                                .build()
-                                        )
+                                runCatching {
+                                    // Offset by 3 header items (search, categories, filter controls)
+                                    val start = (firstIdx - 3).coerceAtLeast(0)
+                                    val end = (start + 5).coerceAtMost(shown.size)
+                                    for (i in start until end) {
+                                        val tpl = shown[i]
+                                        val lgUrl = animatedIndex.resolve(tpl)?.publicUrl
+                                            ?: BuiltInArtworkUrlResolver.resolvePublicUrl(tpl.activity.largeImage)
+                                        if (!lgUrl.isNullOrBlank()) {
+                                            val animated = lgUrl.endsWith(".gif", true) || lgUrl.endsWith(".webp", true)
+                                            loader.enqueue(
+                                                ImageRequest.Builder(prefetchContext)
+                                                    .data(lgUrl)
+                                                    .size(cardPx)
+                                                    .allowHardware(!animated)
+                                                    // Warm disk cache without decoding off-screen animated GIF frames into RAM
+                                                    .memoryCachePolicy(coil.request.CachePolicy.DISABLED)
+                                                    .build()
+                                            )
+                                        }
+                                        val smUrl = BuiltInArtworkUrlResolver.resolvePublicUrl(tpl.activity.smallImage)
+                                        if (!smUrl.isNullOrBlank()) {
+                                            val animated = smUrl.endsWith(".gif", true) || smUrl.endsWith(".webp", true)
+                                            loader.enqueue(
+                                                ImageRequest.Builder(prefetchContext)
+                                                    .data(smUrl)
+                                                    .size(smallPx)
+                                                    .allowHardware(!animated)
+                                                    .memoryCachePolicy(coil.request.CachePolicy.DISABLED)
+                                                    .build()
+                                            )
+                                        }
                                     }
                                 }
                             }

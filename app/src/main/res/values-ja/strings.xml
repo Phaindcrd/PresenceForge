@@ -184,10 +184,8 @@
     <string name="notif_action_clear">終了</string>
     <string name="notif_action_next">次へ</string>
     <string name="update_section_title">アプリのアップデート</string>
-    <string name="update_current_version">現在のバージョン: v%1$s</string>
     <string name="update_check_btn">更新を確認</string>
     <string name="update_checking">確認中…</string>
-    <string name="update_up_to_date">最新バージョンです (v%1$s)。</string>
     <string name="update_available_title">新しいバージョン: v%1$s</string>
     <string name="update_published_date">公開日: %1$s</string>
     <string name="update_view_release">GitHub リリースを開く</string>
@@ -263,7 +261,6 @@
     <string name="cust_scale_hint">アプリ全体のレイアウト・文字・余白・操作要素を拡大縮小します（100% = 標準コンパクト）。</string>
     <string name="cust_scale_zero_hint" formatted="false">0% でも設定画面が読めて元に戻せるよう安全な最小サイズを維持します。</string>
     <string name="cust_corner_hint">0dp で角張り、値を大きくするとカード・ボタン・ダイアログの角が丸くなります。</string>
-    <string name="update_no_releases">GitHub リリースはまだ公開されていません (現在: v%1$s)。</string>
     <string name="update_egg_popup_headline">本当に連打し続けましたね？</string>
     <string name="update_egg_popup_secret_note">これが最新版です - あなただけの秘密のアップデート。</string>
     <string name="lib_template_discord_note">テンプレートアイコンはローカルプレビュー用です。Discord Rich Presence に画像を表示するには Discord Developer Portal に登録したアセットか公開 https:// 画像 URL を使用してください。</string>
@@ -496,4 +493,21 @@
     <string name="font_nunito_sample">やわらかく読みやすい丸ゴシック系フォント</string>
     <string name="diag_egg_countdown">あと %1$d 回タップ…</string>
     <string name="oauth_dialog_security_note">公式 Discord OAuth2 PKCE を使用 - パスワードやユーザートークンは一切不要です。</string>
+
+    <string name="update_status_idle">GitHub リリース</string>
+    <string name="update_status_latest">最新です</string>
+    <string name="update_status_no_releases">公開リリースはまだありません</string>
+    <string name="studio_swap_lines">行を入れ替え</string>
+    <string name="studio_core_links_toggle">クリック可能なリンク</string>
+    <string name="studio_artwork_random_pair">画像ペアをランダム選択</string>
+    <string name="studio_artwork_tab_portal">ポータル</string>
+    <string name="studio_style_target_all">すべて</string>
+    <string name="studio_font_cat_all">すべて</string>
+    <string name="studio_font_cat_classic">太字・セリフ</string>
+    <string name="studio_font_cat_expressive">筆記体・ゴシック</string>
+    <string name="studio_font_cat_special">装飾・等幅</string>
+    <string name="studio_vars_hint">変数をタップすると公開時にリアルタイム値が自動挿入されます。</string>
+    <string name="studio_btn_slot_label">ボタン %1$d</string>
+    <string name="studio_save_as_new">新規保存</string>
+    <string name="studio_save_update_existing">上書き更新</string>
 </resources>

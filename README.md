@@ -31,9 +31,9 @@
 <br/>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/presenceforge-banner-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="docs/assets/presenceforge-banner-light.svg">
-  <img alt="PresenceForge - Custom Discord Rich Presence Studio for Android" src="docs/assets/presenceforge-banner-dark.svg" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/presenceforge-banner-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/presenceforge-banner-light.png">
+  <img alt="PresenceForge - Custom Discord Rich Presence Studio for Android" src="docs/assets/presenceforge-banner-dark.png" width="100%">
 </picture>
 
 </div>

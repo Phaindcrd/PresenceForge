@@ -16,7 +16,7 @@ on:
       - 'README.md'
       - 'docs/**'
       - 'tools/**'
-      - '.github/workflows/build-apk.yml'
+      - '.github/**'
       - 'CHANGELOG.md'
       - 'CODE_OF_CONDUCT.md'
       - 'CONTRIBUTING.md'
@@ -39,7 +39,7 @@ on:
       - 'README.md'
       - 'docs/**'
       - 'tools/**'
-      - '.github/workflows/build-apk.yml'
+      - '.github/**'
       - 'CHANGELOG.md'
       - 'CODE_OF_CONDUCT.md'
       - 'CONTRIBUTING.md'
@@ -48,6 +48,10 @@ on:
       - 'SECURITY.md'
       - 'SUPPORT.md'
       - 'THIRD_PARTY_LICENSES.md'
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 permissions:
   contents: read
@@ -60,6 +64,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Checkout private Discord SDK
         uses: actions/checkout@v4

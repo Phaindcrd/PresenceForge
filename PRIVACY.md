@@ -1,5 +1,5 @@
 <div align="center">
-  <sub><a href="README.md">README</a> &nbsp;&middot;&nbsp; <a href="SECURITY.md">Security</a> &nbsp;&middot;&nbsp; <strong>Privacy</strong> &nbsp;&middot;&nbsp; <a href="CONTRIBUTING.md">Contributing</a> &nbsp;&middot;&nbsp; <a href="SUPPORT.md">Support</a> &nbsp;&middot;&nbsp; <a href="THIRD_PARTY_LICENSES.md">Licenses</a></sub>
+  <sub><a href="README.md">README</a> &nbsp;&middot;&nbsp; <a href="SECURITY.md">Security</a> &nbsp;&middot;&nbsp; <strong>Privacy</strong> &nbsp;&middot;&nbsp; <a href="CONTRIBUTING.md">Contributing</a> &nbsp;&middot;&nbsp; <a href="SUPPORT.md">Support</a> &nbsp;&middot;&nbsp; <a href="CHANGELOG.md">Changelog</a> &nbsp;&middot;&nbsp; <a href="CODE_OF_CONDUCT.md">Code of Conduct</a> &nbsp;&middot;&nbsp; <a href="THIRD_PARTY_LICENSES.md">Licenses</a></sub>
 </div>
 
 # Privacy Notice
@@ -27,7 +27,7 @@
 
 PresenceForge stores preferences and user-created content locally using a Room database (`presenceforge.db`) and a DataStore file (`presenceforge_prefs`). Depending on the features you use, local data may include saved Rich Presence presets, automation rules, local image references, quest-tracking items, and display preferences.
 
-The Android manifest declares `android:allowBackup="false"`. This prevents standard Android cloud/ADB app backup of private files, though it cannot guarantee protection against every form of rooted or physical device-level access.
+The Android manifest declares `android:allowBackup="false"`, `android:fullBackupContent="@xml/backup_rules"`, and `android:dataExtractionRules="@xml/data_extraction_rules"`. Together, these block standard Android cloud/ADB backups and Android 12+ device-to-device transfers of private storage, Room databases, and encrypted OAuth preferences, though they cannot guarantee protection against every form of rooted or physical device-level access.
 
 ---
 

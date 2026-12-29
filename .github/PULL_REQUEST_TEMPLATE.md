@@ -10,7 +10,7 @@
 
 - [ ] `gradle testDebugUnitTest lintDebug assembleDebug --no-daemon` (or verified via PresenceForge CI)
 - [ ] `gradle testReleaseUnitTest lintRelease licenseeAndroidRelease assembleRelease --no-daemon` (or verified via PresenceForge CI)
-- [ ] Physical device / emulator verification (if UI, lifecycle, or native behavior changed — note explicitly if not run)
+- [ ] Physical device / emulator verification (if UI, lifecycle, or native behavior changed - note explicitly if not run)
 
 ## Checklist
 

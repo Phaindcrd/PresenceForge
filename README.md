@@ -3,19 +3,20 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/presenceforge-banner-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="docs/assets/presenceforge-banner-light.svg">
-  <img alt="PresenceForge - Custom Discord Rich Presence Studio for Android" src="docs/assets/presenceforge-banner.svg" width="100%">
+  <img alt="PresenceForge - Custom Discord Rich Presence Studio for Android" src="docs/assets/presenceforge-banner-dark.svg" width="100%">
 </picture>
 
 <br/><br/>
 
 [![Android CI](https://github.com/Phaindcrd/PresenceForge/actions/workflows/build-apk.yml/badge.svg?branch=main)](https://github.com/Phaindcrd/PresenceForge/actions/workflows/build-apk.yml)
-![Version](https://img.shields.io/badge/version-v1.0-111111?style=flat-square&labelColor=27272A)
-![Android](https://img.shields.io/badge/Android-7.0%2B%20(API%2024-35)-111111?style=flat-square&labelColor=27272A)
+[![Release v1.0](https://img.shields.io/badge/release-v1.0-16A34A?style=flat-square&labelColor=27272A)](https://github.com/Phaindcrd/PresenceForge/releases/tag/v1.0)
+![Android](https://img.shields.io/badge/Android-7.0%2B%20(API%2024--35)-111111?style=flat-square&labelColor=27272A)
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.1.0-111111?style=flat-square&labelColor=27272A)
 [![License: MIT](https://img.shields.io/badge/License-MIT-111111?style=flat-square&labelColor=27272A)](LICENSE)
 
 <p>
   <a href="#overview">Overview</a> &nbsp;&middot;&nbsp;
+  <a href="#download">Download</a> &nbsp;&middot;&nbsp;
   <a href="#capabilities">Capabilities</a> &nbsp;&middot;&nbsp;
   <a href="#architecture">Architecture</a> &nbsp;&middot;&nbsp;
   <a href="#build-from-source">Build</a> &nbsp;&middot;&nbsp;
@@ -33,8 +34,13 @@
 
 Built on the official **Discord Social SDK** (`1.11.24259`) via native JNI (`:engine`), PresenceForge authenticates through official **Discord OAuth2 PKCE (`S256`)** or local Discord IPC - without ever asking for your Discord password, session cookies, or user token.
 
-> [!NOTE]
-> PresenceForge **`v1.0`** signed APKs and SHA-256 checksums are published on [GitHub Releases](https://github.com/Phaindcrd/PresenceForge/releases) via [Release PresenceForge](https://github.com/Phaindcrd/PresenceForge/actions/workflows/release.yml). Debug APKs and R8 release verification builds are validated on every push in [GitHub Actions](https://github.com/Phaindcrd/PresenceForge/actions/workflows/build-apk.yml).
+## Download
+
+- **Latest Stable Release:** [**PresenceForge `v1.0`**](https://github.com/Phaindcrd/PresenceForge/releases/tag/v1.0) (`PresenceForge-v1.0-universal.apk` + `SHA256SUMS.txt`, RSA-4096 signed and `apksigner`-verified via [Release PresenceForge](.github/workflows/release.yml)).
+- **Verify integrity before installing:**
+  ```bash
+  sha256sum -c SHA256SUMS.txt
+  ```
 
 ---
 
@@ -77,7 +83,7 @@ PresenceForge
 ├── engine/                  # Native JNI wrapper & Discord Social SDK bridge
 │   ├── src/main/cpp/        # CMake + discord_jni.cpp (adaptive callback pump & Rich Presence marshalling)
 │   └── src/main/java/       # BuiltInArtworkUrlResolver, DiscordAssetSanitizer, DiscordSdkAndroidBridge
-└── tools/assets-pipeline/   # Manifest validator & asset ingestion tooling for PresenceForge-assets
+└── tools/assets-pipeline/   # Manifest validator & baseline manifest for PresenceForge-assets
 ```
 
 ### Artwork Delivery Pipeline
@@ -129,7 +135,7 @@ PresenceForge is engineered around verifiable, source-level boundaries:
 
 - **Zero Password / Token Harvesting:** Uses only your numeric Application ID, local Discord IPC, and optional official Discord OAuth2 PKCE (`S256`) stored locally with Android Keystore (`AES/GCM/NoPadding`).
 - **Hardened Networking (`SafeImageHttpClient` & `ImageUrlValidator`):** Cleartext HTTP is disabled (`usesCleartextTraffic="false"`). Remote image fetches require HTTPS on port 443, reject URL credentials, bypass local proxies (`Proxy.NO_PROXY`), enforce IANA IPv4/IPv6 public-address filtering across DNS, TCP connect, and pre-TLS socket wrapping, block HTTPS-to-HTTP redirect downgrades, and cap streamed responses at 10 MB.
-- **No App-Owned Backend:** Presets, rules, and preferences stay on-device (`android:allowBackup="false"`). Diagnostic exports and SAF backups omit secrets, tokens, and private filesystem paths.
+- **No App-Owned Backend:** Presets, rules, and preferences stay on-device (`android:allowBackup="false"` plus Android 12+ `dataExtractionRules` blocking cloud backup and device transfers). Diagnostic exports and SAF backups omit secrets, tokens, and private filesystem paths.
 - **Automated License Compliance:** Every release build runs **Cash App Licensee** (`Apache-2.0` / `BSD-3-Clause` allowlist for open-source dependencies).
 
 See [PRIVACY.md](PRIVACY.md) and [SECURITY.md](SECURITY.md) for complete details.
@@ -164,7 +170,7 @@ Key parity, placeholder integrity, and XML validity are enforced automatically o
 | [SECURITY.md](SECURITY.md) | Security architecture, vulnerability disclosure, and secret hygiene |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Environment setup, coding conventions, and PR checklist |
 | [SUPPORT.md](SUPPORT.md) | Rich Presence troubleshooting and bug reporting guide |
-| [CHANGELOG.md](CHANGELOG.md) | Release history and upcoming `v1.0` milestones |
+| [CHANGELOG.md](CHANGELOG.md) | Release history and `v1.0` release notes |
 | [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) | Open-source dependency inventory and Discord Social SDK notice |
 | [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | Community standards and reporting expectations |
 | [LICENSE](LICENSE) | MIT License (applies to project-owned source code) |

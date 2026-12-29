@@ -34,9 +34,9 @@ body:
     id: build_info
     attributes:
       label: App & Device Info
-      description: Tip — tap **Settings → About → Copy info** inside PresenceForge and paste it here (it excludes tokens and Application IDs), then add your device model.
+      description: Tip - tap **Settings → About → Copy info** inside PresenceForge and paste it here (it excludes tokens and Application IDs), then add your device model.
       placeholder: |
-        PresenceForge v1.0 (code 1, debug)
+        PresenceForge v1.0 (code 1, release)
         Package: phaindcrd.presenceforge
         Discord Social SDK: Bundled
         Android: 15 (API 35)

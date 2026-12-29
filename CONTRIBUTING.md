@@ -1,5 +1,5 @@
 <div align="center">
-  <sub><a href="README.md">README</a> &nbsp;&middot;&nbsp; <a href="SECURITY.md">Security</a> &nbsp;&middot;&nbsp; <a href="PRIVACY.md">Privacy</a> &nbsp;&middot;&nbsp; <strong>Contributing</strong> &nbsp;&middot;&nbsp; <a href="SUPPORT.md">Support</a> &nbsp;&middot;&nbsp; <a href="CODE_OF_CONDUCT.md">Code of Conduct</a></sub>
+  <sub><a href="README.md">README</a> &nbsp;&middot;&nbsp; <a href="SECURITY.md">Security</a> &nbsp;&middot;&nbsp; <a href="PRIVACY.md">Privacy</a> &nbsp;&middot;&nbsp; <strong>Contributing</strong> &nbsp;&middot;&nbsp; <a href="SUPPORT.md">Support</a> &nbsp;&middot;&nbsp; <a href="CHANGELOG.md">Changelog</a> &nbsp;&middot;&nbsp; <a href="CODE_OF_CONDUCT.md">Code of Conduct</a> &nbsp;&middot;&nbsp; <a href="THIRD_PARTY_LICENSES.md">Licenses</a></sub>
 </div>
 
 # Contributing to PresenceForge
@@ -48,7 +48,7 @@ gradle testReleaseUnitTest lintRelease licenseeAndroidRelease assembleRelease --
 ```
 
 > [!NOTE]
-> CI validates R8 minification (`assembleRelease` using the debug signing config) and publishes debug APK artifacts; production release signing is not stored in this repository.
+> Pull-request CI (`build-apk.yml`) validates R8 minification (`assembleRelease` using the debug signing config) and publishes debug APK artifacts. Official production release APKs are signed exclusively in `.github/workflows/release.yml` using scoped GitHub Actions secrets - production keystores are never stored in the repository.
 
 ---
 

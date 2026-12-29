@@ -29,8 +29,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
@@ -157,6 +161,67 @@ private val StudioSymbolPacks: List<StudioSymbolPack> = listOf(
     )
 )
 
+internal class StudioPreviewScrollController(
+    initialExpanded: Boolean = true,
+    private val collapseDownPx: Float = 20f,
+    private val expandUpAtTopPx: Float = 36f
+) {
+    var expanded: Boolean = initialExpanded
+        private set
+    private var manualCollapsedAtTop: Boolean = false
+    private var accumulatedDownPx: Float = 0f
+    private var accumulatedUpPx: Float = 0f
+
+    /**
+     * Handles vertical scroll deltas from [NestedScrollConnection.onPreScroll]:
+     * - Negative [deltaY] (scrolling down into the editor cards below) reliably collapses the
+     *   preview once cumulative travel reaches [collapseDownPx], even if the user manually opened
+     *   the preview earlier or the list has limited remaining scroll distance.
+     * - Positive [deltaY] (scrolling back up) expands the preview only when already at the top
+     *   ([isAtTop]) and not explicitly collapsed at the top. Layout-driven offset shifts caused
+     *   by collapsing the preview can never bounce it back open.
+     */
+    fun onPreScrollDelta(deltaY: Float, isAtTop: Boolean): Boolean {
+        if (deltaY < 0f) {
+            accumulatedUpPx = 0f
+            accumulatedDownPx += -deltaY
+            if (expanded && accumulatedDownPx >= collapseDownPx) {
+                expanded = false
+                manualCollapsedAtTop = false
+                accumulatedDownPx = 0f
+            } else if (!expanded) {
+                manualCollapsedAtTop = false
+            }
+        } else if (deltaY > 0f) {
+            accumulatedDownPx = 0f
+            if (isAtTop && !expanded && !manualCollapsedAtTop) {
+                accumulatedUpPx += deltaY
+                if (accumulatedUpPx >= expandUpAtTopPx) {
+                    expanded = true
+                    accumulatedUpPx = 0f
+                }
+            } else {
+                accumulatedUpPx = 0f
+            }
+        }
+        return expanded
+    }
+
+    fun onToggleManual(isAtTop: Boolean): Boolean {
+        expanded = !expanded
+        accumulatedDownPx = 0f
+        accumulatedUpPx = 0f
+        manualCollapsedAtTop = !expanded && isAtTop
+        return expanded
+    }
+
+    fun syncExpanded(value: Boolean) {
+        expanded = value
+        accumulatedDownPx = 0f
+        accumulatedUpPx = 0f
+    }
+}
+
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun StudioScreen(
@@ -175,11 +240,25 @@ fun StudioScreen(
     val isAppIdConfigured = AppIdValidator.isConfigured(state.userPrefs.appId)
 
     val listState = rememberLazyListState()
-    val isScrolledDown by remember {
-        derivedStateOf { listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 48 }
+    var previewExpanded by rememberSaveable { mutableStateOf(true) }
+    val previewScrollController = remember { StudioPreviewScrollController(initialExpanded = previewExpanded) }
+    LaunchedEffect(previewExpanded) {
+        previewScrollController.syncExpanded(previewExpanded)
     }
-    var userPinnedExpanded by rememberSaveable { mutableStateOf<Boolean?>(null) }
-    val previewExpanded = userPinnedExpanded ?: !isScrolledDown
+    val previewNestedScroll = remember(listState, previewScrollController) {
+        object : NestedScrollConnection {
+            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                if (source == NestedScrollSource.UserInput && available.y != 0f) {
+                    val isAtTop = listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset <= 4
+                    val nextExpanded = previewScrollController.onPreScrollDelta(available.y, isAtTop)
+                    if (nextExpanded != previewExpanded) {
+                        previewExpanded = nextExpanded
+                    }
+                }
+                return Offset.Zero
+            }
+        }
+    }
 
     var showExperimentalTypes by rememberSaveable { mutableStateOf(a.type.experimental) }
     var showSaveDialog by rememberSaveable { mutableStateOf(false) }
@@ -397,7 +476,10 @@ fun StudioScreen(
             connectedUser = accountIdentity.user,
             customization = cust,
             expanded = previewExpanded,
-            onToggleExpanded = { userPinnedExpanded = !previewExpanded },
+            onToggleExpanded = {
+                val isAtTop = listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset <= 4
+                previewExpanded = previewScrollController.onToggleManual(isAtTop)
+            },
             portalAssetUrls = state.portalAssetUrls,
             keeperStatus = keeper.status,
             modifier = Modifier.padding(bottom = 4.dp)
@@ -459,7 +541,12 @@ fun StudioScreen(
             }.joinToString(" · ")
         }
 
-        LazyColumn(state = listState, modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(bottom = 10.dp)) {
+        LazyColumn(
+            state = listState,
+            modifier = Modifier.weight(1f).nestedScroll(previewNestedScroll),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            contentPadding = PaddingValues(bottom = 10.dp)
+        ) {
             // CARD 1 — Core Presence (minimal, distraction-free, with quick status-source & clickable links)
             item(key = "core_text", contentType = "section") {
                 var showFieldLinks by rememberSaveable { mutableStateOf(false) }

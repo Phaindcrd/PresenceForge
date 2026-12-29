@@ -101,4 +101,66 @@ class RefreshRateAndEasterEggTest {
         assertFalse(StaticAudioTrackGuard.canStartPlayback(AudioTrack.STATE_INITIALIZED, writtenSamples = AudioTrack.ERROR_INVALID_OPERATION, expectedSamples = 22_050))
         assertFalse(StaticAudioTrackGuard.canStartPlayback(AudioTrack.STATE_INITIALIZED, writtenSamples = 12_000, expectedSamples = 22_050))
     }
+
+    @Test
+    fun aboutEasterEggNeverFlashesSevenTapsOnUnlock() {
+        var state = phaindcrd.presenceforge.ui.settings.AboutEasterEggState()
+        // Taps 1..3 stay silent
+        repeat(3) {
+            val (next, unlocked) = state.registerTap()
+            state = next
+            assertFalse(unlocked)
+            assertFalse(state.hintVisible)
+        }
+        // Taps 4, 5, 6 count down 3 -> 2 -> 1
+        val expectedCountdown = listOf(3, 2, 1)
+        for (expectedRemaining in expectedCountdown) {
+            val (next, unlocked) = state.registerTap()
+            state = next
+            assertFalse(unlocked)
+            assertTrue(state.hintVisible)
+            assertEquals(expectedRemaining, state.displayedRemaining)
+        }
+        // Tap 7 unlocks, resets tapCount, hides hint, and sets displayedRemaining = 0 (NEVER 7!)
+        val (finalState, unlocked) = state.registerTap()
+        assertTrue(unlocked)
+        assertEquals(0, finalState.tapCount)
+        assertFalse(finalState.hintVisible)
+        assertEquals(0, finalState.displayedRemaining)
+    }
+
+    @Test
+    fun studioPreviewScrollControllerCollapsesReliablyWithoutBounceBack() {
+        val ctrl = phaindcrd.presenceforge.ui.studio.StudioPreviewScrollController(
+            initialExpanded = true,
+            collapseDownPx = 20f,
+            expandUpAtTopPx = 36f
+        )
+        assertTrue(ctrl.expanded)
+
+        // Small downward drags accumulate and collapse cleanly
+        assertTrue(ctrl.onPreScrollDelta(deltaY = -10f, isAtTop = true))
+        assertFalse(ctrl.onPreScrollDelta(deltaY = -12f, isAtTop = true))
+        assertFalse(ctrl.expanded)
+
+        // Even if layout resize puts list back at top, upward scroll below threshold does NOT bounce open
+        assertFalse(ctrl.onPreScrollDelta(deltaY = 12f, isAtTop = true))
+        // Intentional pull up at top re-expands smoothly
+        assertTrue(ctrl.onPreScrollDelta(deltaY = 28f, isAtTop = true))
+        assertTrue(ctrl.expanded)
+
+        // Manual expand while scrolled down still collapses reliably on next downward scroll
+        assertFalse(ctrl.onToggleManual(isAtTop = false)) // collapse
+        assertTrue(ctrl.onToggleManual(isAtTop = false))  // re-expand manually to peek
+        assertFalse(ctrl.onPreScrollDelta(deltaY = -24f, isAtTop = false))
+        assertFalse(ctrl.expanded)
+
+        // Manual collapse at top stays collapsed when user taps/drags up slightly
+        assertTrue(ctrl.onToggleManual(isAtTop = true))   // expand at top
+        assertFalse(ctrl.onToggleManual(isAtTop = true))  // manual collapse at top
+        assertFalse(ctrl.onPreScrollDelta(deltaY = 50f, isAtTop = true))
+        // Scrolling down clears manual lock so pulling back to top later works again
+        assertFalse(ctrl.onPreScrollDelta(deltaY = -30f, isAtTop = false))
+        assertTrue(ctrl.onPreScrollDelta(deltaY = 40f, isAtTop = true))
+    }
 }

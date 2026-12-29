@@ -50,7 +50,35 @@ import phaindcrd.presenceforge.ui.theme.PresenceStatusBadge
 import phaindcrd.presenceforge.ui.theme.ThemedCard
 import phaindcrd.presenceforge.ui.theme.clippedClickable
 
-private const val EASTER_EGG_TAPS = 7
+internal const val EASTER_EGG_TAPS = 7
+internal const val EASTER_EGG_HINT_START = 4
+
+/**
+ * Pure tap-progress state for the About brand-card Easter egg.
+ * Tracks [displayedRemaining] separately from [tapCount] so unlocking on tap 7 resets
+ * [tapCount] to 0 while keeping [displayedRemaining] at 0 (never flashing "7 more taps"
+ * while the hint text animates out).
+ */
+internal data class AboutEasterEggState(
+    val tapCount: Int = 0,
+    val hintVisible: Boolean = false,
+    val displayedRemaining: Int = 0
+) {
+    fun registerTap(): Pair<AboutEasterEggState, Boolean> {
+        val next = tapCount + 1
+        return if (next >= EASTER_EGG_TAPS) {
+            AboutEasterEggState(tapCount = 0, hintVisible = false, displayedRemaining = 0) to true
+        } else {
+            val remaining = (EASTER_EGG_TAPS - next).coerceAtLeast(0)
+            val showHint = next >= EASTER_EGG_HINT_START
+            AboutEasterEggState(
+                tapCount = next,
+                hintVisible = showHint,
+                displayedRemaining = if (showHint) remaining else displayedRemaining
+            ) to false
+        }
+    }
+}
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -61,7 +89,7 @@ fun AboutSection() {
     val clipboard = LocalClipboardManager.current
     val primary = MaterialTheme.colorScheme.primary
 
-    var tapCount by rememberSaveable { mutableIntStateOf(0) }
+    var eggState by remember { mutableStateOf(AboutEasterEggState()) }
     var showEasterEgg by rememberSaveable { mutableStateOf(false) }
     var copiedFeedback by remember { mutableStateOf(false) }
     var openLinkFailedSection by remember { mutableIntStateOf(0) }
@@ -136,10 +164,10 @@ fun AboutSection() {
                         .fillMaxWidth()
                         .heightIn(min = 64.dp)
                         .clippedClickable(shape = MaterialTheme.shapes.medium, role = Role.Button) {
-                            tapCount++
-                            if (tapCount >= EASTER_EGG_TAPS) {
+                            val (nextState, unlocked) = eggState.registerTap()
+                            eggState = nextState
+                            if (unlocked) {
                                 showEasterEgg = true
-                                tapCount = 0
                             }
                         }
                         .padding(horizontal = 12.dp, vertical = 10.dp),
@@ -212,9 +240,9 @@ fun AboutSection() {
             }
             }
 
-            MotionAwareAnimatedVisibility(visible = tapCount in 4 until EASTER_EGG_TAPS) {
+            MotionAwareAnimatedVisibility(visible = eggState.hintVisible) {
                 Text(
-                    text = stringResource(R.string.easter_egg_hint, EASTER_EGG_TAPS - tapCount),
+                    text = stringResource(R.string.easter_egg_hint, eggState.displayedRemaining),
                     style = MaterialTheme.typography.labelSmall,
                     color = primary,
                     modifier = Modifier.padding(top = 6.dp)

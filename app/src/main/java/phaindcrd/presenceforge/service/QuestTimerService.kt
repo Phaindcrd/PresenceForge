@@ -29,7 +29,9 @@ class QuestTimerService : Service() {
     override fun onCreate() { super.onCreate(); ensureChannel() }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        promote()
+        if (!promote()) {
+            return START_NOT_STICKY
+        }
         when (intent?.action) {
             ACTION_START -> {
                 val id = intent.getLongExtra(EXTRA_QUEST_ID, -1L)
@@ -147,10 +149,23 @@ class QuestTimerService : Service() {
         stopSelf()
     }
 
-    private fun promote() {
+    private fun promote(): Boolean = try {
         val n = buildNotification(_timer.value)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) startForeground(NOTIF_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
-        else startForeground(NOTIF_ID, n)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            startForeground(NOTIF_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+        } else {
+            startForeground(NOTIF_ID, n)
+        }
+        true
+    } catch (t: Throwable) {
+        DiagnosticsLogger.error(
+            "QUEST",
+            "Cannot promote quest timer service to foreground: ${t.message ?: t.javaClass.simpleName}",
+            code = "QUEST_FGS_PROMOTE_BLOCKED"
+        )
+        _timer.value = ActiveQuestTimer()
+        stopSelf()
+        false
     }
 
     private fun notifyState() {

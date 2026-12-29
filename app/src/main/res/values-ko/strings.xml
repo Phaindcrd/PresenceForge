@@ -494,6 +494,6 @@
     <string name="studio_sym_cat_kaomoji">이모티콘</string>
     <string name="font_nunito_name">Nunito (기본값)</string>
     <string name="font_nunito_sample">부드럽고 읽기 편한 둥근 산세리프 서체</string>
-    <string name="diag_egg_countdown">%1$d번 더 탭하세요...</string>
+    <string name="diag_egg_countdown">%1$d번 더 탭하세요…</string>
     <string name="oauth_dialog_security_note">공식 Discord OAuth2 PKCE 사용 - 비밀번호나 사용자 토큰을 요구하지 않습니다.</string>
 </resources>

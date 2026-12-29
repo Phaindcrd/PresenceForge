@@ -51,10 +51,10 @@ fun LivePreviewCard(
     customization: CustomizationPrefs,
     expanded: Boolean,
     onToggleExpanded: () -> Unit,
+    modifier: Modifier = Modifier,
     portalAssetUrls: Map<String, String> = emptyMap(),
     isPresetPreview: Boolean = false,
-    keeperStatus: KeeperPublishStatus = if (isLive) KeeperPublishStatus.LIVE else KeeperPublishStatus.OFF,
-    modifier: Modifier = Modifier
+    keeperStatus: KeeperPublishStatus = if (isLive) KeeperPublishStatus.LIVE else KeeperPublishStatus.OFF
 ) {
     val semantic = LocalPresenceColors.current
     var styleIdx by rememberSaveable { mutableIntStateOf(0) }

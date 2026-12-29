@@ -34,7 +34,7 @@
 Built on the official **Discord Social SDK** (`1.11.24259`) via native JNI (`:engine`), PresenceForge authenticates through official **Discord OAuth2 PKCE (`S256`)** or local Discord IPC - without ever asking for your Discord password, session cookies, or user token.
 
 > [!NOTE]
-> PresenceForge `v1.0` is prepared as a Draft GitHub Release awaiting production keystore secrets in [Release PresenceForge](https://github.com/Phaindcrd/PresenceForge/actions/workflows/release.yml). Debug APKs and R8 release verification builds are validated on every push in [GitHub Actions](https://github.com/Phaindcrd/PresenceForge/actions/workflows/build-apk.yml).
+> PresenceForge **`v1.0`** signed APKs and SHA-256 checksums are published on [GitHub Releases](https://github.com/Phaindcrd/PresenceForge/releases) via [Release PresenceForge](https://github.com/Phaindcrd/PresenceForge/actions/workflows/release.yml). Debug APKs and R8 release verification builds are validated on every push in [GitHub Actions](https://github.com/Phaindcrd/PresenceForge/actions/workflows/build-apk.yml).
 
 ---
 
@@ -149,10 +149,9 @@ Key parity, placeholder integrity, and XML validity are enforced automatically o
 - [x] Core Studio, Live Preview, 150 Aesthetic Templates, and 207 validated hosted assets
 - [x] Official Discord Social SDK JNI bridge (adaptive callback pump), OAuth2 PKCE + IPC account tracking
 - [x] Nunito default typography, 20 themes, 30 Unicode styles, 3-tier Template decorations, and live update status indicators
-- [x] Automation Rules, SAF Backup v2, Diagnostics Dashboard, and 13-locale parity
+- [x] Automation Rules, SAF Backup v2, Android 12+ data extraction rules, Diagnostics Dashboard, and 13-locale parity
 - [x] CI verification: debug/release unit tests, lint, Licensee audit, `assembleDebug`, and R8 `assembleRelease`
-- [x] Automated signed release pipeline (`app/build.gradle.kts` env-var signing + `.github/workflows/release.yml` + Draft Release `v1.0`)
-- [ ] Maintainer adds production Android Keystore secrets to GitHub Actions and publishes `v1.0`
+- [x] Production Android Keystore signing (`release.yml`), `apksigner` verification, `SHA256SUMS.txt`, and `v1.0` GitHub Release
 - [ ] Physical Android device & OEM runtime verification pass + real-device screenshots
 
 ---

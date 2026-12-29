@@ -493,6 +493,6 @@
     <string name="studio_sym_cat_kaomoji">Faccine</string>
     <string name="font_nunito_name">Nunito (Predefinito)</string>
     <string name="font_nunito_sample">Carattere arrotondato, chiaro e leggibile</string>
-    <string name="diag_egg_countdown">Mancano %1$d tocchi...</string>
+    <string name="diag_egg_countdown">Mancano %1$d tocchi…</string>
     <string name="oauth_dialog_security_note">Discord OAuth2 PKCE ufficiale - non chiede mai password o token utente.</string>
 </resources>

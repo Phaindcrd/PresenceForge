@@ -522,6 +522,6 @@ Vì trạng thái không chỉ là vài dòng chữ vô tri. Đó là lời chà
     <string name="studio_sym_cat_kaomoji">Biểu cảm</string>
     <string name="font_nunito_name">Nunito (Mặc định)</string>
     <string name="font_nunito_sample">Nét bo tròn thân thiện, rõ dấu tiếng Việt</string>
-    <string name="diag_egg_countdown">Còn %1$d lần chạm nữa...</string>
+    <string name="diag_egg_countdown">Còn %1$d lần chạm nữa…</string>
     <string name="oauth_dialog_security_note">Dùng Discord OAuth2 PKCE chính thức - không bao giờ hỏi mật khẩu hay user token.</string>
 </resources>

@@ -494,6 +494,6 @@
     <string name="studio_sym_cat_kaomoji">颜文字</string>
     <string name="font_nunito_name">Nunito（默认）</string>
     <string name="font_nunito_sample">圆润柔和的无衬线字体，清晰耐看</string>
-    <string name="diag_egg_countdown">还差 %1$d 次点击...</string>
+    <string name="diag_egg_countdown">还差 %1$d 次点击…</string>
     <string name="oauth_dialog_security_note">采用官方 Discord OAuth2 PKCE - 绝不索取密码或用户令牌。</string>
 </resources>

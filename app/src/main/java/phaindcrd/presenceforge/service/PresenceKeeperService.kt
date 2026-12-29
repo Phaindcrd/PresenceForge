@@ -97,7 +97,9 @@ class PresenceKeeperService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        promoteToForeground()
+        if (!promoteToForeground()) {
+            return START_NOT_STICKY
+        }
         when (intent?.action) {
             null -> {
                 // START_STICKY restart after OS kill: restore saved presence if enabled, otherwise exit cleanly.
@@ -199,11 +201,12 @@ class PresenceKeeperService : Service() {
             }
             ACTION_FOREGROUND_SYNC -> {
                 if (lastActivity != null) {
-                    controller.syncIfNeeded(forceResyncOnConfigChange = true)
                     val act = anchoredActivity ?: lastActivity
                     val snap = _snapshot.value
                     if (act != null && snap.requestedEnabled && !snap.paused) {
                         controller.requestPublish(act, force = true, source = lastSource)
+                    } else {
+                        controller.syncIfNeeded(forceResyncOnConfigChange = true)
                     }
                 } else if (!_snapshot.value.running) {
                     stopForegroundAndSelf()
@@ -305,7 +308,9 @@ class PresenceKeeperService : Service() {
         }
 
         if (keepForeground) {
-            getSystemService(NotificationManager::class.java)?.notify(NOTIF_ID, buildNotification(snap))
+            runCatching {
+                getSystemService(NotificationManager::class.java)?.notify(NOTIF_ID, buildNotification(snap))
+            }
         } else {
             stopForegroundAndSelf()
         }
@@ -348,13 +353,28 @@ class PresenceKeeperService : Service() {
         }
     }
 
-    private fun promoteToForeground() {
+    private fun promoteToForeground(): Boolean = try {
         val n = buildNotification(_snapshot.value)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             startForeground(NOTIF_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
         } else {
             startForeground(NOTIF_ID, n)
         }
+        true
+    } catch (t: Throwable) {
+        DiagnosticsLogger.error(
+            "FGS",
+            "Cannot promote presence service to foreground: ${t.message ?: t.javaClass.simpleName}",
+            code = "FGS_PROMOTE_BLOCKED"
+        )
+        _snapshot.value = KeeperSnapshot(
+            running = false,
+            status = KeeperPublishStatus.ERROR,
+            statusMessage = t.message ?: "Foreground service start blocked by OS",
+            errorKind = EngineErrorKind.NONE
+        )
+        stopSelf()
+        false
     }
 
     private fun buildNotification(snap: KeeperSnapshot): Notification {

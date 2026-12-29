@@ -8,7 +8,7 @@ All notable changes to **PresenceForge** are documented in this file.
 
 ---
 
-## Unreleased (`v1.0`)
+## `v1.0` (2026-12-28)
 
 ### Studio, Library & Artwork
 - **150 Curated Templates & 207 Hosted Assets:** 12-category template library backed by 207 validated public assets (122 static PNGs and 85 animated anime GIFs) on `Phaindcrd/PresenceForge-assets` with 1:1 in-app preview and Discord Media Proxy URL parity.
@@ -22,17 +22,8 @@ All notable changes to **PresenceForge** are documented in this file.
 - **Live Update Status Indicators:** Added an automatic silent startup release check powering a color-coded `v1.0` status badge in **Check for Updates** (green when up to date, amber when outdated) and a matching amber indicator dot on the Settings navigation gear icon.
 - **Starting Screen, Easter Eggs & 13-Locale Parity:** Light/dark native splash + `PresenceStartingScreen` cold-start reveal, louder layered 44.1 kHz synth SFX on About, 3-2-1 countdown on the Health Check **Diagnostics Overdrive** Easter egg, standardized short hyphens across UI/docs, and 100% 13-locale parity enforced via `LocalizationConsistencyTest`.
 
-### Reliability, Security & CI
+### Reliability, Security & Release Pipeline
+- **Android 12-15 Service & Media Hardening:** Guarded `startForeground` and notification updates in `PresenceKeeperService` and `QuestTimerService` against OS/OEM foreground-service restrictions, eliminated the `ACTION_FOREGROUND_SYNC` double-publish race, hardened `NowPlayingInfo.artUri` validation via `DiscordAssetSanitizer.isSafeExternalHttpsUrl`, and added `data_extraction_rules.xml` + `backup_rules.xml` to exclude private data and encrypted token prefs from cloud backup and device-to-device transfers.
 - **Automation, SAF Backup v2 & Diagnostics:** Deterministic priority-based Auto Presence rules, transactional SAF v2 JSON backup/restore (`MERGE` / `REPLACE` with strict ID remapping), and streamlined Diagnostics health checks with 200-entry redacted logs.
 - **End-to-End Network & Image Hardening:** Enforced HTTPS port 443, `Proxy.NO_PROXY`, IANA IPv4/IPv6 public-address filtering across DNS/TCP/TLS, HTTPS-to-HTTP redirect downgrade blocking, 10 MB streaming cap, and app-private local image URI isolation.
-- **CI & Release Signing Pipeline:** Full Gradle debug/release unit tests, debug/release Android Lint, Cash App Licensee audit, `assembleDebug`, R8 `assembleRelease`, environment-driven Android Keystore signing, and `.github/workflows/release.yml` with `apksigner` + `SHA256SUMS.txt`.
-
-### Remaining to Publish Signed `v1.0`
-- Add production Android Keystore secrets (`RELEASE_KEYSTORE_BASE64`, `RELEASE_KEYSTORE_PASSWORD`, `RELEASE_KEY_ALIAS`, `RELEASE_KEY_PASSWORD`), run **Release PresenceForge**, and publish the `v1.0` Draft Release.
-- Complete physical Android device & OEM runtime verification pass and attach real-device screenshots.
-
----
-
-## `v1.0` (Draft Ready)
-
-*Prepared as a Draft GitHub Release targeting `main`. Signed APK and `SHA256SUMS.txt` will be attached automatically once production Android Keystore secrets are added and **Release PresenceForge** runs.*
+- **Signed Release Pipeline:** Full Gradle debug/release unit tests, debug/release Android Lint, Cash App Licensee audit, `assembleDebug`, R8 `assembleRelease`, production Android Keystore signing in `.github/workflows/release.yml`, `apksigner` verification, and `SHA256SUMS.txt`.

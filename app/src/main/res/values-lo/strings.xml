@@ -493,6 +493,6 @@
     <string name="studio_sym_cat_kaomoji">ອີໂມຕິຄອນ</string>
     <string name="font_nunito_name">Nunito (ຄ່າເລີ່ມຕົ້ນ)</string>
     <string name="font_nunito_sample">ຟອນມົນນຸ່ມ ອ່ານງ່າຍ ແລະ ສະບາຍຕາ</string>
-    <string name="diag_egg_countdown">ເຫຼືອອີກ %1$d ຄັ້ງ...</string>
+    <string name="diag_egg_countdown">ເຫຼືອອີກ %1$d ຄັ້ງ…</string>
     <string name="oauth_dialog_security_note">ໃຊ້ Discord OAuth2 PKCE ທາງການ - ບໍ່ຂໍລະຫັດຜ່ານ ຫຼື ໂທເຄັນຜູ້ໃຊ້.</string>
 </resources>

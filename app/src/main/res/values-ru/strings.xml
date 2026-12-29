@@ -493,6 +493,6 @@
     <string name="studio_sym_cat_kaomoji">Каомодзи</string>
     <string name="font_nunito_name">Nunito (По умолчанию)</string>
     <string name="font_nunito_sample">Мягкий округлый шрифт, удобный для чтения</string>
-    <string name="diag_egg_countdown">Осталось нажатий: %1$d...</string>
+    <string name="diag_egg_countdown">Осталось нажатий: %1$d…</string>
     <string name="oauth_dialog_security_note">Официальный Discord OAuth2 PKCE - никогда не запрашивает пароль или токен.</string>
 </resources>

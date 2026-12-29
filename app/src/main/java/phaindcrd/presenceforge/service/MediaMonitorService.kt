@@ -18,7 +18,7 @@ data class NowPlayingInfo(
     val durationMs: Long, val positionMs: Long, val isPlaying: Boolean
 ) {
     fun toListeningActivity(defaultImage: String): ActivityModel {
-        val publicArt = artUri.takeIf { it.startsWith("https://", ignoreCase = true) } ?: defaultImage
+        val publicArt = artUri.trim().takeIf { DiscordAssetSanitizer.isSafeExternalHttpsUrl(it) } ?: defaultImage
         val now = System.currentTimeMillis() / 1000L
         val dur = (durationMs / 1000L).coerceAtLeast(0L)
         val pos = (positionMs / 1000L).coerceIn(0L, if (dur > 0L) dur else Long.MAX_VALUE)

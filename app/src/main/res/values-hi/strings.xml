@@ -493,6 +493,6 @@
     <string name="studio_sym_cat_kaomoji">काओमोजी</string>
     <string name="font_nunito_name">Nunito (डिफ़ॉल्ट)</string>
     <string name="font_nunito_sample">कोमल गोल फ़ॉन्ट, पढ़ने में साफ़ और आरामदायक</string>
-    <string name="diag_egg_countdown">%1$d टैप और बाकी...</string>
+    <string name="diag_egg_countdown">%1$d टैप और बाकी…</string>
     <string name="oauth_dialog_security_note">आधिकारिक Discord OAuth2 PKCE - कभी भी आपका पासवर्ड या टोकन नहीं मांगता।</string>
 </resources>

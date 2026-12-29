@@ -494,6 +494,6 @@
     <string name="studio_sym_cat_kaomoji">顔文字</string>
     <string name="font_nunito_name">Nunito（デフォルト）</string>
     <string name="font_nunito_sample">やわらかく読みやすい丸ゴシック系フォント</string>
-    <string name="diag_egg_countdown">あと %1$d 回タップ...</string>
+    <string name="diag_egg_countdown">あと %1$d 回タップ…</string>
     <string name="oauth_dialog_security_note">公式 Discord OAuth2 PKCE を使用 - パスワードやユーザートークンは一切不要です。</string>
 </resources>

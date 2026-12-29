@@ -493,6 +493,6 @@
     <string name="studio_sym_cat_kaomoji">Émoticônes</string>
     <string name="font_nunito_name">Nunito (Par défaut)</string>
     <string name="font_nunito_sample">Police arrondie, claire et agréable à lire</string>
-    <string name="diag_egg_countdown">Encore %1$d appuis...</string>
+    <string name="diag_egg_countdown">Encore %1$d appuis…</string>
     <string name="oauth_dialog_security_note">OAuth2 PKCE officiel de Discord - ne demande jamais votre mot de passe ni votre jeton.</string>
 </resources>

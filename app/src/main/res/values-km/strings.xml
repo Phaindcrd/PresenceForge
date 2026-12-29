@@ -493,6 +493,6 @@
     <string name="studio_sym_cat_kaomoji">កាអូម៉ូជី</string>
     <string name="font_nunito_name">Nunito (លំនាំដើម)</string>
     <string name="font_nunito_sample">ពុម្ពអក្សរមូលទន់ ស្រួលអាន និងស្អាត</string>
-    <string name="diag_egg_countdown">នៅសល់ %1$d ដងទៀត...</string>
+    <string name="diag_egg_countdown">នៅសល់ %1$d ដងទៀត…</string>
     <string name="oauth_dialog_security_note">ប្រើ Discord OAuth2 PKCE ផ្លូវការ - មិនសួរពាក្យសម្ងាត់ ឬ token ឡើយ។</string>
 </resources>

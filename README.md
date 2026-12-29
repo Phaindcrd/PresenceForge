@@ -8,7 +8,7 @@
 
 <br/><br/>
 
-[![Android CI](https://github.com/Phaindcrd/PresenceForge/actions/workflows/android-ci.yml/badge.svg?branch=main)](https://github.com/Phaindcrd/PresenceForge/actions/workflows/android-ci.yml)
+[![Android CI](https://github.com/Phaindcrd/PresenceForge/actions/workflows/build-apk.yml/badge.svg?branch=main)](https://github.com/Phaindcrd/PresenceForge/actions/workflows/build-apk.yml)
 ![Version](https://img.shields.io/badge/version-v1.0-111111?style=flat-square&labelColor=27272A)
 ![Android](https://img.shields.io/badge/Android-7.0%2B%20(API%2024-35)-111111?style=flat-square&labelColor=27272A)
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.1.0-111111?style=flat-square&labelColor=27272A)
@@ -34,7 +34,7 @@
 Built on the official **Discord Social SDK** (`1.11.24259`) via native JNI (`:engine`), PresenceForge authenticates through official **Discord OAuth2 PKCE (`S256`)** or local Discord IPC - without ever asking for your Discord password, session cookies, or user token.
 
 > [!NOTE]
-> PresenceForge is currently preparing for its first signed `v1.0` GitHub Release. Debug APKs and R8 release verification builds are validated on every push in [GitHub Actions](https://github.com/Phaindcrd/PresenceForge/actions/workflows/android-ci.yml).
+> PresenceForge `v1.0` is prepared as a Draft GitHub Release awaiting production keystore secrets in [Release PresenceForge](https://github.com/Phaindcrd/PresenceForge/actions/workflows/release.yml). Debug APKs and R8 release verification builds are validated on every push in [GitHub Actions](https://github.com/Phaindcrd/PresenceForge/actions/workflows/build-apk.yml).
 
 ---
 
@@ -117,6 +117,10 @@ gradle testDebugUnitTest lintDebug assembleDebug --no-daemon
 gradle testReleaseUnitTest lintRelease licenseeAndroidRelease assembleRelease --no-daemon
 ```
 
+### Signed Release Builds (`release.yml`)
+
+`app/build.gradle.kts` reads optional signing environment variables (`RELEASE_KEYSTORE_PATH`, `RELEASE_KEYSTORE_PASSWORD`, `RELEASE_KEY_ALIAS`, `RELEASE_KEY_PASSWORD`) and enforces production signing when `RELEASE_REQUIRE_SIGNING=true`. The [Release PresenceForge](.github/workflows/release.yml) workflow decodes GitHub Actions secrets (`RELEASE_KEYSTORE_BASE64`, `RELEASE_KEYSTORE_PASSWORD`, `RELEASE_KEY_ALIAS`, `RELEASE_KEY_PASSWORD`), verifies the APK with `apksigner`, generates `SHA256SUMS.txt`, and uploads the signed APK to the GitHub Release.
+
 ---
 
 ## Privacy & Security
@@ -140,15 +144,16 @@ Key parity, placeholder integrity, and XML validity are enforced automatically o
 
 ---
 
-## Pre-Release Status (`v1.0`)
+## Release Status (`v1.0`)
 
 - [x] Core Studio, Live Preview, 150 Aesthetic Templates, and 207 validated hosted assets
 - [x] Official Discord Social SDK JNI bridge (adaptive callback pump), OAuth2 PKCE + IPC account tracking
 - [x] Nunito default typography, 20 themes, 30 Unicode styles, 3-tier Template decorations, and live update status indicators
 - [x] Automation Rules, SAF Backup v2, Diagnostics Dashboard, and 13-locale parity
 - [x] CI verification: debug/release unit tests, lint, Licensee audit, `assembleDebug`, and R8 `assembleRelease`
+- [x] Automated signed release pipeline (`app/build.gradle.kts` env-var signing + `.github/workflows/release.yml` + Draft Release `v1.0`)
+- [ ] Maintainer adds production Android Keystore secrets to GitHub Actions and publishes `v1.0`
 - [ ] Physical Android device & OEM runtime verification pass + real-device screenshots
-- [ ] Production release signing setup and first signed `v1.0` GitHub Release
 
 ---
 

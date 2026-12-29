@@ -1,0 +1,201 @@
+name: Release PresenceForge
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to build and attach artifacts to (e.g. v1.0)'
+        required: true
+        default: 'v1.0'
+        type: string
+      draft:
+        description: 'Keep release as Draft for manual review before publishing'
+        required: true
+        default: true
+        type: boolean
+      allow_debug_signing:
+        description: 'Allow debug-key signing if production keystore secrets are not set (pre-release testing only)'
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build, sign, and upload release APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Checkout private Discord SDK
+        uses: actions/checkout@v4
+        with:
+          repository: Phaindcrd/presenceforge-discord_partner_sdk
+          ref: main
+          token: ${{ secrets.DISCORD_SDK_READ_TOKEN }}
+          path: .ci-private-sdk
+          persist-credentials: false
+
+      - name: Install and verify private Discord SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          SRC=".ci-private-sdk/sdk/discord_partner_sdk.aar"
+          DST="engine/libs/discord_partner_sdk.aar"
+          test -s "$SRC"
+          mkdir -p "$(dirname "$DST")"
+          cp "$SRC" "$DST"
+          echo "ea4c080cc7c5ddeccab58f3bdf5682a3e18a7a84a815bb0f33609bfcafba3f99  $DST" | sha256sum --check
+
+      - name: Verify proprietary SDK is not committed
+        shell: bash
+        run: |
+          set -euo pipefail
+          if git ls-files --error-unmatch engine/libs/discord_partner_sdk.aar >/dev/null 2>&1; then
+            echo "::error::Discord SDK AAR must not be tracked in the public repository."
+            exit 1
+          fi
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          accept-android-sdk-licenses: true
+
+      - name: Install Android SDK packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdkmanager \
+            "platforms;android-35" \
+            "build-tools;35.0.0"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+
+      - name: Prepare Android release keystore
+        id: keystore
+        shell: bash
+        env:
+          KEYSTORE_B64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          KEYSTORE_PW: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          KEY_PW: ${{ secrets.RELEASE_KEY_PASSWORD }}
+          ALLOW_DEBUG: ${{ github.event_name == 'workflow_dispatch' && format('{0}', inputs.allow_debug_signing) || 'false' }}
+        run: |
+          set -euo pipefail
+          if [[ -n "$KEYSTORE_B64" && -n "$KEYSTORE_PW" && -n "$KEY_ALIAS" && -n "$KEY_PW" ]]; then
+            KS_PATH="${RUNNER_TEMP}/presenceforge-release.jks"
+            printf '%s' "$KEYSTORE_B64" | tr -d '\r\n' | base64 --decode > "$KS_PATH"
+            chmod 600 "$KS_PATH"
+            test -s "$KS_PATH"
+            echo "keystore_path=$KS_PATH" >> "$GITHUB_OUTPUT"
+            echo "has_prod_signing=true" >> "$GITHUB_OUTPUT"
+            echo "Production Android keystore decoded to temporary runner storage."
+          elif [[ "$ALLOW_DEBUG" == "true" ]]; then
+            echo "keystore_path=" >> "$GITHUB_OUTPUT"
+            echo "has_prod_signing=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Production keystore secrets not configured; proceeding with temporary debug signing because allow_debug_signing=true."
+          else
+            echo "::error::Missing production signing secrets (RELEASE_KEYSTORE_BASE64, RELEASE_KEYSTORE_PASSWORD, RELEASE_KEY_ALIAS, RELEASE_KEY_PASSWORD)."
+            echo "Add all four secrets under Repository Settings -> Secrets and variables -> Actions, then re-run this workflow."
+            exit 1
+          fi
+
+      - name: Run full verification and assemble release APK
+        env:
+          RELEASE_KEYSTORE_PATH: ${{ steps.keystore.outputs.keystore_path }}
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+          RELEASE_REQUIRE_SIGNING: ${{ steps.keystore.outputs.has_prod_signing }}
+        run: |
+          python3 tools/assets-pipeline/validate_assets_manifest.py --manifest tools/assets-pipeline/baseline-manifest.json
+          gradle testDebugUnitTest lintDebug testReleaseUnitTest lintRelease licenseeAndroidRelease assembleRelease --no-daemon
+
+      - name: Package release APK and SHA-256 checksums
+        id: pkg
+        shell: bash
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
+            TAG="${GITHUB_REF_NAME}"
+          else
+            TAG="${INPUT_TAG}"
+          fi
+          mkdir -p release-dist
+          SRC_APK="$(find app/build/outputs/apk/release -maxdepth 1 -name '*.apk' | head -n1)"
+          test -s "$SRC_APK"
+          OUT_APK="release-dist/PresenceForge-${TAG}-universal.apk"
+          cp "$SRC_APK" "$OUT_APK"
+
+          APKSIGNER="${ANDROID_HOME}/build-tools/35.0.0/apksigner"
+          "$APKSIGNER" verify --print-certs "$OUT_APK"
+
+          (cd release-dist && sha256sum "PresenceForge-${TAG}-universal.apk" > SHA256SUMS.txt)
+          cat release-dist/SHA256SUMS.txt
+
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "apk_path=$OUT_APK" >> "$GITHUB_OUTPUT"
+          echo "sums_path=release-dist/SHA256SUMS.txt" >> "$GITHUB_OUTPUT"
+
+      - name: Upload release bundle workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PresenceForge-${{ steps.pkg.outputs.tag }}-release-bundle
+          path: |
+            ${{ steps.pkg.outputs.apk_path }}
+            ${{ steps.pkg.outputs.sums_path }}
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Create or update GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.pkg.outputs.tag }}
+          APK_PATH: ${{ steps.pkg.outputs.apk_path }}
+          SUMS_PATH: ${{ steps.pkg.outputs.sums_path }}
+          IS_DRAFT: ${{ github.event_name == 'workflow_dispatch' && format('{0}', inputs.draft) || 'true' }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK_PATH" "$SUMS_PATH" --clobber
+            if [[ "$IS_DRAFT" == "false" ]]; then
+              gh release edit "$TAG" --draft=false
+            fi
+            echo "Uploaded signed release artifacts to existing release $TAG (draft=$IS_DRAFT)."
+          else
+            DRAFT_FLAG=""
+            if [[ "$IS_DRAFT" == "true" ]]; then
+              DRAFT_FLAG="--draft"
+            fi
+            gh release create "$TAG" "$APK_PATH" "$SUMS_PATH" \
+              --target "$GITHUB_SHA" \
+              --title "PresenceForge $TAG" \
+              --generate-notes \
+              $DRAFT_FLAG
+            echo "Created release $TAG (draft=$IS_DRAFT)."
+          fi
+
+      - name: Clean up temporary keystore
+        if: always()
+        shell: bash
+        run: |
+          rm -f "${RUNNER_TEMP}/presenceforge-release.jks"

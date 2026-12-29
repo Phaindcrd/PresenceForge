@@ -25,14 +25,14 @@ All notable changes to **PresenceForge** are documented in this file.
 ### Reliability, Security & CI
 - **Automation, SAF Backup v2 & Diagnostics:** Deterministic priority-based Auto Presence rules, transactional SAF v2 JSON backup/restore (`MERGE` / `REPLACE` with strict ID remapping), and streamlined Diagnostics health checks with 200-entry redacted logs.
 - **End-to-End Network & Image Hardening:** Enforced HTTPS port 443, `Proxy.NO_PROXY`, IANA IPv4/IPv6 public-address filtering across DNS/TCP/TLS, HTTPS-to-HTTP redirect downgrade blocking, 10 MB streaming cap, and app-private local image URI isolation.
-- **CI Verification:** Full Gradle debug/release unit tests, debug/release Android Lint, Cash App Licensee audit, `assembleDebug`, and R8 `assembleRelease`.
+- **CI & Release Signing Pipeline:** Full Gradle debug/release unit tests, debug/release Android Lint, Cash App Licensee audit, `assembleDebug`, R8 `assembleRelease`, environment-driven Android Keystore signing, and `.github/workflows/release.yml` with `apksigner` + `SHA256SUMS.txt`.
 
-### Remaining Before First Signed `v1.0` Release
-- Physical Android device & OEM runtime verification pass and real-device screenshots.
-- Production release signing configuration and first signed `v1.0` GitHub Release.
+### Remaining to Publish Signed `v1.0`
+- Add production Android Keystore secrets (`RELEASE_KEYSTORE_BASE64`, `RELEASE_KEYSTORE_PASSWORD`, `RELEASE_KEY_ALIAS`, `RELEASE_KEY_PASSWORD`), run **Release PresenceForge**, and publish the `v1.0` Draft Release.
+- Complete physical Android device & OEM runtime verification pass and attach real-device screenshots.
 
 ---
 
-## `v1.0`
+## `v1.0` (Draft Ready)
 
-*Not yet tagged on GitHub Releases. Official release date and checksums will be published once the signed build is finalized.*
+*Prepared as a Draft GitHub Release targeting `main`. Signed APK and `SHA256SUMS.txt` will be attached automatically once production Android Keystore secrets are added and **Release PresenceForge** runs.*

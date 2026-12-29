@@ -23,15 +23,16 @@ class ArtworkManifestPipelineTest {
     }
 
     @Test
-    fun baselineManifestParsesCleanlyAndCoversAll46BuiltInPngKeys() {
+    fun baselineManifestParsesCleanlyAndCoversAllBuiltInHostedAssets() {
         val raw = locateBaselineManifest().readText(Charsets.UTF_8)
         val parsed = ArtworkManifestCatalog.parseAndValidate(raw).getOrThrow()
 
         assertEquals(1, parsed.schemaVersion)
         assertEquals(BuiltInArtworkUrlResolver.BASE_URL, parsed.baseUrl)
-        assertEquals(46, parsed.assets.size)
-        assertEquals(BuiltInArtworkUrlResolver.supportedKeys, parsed.assets.map { it.id }.toSet())
-        assertTrue(parsed.assets.none { it.isAnimatedGifOrWebp })
+        assertEquals(BuiltInArtworkUrlResolver.builtInHostedPaths.size, parsed.assets.size)
+        assertEquals(BuiltInArtworkUrlResolver.builtInHostedPaths.keys, parsed.assets.map { it.id }.toSet())
+        assertTrue(parsed.assets.none { it.id.startsWith("tpl_") || it.id.startsWith("badge_") })
+        assertTrue(parsed.assets.any { it.isAnimatedGifOrWebp })
     }
 
     @Test
@@ -227,11 +228,12 @@ class ArtworkManifestPipelineTest {
     }
 
     @Test
-    fun offlineFallbackManifestPreservesAll46BuiltInKeysAndNeverOverridesTemplates() {
+    fun offlineFallbackManifestPreservesAllBuiltInHostedAssetsAndNeverOverridesTemplates() {
         val offlineManifest = ArtworkManifestCatalog.builtInFallbackManifest()
-        assertEquals(46, offlineManifest.assets.size)
-        assertEquals(BuiltInArtworkUrlResolver.supportedKeys, offlineManifest.assets.map { it.id }.toSet())
+        assertEquals(BuiltInArtworkUrlResolver.builtInHostedPaths.size, offlineManifest.assets.size)
+        assertEquals(BuiltInArtworkUrlResolver.builtInHostedPaths.keys, offlineManifest.assets.map { it.id }.toSet())
         assertTrue(offlineManifest.assets.none { it.isAnimatedGifOrWebp })
+        assertTrue(offlineManifest.assets.all { BuiltInArtworkUrlResolver.builtInHostedPaths[it.id] == it.path })
 
         val offlineIndex = ArtworkManifestCatalog.buildAnimatedIndex(offlineManifest)
         assertTrue(offlineIndex.isEmpty)

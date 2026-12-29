@@ -509,4 +509,8 @@
     <string name="studio_btn_slot_label">ປຸ່ມ %1$d</string>
     <string name="studio_save_as_new">ບັນທຶກໃໝ່</string>
     <string name="studio_save_update_existing">ອັບເດດ</string>
+
+    <string name="cat_fine_art">ສິລະປະ ແລະ ຮູບແຕ້ມ</string>
+    <string name="cat_cinema_film">ຮູບເງົາ ແລະ ໂຮງໜັງ</string>
+    <string name="cat_books_literature">ປຶ້ມ ແລະ ການອ່ານ</string>
 </resources>

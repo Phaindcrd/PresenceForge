@@ -510,4 +510,8 @@
     <string name="studio_btn_slot_label">버튼 %1$d</string>
     <string name="studio_save_as_new">새로 저장</string>
     <string name="studio_save_update_existing">업데이트</string>
+
+    <string name="cat_fine_art">회화 및 예술</string>
+    <string name="cat_cinema_film">영화 및 시네마</string>
+    <string name="cat_books_literature">독서 및 문학</string>
 </resources>

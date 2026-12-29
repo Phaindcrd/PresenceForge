@@ -2,6 +2,7 @@ package phaindcrd.presenceforge.ui.components
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -22,6 +23,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
@@ -120,7 +122,8 @@ fun ManagedAsyncImage(
     @androidx.annotation.RawRes animatedPreviewRes: Int? = null,
     allowFallbackWhileLoading: Boolean = false,
     filterQuality: FilterQuality = FilterQuality.High,
-    showLoadingSpinner: Boolean = true
+    showLoadingSpinner: Boolean = true,
+    animate: Boolean = true
 ) {
     val semantic = LocalPresenceColors.current
     val reducedMotion = LocalReducedMotion.current
@@ -140,13 +143,19 @@ fun ManagedAsyncImage(
         ManagedImageFallbackPolicy.resolveBundledDrawableForKey(effectiveSource, kind, fallbackDrawableRes)
     }
 
-    // If an explicit in-app animated preview raw GIF resource is supplied and motion is enabled,
-    // render it locally via Coil's ImageDecoderDecoder/GifDecoder (never sent as a local path to Discord).
-    if (animatedPreviewRes != null && !reducedMotion && (kind == ImageSourceKind.EMPTY || kind == ImageSourceKind.DISCORD_ASSET_KEY)) {
-        val rawRequest = remember(animatedPreviewRes, targetSizePx, context) {
+    // Local raw GIF preview resource (never sent as a local path to Discord).
+    // Honors `animate` so static list cards decode frame 0 cleanly while previews animate smoothly.
+    if (animatedPreviewRes != null && (kind == ImageSourceKind.EMPTY || kind == ImageSourceKind.DISCORD_ASSET_KEY)) {
+        val rawRequest = remember(animatedPreviewRes, targetSizePx, animate, context) {
             ImageRequest.Builder(context)
                 .data(animatedPreviewRes)
                 .size(targetSizePx)
+                .allowHardware(!animate)
+                .setParameter(
+                    StaticFirstFrameGifDecoder.PARAM_STATIC_FIRST_FRAME,
+                    !animate,
+                    memoryCacheKey = if (animate) StaticFirstFrameGifDecoder.CACHE_VARIANT_ANIMATED else StaticFirstFrameGifDecoder.CACHE_VARIANT_STATIC
+                )
                 .crossfade(false)
                 .build()
         }
@@ -287,16 +296,24 @@ fun ManagedAsyncImage(
         debouncedSource = trimmedSource
     }
 
-    var retryNonce by remember(debouncedSource) { mutableIntStateOf(0) }
+    var retryNonce by remember(debouncedSource, animate) { mutableIntStateOf(0) }
+    var autoRetried by remember(debouncedSource, animate) { mutableStateOf(false) }
     val isLikelyAnimated = remember(debouncedSource) {
         val low = debouncedSource.lowercase()
         low.endsWith(".gif") || low.endsWith(".webp") || low.endsWith(".avif")
     }
-    val request = remember(debouncedSource, targetSizePx, retryNonce, reducedMotion, isLikelyAnimated, context) {
+    val useStaticFirstFrame = !animate
+    val request = remember(debouncedSource, targetSizePx, retryNonce, reducedMotion, isLikelyAnimated, useStaticFirstFrame, context) {
         ImageRequest.Builder(context)
             .data(debouncedSource)
             .size(targetSizePx)
-            .allowHardware(!isLikelyAnimated)
+            // Static first-frame bitmaps are normal immutable bitmaps and can safely use fast hardware memory
+            .allowHardware(if (useStaticFirstFrame) true else !isLikelyAnimated)
+            .setParameter(
+                StaticFirstFrameGifDecoder.PARAM_STATIC_FIRST_FRAME,
+                useStaticFirstFrame,
+                memoryCacheKey = if (useStaticFirstFrame) StaticFirstFrameGifDecoder.CACHE_VARIANT_STATIC else StaticFirstFrameGifDecoder.CACHE_VARIANT_ANIMATED
+            )
             .crossfade(if (reducedMotion) 0 else 100)
             .setParameter("retry", retryNonce, memoryCacheKey = null)
             .build()
@@ -328,8 +345,8 @@ fun ManagedAsyncImage(
                 ) {
                     if (showLoadingSpinner && targetSizePx >= 128) {
                         CircularProgressIndicator(
-                            modifier = Modifier.size(18.dp),
-                            strokeWidth = 2.dp,
+                            modifier = Modifier.size(16.dp),
+                            strokeWidth = 1.8.dp,
                             color = MaterialTheme.colorScheme.primary
                         )
                     }
@@ -337,7 +354,25 @@ fun ManagedAsyncImage(
             }
         },
         error = {
-            if (ManagedImageFallbackPolicy.shouldShowFallbackOnError(
+            if (kind == ImageSourceKind.REMOTE_HTTPS && !autoRetried) {
+                LaunchedEffect(debouncedSource, animate) {
+                    delay(700L)
+                    autoRetried = true
+                    retryNonce++
+                }
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier.fillMaxSize().background(semantic.elevatedSurface)
+                ) {
+                    if (showLoadingSpinner && targetSizePx >= 128) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(16.dp),
+                            strokeWidth = 1.8.dp,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                }
+            } else if (ManagedImageFallbackPolicy.shouldShowFallbackOnError(
                     hasFallbackDrawable = fallbackDrawableRes != null,
                     showRetryOnError = showRetryOnError
                 ) && fallbackDrawableRes != null
@@ -351,7 +386,10 @@ fun ManagedAsyncImage(
             } else {
                 Box(
                     contentAlignment = Alignment.Center,
-                    modifier = Modifier.fillMaxSize().background(semantic.elevatedSurface)
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(semantic.elevatedSurface)
+                        .clickable { retryNonce++ }
                 ) {
                     if (showRetryOnError) {
                         IconButton(onClick = { retryNonce++ }) {
@@ -367,12 +405,42 @@ fun ManagedAsyncImage(
                             imageVector = Icons.Rounded.BrokenImage,
                             contentDescription = stringResource(R.string.lib_img_load_error),
                             tint = semantic.error.copy(alpha = 0.85f),
-                            modifier = Modifier.size(20.dp)
+                            modifier = Modifier.size(18.dp)
                         )
                     }
                 }
             }
         }
+    )
+}
+
+/**
+ * Refined, ultra-compact typographic GIF micro-badge (no bulky box frame) designed to stay
+ * legible over bright or dark anime frames without cluttering artwork thumbnails.
+ */
+@Composable
+fun GifMicroBadge(
+    fontFamily: FontFamily = FontFamily.Monospace,
+    modifier: Modifier = Modifier
+) {
+    Text(
+        text = stringResource(R.string.lib_badge_gif),
+        style = MaterialTheme.typography.labelSmall.copy(
+            fontFamily = fontFamily,
+            fontSize = 6.5.sp,
+            lineHeight = 7.sp,
+            letterSpacing = 0.65.sp,
+            fontWeight = FontWeight.Bold,
+            platformStyle = PlatformTextStyle(includeFontPadding = false),
+            shadow = Shadow(
+                color = Color(0xCC000000),
+                offset = Offset(0f, 0.7f),
+                blurRadius = 2.0f
+            )
+        ),
+        color = Color(0xF0FFFFFF),
+        maxLines = 1,
+        modifier = modifier.padding(start = 3.5.dp, top = 2.5.dp)
     )
 }
 
@@ -443,7 +511,8 @@ fun DiscordArtworkComposite(
     @androidx.annotation.DrawableRes smallFallbackRes: Int? = null,
     @androidx.annotation.RawRes animatedPreviewRes: Int? = null,
     showGifBadge: Boolean = false,
-    gifBadgeFontFamily: FontFamily = FontFamily.Monospace
+    gifBadgeFontFamily: FontFamily = FontFamily.Monospace,
+    animate: Boolean = true
 ) {
     val hasSmall = smallSource.isNotBlank() || smallFallbackRes != null
     val boxSize: Dp = if (hasSmall) spec.containerSizeDp.dp else spec.largeSizeDp.dp
@@ -462,28 +531,13 @@ fun DiscordArtworkComposite(
                 fallbackDrawableRes = largeFallbackRes,
                 animatedPreviewRes = animatedPreviewRes,
                 filterQuality = FilterQuality.High,
+                animate = animate,
                 modifier = Modifier.fillMaxSize()
             )
             if (showGifBadge) {
-                Text(
-                    text = stringResource(R.string.lib_badge_gif),
-                    style = MaterialTheme.typography.labelSmall.copy(
-                        fontFamily = gifBadgeFontFamily,
-                        fontSize = 8.sp,
-                        lineHeight = 8.5.sp,
-                        letterSpacing = 0.5.sp,
-                        fontWeight = FontWeight.Black,
-                        shadow = Shadow(
-                            color = Color(0xF5000000),
-                            offset = Offset(0.6f, 1.0f),
-                            blurRadius = 2.6f
-                        )
-                    ),
-                    color = Color.White,
-                    maxLines = 1,
-                    modifier = Modifier
-                        .align(Alignment.TopStart)
-                        .padding(start = 4.dp, top = 2.5.dp)
+                GifMicroBadge(
+                    fontFamily = gifBadgeFontFamily,
+                    modifier = Modifier.align(Alignment.TopStart)
                 )
             }
         }
@@ -505,6 +559,7 @@ fun DiscordArtworkComposite(
                     fallbackDrawableRes = smallFallbackRes,
                     filterQuality = FilterQuality.High,
                     showLoadingSpinner = false,
+                    animate = animate,
                     modifier = Modifier.fillMaxSize()
                 )
             }

@@ -510,4 +510,8 @@
     <string name="studio_btn_slot_label">ボタン %1$d</string>
     <string name="studio_save_as_new">新規保存</string>
     <string name="studio_save_update_existing">上書き更新</string>
+
+    <string name="cat_fine_art">絵画・アート</string>
+    <string name="cat_cinema_film">映画・シネマ</string>
+    <string name="cat_books_literature">読書・文学</string>
 </resources>

@@ -5,14 +5,15 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicLong
 
 /**
- * Resolves the 46 built-in PresenceForge template artwork keys (`tpl_*`) and any validated
- * dynamic artwork entries loaded from `Phaindcrd/PresenceForge-assets/manifest.json` to their
- * public GitHub Pages HTTPS URLs at the Discord Social SDK payload boundary.
+ * Resolves curated PresenceForge artwork keys (hosted GIFs, curated photography, fine-art
+ * masterpieces, anime illustrations, and portraits) plus validated dynamic entries from
+ * `Phaindcrd/PresenceForge-assets/manifest.json` to their public GitHub Pages HTTPS URLs.
  *
- * - Keeps `ActivityModel` fields untouched (`tpl_*` and manifest keys stay as-is in app state & presets).
- * - Built-in 46 PNG keys are immutable and cannot be overridden by dynamic manifest registrations.
- * - Unknown keys (even starting with `tpl_` or `gif_`) return `null` so `DiscordAssetSanitizer`
- *   preserves normal Discord Developer Portal key behavior without inventing URLs.
+ * - Legacy synthetic `tpl_*` and `badge_*` keys (removed from the host repo) are transparently
+ *   remapped to authentic non-AI photography/fine-art assets so older saved user presets remain
+ *   valid without ever displaying synthetic generated graphics.
+ * - Unknown keys return `null` so `DiscordAssetSanitizer` preserves normal Discord Developer
+ *   Portal asset key behavior without inventing URLs.
  */
 object BuiltInArtworkUrlResolver {
     const val BASE_URL = "https://phaindcrd.github.io/PresenceForge-assets/assets/"
@@ -28,62 +29,59 @@ object BuiltInArtworkUrlResolver {
     val dynamicVersion: Long
         get() = dynamicVersionCounter.get()
 
-    val supportedKeys: Set<String> = linkedSetOf(
-        "tpl_gaming_ranked",
-        "tpl_gaming_coop",
-        "tpl_gaming_tournament",
-        "tpl_gaming_chill_rpg",
-        "tpl_coding",
-        "tpl_coding_debug",
-        "tpl_coding_ship",
-        "tpl_design",
-        "tpl_study",
-        "tpl_pomodoro",
-        "tpl_exam_prep",
-        "tpl_reading",
-        "tpl_music",
-        "tpl_lofi_beats",
-        "tpl_drive",
-        "tpl_podcast",
-        "tpl_rain",
-        "tpl_cinema",
-        "tpl_anime_binge",
-        "tpl_night_owl",
-        "tpl_stargaze",
-        "tpl_work_focus",
-        "tpl_work_meeting",
-        "tpl_work_writing",
-        "tpl_afk_short",
-        "tpl_coffee",
-        "tpl_cooking",
-        "tpl_workout",
-        "tpl_travel",
-        "tpl_chill",
-        "tpl_cozy",
-        "tpl_cyberpunk",
-        "tpl_minimal",
-        "tpl_badge_party",
-        "tpl_badge_timer",
-        "tpl_badge_audio",
-        "tpl_creative_art",
-        "tpl_creative_video",
-        "tpl_creative_3d",
-        "tpl_creative_beats",
-        "tpl_comp_scrims",
-        "tpl_comp_speedrun",
-        "tpl_minimal_dnd",
-        "tpl_minimal_silent",
-        "tpl_chill_tea",
-        "tpl_badge_code"
-    )
-
     /**
-     * Verified public animated GIFs and owner-uploaded artwork hosted directly in
-     * `Phaindcrd/PresenceForge-assets` (GitHub Pages). Pre-registered so curated GIF presets
-     * resolve immediately offline/on cold start without waiting for `manifest.json` sync, while
-     * `dynamicMappings` remains able to load future manifest additions without app updates.
+     * Authentic hosted artwork hosted in `Phaindcrd/PresenceForge-assets` (GitHub Pages):
+     * - 73 curated animated GIFs + 2 owner frames
+     * - 28 real photography & museum public-domain fine art scenes (Game, Music, Art, Film, Books)
+     * - 12 real photography close-ups for Discord `small_image`
+     * - 36 static anime illustrations + 24 anime character portraits
+     * Zero synthetic `tpl_*` or `badge_*` graphics.
      */
     val builtInHostedPaths: Map<String, String> = linkedMapOf(
+        // Authentic museum fine art & photography scenes (Game, Music, Painting, Film, Books)
+        "art_starry_night" to "curated/art_starry_night.png",
+        "art_great_wave" to "curated/art_great_wave.png",
+        "art_wheat_cypresses" to "curated/art_wheat_cypresses.png",
+        "art_impressionist_garden" to "curated/art_impressionist_garden.png",
+        "art_moonlight_sea" to "curated/art_moonlight_sea.png",
+        "art_oil_palette" to "curated/art_oil_palette.png",
+        "game_controller" to "curated/game_controller.png",
+        "game_retro_arcade" to "curated/game_retro_arcade.png",
+        "game_mech_keyboard" to "curated/game_mech_keyboard.png",
+        "game_chess_board" to "curated/game_chess_board.png",
+        "game_retro_handheld" to "curated/game_retro_handheld.png",
+        "game_rpg_dice" to "curated/game_rpg_dice.png",
+        "music_vinyl_turntable" to "curated/music_vinyl_turntable.png",
+        "music_electric_guitar" to "curated/music_electric_guitar.png",
+        "music_grand_piano" to "curated/music_grand_piano.png",
+        "music_analog_synth" to "curated/music_analog_synth.png",
+        "music_cassette_tape" to "curated/music_cassette_tape.png",
+        "music_concert_stage" to "curated/music_concert_stage.png",
+        "film_cinema_projector" to "curated/film_cinema_projector.png",
+        "film_clapperboard" to "curated/film_clapperboard.png",
+        "film_movie_theater" to "curated/film_movie_theater.png",
+        "film_neon_marquee" to "curated/film_neon_marquee.png",
+        "film_35mm_reel" to "curated/film_35mm_reel.png",
+        "book_classic_library" to "curated/book_classic_library.png",
+        "book_open_reading" to "curated/book_open_reading.png",
+        "book_coffee_study" to "curated/book_coffee_study.png",
+        "book_vintage_typewriter" to "curated/book_vintage_typewriter.png",
+        "book_cozy_bookshop" to "curated/book_cozy_bookshop.png",
+
+        // Authentic 256x256 real photography close-ups for Discord small_image
+        "small_controller" to "curated-small/small_controller.png",
+        "small_vinyl" to "curated-small/small_vinyl.png",
+        "small_piano" to "curated-small/small_piano.png",
+        "small_guitar" to "curated-small/small_guitar.png",
+        "small_palette" to "curated-small/small_palette.png",
+        "small_film_reel" to "curated-small/small_film_reel.png",
+        "small_open_book" to "curated-small/small_open_book.png",
+        "small_coffee_cup" to "curated-small/small_coffee_cup.png",
+        "small_chess_knight" to "curated-small/small_chess_knight.png",
+        "small_headphones" to "curated-small/small_headphones.png",
+        "small_cassette" to "curated-small/small_cassette.png",
+        "small_moon_night" to "curated-small/small_moon_night.png",
+
         // Cosmic Princess Kaguya! (超かぐや姫！) animated GIF collection
         "gif_anime_cpk_kaguya_peace" to "gif/anime/cpk_kaguya_peace.gif",
         "gif_anime_cpk_yachiyo_bridge" to "gif/anime/cpk_yachiyo_bridge.gif",
@@ -100,7 +98,7 @@ object BuiltInArtworkUrlResolver {
         "cpk_yachiyo_torii" to "cpk_yachiyo_torii.png",
         "cpk_yachiyo_mendako" to "cpk_yachiyo_mendako.png",
 
-        // Diverse curated anime GIF collection (73 total unique animated GIFs)
+        // Curated web GIF collection
         "gif_anime_oshi_ruby" to "gif/anime/oshi_ruby_starlight.gif",
         "gif_anime_ds_butterfly" to "gif/anime/demon_slayer_butterfly.gif",
         "gif_eboy_makima_pop" to "gif/eboy-egirl/anime_makima_pop_v2.gif",
@@ -213,7 +211,7 @@ object BuiltInArtworkUrlResolver {
         "anime_silver_gaze" to "anime/anime_silver_gaze.png",
         "anime_quiet_coffee" to "anime/anime_quiet_coffee.png",
 
-        // Natural 256x256 face-centered anime character portrait avatars for Discord small_image (24 portraits)
+        // Natural 256x256 face-centered anime character portrait avatars (24 portraits)
         "avatar_kaguya_peace" to "avatar/avatar_kaguya_peace.png",
         "avatar_yachiyo_smile" to "avatar/avatar_yachiyo_smile_v2.png",
         "avatar_yachiyo_moon" to "avatar/avatar_yachiyo_moon_v2.png",
@@ -237,31 +235,96 @@ object BuiltInArtworkUrlResolver {
         "avatar_marin_smile" to "avatar/avatar_marin_smile.png",
         "avatar_zerotwo_pink" to "avatar/avatar_zerotwo_pink.png",
         "avatar_killua_spark" to "avatar/avatar_killua_spark.png",
-        "avatar_fern_calm" to "avatar/avatar_fern_calm.png",
-
-        // Legacy 256x256 vector badges retained for saved-preset backwards compatibility
-        "badge_live_pulse" to "badge/badge_live_pulse.png",
-        "badge_moon_crescent" to "badge/badge_moon_crescent.png",
-        "badge_star_sparkle" to "badge/badge_star_sparkle.png",
-        "badge_heart_neon" to "badge/badge_heart_neon.png",
-        "badge_sakura_petal" to "badge/badge_sakura_petal.png",
-        "badge_headset_glow" to "badge/badge_headset_glow.png",
-        "badge_gamepad_rgb" to "badge/badge_gamepad_rgb.png",
-        "badge_crown_gold" to "badge/badge_crown_gold.png",
-        "badge_katana_crimson" to "badge/badge_katana_crimson.png",
-        "badge_cyber_bolt" to "badge/badge_cyber_bolt.png",
-        "badge_coffee_cozy" to "badge/badge_coffee_cozy.png",
-        "badge_vinyl_lofi" to "badge/badge_vinyl_lofi.png",
-        "badge_torii_red" to "badge/badge_torii_red.png",
-        "badge_ghost_cute" to "badge/badge_ghost_cute.png"
+        "avatar_fern_calm" to "avatar/avatar_fern_calm.png"
     )
+
+    /**
+     * Backwards-compatibility redirect table for legacy saved user presets that still reference
+     * retired synthetic `tpl_*` or `badge_*` keys, mapping each to an authentic non-AI hosted asset.
+     */
+    val legacyKeyRedirects: Map<String, String> = mapOf(
+        "tpl_gaming_ranked" to "game_controller",
+        "tpl_gaming_coop" to "game_retro_arcade",
+        "tpl_gaming_tournament" to "game_mech_keyboard",
+        "tpl_gaming_chill_rpg" to "game_rpg_dice",
+        "tpl_coding" to "game_mech_keyboard",
+        "tpl_coding_debug" to "game_mech_keyboard",
+        "tpl_coding_ship" to "game_mech_keyboard",
+        "tpl_design" to "art_oil_palette",
+        "tpl_study" to "book_classic_library",
+        "tpl_pomodoro" to "book_coffee_study",
+        "tpl_exam_prep" to "book_open_reading",
+        "tpl_reading" to "book_open_reading",
+        "tpl_music" to "music_vinyl_turntable",
+        "tpl_lofi_beats" to "music_vinyl_turntable",
+        "tpl_drive" to "music_cassette_tape",
+        "tpl_podcast" to "music_analog_synth",
+        "tpl_rain" to "art_moonlight_sea",
+        "tpl_cinema" to "film_movie_theater",
+        "tpl_anime_binge" to "anime_yourname_twilight",
+        "tpl_night_owl" to "art_starry_night",
+        "tpl_stargaze" to "art_starry_night",
+        "tpl_work_focus" to "book_classic_library",
+        "tpl_work_meeting" to "book_coffee_study",
+        "tpl_work_writing" to "book_vintage_typewriter",
+        "tpl_afk_short" to "book_coffee_study",
+        "tpl_coffee" to "book_coffee_study",
+        "tpl_cooking" to "book_coffee_study",
+        "tpl_workout" to "music_concert_stage",
+        "tpl_travel" to "art_great_wave",
+        "tpl_chill" to "art_impressionist_garden",
+        "tpl_cozy" to "book_cozy_bookshop",
+        "tpl_cyberpunk" to "game_retro_arcade",
+        "tpl_minimal" to "book_vintage_typewriter",
+        "tpl_badge_party" to "small_controller",
+        "tpl_badge_timer" to "small_coffee_cup",
+        "tpl_badge_audio" to "small_vinyl",
+        "tpl_creative_art" to "art_oil_palette",
+        "tpl_creative_video" to "film_cinema_projector",
+        "tpl_creative_3d" to "film_clapperboard",
+        "tpl_creative_beats" to "music_analog_synth",
+        "tpl_comp_scrims" to "game_controller",
+        "tpl_comp_speedrun" to "game_retro_handheld",
+        "tpl_minimal_dnd" to "small_moon_night",
+        "tpl_minimal_silent" to "small_moon_night",
+        "tpl_chill_tea" to "small_coffee_cup",
+        "tpl_badge_code" to "small_headphones",
+        "badge_live_pulse" to "small_headphones",
+        "badge_moon_crescent" to "small_moon_night",
+        "badge_star_sparkle" to "small_moon_night",
+        "badge_heart_neon" to "small_coffee_cup",
+        "badge_sakura_petal" to "small_open_book",
+        "badge_headset_glow" to "small_headphones",
+        "badge_gamepad_rgb" to "small_controller",
+        "badge_crown_gold" to "small_chess_knight",
+        "badge_katana_crimson" to "small_controller",
+        "badge_cyber_bolt" to "small_cassette",
+        "badge_coffee_cozy" to "small_coffee_cup",
+        "badge_vinyl_lofi" to "small_vinyl",
+        "badge_torii_red" to "small_palette",
+        "badge_ghost_cute" to "small_moon_night"
+    )
+
+    val supportedKeys: Set<String> = emptySet()
 
     val builtInHostedAnimatedKeys: Set<String> = builtInHostedPaths
         .filterValues { it.endsWith(".gif") || it.endsWith(".webp") || it.endsWith(".avif") }
         .keys
 
-    /** Curated face-centered anime avatars + close-up animated chibi/face mini-GIFs for Studio's Small Picture picker. */
+    /** Curated non-anime photography details + face-centered anime avatars + close-up mini-GIFs for Studio's Small Picture picker. */
     val curatedSmallPictureKeys: List<String> = listOf(
+        "small_controller",
+        "small_vinyl",
+        "small_piano",
+        "small_guitar",
+        "small_palette",
+        "small_film_reel",
+        "small_open_book",
+        "small_coffee_cup",
+        "small_chess_knight",
+        "small_headphones",
+        "small_cassette",
+        "small_moon_night",
         "gif_chibi_bocchi_panic",
         "gif_chibi_anya_heh",
         "gif_chibi_fern_pout",
@@ -306,20 +369,27 @@ object BuiltInArtworkUrlResolver {
         "avatar_lofi_girl"
     )
 
-    /** Curated anime static scenes for Studio's Large Artwork picker alongside animated GIFs. */
+    /** Curated static scenes (museum art, photography for game/music/film/books, and anime illustrations) for Studio's Static picker. */
     val curatedStaticAnimeKeys: List<String> = builtInHostedPaths.keys
-        .filter { it.startsWith("anime_") }
+        .filter {
+            it.startsWith("art_") ||
+                it.startsWith("game_") ||
+                it.startsWith("music_") ||
+                it.startsWith("film_") ||
+                it.startsWith("book_") ||
+                it.startsWith("anime_")
+        }
 
     fun normalizeKey(rawKey: String): String = rawKey.trim().lowercase(Locale.ROOT)
 
     fun isBuiltInArtworkKey(rawKey: String): Boolean {
         val clean = normalizeKey(rawKey)
-        return clean.isNotEmpty() && clean in supportedKeys
+        return clean.isNotEmpty() && clean in legacyKeyRedirects
     }
 
     fun isBuiltInHostedKey(rawKey: String): Boolean {
         val clean = normalizeKey(rawKey)
-        return clean.isNotEmpty() && clean in builtInHostedPaths
+        return clean.isNotEmpty() && (clean in builtInHostedPaths || clean in legacyKeyRedirects)
     }
 
     fun isBuiltInAnimatedKey(rawKey: String): Boolean {
@@ -330,7 +400,7 @@ object BuiltInArtworkUrlResolver {
     fun isKnownPublicArtworkKey(rawKey: String): Boolean {
         val clean = normalizeKey(rawKey)
         return clean.isNotEmpty() &&
-            (clean in supportedKeys || clean in builtInHostedPaths || dynamicMappings.containsKey(clean))
+            (clean in builtInHostedPaths || clean in legacyKeyRedirects || dynamicMappings.containsKey(clean))
     }
 
     fun isValidHostedAssetUrl(url: String): Boolean {
@@ -345,15 +415,14 @@ object BuiltInArtworkUrlResolver {
 
     /**
      * Replaces dynamic manifest artwork mappings with validated key -> hosted URL pairs.
-     * Built-in 46 PNG keys are never overwritten; invalid keys or non-allowlisted URLs are ignored.
-     * Returns the number of accepted dynamic mappings.
+     * Rejects synthetic `tpl_*` / `badge_*` keys, traversal paths, and non-allowlisted hosts.
      */
     fun registerDynamicEntries(entries: Map<String, String>): Int {
         val validated = LinkedHashMap<String, String>()
         for ((rawKey, rawUrl) in entries) {
             val cleanKey = normalizeKey(rawKey)
             val cleanUrl = rawUrl.trim()
-            if (cleanKey in supportedKeys) continue
+            if (cleanKey in legacyKeyRedirects) continue
             if (!safeKeyRegex.matches(cleanKey)) continue
             if (!isValidHostedAssetUrl(cleanUrl)) continue
             validated[cleanKey] = cleanUrl
@@ -373,15 +442,16 @@ object BuiltInArtworkUrlResolver {
 
     fun resolveDynamicPublicUrl(rawKey: String): String? {
         val clean = normalizeKey(rawKey)
-        if (clean.isEmpty() || clean in supportedKeys) return null
-        return dynamicMappings[clean] ?: builtInHostedPaths[clean]?.let { "$BASE_URL$it" }
+        if (clean.isEmpty()) return null
+        val target = legacyKeyRedirects[clean] ?: clean
+        return dynamicMappings[target] ?: builtInHostedPaths[target]?.let { "$BASE_URL$it" }
     }
 
     fun resolvePublicUrl(rawKey: String): String? {
         val clean = normalizeKey(rawKey)
         if (clean.isEmpty()) return null
-        if (clean in supportedKeys) return "$BASE_URL$clean.png"
-        dynamicMappings[clean]?.let { return it }
-        return builtInHostedPaths[clean]?.let { "$BASE_URL$it" }
+        val target = legacyKeyRedirects[clean] ?: clean
+        dynamicMappings[target]?.let { return it }
+        return builtInHostedPaths[target]?.let { "$BASE_URL$it" }
     }
 }

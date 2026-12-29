@@ -123,6 +123,6 @@
   <polygon points="76,240.5 79.5,244 76,247.5 72.5,244" fill="#A1A1AA"/>
   <polygon points="1124,240.5 1127.5,244 1124,247.5 1120.5,244" fill="#A1A1AA"/>
   <text x="600" y="277" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" fill="#52525B" letter-spacing="0.8">
-    KOTLIN · JETPACK COMPOSE<tspan dx="14" fill="#A1A1AA">/</tspan><tspan dx="14">OAUTH2 PKCE + IPC</tspan><tspan dx="14" fill="#A1A1AA">/</tspan><tspan dx="14">150 TEMPLATES · 207 ASSETS</tspan><tspan dx="14" fill="#A1A1AA">/</tspan><tspan dx="14">13 LOCALES · MIT</tspan>
+    KOTLIN · JETPACK COMPOSE<tspan dx="14" fill="#A1A1AA">/</tspan><tspan dx="14">OAUTH2 PKCE + IPC</tspan><tspan dx="14" fill="#A1A1AA">/</tspan><tspan dx="14">180 TEMPLATES · 187 ASSETS</tspan><tspan dx="14" fill="#A1A1AA">/</tspan><tspan dx="14">13 LOCALES · MIT</tspan>
   </text>
 </svg>

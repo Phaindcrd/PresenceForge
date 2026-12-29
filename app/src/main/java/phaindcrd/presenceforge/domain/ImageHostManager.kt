@@ -549,24 +549,26 @@ object SafeImageHttpClient {
         val sslFactory = PublicAddressEnforcingSslSocketFactory(
             delegate = HttpsURLConnection.getDefaultSSLSocketFactory(),
             pinnedAddress = null,
-            connectTimeoutMs = 8_000
+            connectTimeoutMs = 12_000
         )
         val dispatcher = Dispatcher().apply {
-            maxRequests = 48
-            maxRequestsPerHost = 12
+            // Moderate per-host concurrency prevents 12+ simultaneous 5-8 MB GIFs from starving each other into timeouts
+            maxRequests = 24
+            maxRequestsPerHost = 6
         }
         return OkHttpClient.Builder()
             .dispatcher(dispatcher)
-            .connectionPool(ConnectionPool(12, 5, TimeUnit.MINUTES))
+            .connectionPool(ConnectionPool(8, 5, TimeUnit.MINUTES))
             .proxy(Proxy.NO_PROXY)
             .dns(dns)
             .socketFactory(PublicAddressEnforcingSocketFactory())
             .sslSocketFactory(sslFactory, defaultX509TrustManager())
             .followRedirects(true)
             .followSslRedirects(false)
-            .connectTimeout(8, TimeUnit.SECONDS)
-            .readTimeout(10, TimeUnit.SECONDS)
-            .callTimeout(18, TimeUnit.SECONDS)
+            .retryOnConnectionFailure(true)
+            .connectTimeout(12, TimeUnit.SECONDS)
+            .readTimeout(25, TimeUnit.SECONDS)
+            .callTimeout(45, TimeUnit.SECONDS)
             .addInterceptor(guard)
             .addNetworkInterceptor(guard)
             .build()

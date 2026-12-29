@@ -375,7 +375,8 @@ private fun LivePopoutPreview(
                 smallSource = baseData.smallImageSource,
                 smallContentDescription = baseData.smallTooltip.ifBlank { null },
                 ringColor = bg,
-                spec = DiscordArtworkSpec.STUDIO_POPOUT
+                spec = DiscordArtworkSpec.STUDIO_POPOUT,
+                animate = true
             )
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(

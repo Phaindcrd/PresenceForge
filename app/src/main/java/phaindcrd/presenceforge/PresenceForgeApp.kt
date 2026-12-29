@@ -12,6 +12,7 @@ import coil.imageLoader
 import coil.memory.MemoryCache
 import dagger.hilt.android.HiltAndroidApp
 import phaindcrd.presenceforge.domain.SafeImageHttpClient
+import phaindcrd.presenceforge.ui.components.StaticFirstFrameGifDecoder
 import java.io.File
 
 @HiltAndroidApp
@@ -20,22 +21,25 @@ class PresenceForgeApp : Application(), ImageLoaderFactory {
         .okHttpClient { SafeImageHttpClient.shared }
         .memoryCache {
             MemoryCache.Builder(this)
-                // 15% cap keeps animated GIF frame decoding safe from OOM on 3-6 GB Android devices
-                .maxSizePercent(0.15)
+                // 20% cap stays lean because list thumbnails decode static frame 0 (~15 KB each)
+                // while animated previews only decode the active GIF on screen.
+                .maxSizePercent(0.20)
                 .build()
         }
         .diskCache {
             DiskCache.Builder()
                 .directory(File(cacheDir, "pf_image_cache"))
-                // 96 MB keeps the full animated GIF + static anime template catalog cached on disk
-                // so scrolling templates stays instant without re-downloading evicted GIFs.
-                .maxSizeBytes(96L * 1024L * 1024L)
+                // 160 MB keeps the full hosted GIF + static anime artwork catalog cached on disk
+                // so static list cards and animated previews share instant zero-redownload loads.
+                .maxSizeBytes(160L * 1024L * 1024L)
                 .build()
         }
-        // Honor GitHub Pages Cache-Control (max-age=600) + ETag/Last-Modified revalidation so
-        // images stay fast on disk/memory cache while in-place artwork replacements propagate cleanly.
-        .respectCacheHeaders(true)
+        // Keep cached artwork usable on disk without re-downloading large 5-8 MB GIFs every 10 minutes
+        .respectCacheHeaders(false)
         .components {
+            // Static frame-0 decoder runs first when requested (grid/picker thumbnails);
+            // animated previews bypass it and fall through to ImageDecoderDecoder/GifDecoder.
+            add(StaticFirstFrameGifDecoder.Factory())
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) add(ImageDecoderDecoder.Factory())
             else add(GifDecoder.Factory())
         }
@@ -45,7 +49,10 @@ class PresenceForgeApp : Application(), ImageLoaderFactory {
     @Suppress("DEPRECATION")
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
-        if (level >= ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) {
+        // Clear decoded image cache only under genuine low-memory pressure, not routine Discord app switching
+        val criticalRunning = level in ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW..ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL
+        val criticalBackground = level >= ComponentCallbacks2.TRIM_MEMORY_MODERATE
+        if (criticalRunning || criticalBackground) {
             runCatching { imageLoader.memoryCache?.clear() }
         }
     }

@@ -538,4 +538,8 @@ Because presence is never just metadata. It\'s the quiet nod across a server tha
     <string name="studio_btn_slot_label">Button %1$d</string>
     <string name="studio_save_as_new">Save as new</string>
     <string name="studio_save_update_existing">Update</string>
+
+    <string name="cat_fine_art">Art &amp; Painting</string>
+    <string name="cat_cinema_film">Cinema &amp; Film</string>
+    <string name="cat_books_literature">Books &amp; Reading</string>
 </resources>

@@ -509,4 +509,8 @@
     <string name="studio_btn_slot_label">Botón %1$d</string>
     <string name="studio_save_as_new">Guardar nuevo</string>
     <string name="studio_save_update_existing">Actualizar</string>
+
+    <string name="cat_fine_art">Arte y Pintura</string>
+    <string name="cat_cinema_film">Cine y Películas</string>
+    <string name="cat_books_literature">Libros y Lectura</string>
 </resources>

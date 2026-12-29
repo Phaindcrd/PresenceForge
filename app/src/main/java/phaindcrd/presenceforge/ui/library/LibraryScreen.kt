@@ -59,6 +59,7 @@ import phaindcrd.presenceforge.engine.BuiltInArtworkUrlResolver
 import phaindcrd.presenceforge.service.PresenceKeeperService
 import phaindcrd.presenceforge.ui.components.DiscordArtworkComposite
 import phaindcrd.presenceforge.ui.components.DiscordArtworkSpec
+import phaindcrd.presenceforge.ui.components.StaticFirstFrameGifDecoder
 import phaindcrd.presenceforge.ui.preview.LivePreviewCard
 import phaindcrd.presenceforge.ui.theme.*
 
@@ -319,34 +320,40 @@ fun LibraryScreen(
                             .distinctUntilChanged()
                             .collect { firstIdx ->
                                 runCatching {
-                                    // Offset by 3 header items (search, categories, filter controls)
-                                    val start = (firstIdx - 3).coerceAtLeast(0)
-                                    val end = (start + 5).coerceAtMost(shown.size)
+                                    // Warm only 3 upcoming cards in static frame-0 mode (~15 KB each) so scrolling
+                                    // stays instant without competing with visible card downloads.
+                                    val start = (firstIdx - 2).coerceAtLeast(0)
+                                    val end = (start + 3).coerceAtMost(shown.size)
                                     for (i in start until end) {
                                         val tpl = shown[i]
                                         val lgUrl = animatedIndex.resolve(tpl)?.publicUrl
                                             ?: BuiltInArtworkUrlResolver.resolvePublicUrl(tpl.activity.largeImage)
                                         if (!lgUrl.isNullOrBlank()) {
-                                            val animated = lgUrl.endsWith(".gif", true) || lgUrl.endsWith(".webp", true)
                                             loader.enqueue(
                                                 ImageRequest.Builder(prefetchContext)
                                                     .data(lgUrl)
                                                     .size(cardPx)
-                                                    .allowHardware(!animated)
-                                                    // Warm disk cache without decoding off-screen animated GIF frames into RAM
-                                                    .memoryCachePolicy(coil.request.CachePolicy.DISABLED)
+                                                    .allowHardware(true)
+                                                    .setParameter(
+                                                        StaticFirstFrameGifDecoder.PARAM_STATIC_FIRST_FRAME,
+                                                        true,
+                                                        memoryCacheKey = StaticFirstFrameGifDecoder.CACHE_VARIANT_STATIC
+                                                    )
                                                     .build()
                                             )
                                         }
                                         val smUrl = BuiltInArtworkUrlResolver.resolvePublicUrl(tpl.activity.smallImage)
                                         if (!smUrl.isNullOrBlank()) {
-                                            val animated = smUrl.endsWith(".gif", true) || smUrl.endsWith(".webp", true)
                                             loader.enqueue(
                                                 ImageRequest.Builder(prefetchContext)
                                                     .data(smUrl)
                                                     .size(smallPx)
-                                                    .allowHardware(!animated)
-                                                    .memoryCachePolicy(coil.request.CachePolicy.DISABLED)
+                                                    .allowHardware(true)
+                                                    .setParameter(
+                                                        StaticFirstFrameGifDecoder.PARAM_STATIC_FIRST_FRAME,
+                                                        true,
+                                                        memoryCacheKey = StaticFirstFrameGifDecoder.CACHE_VARIANT_STATIC
+                                                    )
                                                     .build()
                                             )
                                         }
@@ -477,7 +484,12 @@ fun LibraryScreen(
                                                     smallFallbackRes = tpl.secondaryArtworkRes,
                                                     animatedPreviewRes = if (isHostedDiscordGif) null else tpl.animatedPreviewRes,
                                                     showGifBadge = isHostedDiscordGif || tpl.hasAnimatedPreview,
-                                                    gifBadgeFontFamily = GifBadgeFontFamily
+                                                    gifBadgeFontFamily = GifBadgeFontFamily,
+                                                    animate = false,
+                                                    modifier = Modifier.clippedClickable(
+                                                        shape = RoundedCornerShape(DiscordArtworkSpec.CARD.largeCornerDp.dp),
+                                                        role = androidx.compose.ui.semantics.Role.Button
+                                                    ) { previewingTemplateId = tpl.id }
                                                 )
                                                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                                     Row(
@@ -783,7 +795,8 @@ fun LibraryScreen(
                                     smallFallbackRes = tpl.secondaryArtworkRes,
                                     animatedPreviewRes = if (manifestGif != null || tpl.hasHostedDiscordGif) null else tpl.animatedPreviewRes,
                                     showGifBadge = isAnimated,
-                                    gifBadgeFontFamily = GifBadgeFontFamily
+                                    gifBadgeFontFamily = GifBadgeFontFamily,
+                                    animate = true
                                 )
                                 Column(
                                     modifier = Modifier.weight(1f),

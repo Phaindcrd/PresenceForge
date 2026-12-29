@@ -29,9 +29,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalClipboardManager
@@ -45,7 +43,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import phaindcrd.presenceforge.R
@@ -66,6 +63,7 @@ import phaindcrd.presenceforge.domain.UnicodeFontCategory
 import phaindcrd.presenceforge.domain.UnicodeFontStyle
 import phaindcrd.presenceforge.engine.*
 import phaindcrd.presenceforge.service.KeeperPublishStatus
+import phaindcrd.presenceforge.ui.components.GifMicroBadge
 import phaindcrd.presenceforge.ui.components.ManagedAsyncImage
 import phaindcrd.presenceforge.ui.preview.LivePreviewCard
 import phaindcrd.presenceforge.ui.theme.*
@@ -607,6 +605,7 @@ fun StudioScreen(
                                             contentScale = ContentScale.Crop,
                                             targetSizePx = 128,
                                             showLoadingSpinner = false,
+                                            animate = false,
                                             modifier = Modifier.fillMaxSize()
                                         )
                                     } else {
@@ -629,6 +628,7 @@ fun StudioScreen(
                                             contentScale = ContentScale.Crop,
                                             targetSizePx = 96,
                                             showLoadingSpinner = false,
+                                            animate = false,
                                             modifier = Modifier.fillMaxSize()
                                         )
                                     }
@@ -751,22 +751,13 @@ fun StudioScreen(
                                         contentDescription = key,
                                         contentScale = ContentScale.Crop,
                                         targetSizePx = 128,
+                                        animate = false,
                                         modifier = Modifier.fillMaxSize()
                                     )
                                     if (isAnim) {
-                                        Text(
-                                            text = stringResource(R.string.lib_badge_gif),
-                                            style = MaterialTheme.typography.labelSmall.copy(
-                                                fontFamily = StudioGifBadgeFont,
-                                                fontSize = 7.5.sp,
-                                                lineHeight = 8.sp,
-                                                letterSpacing = 0.5.sp,
-                                                fontWeight = FontWeight.Black,
-                                                shadow = Shadow(Color(0xF5000000), Offset(0.6f, 0.9f), 2.4f)
-                                            ),
-                                            color = Color.White,
-                                            maxLines = 1,
-                                            modifier = Modifier.align(Alignment.TopStart).padding(start = 3.dp, top = 2.dp)
+                                        GifMicroBadge(
+                                            fontFamily = StudioGifBadgeFont,
+                                            modifier = Modifier.align(Alignment.TopStart)
                                         )
                                     }
                                 }
@@ -799,7 +790,9 @@ fun StudioScreen(
                         if (smallPickerSource == 2 && !hasPortalAssets) smallPickerSource = 0
                         val smallKeys = remember(smallPickerSource, state.portalAssetUrls) {
                             when (smallPickerSource) {
-                                0 -> BuiltInArtworkUrlResolver.curatedSmallPictureKeys.filter { it.startsWith("avatar_") }
+                                0 -> BuiltInArtworkUrlResolver.curatedSmallPictureKeys.filter {
+                                    it.startsWith("small_") || it.startsWith("avatar_")
+                                }
                                 1 -> BuiltInArtworkUrlResolver.curatedSmallPictureKeys.filter { it.startsWith("gif_") }
                                 else -> state.portalAssetUrls.keys.sorted()
                             }
@@ -858,6 +851,7 @@ fun StudioScreen(
                                         contentScale = ContentScale.Crop,
                                         targetSizePx = 128,
                                         showLoadingSpinner = false,
+                                        animate = false,
                                         modifier = Modifier.fillMaxSize()
                                     )
                                 }

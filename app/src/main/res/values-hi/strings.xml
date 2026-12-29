@@ -509,4 +509,8 @@
     <string name="studio_btn_slot_label">बटन %1$d</string>
     <string name="studio_save_as_new">नया सहेजें</string>
     <string name="studio_save_update_existing">अपडेट करें</string>
+
+    <string name="cat_fine_art">कला और चित्रकारी</string>
+    <string name="cat_cinema_film">सिनेमा और फ़िल्में</string>
+    <string name="cat_books_literature">किताबें और पठन</string>
 </resources>

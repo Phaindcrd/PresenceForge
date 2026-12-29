@@ -12,22 +12,28 @@ import phaindcrd.presenceforge.engine.DiscordAssetSanitizer
 class TemplateArtworkAndPayloadTest {
 
     @Test
-    fun appDrawableResolverAndEngineUrlResolverHaveExact46KeyParity() {
-        assertEquals(46, TemplateArtworkResolver.allKeys.size)
-        assertEquals(46, BuiltInArtworkUrlResolver.supportedKeys.size)
-        assertEquals(TemplateArtworkResolver.allKeys, BuiltInArtworkUrlResolver.supportedKeys)
+    fun retiredSyntheticDrawablesAndBadgeUrlsAreCompletelyRemoved() {
+        assertTrue("Synthetic bundled tpl_* drawables must stay empty", TemplateArtworkResolver.allKeys.isEmpty())
+        assertNull(TemplateArtworkResolver.resolveDrawableRes("tpl_gaming_ranked"))
+        BuiltInArtworkUrlResolver.builtInHostedPaths.forEach { (key, path) ->
+            assertFalse("Hosted path key '$key' must not be synthetic tpl_*", key.startsWith("tpl_"))
+            assertFalse("Hosted path key '$key' must not be synthetic badge_*", key.startsWith("badge_"))
+            assertFalse("Hosted path '$path' must not reference retired badge/", path.startsWith("badge/"))
+        }
     }
 
     @Test
     fun allBuiltInTemplatesResolvePublicGitHubPagesUrlsWithoutMutatingModel() {
-        assertEquals(150, BuiltInTemplates.all.size)
+        assertEquals(180, BuiltInTemplates.all.size)
         BuiltInTemplates.all.forEach { tpl ->
             val originalLarge = tpl.activity.largeImage
             val originalSmall = tpl.activity.smallImage
 
             assertTrue("Template ${tpl.id} missing largeImage", originalLarge.isNotBlank())
             assertTrue("Template ${tpl.id} missing largeText", tpl.activity.largeText.isNotBlank())
-            assertTrue("Template ${tpl.id} missing offline fallback primaryArtworkRes", tpl.primaryArtworkRes != 0)
+            assertNull("Template ${tpl.id} must not attach synthetic primaryArtworkRes fallback", tpl.primaryArtworkRes)
+            assertNull("Template ${tpl.id} must not attach synthetic secondaryArtworkRes fallback", tpl.secondaryArtworkRes)
+            assertFalse("Template ${tpl.id} must not reference retired tpl_* largeImage", originalLarge.startsWith("tpl_"))
             assertTrue(
                 "Template ${tpl.id} largeImage '$originalLarge' must be known public artwork",
                 BuiltInArtworkUrlResolver.isKnownPublicArtworkKey(originalLarge)
@@ -40,8 +46,8 @@ class TemplateArtworkAndPayloadTest {
 
             if (originalSmall.isNotBlank()) {
                 assertFalse(
-                    "Template ${tpl.id} should use natural anime avatar or animated GIF instead of synthetic badge '$originalSmall'",
-                    originalSmall.startsWith("badge_")
+                    "Template ${tpl.id} should use real photo/avatar/GIF instead of synthetic badge '$originalSmall'",
+                    originalSmall.startsWith("badge_") || originalSmall.startsWith("tpl_")
                 )
                 assertTrue(
                     "Template ${tpl.id} smallImage '$originalSmall' must be known public artwork",
@@ -76,7 +82,7 @@ class TemplateArtworkAndPayloadTest {
         assertEquals("", DiscordAssetSanitizer.sanitizeForDiscordPayload("/storage/emulated/0/DCIM/photo.jpg"))
         assertEquals("https://cdn.example.com/MyImg.PNG", DiscordAssetSanitizer.sanitizeForDiscordPayload("  https://cdn.example.com/MyImg.PNG  "))
         assertEquals(
-            "https://phaindcrd.github.io/PresenceForge-assets/assets/tpl_gaming_ranked.png",
+            "https://phaindcrd.github.io/PresenceForge-assets/assets/curated/game_controller.png",
             DiscordAssetSanitizer.sanitizeForDiscordPayload("  TPL_Gaming_Ranked ")
         )
         assertEquals(
@@ -101,7 +107,7 @@ class TemplateArtworkAndPayloadTest {
         assertTrue(httpUrl.isValid)
         assertTrue(httpUrl.warnings.any { it.contains("http://", ignoreCase = true) })
 
-        // Built-in artwork keys (both static PNG and hosted GIF) should NOT emit local-preview-only warnings
+        // Built-in artwork keys (both static curated photography and hosted GIF) should NOT emit local-preview-only warnings
         val tpl = BuiltInTemplates.all.first { it.id == "gaming_ranked" }
         val builtInResult = ActivityValidator.validate(tpl.activity, registeredPortalKeys = emptySet())
         assertTrue(builtInResult.isValid)
@@ -122,7 +128,7 @@ class TemplateArtworkAndPayloadTest {
 
     @Test
     fun managedImageFallbackPolicyPreventsOldArtworkFlashWhileLoadingAndPreservesOfflineFallback() {
-        // Remote HTTPS template artwork must NOT paint legacy tpl_* fallback while loading (prevents old-image flash)
+        // Remote HTTPS template artwork must NOT paint fallback drawable while loading
         assertFalse(
             phaindcrd.presenceforge.ui.components.ManagedImageFallbackPolicy.shouldShowFallbackWhileLoading(
                 kind = phaindcrd.presenceforge.ui.components.ImageSourceKind.REMOTE_HTTPS,
@@ -164,20 +170,20 @@ class TemplateArtworkAndPayloadTest {
                 showRetryOnError = false
             )
         )
-        // Legacy saved user presets referencing tpl_* keys directly still resolve their bundled drawable
-        val legacyRes = phaindcrd.presenceforge.ui.components.ManagedImageFallbackPolicy.resolveBundledDrawableForKey(
-            effectiveSource = "tpl_gaming_ranked",
-            kind = phaindcrd.presenceforge.ui.components.ImageSourceKind.DISCORD_ASSET_KEY,
-            fallbackDrawableRes = null
+        // Synthetic tpl_* drawables are permanently retired; bundled drawable resolution returns null
+        assertNull(
+            phaindcrd.presenceforge.ui.components.ManagedImageFallbackPolicy.resolveBundledDrawableForKey(
+                effectiveSource = "tpl_gaming_ranked",
+                kind = phaindcrd.presenceforge.ui.components.ImageSourceKind.DISCORD_ASSET_KEY,
+                fallbackDrawableRes = null
+            )
         )
-        assertEquals(TemplateArtworkResolver.resolveDrawableRes("tpl_gaming_ranked"), legacyRes)
-        assertNotNull(legacyRes)
         // Resolved remote HTTPS URLs are never masked as bundled drawables
         assertNull(
             phaindcrd.presenceforge.ui.components.ManagedImageFallbackPolicy.resolveBundledDrawableForKey(
                 effectiveSource = "https://phaindcrd.github.io/PresenceForge-assets/assets/gif/anime/cpk_kaguya_peace.gif",
                 kind = phaindcrd.presenceforge.ui.components.ImageSourceKind.REMOTE_HTTPS,
-                fallbackDrawableRes = legacyRes
+                fallbackDrawableRes = 123
             )
         )
     }
@@ -258,8 +264,8 @@ class TemplateArtworkAndPayloadTest {
     fun builtInTemplatesHaveHighArtworkDiversityAndZeroLargeSmallOverlap() {
         val uniqueLarge = BuiltInTemplates.all.map { it.activity.largeImage }.toSet()
         assertTrue(
-            "Expected >= 115 unique largeImage artworks across 150 templates, found ${uniqueLarge.size}",
-            uniqueLarge.size >= 115
+            "Expected >= 140 unique largeImage artworks across 180 templates, found ${uniqueLarge.size}",
+            uniqueLarge.size >= 140
         )
         BuiltInTemplates.all.forEach { tpl ->
             assertNotEquals(

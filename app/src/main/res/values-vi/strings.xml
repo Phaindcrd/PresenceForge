@@ -538,4 +538,8 @@ Vì trạng thái không chỉ là vài dòng chữ vô tri. Đó là lời chà
     <string name="studio_btn_slot_label">Nút %1$d</string>
     <string name="studio_save_as_new">Lưu bản mới</string>
     <string name="studio_save_update_existing">Cập nhật</string>
+
+    <string name="cat_fine_art">Hội họa &amp; Nghệ thuật</string>
+    <string name="cat_cinema_film">Điện ảnh &amp; Phim</string>
+    <string name="cat_books_literature">Sách &amp; Văn chương</string>
 </resources>

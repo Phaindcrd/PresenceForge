@@ -131,26 +131,30 @@ object ArtworkManifestCatalog {
         AestheticCategory.RHYTHM_INDIE_RETRO to "rhythm-indie",
         AestheticCategory.MINIMALIST_CLEAN to "minimal-retro",
         AestheticCategory.MEME_INTERNET to "meme-seasonal",
-        AestheticCategory.SEASONAL_EXPERIMENTAL to "meme-seasonal"
+        AestheticCategory.SEASONAL_EXPERIMENTAL to "meme-seasonal",
+        AestheticCategory.FINE_ART_PAINTING to "fine-art",
+        AestheticCategory.CINEMA_FILM to "cinema-film",
+        AestheticCategory.BOOKS_LITERATURE to "books-literature"
     )
 
     fun builtInFallbackManifest(): ArtworkManifest = ArtworkManifest(
         schemaVersion = SUPPORTED_SCHEMA_VERSION,
         baseUrl = BuiltInArtworkUrlResolver.BASE_URL,
         updatedAt = "built-in-fallback",
-        assets = BuiltInArtworkUrlResolver.supportedKeys.map { key ->
+        assets = BuiltInArtworkUrlResolver.builtInHostedPaths.map { (key, relPath) ->
+            val fmt = relPath.substringAfterLast('.', missingDelimiterValue = "png").lowercase(Locale.ROOT)
             ManifestArtworkEntry(
                 id = key,
-                path = "$key.png",
-                originalFilename = "$key.png",
-                format = "png",
+                path = relPath,
+                originalFilename = relPath.substringAfterLast('/'),
+                format = fmt,
                 animated = false,
                 frameCount = 1,
                 width = 512,
                 height = 512,
                 sizeBytes = 0L,
                 categories = listOf("built-in"),
-                attribution = "PresenceForge Original (MIT)",
+                attribution = "PresenceForge Curated Catalog",
                 permission = "owner-authorized-public"
             )
         }

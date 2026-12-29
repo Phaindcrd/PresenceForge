@@ -580,8 +580,8 @@ class PresetManagerAndPreviewTest {
         }
         assertTrue("Streaming body exceeding maxImageBytes without Content-Length header must throw IOException", blockedStreamOverflow)
 
-        // Normal bundled artwork and owned local image paths remain supported
-        assertNotNull(TemplateArtworkResolver.resolveDrawableRes("tpl_gaming_ranked"))
+        // Retired synthetic tpl_* drawables are removed; key classification and local path guards remain intact
+        assertNull(TemplateArtworkResolver.resolveDrawableRes("tpl_gaming_ranked"))
         assertEquals(ImageSourceKind.DISCORD_ASSET_KEY, ImageSourceClassifier.classify("tpl_gaming_ranked"))
         assertTrue(LocalImageStorage.isPathInsideDirectory("/data/user/0/pkg/files/library_images/a.png", "/data/user/0/pkg/files/library_images"))
         assertFalse(LocalImageStorage.isPathInsideDirectory("/data/user/0/pkg/files/library_images_evil/a.png", "/data/user/0/pkg/files/library_images"))

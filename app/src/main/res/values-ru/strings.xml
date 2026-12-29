@@ -509,4 +509,8 @@
     <string name="studio_btn_slot_label">Кнопка %1$d</string>
     <string name="studio_save_as_new">Как новый</string>
     <string name="studio_save_update_existing">Обновить</string>
+
+    <string name="cat_fine_art">Искусство и Живопись</string>
+    <string name="cat_cinema_film">Кино и Фильмы</string>
+    <string name="cat_books_literature">Книги и Чтение</string>
 </resources>

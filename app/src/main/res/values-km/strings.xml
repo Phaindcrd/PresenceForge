@@ -509,4 +509,8 @@
     <string name="studio_btn_slot_label">ប៊ូតុង %1$d</string>
     <string name="studio_save_as_new">រក្សាទុកថ្មី</string>
     <string name="studio_save_update_existing">ធ្វើបច្ចុប្បន្នភាព</string>
+
+    <string name="cat_fine_art">សិល្បៈ និងគំនូរ</string>
+    <string name="cat_cinema_film">ភាពយន្ត និងរោងកុន</string>
+    <string name="cat_books_literature">សៀវភៅ និងការអាន</string>
 </resources>

@@ -4,7 +4,7 @@ PresenceForge Public Artwork & Personal GIF Manifest Validator.
 
 Zero external dependencies (Python 3.9+ stdlib only).
 Validates manifest.json schema, filename safety, unique IDs/paths/hashes,
-46 built-in PNG key parity, GIF animation frame counts, image dimensions,
+zero synthetic tpl_*/badge_* graphics, GIF animation frame counts, image dimensions,
 file-size budgets, and Discord ActivityAssets URL limits (<= 300 chars).
 """
 
@@ -46,22 +46,12 @@ ALLOWED_GIF_SUBDIRS = {
     "rhythm-indie",
     "minimal-retro",
     "meme-seasonal",
+    "fine-art",
+    "cinema-film",
+    "books-literature",
 }
 
-BUILTIN_46_PNG_KEYS = {
-    "tpl_gaming_ranked", "tpl_gaming_coop", "tpl_gaming_tournament", "tpl_gaming_chill_rpg",
-    "tpl_coding", "tpl_coding_debug", "tpl_coding_ship", "tpl_design",
-    "tpl_study", "tpl_pomodoro", "tpl_exam_prep", "tpl_reading",
-    "tpl_music", "tpl_lofi_beats", "tpl_drive", "tpl_podcast",
-    "tpl_rain", "tpl_cinema", "tpl_anime_binge", "tpl_night_owl",
-    "tpl_stargaze", "tpl_work_focus", "tpl_work_meeting", "tpl_work_writing",
-    "tpl_afk_short", "tpl_coffee", "tpl_cooking", "tpl_workout",
-    "tpl_travel", "tpl_chill", "tpl_cozy", "tpl_cyberpunk",
-    "tpl_minimal", "tpl_badge_party", "tpl_badge_timer", "tpl_badge_audio",
-    "tpl_creative_art", "tpl_creative_video", "tpl_creative_3d", "tpl_creative_beats",
-    "tpl_comp_scrims", "tpl_comp_speedrun", "tpl_minimal_dnd", "tpl_minimal_silent",
-    "tpl_chill_tea", "tpl_badge_code",
-}
+DISALLOWED_SYNTHETIC_PREFIXES = ("tpl_", "badge_")
 
 
 def inspect_png(data: bytes) -> tuple[int, int, int]:
@@ -293,9 +283,9 @@ def validate_manifest(manifest_path: Path, repo_root: Path | None) -> list[str]:
                 except Exception as exc:
                     errors.append(f"{prefix} ({aid}): binary validation failed: {exc}")
 
-    missing_builtin = sorted(BUILTIN_46_PNG_KEYS - seen_ids)
-    if missing_builtin:
-        errors.append(f"Missing required built-in 46 PNG keys: {missing_builtin}")
+    synthetic_ids = sorted(aid for aid in seen_ids if aid.startswith(DISALLOWED_SYNTHETIC_PREFIXES))
+    if synthetic_ids:
+        errors.append(f"Disallowed synthetic generated asset keys found: {synthetic_ids}")
 
     if repo_root is not None:
         assets_dir = repo_root / "assets"

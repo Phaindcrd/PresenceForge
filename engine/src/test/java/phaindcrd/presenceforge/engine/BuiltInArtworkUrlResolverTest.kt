@@ -6,30 +6,33 @@ import org.junit.Test
 class BuiltInArtworkUrlResolverTest {
 
     @Test
-    fun resolverContainsExactly46UniqueKeysMappedToGitHubPagesPngUrls() {
-        val keys = BuiltInArtworkUrlResolver.supportedKeys
-        assertEquals(46, keys.size)
-        assertEquals(46, keys.toSet().size)
+    fun legacySyntheticKeysTransparentlyRedirectToAuthenticNonAiAssets() {
+        val redirects = BuiltInArtworkUrlResolver.legacyKeyRedirects
+        assertEquals(60, redirects.size)
 
-        keys.forEach { key ->
-            val expected = "${BuiltInArtworkUrlResolver.BASE_URL}$key.png"
-            assertEquals(expected, BuiltInArtworkUrlResolver.resolvePublicUrl(key))
-            assertEquals(expected, DiscordAssetSanitizer.sanitizeForDiscordPayload(key))
+        redirects.forEach { (legacyKey, targetKey) ->
+            assertFalse("Target key $targetKey must not be a retired tpl_* asset", targetKey.startsWith("tpl_"))
+            assertFalse("Target key $targetKey must not be a retired badge_* asset", targetKey.startsWith("badge_"))
+            val url = BuiltInArtworkUrlResolver.resolvePublicUrl(legacyKey)
+            assertNotNull("Legacy key $legacyKey must still resolve cleanly", url)
+            assertFalse("Resolved URL must not point to deleted tpl_*.png", url!!.contains("/tpl_"))
+            assertFalse("Resolved URL must not point to deleted badge/*.png", url.contains("/badge/"))
+            assertEquals(url, DiscordAssetSanitizer.sanitizeForDiscordPayload(legacyKey))
         }
     }
 
     @Test
-    fun normalizesWhitespaceAndUppercaseForKnownKeys() {
+    fun normalizesWhitespaceAndUppercaseForCuratedAndLegacyKeys() {
         assertEquals(
-            "https://phaindcrd.github.io/PresenceForge-assets/assets/tpl_gaming_ranked.png",
+            "https://phaindcrd.github.io/PresenceForge-assets/assets/curated/game_controller.png",
             BuiltInArtworkUrlResolver.resolvePublicUrl("  TPL_Gaming_Ranked  ")
         )
         assertEquals(
-            "https://phaindcrd.github.io/PresenceForge-assets/assets/tpl_coding.png",
-            DiscordAssetSanitizer.sanitizeForDiscordPayload("\tTPL_CODING\n")
+            "https://phaindcrd.github.io/PresenceForge-assets/assets/curated/art_starry_night.png",
+            DiscordAssetSanitizer.sanitizeForDiscordPayload("\tART_STARRY_NIGHT\n")
         )
         assertEquals(
-            "https://phaindcrd.github.io/PresenceForge-assets/assets/tpl_badge_party.png",
+            "https://phaindcrd.github.io/PresenceForge-assets/assets/curated-small/small_controller.png",
             DiscordAssetSanitizer.sanitizeForDiscordPayload("  tpl_Badge_Party ")
         )
     }
@@ -60,32 +63,32 @@ class BuiltInArtworkUrlResolverTest {
     fun inviteCoverImageAndActivityModelImmutability() {
         val model = ActivityModel(
             name = "Ranked Session",
-            largeImage = "tpl_gaming_ranked",
-            smallImage = "tpl_badge_party",
-            inviteCoverImage = "tpl_cyberpunk"
+            largeImage = "game_controller",
+            smallImage = "small_headphones",
+            inviteCoverImage = "game_retro_arcade"
         )
 
         val largePayload = DiscordAssetSanitizer.sanitizeForDiscordPayload(model.largeImage)
         val smallPayload = DiscordAssetSanitizer.sanitizeForDiscordPayload(model.smallImage)
         val coverPayload = DiscordAssetSanitizer.sanitizeForDiscordPayload(model.inviteCoverImage)
 
-        assertEquals("https://phaindcrd.github.io/PresenceForge-assets/assets/tpl_gaming_ranked.png", largePayload)
-        assertEquals("https://phaindcrd.github.io/PresenceForge-assets/assets/tpl_badge_party.png", smallPayload)
-        assertEquals("https://phaindcrd.github.io/PresenceForge-assets/assets/tpl_cyberpunk.png", coverPayload)
+        assertEquals("https://phaindcrd.github.io/PresenceForge-assets/assets/curated/game_controller.png", largePayload)
+        assertEquals("https://phaindcrd.github.io/PresenceForge-assets/assets/curated-small/small_headphones.png", smallPayload)
+        assertEquals("https://phaindcrd.github.io/PresenceForge-assets/assets/curated/game_retro_arcade.png", coverPayload)
 
         // Original ActivityModel fields remain completely unchanged
-        assertEquals("tpl_gaming_ranked", model.largeImage)
-        assertEquals("tpl_badge_party", model.smallImage)
-        assertEquals("tpl_cyberpunk", model.inviteCoverImage)
+        assertEquals("game_controller", model.largeImage)
+        assertEquals("small_headphones", model.smallImage)
+        assertEquals("game_retro_arcade", model.inviteCoverImage)
     }
 
     @Test
-    fun dynamicManifestEntriesResolveSafelyWithoutOverwritingBuiltInKeys() {
+    fun dynamicManifestEntriesResolveSafelyWithoutOverwritingRetiredKeys() {
         try {
             val accepted = BuiltInArtworkUrlResolver.registerDynamicEntries(
                 mapOf(
                     "gif_anime_sakura" to "https://phaindcrd.github.io/PresenceForge-assets/assets/gif/anime/sakura.gif",
-                    // Must NOT overwrite built-in PNG key
+                    // Must NOT accept retired legacy synthetic key override
                     "tpl_cyberpunk" to "https://phaindcrd.github.io/PresenceForge-assets/assets/gif/cybercore/override.gif",
                     // Must reject non-allowlisted hosts, traversal, and query parameters
                     "gif_evil_host" to "https://evil.example.com/a.gif",
@@ -104,12 +107,11 @@ class BuiltInArtworkUrlResolverTest {
                 "https://phaindcrd.github.io/PresenceForge-assets/assets/gif/anime/sakura.gif",
                 DiscordAssetSanitizer.sanitizeForDiscordPayload("  GIF_Anime_Sakura  ")
             )
-            // Built-in 46 PNG key remains immutable
+            // Legacy key still redirects to authentic curated photography
             assertEquals(
-                "https://phaindcrd.github.io/PresenceForge-assets/assets/tpl_cyberpunk.png",
+                "https://phaindcrd.github.io/PresenceForge-assets/assets/curated/game_retro_arcade.png",
                 BuiltInArtworkUrlResolver.resolvePublicUrl("tpl_cyberpunk")
             )
-            assertNull(BuiltInArtworkUrlResolver.resolveDynamicPublicUrl("tpl_cyberpunk"))
             // Rejected entries are NOT turned into invented URLs
             assertNull(BuiltInArtworkUrlResolver.resolvePublicUrl("gif_evil_host"))
             assertEquals("gif_evil_host", DiscordAssetSanitizer.sanitizeForDiscordPayload("gif_evil_host"))

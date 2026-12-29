@@ -510,4 +510,8 @@
     <string name="studio_btn_slot_label">按钮 %1$d</string>
     <string name="studio_save_as_new">另存为新预设</string>
     <string name="studio_save_update_existing">更新当前</string>
+
+    <string name="cat_fine_art">绘画与艺术</string>
+    <string name="cat_cinema_film">电影与影院</string>
+    <string name="cat_books_literature">书籍与阅读</string>
 </resources>

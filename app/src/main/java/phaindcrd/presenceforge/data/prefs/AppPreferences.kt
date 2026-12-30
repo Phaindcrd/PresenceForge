@@ -118,7 +118,8 @@ data class UserPrefs(
     val customization: CustomizationPrefs = CustomizationPrefs(),
     val automation: PersistedAutomationPrefs = PersistedAutomationPrefs(),
     val favoriteTemplateIds: Set<String> = emptySet(),
-    val linkedDiscordAccount: LinkedDiscordAccountPrefs = LinkedDiscordAccountPrefs()
+    val linkedDiscordAccount: LinkedDiscordAccountPrefs = LinkedDiscordAccountPrefs(),
+    val schedulerHistoryJson: String = ""
 ) {
     val activeLinkedDiscordUser: phaindcrd.presenceforge.engine.ConnectedDiscordUser?
         get() = linkedDiscordAccount.toConnectedUserForApp(appId)
@@ -157,6 +158,7 @@ class AppPreferences(private val context: Context) {
     private val keyAutoRotationSec = longPreferencesKey("auto_rotation_sec")
     private val keyAutoFallbackPolicy = stringPreferencesKey("auto_fallback_policy")
     private val keyAutoFallbackPresetId = longPreferencesKey("auto_fallback_preset_id")
+    private val keySchedulerHistory = stringPreferencesKey("auto_scheduler_history_json")
 
     val prefs: Flow<UserPrefs> = context.dataStore.data
         .catch { e ->
@@ -204,7 +206,8 @@ class AppPreferences(private val context: Context) {
                     username = d[keyLinkedUsername].orEmpty(),
                     userId = d[keyLinkedUserId].orEmpty(),
                     avatarUrl = d[keyLinkedAvatarUrl].orEmpty()
-                )
+                ),
+                schedulerHistoryJson = d[keySchedulerHistory].orEmpty()
             )
         }
         .distinctUntilChanged()
@@ -281,6 +284,12 @@ class AppPreferences(private val context: Context) {
             d[keyAutoRotationSec] = auto.rotationIntervalSec.coerceIn(20L, 600L)
             d[keyAutoFallbackPolicy] = auto.fallbackPolicyKey
             d[keyAutoFallbackPresetId] = auto.fallbackPresetId.coerceAtLeast(0L)
+        }
+    }
+
+    suspend fun setSchedulerHistoryJson(raw: String) {
+        if (raw.length <= 16_384) {
+            context.dataStore.edit { it[keySchedulerHistory] = raw }
         }
     }
 

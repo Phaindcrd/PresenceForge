@@ -56,12 +56,16 @@ class QuestTimerService : Service() {
                 _timer.value = ActiveQuestTimer()
                 if (current.questId > 0L) {
                     scope.launch {
-                        val done = current.elapsedSec >= current.targetSec
+                        val reachedLocalTarget = current.elapsedSec >= current.targetSec
+                        // Never auto-claim Discord completion from a local stopwatch alone.
+                        val nextStatus = if (reachedLocalTarget) QuestStatus.NEEDS_ATTENTION.name else QuestStatus.DOING.name
                         try {
-                            questDao.updateProgress(
-                                current.questId,
-                                current.elapsedSec,
-                                if (done) QuestStatus.DONE.name else QuestStatus.DOING.name
+                            questDao.updateProgress(current.questId, current.elapsedSec, nextStatus)
+                            DiagnosticsLogger.info(
+                                "QUEST",
+                                if (reachedLocalTarget) "Local timer reached target for '${current.title}' - confirm completion in Discord"
+                                else "Paused/stopped local timer for '${current.title}' at ${current.elapsedSec}s",
+                                code = if (reachedLocalTarget) "QUEST_LOCAL_TARGET_MET" else "QUEST_TIMER_STOPPED"
                             )
                         } catch (ce: CancellationException) {
                             throw ce
@@ -106,7 +110,7 @@ class QuestTimerService : Service() {
             val target = q.requiredMin.coerceAtLeast(1) * 60L
             var elapsed = q.loggedSec
             _timer.value = ActiveQuestTimer(q.id, q.title, elapsed, target, false)
-            if (q.status == QuestStatus.TODO.name) {
+            if (q.status == QuestStatus.TODO.name || q.status == QuestStatus.UNKNOWN.name) {
                 try {
                     questDao.updateStatus(q.id, QuestStatus.DOING.name)
                 } catch (ce: CancellationException) {
@@ -122,11 +126,12 @@ class QuestTimerService : Service() {
                 if (st.questId != questId) break
                 if (!st.paused) {
                     elapsed++
-                    val done = elapsed >= target
+                    val reachedLocalTarget = elapsed >= target
                     _timer.value = st.copy(elapsedSec = elapsed)
-                    if (elapsed % 5L == 0L || done) {
+                    if (elapsed % 5L == 0L || reachedLocalTarget) {
+                        val nextStatus = if (reachedLocalTarget) QuestStatus.NEEDS_ATTENTION.name else QuestStatus.DOING.name
                         try {
-                            questDao.updateProgress(questId, elapsed, if (done) QuestStatus.DONE.name else QuestStatus.DOING.name)
+                            questDao.updateProgress(questId, elapsed, nextStatus)
                         } catch (ce: CancellationException) {
                             throw ce
                         } catch (t: Throwable) {
@@ -134,7 +139,12 @@ class QuestTimerService : Service() {
                         }
                     }
                     notifyState()
-                    if (done) {
+                    if (reachedLocalTarget) {
+                        DiagnosticsLogger.info(
+                            "QUEST",
+                            "Local stopwatch met ${q.requiredMin}m target for '${q.title}' - manual Discord verification required",
+                            code = "QUEST_LOCAL_TARGET_MET"
+                        )
                         _timer.value = ActiveQuestTimer()
                         stopForegroundAndSelf()
                         break

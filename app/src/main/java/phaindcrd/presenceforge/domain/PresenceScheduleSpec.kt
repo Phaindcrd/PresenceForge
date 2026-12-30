@@ -1,5 +1,8 @@
 package phaindcrd.presenceforge.domain
 
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 import phaindcrd.presenceforge.data.db.AutomationRuleEntity
 import phaindcrd.presenceforge.data.db.TriggerType
 import java.text.SimpleDateFormat
@@ -7,6 +10,46 @@ import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
+
+@Serializable
+enum class SchedulerExecutionOutcome {
+    SUCCEEDED,
+    UNVERIFIED,
+    SKIPPED,
+    FAILED
+}
+
+@Serializable
+data class SchedulerExecutionRecord(
+    val timestampMs: Long,
+    val ruleId: Long? = null,
+    val ruleTitle: String = "",
+    val outcome: SchedulerExecutionOutcome,
+    val reason: String
+)
+
+object SchedulerExecutionHistoryCodec {
+    const val MAX_RECORDS = 30
+    private val compactJson = Json { ignoreUnknownKeys = true; encodeDefaults = true }
+
+    fun decode(raw: String): List<SchedulerExecutionRecord> {
+        if (raw.isBlank()) return emptyList()
+        return runCatching { compactJson.decodeFromString<List<SchedulerExecutionRecord>>(raw) }
+            .getOrDefault(emptyList())
+            .takeLast(MAX_RECORDS)
+    }
+
+    fun appendAndEncode(
+        current: List<SchedulerExecutionRecord>,
+        next: SchedulerExecutionRecord
+    ): Pair<List<SchedulerExecutionRecord>, String> {
+        val updated = (current + next.copy(
+            ruleTitle = next.ruleTitle.trim().take(64),
+            reason = next.reason.trim().take(160)
+        )).takeLast(MAX_RECORDS)
+        return updated to compactJson.encodeToString(updated)
+    }
+}
 
 enum class ScheduleDay(val code: String, val calendarDay: Int, val shortLabel: String) {
     MON("MON", Calendar.MONDAY, "Mon"),

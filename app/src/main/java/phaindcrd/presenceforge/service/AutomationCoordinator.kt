@@ -87,10 +87,17 @@ class AutomationCoordinator @Inject constructor(
     private val _activeSummary = MutableStateFlow("Automation disabled")
     val activeSummary: StateFlow<String> = _activeSummary.asStateFlow()
 
+    private val _executionHistory = MutableStateFlow<List<SchedulerExecutionRecord>>(emptyList())
+    val executionHistory: StateFlow<List<SchedulerExecutionRecord>> = _executionHistory.asStateFlow()
+
     init {
         scope.launch {
             appPreferences.prefs
                 .collect { userPrefs ->
+                    val decodedHist = SchedulerExecutionHistoryCodec.decode(userPrefs.schedulerHistoryJson)
+                    if (decodedHist != _executionHistory.value && _executionHistory.value.isEmpty()) {
+                        _executionHistory.value = decodedHist
+                    }
                     val restored = AutomationConfig.fromPersisted(userPrefs.automation)
                     val prev = _config.value
                     if (restored != prev) {
@@ -109,6 +116,34 @@ class AutomationCoordinator @Inject constructor(
                     }
                 }
         }
+    }
+
+    private fun recordExecution(
+        outcome: SchedulerExecutionOutcome,
+        reason: String,
+        ruleId: Long? = null,
+        ruleTitle: String = "",
+        nowMs: Long = System.currentTimeMillis()
+    ) {
+        val (updated, encoded) = SchedulerExecutionHistoryCodec.appendAndEncode(
+            current = _executionHistory.value,
+            next = SchedulerExecutionRecord(
+                timestampMs = nowMs,
+                ruleId = ruleId,
+                ruleTitle = ruleTitle,
+                outcome = outcome,
+                reason = reason
+            )
+        )
+        _executionHistory.value = updated
+        scope.launch {
+            runCatching { appPreferences.setSchedulerHistoryJson(encoded) }
+        }
+    }
+
+    fun clearExecutionHistory() {
+        _executionHistory.value = emptyList()
+        scope.launch { runCatching { appPreferences.setSchedulerHistoryJson("") } }
     }
 
     fun updateConfig(transform: (AutomationConfig) -> AutomationConfig) {
@@ -257,6 +292,18 @@ class AutomationCoordinator @Inject constructor(
 
         if (!result.shouldApply) {
             _activeSummary.value = result.summary
+            if (result.status == AutoEngineStatus.PAUSED_MANUAL_OVERRIDE || result.status == AutoEngineStatus.INVALID_RULES_ONLY) {
+                val last = _executionHistory.value.lastOrNull()
+                if (last?.reason != result.summary) {
+                    recordExecution(
+                        outcome = if (result.status == AutoEngineStatus.INVALID_RULES_ONLY) SchedulerExecutionOutcome.FAILED else SchedulerExecutionOutcome.SKIPPED,
+                        reason = result.summary,
+                        ruleId = result.winningRuleId,
+                        ruleTitle = result.winningRuleTitle.orEmpty(),
+                        nowMs = nowMs
+                    )
+                }
+            }
             return@withContext result
         }
 
@@ -273,10 +320,24 @@ class AutomationCoordinator @Inject constructor(
                 if (started) {
                     lastAppliedPayloadSig = result.payloadSignature
                     _activeSummary.value = result.summary
+                    recordExecution(
+                        outcome = SchedulerExecutionOutcome.UNVERIFIED,
+                        reason = "${result.summary} (dispatched to SDK; Discord display unverified)",
+                        ruleId = result.winningRuleId,
+                        ruleTitle = result.winningRuleTitle ?: result.winningPresetTitle.orEmpty(),
+                        nowMs = nowMs
+                    )
                     DiagnosticsLogger.info("AUTO", "${result.summary} [${result.reasonCode}]", code = result.reasonCode)
                 } else {
                     val blockedMsg = "${result.summary} (blocked in background — open app once)"
                     _activeSummary.value = blockedMsg
+                    recordExecution(
+                        outcome = SchedulerExecutionOutcome.FAILED,
+                        reason = blockedMsg,
+                        ruleId = result.winningRuleId,
+                        ruleTitle = result.winningRuleTitle ?: result.winningPresetTitle.orEmpty(),
+                        nowMs = nowMs
+                    )
                     DiagnosticsLogger.warn("AUTO", blockedMsg, code = "AUTO_FGS_BLOCKED")
                 }
             }
@@ -286,6 +347,11 @@ class AutomationCoordinator @Inject constructor(
                 }
                 lastAppliedPayloadSig = AutoPresenceRuleEngine.CLEARED_SIGNATURE
                 _activeSummary.value = result.summary
+                recordExecution(
+                    outcome = SchedulerExecutionOutcome.SUCCEEDED,
+                    reason = result.summary,
+                    nowMs = nowMs
+                )
                 DiagnosticsLogger.info("AUTO", result.summary, code = result.reasonCode)
             }
             AutoActionKind.NONE -> {

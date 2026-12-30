@@ -26,6 +26,7 @@ class AutoViewModel @Inject constructor(
     val activeSummary: StateFlow<String> = coordinator.activeSummary
     val decision: StateFlow<AutoEvaluationDecision> = coordinator.decision
     val manualOverride: StateFlow<ManualOverrideState> = coordinator.manualOverride
+    val executionHistory: StateFlow<List<SchedulerExecutionRecord>> = coordinator.executionHistory
     val rules: StateFlow<List<AutomationRuleEntity>> = ruleDao.observeAll().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
     val presets: StateFlow<List<PresetEntity>> = presetDao.observeAll().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
@@ -47,6 +48,7 @@ class AutoViewModel @Inject constructor(
     fun setFallbackPreset(presetId: Long) = coordinator.updateConfig { it.copy(fallbackPresetId = presetId) }
     fun togglePresetInRotation(id: Long) = coordinator.updateConfig { c -> c.copy(rotationPresetIds = if (id in c.rotationPresetIds) c.rotationPresetIds - id else c.rotationPresetIds + id) }
     fun resumeAutomation() = coordinator.resumeFromManualOverride()
+    fun clearExecutionHistory() = coordinator.clearExecutionHistory()
 
     fun saveRule(
         existingId: Long = 0L,

@@ -74,6 +74,7 @@ fun AutoScreen(viewModel: AutoViewModel = hiltViewModel()) {
     val summary by viewModel.activeSummary.collectAsStateWithLifecycle()
     val decision by viewModel.decision.collectAsStateWithLifecycle()
     val manualOverride by viewModel.manualOverride.collectAsStateWithLifecycle()
+    val executionHistory by viewModel.executionHistory.collectAsStateWithLifecycle()
     val rules by viewModel.rules.collectAsStateWithLifecycle()
     val presets by viewModel.presets.collectAsStateWithLifecycle()
     val vars by viewModel.liveVars.collectAsStateWithLifecycle()
@@ -81,6 +82,7 @@ fun AutoScreen(viewModel: AutoViewModel = hiltViewModel()) {
     val keeper by PresenceKeeperService.snapshot.collectAsStateWithLifecycle()
 
     var showAdd by rememberSaveable { mutableStateOf(false) }
+    var historyExpanded by rememberSaveable { mutableStateOf(false) }
     var editingRule by remember { mutableStateOf<AutomationRuleEntity?>(null) }
     var deletingRule by remember { mutableStateOf<AutomationRuleEntity?>(null) }
     var hasMediaAccess by remember { mutableStateOf(viewModel.hasMediaAccess()) }
@@ -372,6 +374,75 @@ fun AutoScreen(viewModel: AutoViewModel = hiltViewModel()) {
                         Switch(checked = r.enabled, onCheckedChange = { viewModel.toggleRule(r.id, it) })
                         IconButton(onClick = { editingRule = r }) { Icon(Icons.Rounded.Edit, stringResource(R.string.auto_edit_rule_title)) }
                         IconButton(onClick = { deletingRule = r }) { Icon(Icons.Rounded.Delete, stringResource(R.string.action_delete)) }
+                    }
+                }
+            }
+        }
+
+        item(key = "auto_execution_history") {
+            val timeFmt = remember { java.text.SimpleDateFormat("MM-dd HH:mm", java.util.Locale.US) }
+            ThemedCard {
+                Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+                    Text(
+                        text = stringResource(R.string.auto_history_title, executionHistory.size),
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.weight(1f)
+                    )
+                    if (executionHistory.isNotEmpty()) {
+                        TextButton(onClick = viewModel::clearExecutionHistory) {
+                            Text(stringResource(R.string.diag_clear_logs))
+                        }
+                    }
+                    PresenceOutlinedButton(
+                        text = stringResource(if (historyExpanded) R.string.action_close else R.string.auto_history_toggle),
+                        onClick = { historyExpanded = !historyExpanded },
+                        compact = true
+                    )
+                }
+                phaindcrd.presenceforge.ui.theme.MotionAwareAnimatedVisibility(visible = historyExpanded) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        if (executionHistory.isEmpty()) {
+                            Text(
+                                text = stringResource(R.string.auto_history_empty),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = semantic.mutedText
+                            )
+                        } else {
+                            executionHistory.asReversed().take(15).forEach { rec ->
+                                val (badgeRes, badgeColor) = when (rec.outcome) {
+                                    phaindcrd.presenceforge.domain.SchedulerExecutionOutcome.SUCCEEDED -> R.string.auto_outcome_succeeded to semantic.success
+                                    phaindcrd.presenceforge.domain.SchedulerExecutionOutcome.UNVERIFIED -> R.string.auto_outcome_unverified to MaterialTheme.colorScheme.primary
+                                    phaindcrd.presenceforge.domain.SchedulerExecutionOutcome.SKIPPED -> R.string.auto_outcome_skipped to semantic.warning
+                                    phaindcrd.presenceforge.domain.SchedulerExecutionOutcome.FAILED -> R.string.auto_outcome_failed to semantic.error
+                                }
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Column(Modifier.weight(1f).padding(end = 8.dp)) {
+                                        Text(
+                                            text = "${timeFmt.format(java.util.Date(rec.timestampMs))} · ${rec.ruleTitle.ifBlank { stringResource(R.string.auto_engine_title) }}",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontWeight = FontWeight.SemiBold,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                        Text(
+                                            text = rec.reason,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = semantic.mutedText,
+                                            maxLines = 2,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
+                                    PresenceStatusBadge(label = stringResource(badgeRes), color = badgeColor)
+                                }
+                            }
+                        }
                     }
                 }
             }

@@ -538,4 +538,95 @@ class DiagnosticsAndBackupTest {
         assertTrue(exported.contains("https://[REDACTED]@cdn.example.com/img.png"))
         assertTrue(exported.contains("[REDACTED_PATH]"))
     }
+
+    @Test
+    fun backupPreservesV5QuestFieldsSanitizesMalformedValuesAndKeepsV2Compatibility() = runTest {
+        val checklistJson = QuestRequirementAnalyzer.encodeChecklist(
+            listOf(
+                QuestRequirementStep(
+                    id = "step_accept",
+                    title = "Accept in Discord",
+                    kind = RequirementKind.ACCEPT_IN_DISCORD,
+                    completed = true
+                )
+            )
+        )
+        val payloadJson = """
+            {
+              "schemaVersion": 2,
+              "quests": [
+                {
+                  "title": "V5 Rich Quest",
+                  "game": "Valorant",
+                  "type": "PLAY",
+                  "requiredMin": 15,
+                  "loggedSec": 420,
+                  "reward": "Avatar Decoration",
+                  "rewardOrbs": 500,
+                  "startAt": 1700000000000,
+                  "expireAt": 1700259200000,
+                  "status": "NEEDS_ATTENTION",
+                  "notes": "Confirm in Discord",
+                  "platform": "PC",
+                  "packageName": " com.example.game\n",
+                  "sourceKind": "IMPORTED",
+                  "checklistJson": ${json.encodeToString(checklistJson)},
+                  "scheduledStartAt": 1700001000000,
+                  "scheduledEndAt": 1700002800000
+                },
+                {
+                  "title": "Legacy V2 Quest",
+                  "game": "Hades",
+                  "type": "PLAY",
+                  "requiredMin": 20,
+                  "startAt": 1700000000001,
+                  "expireAt": 1700259200001,
+                  "status": "DOING"
+                },
+                {
+                  "title": "Malformed V5 Quest",
+                  "startAt": 1700000000002,
+                  "platform": "UNKNOWN_PLATFORM",
+                  "sourceKind": "BAD_SOURCE",
+                  "checklistJson": "{not-a-json-array",
+                  "scheduledStartAt": 5000,
+                  "scheduledEndAt": 1000
+                }
+              ]
+            }
+        """.trimIndent()
+
+        val validated = FullBackupManager.parseAndValidate(json, payloadJson).getOrThrow()
+        val storage = FakeBackupRestoreStorage()
+        val outcome = FullBackupManager.restoreValidatedWithStorage(validated, RestoreConflictStrategy.REPLACE, storage).getOrThrow()
+
+        assertEquals(3, outcome.questsRestored)
+        assertEquals(3, storage.quests.size)
+
+        val v5 = storage.quests.first { it.title == "V5 Rich Quest" }
+        assertEquals(QuestPlatform.PC.name, v5.platform)
+        assertEquals("com.example.game", v5.packageName)
+        assertEquals(QuestSourceKind.IMPORTED.name, v5.sourceKind)
+        assertEquals(QuestStatus.NEEDS_ATTENTION.name, v5.status)
+        assertEquals(1, QuestRequirementAnalyzer.decodeChecklist(v5.checklistJson).size)
+        assertTrue(QuestRequirementAnalyzer.decodeChecklist(v5.checklistJson).single().completed)
+        assertEquals(1700001000000L, v5.scheduledStartAt)
+        assertEquals(1700002800000L, v5.scheduledEndAt)
+        assertEquals("", v5.lastObservationJson)
+
+        val legacy = storage.quests.first { it.title == "Legacy V2 Quest" }
+        assertEquals(QuestPlatform.ANDROID.name, legacy.platform)
+        assertEquals("", legacy.packageName)
+        assertEquals(QuestSourceKind.MANUAL.name, legacy.sourceKind)
+        assertEquals("[]", legacy.checklistJson)
+        assertEquals(0L, legacy.scheduledStartAt)
+        assertEquals(0L, legacy.scheduledEndAt)
+
+        val malformed = storage.quests.first { it.title == "Malformed V5 Quest" }
+        assertEquals(QuestPlatform.ANDROID.name, malformed.platform)
+        assertEquals(QuestSourceKind.MANUAL.name, malformed.sourceKind)
+        assertEquals("[]", malformed.checklistJson)
+        assertEquals(5000L, malformed.scheduledStartAt)
+        assertEquals(0L, malformed.scheduledEndAt)
+    }
 }

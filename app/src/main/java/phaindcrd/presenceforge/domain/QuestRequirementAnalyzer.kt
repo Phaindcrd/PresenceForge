@@ -212,12 +212,26 @@ object QuestRequirementAnalyzer {
         return out
     }
 
+    fun sanitizeChecklist(steps: List<QuestRequirementStep>): List<QuestRequirementStep> =
+        steps.take(20).mapIndexedNotNull { idx, step ->
+            val cleanTitle = step.title.replace(Regex("[\\r\\n\\t]+"), " ").trim().take(120)
+            if (cleanTitle.isEmpty()) return@mapIndexedNotNull null
+            val cleanId = step.id.replace(Regex("[^A-Za-z0-9_\\-]"), "").take(40).ifEmpty { "step_${idx + 1}" }
+            val cleanNote = step.note.replace(Regex("[\\r\\n\\t]+"), " ").trim().take(240)
+            step.copy(
+                id = cleanId,
+                title = cleanTitle,
+                durationMinutes = step.durationMinutes?.coerceIn(1, 600),
+                note = cleanNote
+            )
+        }
+
     fun encodeChecklist(steps: List<QuestRequirementStep>): String =
-        json.encodeToString(steps.take(20))
+        json.encodeToString(sanitizeChecklist(steps))
 
     fun decodeChecklist(raw: String): List<QuestRequirementStep> {
         if (raw.isBlank() || raw.trim() == "[]") return emptyList()
-        return runCatching { json.decodeFromString<List<QuestRequirementStep>>(raw) }
+        return runCatching { sanitizeChecklist(json.decodeFromString<List<QuestRequirementStep>>(raw)) }
             .getOrDefault(emptyList())
     }
 }

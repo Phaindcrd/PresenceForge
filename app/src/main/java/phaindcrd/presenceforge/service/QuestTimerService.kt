@@ -57,9 +57,9 @@ class QuestTimerService : Service() {
                 if (current.questId > 0L) {
                     scope.launch {
                         val reachedLocalTarget = current.elapsedSec >= current.targetSec
-                        // Never auto-claim Discord completion from a local stopwatch alone.
-                        val nextStatus = if (reachedLocalTarget) QuestStatus.NEEDS_ATTENTION.name else QuestStatus.DOING.name
                         try {
+                            val existingStatus = questDao.getById(current.questId)?.status
+                            val nextStatus = resolvePostTimerStatus(existingStatus, current.elapsedSec, current.targetSec)
                             questDao.updateProgress(current.questId, current.elapsedSec, nextStatus)
                             DiagnosticsLogger.info(
                                 "QUEST",
@@ -108,9 +108,28 @@ class QuestTimerService : Service() {
                 return@launch
             }
             val target = q.requiredMin.coerceAtLeast(1) * 60L
-            var elapsed = q.loggedSec
+            var elapsed = q.loggedSec.coerceAtLeast(0L)
+            val initialParsed = QuestStatus.fromKey(q.status)
+            if (initialParsed == QuestStatus.DONE || initialParsed == QuestStatus.CLAIMED || elapsed >= target) {
+                val nextStatus = resolvePostTimerStatus(q.status, elapsed, target)
+                if (nextStatus != q.status) {
+                    runCatching { questDao.updateProgress(q.id, elapsed, nextStatus) }
+                }
+                DiagnosticsLogger.info(
+                    "QUEST",
+                    if (initialParsed == QuestStatus.DONE || initialParsed == QuestStatus.CLAIMED) {
+                        "Skipped local timer for already confirmed quest '${q.title}' (${initialParsed.name})"
+                    } else {
+                        "Local stopwatch already met ${q.requiredMin}m target for '${q.title}' - confirm completion in Discord"
+                    },
+                    code = "QUEST_LOCAL_TARGET_MET"
+                )
+                _timer.value = ActiveQuestTimer()
+                stopForegroundAndSelf()
+                return@launch
+            }
             _timer.value = ActiveQuestTimer(q.id, q.title, elapsed, target, false)
-            if (q.status == QuestStatus.TODO.name || q.status == QuestStatus.UNKNOWN.name) {
+            if (initialParsed == QuestStatus.TODO || initialParsed == QuestStatus.UNKNOWN) {
                 try {
                     questDao.updateStatus(q.id, QuestStatus.DOING.name)
                 } catch (ce: CancellationException) {
@@ -129,8 +148,9 @@ class QuestTimerService : Service() {
                     val reachedLocalTarget = elapsed >= target
                     _timer.value = st.copy(elapsedSec = elapsed)
                     if (elapsed % 5L == 0L || reachedLocalTarget) {
-                        val nextStatus = if (reachedLocalTarget) QuestStatus.NEEDS_ATTENTION.name else QuestStatus.DOING.name
                         try {
+                            val currentStatus = questDao.getById(questId)?.status
+                            val nextStatus = resolvePostTimerStatus(currentStatus, elapsed, target)
                             questDao.updateProgress(questId, elapsed, nextStatus)
                         } catch (ce: CancellationException) {
                             throw ce
@@ -238,6 +258,28 @@ class QuestTimerService : Service() {
         const val EXTRA_QUEST_ID = "extra_quest_id"
         private val _timer = MutableStateFlow(ActiveQuestTimer())
         val timer: StateFlow<ActiveQuestTimer> = _timer.asStateFlow()
+
+        /**
+         * Resolves the post-timer status honestly:
+         * - Preserves user-confirmed DONE/CLAIMED states (never downgrades them).
+         * - Moves to NEEDS_ATTENTION once local elapsed time meets target (never auto-marks DONE).
+         * - Otherwise stays DOING.
+         */
+        internal fun resolvePostTimerStatus(
+            existingStatus: String?,
+            elapsedSec: Long,
+            targetSec: Long
+        ): String {
+            val current = QuestStatus.fromKey(existingStatus)
+            if (current == QuestStatus.DONE || current == QuestStatus.CLAIMED) {
+                return current.name
+            }
+            return if (elapsedSec >= targetSec.coerceAtLeast(1L)) {
+                QuestStatus.NEEDS_ATTENTION.name
+            } else {
+                QuestStatus.DOING.name
+            }
+        }
 
         fun start(context: Context, questId: Long) {
             runCatching { ContextCompat.startForegroundService(context, Intent(context, QuestTimerService::class.java).setAction(ACTION_START).putExtra(EXTRA_QUEST_ID, questId)) }

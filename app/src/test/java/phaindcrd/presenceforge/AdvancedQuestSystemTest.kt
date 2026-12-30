@@ -219,4 +219,99 @@ class AdvancedQuestSystemTest {
         // Reject unsupported schema version
         assertTrue(QuestIntelligenceEngine.importJson("""{"schemaVersion":99,"quests":[{"title":"Bad"}]}""", now).isFailure)
     }
+
+    @Test
+    fun questIntelligenceNeutralizesCsvFormulaInjectionAndCapsImportedChecklists() {
+        val now = 1_750_000_000_000L
+        val formulaQuest = QuestEntity(
+            id = 42L,
+            title = "=HYPERLINK(\"https://evil.example\")",
+            game = " +SUM(A1:A2)",
+            requiredMin = 15,
+            status = QuestStatus.TODO.name,
+            notes = "@cmd"
+        )
+        val csv = QuestIntelligenceEngine.exportCsv(listOf(formulaQuest))
+        assertTrue("Leading '=' must be neutralized", csv.contains("\"'=HYPERLINK(\"\"https://evil.example\"\")\""))
+        assertTrue("Leading whitespace + '+' must be neutralized", csv.contains("\"' +SUM(A1:A2)\""))
+
+        val oversizedSteps = (1..35).map { idx ->
+            QuestRequirementStep(
+                id = "step#$idx!bad",
+                title = "Step $idx " + "x".repeat(200),
+                kind = RequirementKind.CUSTOM_ACTION,
+                durationMinutes = 9999,
+                note = "n".repeat(400)
+            )
+        }
+        val rawBundle = QuestIntelligenceEngine.exportJson(
+            listOf(
+                QuestEntity(
+                    id = 1L,
+                    title = "Bounded Import",
+                    game = "Game",
+                    checklistJson = QuestRequirementAnalyzer.encodeChecklist(oversizedSteps),
+                    expireAt = now + 86_400_000L
+                )
+            ),
+            nowMs = now
+        )
+        val imported = QuestIntelligenceEngine.importJson(rawBundle, nowMs = now).getOrThrow().single()
+        val steps = QuestRequirementAnalyzer.decodeChecklist(imported.checklistJson)
+        assertEquals(20, steps.size)
+        assertTrue(steps.all { it.title.length <= 120 && it.note.length <= 240 && (it.durationMinutes ?: 1) <= 600 })
+        assertFalse(steps.first().id.contains("#"))
+    }
+
+    @Test
+    fun questTimerStatusResolverPreservesDoneClaimedAndNeverAutoMarksDone() {
+        assertEquals(
+            QuestStatus.DONE.name,
+            phaindcrd.presenceforge.service.QuestTimerService.resolvePostTimerStatus(QuestStatus.DONE.name, 900L, 900L)
+        )
+        assertEquals(
+            QuestStatus.CLAIMED.name,
+            phaindcrd.presenceforge.service.QuestTimerService.resolvePostTimerStatus(QuestStatus.CLAIMED.name, 100L, 900L)
+        )
+        assertEquals(
+            QuestStatus.NEEDS_ATTENTION.name,
+            phaindcrd.presenceforge.service.QuestTimerService.resolvePostTimerStatus(QuestStatus.DOING.name, 900L, 900L)
+        )
+        assertEquals(
+            QuestStatus.DOING.name,
+            phaindcrd.presenceforge.service.QuestTimerService.resolvePostTimerStatus(QuestStatus.DOING.name, 450L, 900L)
+        )
+    }
+
+    @Test
+    fun migration4To5AddsAllSevenQuestColumnsWithSafeDefaults() {
+        val migration = phaindcrd.presenceforge.data.db.PresenceForgeDatabase.MIGRATION_4_5
+        assertEquals(4, migration.startVersion)
+        assertEquals(5, migration.endVersion)
+
+        val executedSql = mutableListOf<String>()
+        val proxyDb = java.lang.reflect.Proxy.newProxyInstance(
+            androidx.sqlite.db.SupportSQLiteDatabase::class.java.classLoader,
+            arrayOf(androidx.sqlite.db.SupportSQLiteDatabase::class.java)
+        ) { _, method, args ->
+            if (method.name == "execSQL" && args != null && args.isNotEmpty()) {
+                executedSql += args[0].toString()
+            }
+            null
+        } as androidx.sqlite.db.SupportSQLiteDatabase
+
+        migration.migrate(proxyDb)
+
+        assertEquals(7, executedSql.size)
+        val expectedColumns = listOf(
+            "platform", "packageName", "sourceKind", "checklistJson",
+            "scheduledStartAt", "scheduledEndAt", "lastObservationJson"
+        )
+        expectedColumns.forEach { col ->
+            assertTrue(
+                "Expected ALTER TABLE quests ADD COLUMN $col with NOT NULL DEFAULT",
+                executedSql.any { it.contains("ALTER TABLE quests ADD COLUMN $col ") && it.contains("NOT NULL DEFAULT") }
+            )
+        }
+    }
 }

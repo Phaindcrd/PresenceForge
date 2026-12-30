@@ -8,6 +8,20 @@ All notable changes to **PresenceForge** are documented in this file.
 
 ---
 
+## `Unreleased`
+
+### Presence Composer, Preset Hub, Scheduler & Inspector
+- **Presence Composer Upgrades:** Added coalesced undo/redo history, searchable/filterable artwork catalog (`All` / `GIF` / `Static`), artwork origin badges, and retryable preview rendering in Studio.
+- **Preset Hub Enhancements:** Added preset sorting, single-preset SAF `.json` export/import, and a non-destructive Import Preview dialog surfacing validation issues, conflicts, and local-only artwork warnings before saving.
+- **Weekly Presence Scheduler & Execution History:** Added weekly day-of-week schedule specs, cross-midnight rollover, DST-safe next-transition labels, overlap indicators, WorkManager (`PresenceScheduleWorker`) boundary wakeups, boot & timezone rescheduling, and a bounded 30-entry persistent Execution History view.
+- **Presence Inspector & Diagnostics Fixes:** Added live publish-lifecycle status distinguishing local SDK acknowledgement from Discord client display, actionable troubleshooting hints, and a filterable 200-entry redacted event log; fixed hidden `DIAG_BATTERY` checks and public-artwork status classification.
+
+### Advanced Quest Companion & Storage Reliability
+- **Policy-Compliant 4-Section Quest Workspace & 5-Tab Navigation:** Restored reachable 5-tab navigation (`Studio`, `Library`, `Schedule`, `Quests`, `Settings`) and added Quest Requirement Analyzer, Quest Workflow Engine, honest local Activity Verification Monitor, Multi-Quest Scheduler, `CONFIRMED` / `POSSIBLE` / `UNKNOWN` Quest Failure Analyzer, and Quest Intelligence with CSV formula-injection neutralization and bounded JSON import/export.
+- **Honest Timer & Lossless DB/Backup Upgrades:** Updated `QuestTimerService` to move completed local stopwatches to `NEEDS_ATTENTION` awaiting manual Discord confirmation while preserving `DONE` / `CLAIMED` states; added lossless Room `MIGRATION_4_5` (`fallbackToDestructiveMigrationFrom(1, 2, 3)` for pre-v1.0 builds) and extended `FullBackupManager` to export/restore portable v5 Quest fields cleanly across all 13 locales.
+
+---
+
 ## `v1.0` (2026-12-28)
 
 ### Studio, Library & Artwork

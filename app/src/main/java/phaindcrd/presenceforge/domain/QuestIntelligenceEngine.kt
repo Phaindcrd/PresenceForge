@@ -196,7 +196,8 @@ object QuestIntelligenceEngine {
             val safePlatform = QuestPlatform.fromKey(rec.platform)
             val safeMin = rec.requiredMin.coerceIn(1, 600)
             val safeExpire = if (rec.expireAt > nowMs) rec.expireAt else nowMs + 3L * 86_400_000L
-            val checklist = rec.checklist.ifEmpty {
+            val importedChecklist = QuestRequirementAnalyzer.sanitizeChecklist(rec.checklist)
+            val checklist = importedChecklist.ifEmpty {
                 QuestRequirementAnalyzer.buildDefaultChecklist(cleanTitle, cleanGame, safeType, safePlatform, safeMin)
             }
             QuestEntity(
@@ -211,7 +212,7 @@ object QuestIntelligenceEngine {
                 status = QuestStatus.TODO.name,
                 notes = rec.notes.trim().take(400),
                 platform = safePlatform.name,
-                packageName = rec.packageName.trim().take(120),
+                packageName = rec.packageName.replace(Regex("[\\r\\n\\s]+"), "").trim().take(120),
                 sourceKind = QuestSourceKind.IMPORTED.name,
                 checklistJson = QuestRequirementAnalyzer.encodeChecklist(checklist)
             )
@@ -221,7 +222,16 @@ object QuestIntelligenceEngine {
     fun exportCsv(quests: List<QuestEntity>): String = buildString {
         appendLine("id,title,game,platform,type,status,logged_min,required_min,reward_orbs,source")
         quests.forEach { q ->
-            fun esc(s: String): String = "\"${s.replace("\"", "\"\"").replace("\n", " ")}\""
+            fun esc(raw: String): String {
+                val flattened = raw.replace("\r", "").replace("\n", " ")
+                val trimmedStart = flattened.trimStart()
+                val safe = if (trimmedStart.isNotEmpty() && trimmedStart[0] in charArrayOf('=', '+', '-', '@', '\t')) {
+                    "'$flattened"
+                } else {
+                    flattened
+                }
+                return "\"${safe.replace("\"", "\"\"")}\""
+            }
             appendLine(
                 listOf(
                     q.id.toString(),

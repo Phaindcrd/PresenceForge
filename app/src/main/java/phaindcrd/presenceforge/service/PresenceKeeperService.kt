@@ -139,6 +139,7 @@ class PresenceKeeperService : Service() {
                         runCatching { appPreferences.setLastActivityJson(raw) }
                         runCatching { appPreferences.setLastPublishedSourceJson(json.encodeToString(resolvedSource)) }
                     }
+                    DiagnosticsLogger.markPublishAttempt()
                     controller.requestPublish(anchored, force = force, coalesceDelayMs = coalesceMs, source = resolvedSource)
                     startHeartbeat()
                 } else if (!_snapshot.value.running) {

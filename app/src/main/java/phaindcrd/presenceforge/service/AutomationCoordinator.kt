@@ -104,6 +104,7 @@ class AutomationCoordinator @Inject constructor(
                             _manualOverride.value = ManualOverrideState()
                             _decision.value = AutoEvaluationDecision(status = AutoEngineStatus.DISABLED, summary = "Automation disabled")
                             _activeSummary.value = "Automation disabled"
+                            phaindcrd.presenceforge.worker.PresenceScheduleWorker.cancel(context)
                         }
                     }
                 }
@@ -134,6 +135,7 @@ class AutomationCoordinator @Inject constructor(
             _manualOverride.value = ManualOverrideState()
             _decision.value = AutoEvaluationDecision(status = AutoEngineStatus.DISABLED, summary = "Automation disabled")
             _activeSummary.value = "Automation disabled"
+            phaindcrd.presenceforge.worker.PresenceScheduleWorker.cancel(context)
             DiagnosticsLogger.info("AUTO", "Automation stopped", code = "AUTO_DISABLED")
         }
     }
@@ -228,11 +230,17 @@ class AutomationCoordinator @Inject constructor(
             foregroundAppLabel = deviceContext.getAppLabel(fgPair.second),
             mediaState = mediaPair.first,
             mediaInfo = mediaPair.second,
-            currentMinuteOfDay = minuteOfDay
+            currentMinuteOfDay = minuteOfDay,
+            currentDayOfWeek = cal.get(Calendar.DAY_OF_WEEK)
         )
 
         val allRules = ruleDao.observeAll().first()
         val allPresets = presetDao.observeAll().first()
+        if (cfg.enabled) {
+            phaindcrd.presenceforge.worker.PresenceScheduleWorker.scheduleNextWakeup(context, allRules, nowMs)
+        } else {
+            phaindcrd.presenceforge.worker.PresenceScheduleWorker.cancel(context)
+        }
         val result = AutoPresenceRuleEngine.evaluate(
             settings = cfg.toEngineSettings(),
             rules = allRules,

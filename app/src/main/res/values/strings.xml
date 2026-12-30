@@ -542,4 +542,46 @@ Because presence is never just metadata. It\'s the quiet nod across a server tha
     <string name="cat_fine_art">Art &amp; Painting</string>
     <string name="cat_cinema_film">Cinema &amp; Film</string>
     <string name="cat_books_literature">Books &amp; Reading</string>
+
+    <!-- Presence Composer, Preset Hub, Scheduler & Inspector -->
+    <string name="auto_schedule_days_label">Active days of week</string>
+    <string name="auto_schedule_next_end">Next: ends %1$s</string>
+    <string name="auto_schedule_next_start">Next: starts %1$s</string>
+    <string name="auto_schedule_overlap_badge">Overlap</string>
+    <string name="auto_schedule_timing_note">Schedules use Android WorkManager (best-effort timing under Doze). Higher priority wins overlapping intervals.</string>
+    <string name="diag_filter_auto">Auto</string>
+    <string name="diag_filter_errors">Errors</string>
+    <string name="diag_filter_presets">Presets</string>
+    <string name="diag_filter_sync">Sync</string>
+    <string name="diag_filter_warnings">Warnings</string>
+    <string name="inspector_automation_line">Automation: %1$s</string>
+    <string name="inspector_state_failed">Publish failed - inspect details below before retrying.</string>
+    <string name="inspector_state_idle">Idle - configured locally, not currently publishing to Discord.</string>
+    <string name="inspector_state_in_flight">Publish in flight - waiting for Discord SDK acknowledgement.</string>
+    <string name="inspector_state_paused">Paused - Rich Presence publishing is temporarily paused.</string>
+    <string name="inspector_state_published_unverified">Publish succeeded via SDK - remote Discord client rendering is not independently verified.</string>
+    <string name="inspector_state_simulated">Simulated LIVE - running locally without contacting Discord.</string>
+    <string name="inspector_timestamps">Last attempt: %1$s · Last confirmed: %2$s</string>
+    <string name="lib_export_file">Export JSON file</string>
+    <string name="lib_export_file_saved">Saved "%1$s" to JSON file</string>
+    <string name="lib_import_confirm">Import (%1$d)</string>
+    <string name="lib_import_done">Imported %1$d preset(s)</string>
+    <string name="lib_import_file">Import File</string>
+    <string name="lib_import_none_valid">No valid presets to import.</string>
+    <string name="lib_import_preview_btn">Review Import</string>
+    <string name="lib_import_preview_collisions">%1$d title collision(s) will be renamed automatically - existing presets are untouched.</string>
+    <string name="lib_import_preview_local_stripped">%1$d preset(s) referenced device-local image paths that were stripped for safety.</string>
+    <string name="lib_import_preview_summary">Ready to import %1$d of %2$d preset(s) · Schema v%3$d</string>
+    <string name="lib_import_preview_title">Import Preview</string>
+    <string name="lib_sort_created">Newest</string>
+    <string name="lib_sort_name">Name A-Z</string>
+    <string name="lib_sort_recent">Recently Edited</string>
+    <string name="studio_artwork_no_match">No artwork matches this search.</string>
+    <string name="studio_artwork_origin_custom">Key</string>
+    <string name="studio_artwork_origin_gif">Built-in GIF</string>
+    <string name="studio_artwork_origin_https">HTTPS URL</string>
+    <string name="studio_artwork_origin_local">Local only</string>
+    <string name="studio_artwork_origin_portal">Portal</string>
+    <string name="studio_artwork_origin_static">Built-in Static</string>
+    <string name="studio_artwork_search_hint">Search artwork (e.g. kaguya, starry, vinyl)...</string>
 </resources>

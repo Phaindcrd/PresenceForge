@@ -513,4 +513,46 @@
     <string name="cat_fine_art">សិល្បៈ និងគំនូរ</string>
     <string name="cat_cinema_film">ភាពយន្ត និងរោងកុន</string>
     <string name="cat_books_literature">សៀវភៅ និងការអាន</string>
+
+    <!-- Presence Composer, Preset Hub, Scheduler & Inspector -->
+    <string name="auto_schedule_days_label">ថ្ងៃសកម្មក្នុងសប្តាហ៍</string>
+    <string name="auto_schedule_next_end">បន្ទាប់: បញ្ចប់ %1$s</string>
+    <string name="auto_schedule_next_start">បន្ទាប់: ចាប់ផ្តើម %1$s</string>
+    <string name="auto_schedule_overlap_badge">ជាន់គ្នា</string>
+    <string name="auto_schedule_timing_note">កាលវិភាគប្រើ Android WorkManager (អាចយឺតបន្តិចក្នុង Doze)។ អាទិភាពខ្ពស់ជាងឈ្នះពេលជាន់គ្នា។</string>
+    <string name="diag_filter_auto">ស្វ័យប្រវត្តិ</string>
+    <string name="diag_filter_errors">កំហុស</string>
+    <string name="diag_filter_presets">ប្រេសិត</string>
+    <string name="diag_filter_sync">សមកាលកម្ម</string>
+    <string name="diag_filter_warnings">ព្រមាន</string>
+    <string name="inspector_automation_line">ស្វ័យប្រវត្តិកម្ម: %1$s</string>
+    <string name="inspector_state_failed">ការផ្សាយបរាជ័យ - សូមពិនិត្យព័ត៌មានខាងក្រោមមុនព្យាយាមម្តងទៀត។</string>
+    <string name="inspector_state_idle">ទំនេរ - បានកំណត់ក្នុងម៉ាស៊ីន មិនទាន់ផ្សាយទៅ Discord ទេ។</string>
+    <string name="inspector_state_in_flight">កំពុងផ្សាយ - រង់ចាំការបញ្ជាក់ពី Discord SDK។</string>
+    <string name="inspector_state_paused">ផ្អាក - ការផ្សាយ Rich Presence ត្រូវបានផ្អាកបណ្តោះអាសន្ន។</string>
+    <string name="inspector_state_published_unverified">ផ្សាយជោគជ័យតាម SDK - ការបង្ហាញលើ Discord មិនអាចផ្ទៀងផ្ទាត់ដោយផ្ទាល់បានទេ។</string>
+    <string name="inspector_state_simulated">ក្លែងធ្វើ LIVE - ដំណើរការក្នុងម៉ាស៊ីនដោយមិនភ្ជាប់ Discord។</string>
+    <string name="inspector_timestamps">ព្យាយាមចុងក្រោយ: %1$s · ជោគជ័យចុងក្រោយ: %2$s</string>
+    <string name="lib_export_file">នាំចេញឯកសារ JSON</string>
+    <string name="lib_export_file_saved">បានរក្សាទុក "%1$s" ជាឯកសារ JSON</string>
+    <string name="lib_import_confirm">នាំចូល (%1$d)</string>
+    <string name="lib_import_done">បាននាំចូលប្រេសិត %1$d</string>
+    <string name="lib_import_file">នាំចូលឯកសារ</string>
+    <string name="lib_import_none_valid">មិនមានប្រេសិតត្រឹមត្រូវសម្រាប់នាំចូលទេ។</string>
+    <string name="lib_import_preview_btn">ពិនិត្យការនាំចូល</string>
+    <string name="lib_import_preview_collisions">ឈ្មោះជាន់គ្នា %1$d នឹងប្តូរឈ្មោះដោយស្វ័យប្រវត្តិ ដោយមិនលុបប្រេសិតចាស់ទេ។</string>
+    <string name="lib_import_preview_local_stripped">ផ្លូវរូបភាពក្នុងម៉ាស៊ីនពីប្រេសិត %1$d ត្រូវបានដកចេញដើម្បីសុវត្ថិភាព។</string>
+    <string name="lib_import_preview_summary">រួចរាល់នាំចូល %1$d ក្នុងចំណោម %2$d · ទម្រង់ v%3$d</string>
+    <string name="lib_import_preview_title">មើលជាមុនការនាំចូល</string>
+    <string name="lib_sort_created">ថ្មីបំផុត</string>
+    <string name="lib_sort_name">ឈ្មោះ A-Z</string>
+    <string name="lib_sort_recent">កែសម្រួលថ្មីៗ</string>
+    <string name="studio_artwork_no_match">មិនមានរូបភាពត្រូវនឹងការស្វែងរកនេះទេ។</string>
+    <string name="studio_artwork_origin_custom">កូនសោ</string>
+    <string name="studio_artwork_origin_gif">GIF ក្នុងកម្មវិធី</string>
+    <string name="studio_artwork_origin_https">តំណ HTTPS</string>
+    <string name="studio_artwork_origin_local">តែក្នុងម៉ាស៊ីន</string>
+    <string name="studio_artwork_origin_portal">ផតថល</string>
+    <string name="studio_artwork_origin_static">រូបភាពក្នុងកម្មវិធី</string>
+    <string name="studio_artwork_search_hint">ស្វែងរករូបភាព (ឧ. kaguya, starry, vinyl)...</string>
 </resources>

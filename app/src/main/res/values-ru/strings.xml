@@ -513,4 +513,46 @@
     <string name="cat_fine_art">Искусство и Живопись</string>
     <string name="cat_cinema_film">Кино и Фильмы</string>
     <string name="cat_books_literature">Книги и Чтение</string>
+
+    <!-- Presence Composer, Preset Hub, Scheduler & Inspector -->
+    <string name="auto_schedule_days_label">Активные дни недели</string>
+    <string name="auto_schedule_next_end">Далее: окончание %1$s</string>
+    <string name="auto_schedule_next_start">Далее: начало %1$s</string>
+    <string name="auto_schedule_overlap_badge">Пересечение</string>
+    <string name="auto_schedule_timing_note">Расписания работают через Android WorkManager (в Doze возможна задержка). При пересечении побеждает высший приоритет.</string>
+    <string name="diag_filter_auto">Авто</string>
+    <string name="diag_filter_errors">Ошибки</string>
+    <string name="diag_filter_presets">Пресеты</string>
+    <string name="diag_filter_sync">Синхр.</string>
+    <string name="diag_filter_warnings">Предупр.</string>
+    <string name="inspector_automation_line">Автоматизация: %1$s</string>
+    <string name="inspector_state_failed">Ошибка публикации - проверьте детали ниже перед повтором.</string>
+    <string name="inspector_state_idle">Ожидание - настроено локально, не публикуется в Discord.</string>
+    <string name="inspector_state_in_flight">Публикация выполняется - ожидание ответа Discord SDK.</string>
+    <string name="inspector_state_paused">На паузе - публикация Rich Presence временно приостановлена.</string>
+    <string name="inspector_state_published_unverified">Отправлено через SDK - отображение в клиенте Discord не проверяется отдельно.</string>
+    <string name="inspector_state_simulated">Симуляция LIVE - локальный режим без связи с Discord.</string>
+    <string name="inspector_timestamps">Последняя попытка: %1$s · Подтверждено: %2$s</string>
+    <string name="lib_export_file">Экспорт в JSON-файл</string>
+    <string name="lib_export_file_saved">Пресет "%1$s" сохранён в JSON-файл</string>
+    <string name="lib_import_confirm">Импорт (%1$d)</string>
+    <string name="lib_import_done">Импортировано пресетов: %1$d</string>
+    <string name="lib_import_file">Из файла</string>
+    <string name="lib_import_none_valid">Нет корректных пресетов для импорта.</string>
+    <string name="lib_import_preview_btn">Проверить импорт</string>
+    <string name="lib_import_preview_collisions">Совпадающие названия (%1$d) будут переименованы автоматически без перезаписи.</string>
+    <string name="lib_import_preview_local_stripped">Локальные пути к изображениям в %1$d пресетах удалены в целях безопасности.</string>
+    <string name="lib_import_preview_summary">Готово к импорту %1$d из %2$d пресетов · Схема v%3$d</string>
+    <string name="lib_import_preview_title">Предпросмотр импорта</string>
+    <string name="lib_sort_created">Новые</string>
+    <string name="lib_sort_name">Имя А-Я</string>
+    <string name="lib_sort_recent">Недавние</string>
+    <string name="studio_artwork_no_match">Изображения по запросу не найдены.</string>
+    <string name="studio_artwork_origin_custom">Ключ</string>
+    <string name="studio_artwork_origin_gif">Встроенный GIF</string>
+    <string name="studio_artwork_origin_https">HTTPS-ссылка</string>
+    <string name="studio_artwork_origin_local">Только локально</string>
+    <string name="studio_artwork_origin_portal">Портал</string>
+    <string name="studio_artwork_origin_static">Встроенное фото</string>
+    <string name="studio_artwork_search_hint">Поиск изображений (напр. kaguya, starry, vinyl)...</string>
 </resources>

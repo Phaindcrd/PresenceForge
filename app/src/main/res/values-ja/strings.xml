@@ -514,4 +514,46 @@
     <string name="cat_fine_art">絵画・アート</string>
     <string name="cat_cinema_film">映画・シネマ</string>
     <string name="cat_books_literature">読書・文学</string>
+
+    <!-- Presence Composer, Preset Hub, Scheduler & Inspector -->
+    <string name="auto_schedule_days_label">有効な曜日</string>
+    <string name="auto_schedule_next_end">次回: %1$s 終了</string>
+    <string name="auto_schedule_next_start">次回: %1$s 開始</string>
+    <string name="auto_schedule_overlap_badge">重複</string>
+    <string name="auto_schedule_timing_note">スケジュールはAndroid WorkManagerで実行されます（Doze時は遅延する場合あり）。重複時は優先度が高いルールが優先されます。</string>
+    <string name="diag_filter_auto">自動</string>
+    <string name="diag_filter_errors">エラー</string>
+    <string name="diag_filter_presets">プリセット</string>
+    <string name="diag_filter_sync">同期</string>
+    <string name="diag_filter_warnings">警告</string>
+    <string name="inspector_automation_line">自動化: %1$s</string>
+    <string name="inspector_state_failed">送信に失敗しました - 下の詳細を確認して再試行してください。</string>
+    <string name="inspector_state_idle">待機中 - ローカル設定済み、Discordには送信していません。</string>
+    <string name="inspector_state_in_flight">送信中 - Discord SDKの応答を待機しています。</string>
+    <string name="inspector_state_paused">一時停止中 - Rich Presenceの送信を一時停止しています。</string>
+    <string name="inspector_state_published_unverified">SDK送信成功 - Discord側での実際の表示は外部から独立確認できません。</string>
+    <string name="inspector_state_simulated">シミュレーション中 - Discordへ接続せずローカル動作しています。</string>
+    <string name="inspector_timestamps">最終試行: %1$s · 最終成功: %2$s</string>
+    <string name="lib_export_file">JSONファイル書き出し</string>
+    <string name="lib_export_file_saved">「%1$s」をJSONファイルに保存しました</string>
+    <string name="lib_import_confirm">インポート (%1$d)</string>
+    <string name="lib_import_done">%1$d件のプリセットをインポートしました</string>
+    <string name="lib_import_file">ファイルから読込</string>
+    <string name="lib_import_none_valid">インポート可能な有効プリセットがありません。</string>
+    <string name="lib_import_preview_btn">内容を確認</string>
+    <string name="lib_import_preview_collisions">%1$d件の名前重複は自動でリネームされます（既存プリセットは上書きされません）。</string>
+    <string name="lib_import_preview_local_stripped">安全のため、%1$d件のプリセットから端末ローカル画像パスを除外しました。</string>
+    <string name="lib_import_preview_summary">%2$d件中 %1$d件をインポート可能 · スキーマ v%3$d</string>
+    <string name="lib_import_preview_title">インポートプレビュー</string>
+    <string name="lib_sort_created">作成順</string>
+    <string name="lib_sort_name">名前順</string>
+    <string name="lib_sort_recent">更新順</string>
+    <string name="studio_artwork_no_match">一致するアートワークが見つかりません。</string>
+    <string name="studio_artwork_origin_custom">キー</string>
+    <string name="studio_artwork_origin_gif">内蔵GIF</string>
+    <string name="studio_artwork_origin_https">HTTPSリンク</string>
+    <string name="studio_artwork_origin_local">ローカルのみ</string>
+    <string name="studio_artwork_origin_portal">ポータル</string>
+    <string name="studio_artwork_origin_static">内蔵静止画</string>
+    <string name="studio_artwork_search_hint">アートワークを検索（例: kaguya, starry, vinyl）...</string>
 </resources>

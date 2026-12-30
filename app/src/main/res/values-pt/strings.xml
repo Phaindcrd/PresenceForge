@@ -513,4 +513,46 @@
     <string name="cat_fine_art">Arte e Pintura</string>
     <string name="cat_cinema_film">Cinema e Filmes</string>
     <string name="cat_books_literature">Livros e Leitura</string>
+
+    <!-- Presence Composer, Preset Hub, Scheduler & Inspector -->
+    <string name="auto_schedule_days_label">Dias ativos da semana</string>
+    <string name="auto_schedule_next_end">Próximo: termina %1$s</string>
+    <string name="auto_schedule_next_start">Próximo: inicia %1$s</string>
+    <string name="auto_schedule_overlap_badge">Sobreposição</string>
+    <string name="auto_schedule_timing_note">Os agendamentos usam Android WorkManager (melhor esforço sob Doze). Maior prioridade vence sobreposições.</string>
+    <string name="diag_filter_auto">Autom.</string>
+    <string name="diag_filter_errors">Erros</string>
+    <string name="diag_filter_presets">Predefinições</string>
+    <string name="diag_filter_sync">Sinc.</string>
+    <string name="diag_filter_warnings">Avisos</string>
+    <string name="inspector_automation_line">Automação: %1$s</string>
+    <string name="inspector_state_failed">Falha ao publicar - verifique os detalhes abaixo antes de tentar novamente.</string>
+    <string name="inspector_state_idle">Inativo - configurado localmente, sem publicação no Discord.</string>
+    <string name="inspector_state_in_flight">Publicação em andamento - aguardando resposta do SDK do Discord.</string>
+    <string name="inspector_state_paused">Pausado - a publicação do Rich Presence está pausada.</string>
+    <string name="inspector_state_published_unverified">Publicado via SDK - a exibição remota no Discord não é verificada separadamente.</string>
+    <string name="inspector_state_simulated">Simulado AO VIVO - rodando localmente sem contatar o Discord.</string>
+    <string name="inspector_timestamps">Última tentativa: %1$s · Última confirmação: %2$s</string>
+    <string name="lib_export_file">Exportar arquivo JSON</string>
+    <string name="lib_export_file_saved">"%1$s" salvo em arquivo JSON</string>
+    <string name="lib_import_confirm">Importar (%1$d)</string>
+    <string name="lib_import_done">%1$d predefinição(ões) importada(s)</string>
+    <string name="lib_import_file">Importar arquivo</string>
+    <string name="lib_import_none_valid">Nenhuma predefinição válida para importar.</string>
+    <string name="lib_import_preview_btn">Revisar importação</string>
+    <string name="lib_import_preview_collisions">%1$d conflito(s) de título serão renomeados automaticamente sem sobrescrever nada.</string>
+    <string name="lib_import_preview_local_stripped">%1$d predefinição(ões) continham caminhos locais de imagem removidos por segurança.</string>
+    <string name="lib_import_preview_summary">Pronto para importar %1$d de %2$d predefinição(ões) · Esquema v%3$d</string>
+    <string name="lib_import_preview_title">Prévia da importação</string>
+    <string name="lib_sort_created">Mais novos</string>
+    <string name="lib_sort_name">Nome A-Z</string>
+    <string name="lib_sort_recent">Editados recentemente</string>
+    <string name="studio_artwork_no_match">Nenhuma imagem corresponde à pesquisa.</string>
+    <string name="studio_artwork_origin_custom">Chave</string>
+    <string name="studio_artwork_origin_gif">GIF integrado</string>
+    <string name="studio_artwork_origin_https">URL HTTPS</string>
+    <string name="studio_artwork_origin_local">Apenas local</string>
+    <string name="studio_artwork_origin_portal">Portal Discord</string>
+    <string name="studio_artwork_origin_static">Imagem integrada</string>
+    <string name="studio_artwork_search_hint">Buscar imagem (ex. kaguya, starry, vinyl)...</string>
 </resources>

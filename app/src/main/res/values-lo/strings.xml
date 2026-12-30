@@ -513,4 +513,46 @@
     <string name="cat_fine_art">ສິລະປະ ແລະ ຮູບແຕ້ມ</string>
     <string name="cat_cinema_film">ຮູບເງົາ ແລະ ໂຮງໜັງ</string>
     <string name="cat_books_literature">ປຶ້ມ ແລະ ການອ່ານ</string>
+
+    <!-- Presence Composer, Preset Hub, Scheduler & Inspector -->
+    <string name="auto_schedule_days_label">ວັນທີ່ເປີດໃຊ້ໃນອາທິດ</string>
+    <string name="auto_schedule_next_end">ຕໍ່ໄປ: ສິ້ນສຸດ %1$s</string>
+    <string name="auto_schedule_next_start">ຕໍ່ໄປ: ເລີ່ມ %1$s</string>
+    <string name="auto_schedule_overlap_badge">ຊ້ອນກັນ</string>
+    <string name="auto_schedule_timing_note">ຕາຕະລາງໃຊ້ Android WorkManager (ອາດຊ້າລົງເລັກນ້ອຍໃນໂໝດ Doze). ລຳດັບຄວາມສຳຄັນສູງກວ່າຈະຊະນະ.</string>
+    <string name="diag_filter_auto">ອັດຕະໂນມັດ</string>
+    <string name="diag_filter_errors">ຂໍ້ຜິດພາດ</string>
+    <string name="diag_filter_presets">ພຣີເຊັດ</string>
+    <string name="diag_filter_sync">ຊິງຄ໌</string>
+    <string name="diag_filter_warnings">ຄຳເຕືອນ</string>
+    <string name="inspector_automation_line">ອັດຕະໂນມັດ: %1$s</string>
+    <string name="inspector_state_failed">ເຜີຍແຜ່ບໍ່ສຳເລັດ - ກວດເບິ່ງລາຍລະອຽດກ່ອນລອງໃໝ່.</string>
+    <string name="inspector_state_idle">ຫວ່າງ - ຕັ້ງຄ່າໄວ້ໃນເຄື່ອງ ແຕ່ຍັງບໍ່ໄດ້ເຜີຍແຜ່ໄປ Discord.</string>
+    <string name="inspector_state_in_flight">ກຳລັງເຜີຍແຜ່ - ລໍຖ້າການຢືນຢັນຈາກ Discord SDK.</string>
+    <string name="inspector_state_paused">ຢຸດຊົ່ວຄາວ - ການເຜີຍແຜ່ Rich Presence ຖືກຢຸດໄວ້.</string>
+    <string name="inspector_state_published_unverified">ເຜີຍແຜ່ຜ່ານ SDK ສຳເລັດ - ການສະແດງຜົນໃນ Discord ບໍ່ສາມາດກວດສອບໂດຍກົງໄດ້.</string>
+    <string name="inspector_state_simulated">ຈຳລອງ LIVE - ເຮັດວຽກໃນເຄື່ອງໂດຍບໍ່ເຊື່ອມຕໍ່ Discord.</string>
+    <string name="inspector_timestamps">ລອງຫຼ້າສຸດ: %1$s · ສຳເລັດຫຼ້າສຸດ: %2$s</string>
+    <string name="lib_export_file">ສົ່ງອອກໄຟລ໌ JSON</string>
+    <string name="lib_export_file_saved">ບັນທຶກ "%1$s" ເປັນໄຟລ໌ JSON ແລ້ວ</string>
+    <string name="lib_import_confirm">ນຳເຂົ້າ (%1$d)</string>
+    <string name="lib_import_done">ນຳເຂົ້າ %1$d ພຣີເຊັດແລ້ວ</string>
+    <string name="lib_import_file">ນຳເຂົ້າໄຟລ໌</string>
+    <string name="lib_import_none_valid">ບໍ່ມີພຣີເຊັດທີ່ຖືກຕ້ອງສຳລັບນຳເຂົ້າ.</string>
+    <string name="lib_import_preview_btn">ກວດສອບກ່ອນນຳເຂົ້າ</string>
+    <string name="lib_import_preview_collisions">%1$d ຊື່ຊ້ຳຈະຖືກປ່ຽນຊື່ອັດຕະໂນມັດ ໂດຍບໍ່ທັບຂອງເດີມ.</string>
+    <string name="lib_import_preview_local_stripped">ເສັ້ນທາງຮູບພາບໃນເຄື່ອງຈາກ %1$d ພຣີເຊັດຖືກລຶບອອກເພື່ອຄວາມປອດໄພ.</string>
+    <string name="lib_import_preview_summary">ພ້ອມນຳເຂົ້າ %1$d ຈາກ %2$d ພຣີເຊັດ · ໂຄງສ້າງ v%3$d</string>
+    <string name="lib_import_preview_title">ຕົວຢ່າງກ່ອນນຳເຂົ້າ</string>
+    <string name="lib_sort_created">ໃໝ່ສຸດ</string>
+    <string name="lib_sort_name">ຊື່ A-Z</string>
+    <string name="lib_sort_recent">ແກ້ໄຂຫຼ້າສຸດ</string>
+    <string name="studio_artwork_no_match">ບໍ່ພົບຮູບພາບທີ່ກົງກັບການຄົ້ນຫາ.</string>
+    <string name="studio_artwork_origin_custom">ຄີ</string>
+    <string name="studio_artwork_origin_gif">GIF ໃນແອັບ</string>
+    <string name="studio_artwork_origin_https">ລິ້ງ HTTPS</string>
+    <string name="studio_artwork_origin_local">ສະເພາະໃນເຄື່ອງ</string>
+    <string name="studio_artwork_origin_portal">ພອດທໍ</string>
+    <string name="studio_artwork_origin_static">ຮູບພາບໃນແອັບ</string>
+    <string name="studio_artwork_search_hint">ຄົ້ນຫາຮູບພາບ (ເຊັ່ນ kaguya, starry, vinyl)...</string>
 </resources>

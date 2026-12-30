@@ -513,4 +513,46 @@
     <string name="cat_fine_art">Arte e Pittura</string>
     <string name="cat_cinema_film">Cinema e Film</string>
     <string name="cat_books_literature">Libri e Lettura</string>
+
+    <!-- Presence Composer, Preset Hub, Scheduler & Inspector -->
+    <string name="auto_schedule_days_label">Giorni attivi della settimana</string>
+    <string name="auto_schedule_next_end">Prossimo: termina %1$s</string>
+    <string name="auto_schedule_next_start">Prossimo: inizia %1$s</string>
+    <string name="auto_schedule_overlap_badge">Sovrapposto</string>
+    <string name="auto_schedule_timing_note">Gli orari usano Android WorkManager (tempistica approssimativa con Doze). La priorità più alta vince.</string>
+    <string name="diag_filter_auto">Autom.</string>
+    <string name="diag_filter_errors">Errori</string>
+    <string name="diag_filter_presets">Preset</string>
+    <string name="diag_filter_sync">Sinc.</string>
+    <string name="diag_filter_warnings">Avvisi</string>
+    <string name="inspector_automation_line">Automazione: %1$s</string>
+    <string name="inspector_state_failed">Pubblicazione non riuscita - controlla i dettagli prima di riprovare.</string>
+    <string name="inspector_state_idle">Inattivo - configurato in locale, non pubblicato su Discord.</string>
+    <string name="inspector_state_in_flight">Pubblicazione in corso - in attesa di conferma dal SDK Discord.</string>
+    <string name="inspector_state_paused">In pausa - la pubblicazione Rich Presence è sospesa.</string>
+    <string name="inspector_state_published_unverified">Pubblicato tramite SDK - la visualizzazione remota su Discord non è verificata.</string>
+    <string name="inspector_state_simulated">Simulato LIVE - in esecuzione locale senza contattare Discord.</string>
+    <string name="inspector_timestamps">Ultimo tentativo: %1$s · Ultima conferma: %2$s</string>
+    <string name="lib_export_file">Esporta file JSON</string>
+    <string name="lib_export_file_saved">"%1$s" salvato in file JSON</string>
+    <string name="lib_import_confirm">Importa (%1$d)</string>
+    <string name="lib_import_done">Importati %1$d preset</string>
+    <string name="lib_import_file">Importa file</string>
+    <string name="lib_import_none_valid">Nessun preset valido da importare.</string>
+    <string name="lib_import_preview_btn">Anteprima importazione</string>
+    <string name="lib_import_preview_collisions">%1$d nome/i duplicato/i verrà rinominato automaticamente senza sovrascrivere nulla.</string>
+    <string name="lib_import_preview_local_stripped">%1$d preset contenevano percorsi locali di immagini rimossi per sicurezza.</string>
+    <string name="lib_import_preview_summary">Pronti all\'importazione %1$d su %2$d preset · Schema v%3$d</string>
+    <string name="lib_import_preview_title">Anteprima importazione</string>
+    <string name="lib_sort_created">Più nuovi</string>
+    <string name="lib_sort_name">Nome A-Z</string>
+    <string name="lib_sort_recent">Modificati di recente</string>
+    <string name="studio_artwork_no_match">Nessuna immagine corrisponde alla ricerca.</string>
+    <string name="studio_artwork_origin_custom">Chiave</string>
+    <string name="studio_artwork_origin_gif">GIF integrato</string>
+    <string name="studio_artwork_origin_https">URL HTTPS</string>
+    <string name="studio_artwork_origin_local">Solo locale</string>
+    <string name="studio_artwork_origin_portal">Portale</string>
+    <string name="studio_artwork_origin_static">Immagine integrata</string>
+    <string name="studio_artwork_search_hint">Cerca immagine (es. kaguya, starry, vinyl)...</string>
 </resources>

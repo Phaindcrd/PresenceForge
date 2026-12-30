@@ -11,8 +11,42 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.jsonPrimitive
+import phaindcrd.presenceforge.data.db.PresetEntity
 import phaindcrd.presenceforge.engine.ActivityModel
+import phaindcrd.presenceforge.engine.DiscordAssetSanitizer
 import java.util.Locale
+
+enum class PresetSortOrder {
+    RECENTLY_EDITED,
+    NAME_ASC,
+    NEWEST_CREATED
+}
+
+data class PresetImportItemPreview(
+    val sourceTitle: String,
+    val resolvedTitle: String,
+    val folder: String,
+    val renamedForCollision: Boolean,
+    val strippedLocalArtwork: Boolean,
+    val validationErrors: List<String>,
+    val validationWarnings: List<String>,
+    val sanitizedPreset: ExportedPreset
+) {
+    val isValid: Boolean get() = validationErrors.isEmpty()
+}
+
+data class PresetImportPreview(
+    val schemaVersion: Int,
+    val items: List<PresetImportItemPreview>,
+    val truncatedCount: Int = 0
+) {
+    val validCount: Int get() = items.count { it.isValid }
+    val invalidCount: Int get() = items.count { !it.isValid }
+    val collisionCount: Int get() = items.count { it.renamedForCollision }
+    val strippedLocalPathCount: Int get() = items.count { it.strippedLocalArtwork }
+}
 
 @Serializable
 data class ExportedPreset(
@@ -30,7 +64,7 @@ data class PresetBundle(
 
 object PresetTransfer {
     const val CURRENT_SCHEMA_VERSION = 1
-    private const val MAX_IMPORT_BYTES = 512 * 1024
+    const val MAX_IMPORT_BYTES = 512 * 1024
     private const val MAX_IMPORT_PRESETS = 200
     private const val MAX_QR_BYTES = 2_400
 
@@ -46,6 +80,31 @@ object PresetTransfer {
     fun normalizeFolder(raw: String): String {
         val cleaned = raw.replace(Regex("[\\r\\n\\t]+"), " ").trim().take(40)
         return if (cleaned.isEmpty() || cleaned.equals("All", ignoreCase = true)) "General" else cleaned
+    }
+
+    fun buildExportFilename(title: String): String {
+        val slug = normalizeTitle(title, fallback = "preset")
+            .lowercase(Locale.ROOT)
+            .replace(Regex("[^a-z0-9]+"), "_")
+            .trim('_')
+            .take(40)
+            .ifEmpty { "preset" }
+        return "presenceforge_${slug}.json"
+    }
+
+    fun sortPresets(presets: List<PresetEntity>, order: PresetSortOrder): List<PresetEntity> = when (order) {
+        PresetSortOrder.RECENTLY_EDITED -> presets.sortedWith(
+            compareByDescending<PresetEntity> { it.updatedAt }
+                .thenBy { it.title.lowercase(Locale.ROOT) }
+        )
+        PresetSortOrder.NAME_ASC -> presets.sortedWith(
+            compareBy<PresetEntity> { it.title.lowercase(Locale.ROOT) }
+                .thenByDescending { it.updatedAt }
+        )
+        PresetSortOrder.NEWEST_CREATED -> presets.sortedWith(
+            compareByDescending<PresetEntity> { it.createdAt }
+                .thenBy { it.title.lowercase(Locale.ROOT) }
+        )
     }
 
     fun deduplicateTitle(
@@ -82,6 +141,11 @@ object PresetTransfer {
         activity = FullBackupManager.sanitizeActivityForTransfer(preset.activity)
     )
 
+    private fun hasLocalOnlyArtwork(activity: ActivityModel): Boolean =
+        DiscordAssetSanitizer.isLocalAndroidPath(activity.largeImage) ||
+            DiscordAssetSanitizer.isLocalAndroidPath(activity.smallImage) ||
+            DiscordAssetSanitizer.isLocalAndroidPath(activity.inviteCoverImage)
+
     fun encodeBundle(json: Json, presets: List<ExportedPreset>): String =
         json.encodeToString(PresetBundle(presets = presets.map(::sanitizeExportedPreset)))
 
@@ -92,22 +156,68 @@ object PresetTransfer {
         compactJson.encodeToString(sanitizeExportedPreset(preset))
 
     fun decodeBundle(json: Json, raw: String): Result<List<ExportedPreset>> = runCatching {
+        val (_, rawList, _) = decodeRawPresets(json, raw)
+        rawList.map(::sanitizeExportedPreset)
+    }
+
+    fun inspectImport(
+        json: Json,
+        raw: String,
+        existingTitles: Collection<String>,
+        portalAssetKeys: Set<String> = emptySet()
+    ): Result<PresetImportPreview> = runCatching {
+        val (schemaVer, rawList, truncatedCount) = decodeRawPresets(json, raw)
+        val projectedTitles = existingTitles.toMutableList()
+        val items = rawList.map { rawPreset ->
+            val hadLocal = hasLocalOnlyArtwork(rawPreset.activity)
+            val sanitized = sanitizeExportedPreset(rawPreset)
+            val resolvedTitle = deduplicateTitle(sanitized.title, projectedTitles)
+            projectedTitles += resolvedTitle
+            val validation = ActivityValidator.validate(sanitized.activity, portalAssetKeys)
+            PresetImportItemPreview(
+                sourceTitle = sanitized.title,
+                resolvedTitle = resolvedTitle,
+                folder = sanitized.folder,
+                renamedForCollision = !resolvedTitle.equals(sanitized.title, ignoreCase = true),
+                strippedLocalArtwork = hadLocal,
+                validationErrors = validation.errors,
+                validationWarnings = validation.warnings,
+                sanitizedPreset = sanitized
+            )
+        }
+        PresetImportPreview(
+            schemaVersion = schemaVer,
+            items = items,
+            truncatedCount = truncatedCount
+        )
+    }
+
+    private fun decodeRawPresets(json: Json, raw: String): Triple<Int, List<ExportedPreset>, Int> {
         val trimmed = raw.trim()
         require(trimmed.isNotEmpty()) { "JSON input is empty." }
         require(trimmed.toByteArray(Charsets.UTF_8).size <= MAX_IMPORT_BYTES) { "JSON exceeds 512 KB safety limit." }
         val element = json.parseToJsonElement(trimmed)
         require(element is JsonObject) { "Expected a JSON object for preset import." }
-        val decoded = if (element.containsKey("presets")) {
+        val schemaVer: Int
+        val decoded: List<ExportedPreset>
+        if (element.containsKey("presets")) {
             val bundle = json.decodeFromString<PresetBundle>(trimmed)
             require(bundle.schemaVersion in 1..CURRENT_SCHEMA_VERSION) {
                 "Unsupported preset bundle schema version: ${bundle.schemaVersion}."
             }
-            bundle.presets
+            schemaVer = bundle.schemaVersion
+            decoded = bundle.presets
         } else {
-            listOf(json.decodeFromString<ExportedPreset>(trimmed))
+            val declaredVer = element["schemaVersion"]?.jsonPrimitive?.intOrNull ?: CURRENT_SCHEMA_VERSION
+            require(declaredVer in 1..CURRENT_SCHEMA_VERSION) {
+                "Unsupported preset schema version: $declaredVer."
+            }
+            schemaVer = declaredVer
+            decoded = listOf(json.decodeFromString<ExportedPreset>(trimmed))
         }
         require(decoded.isNotEmpty()) { "No presets found in JSON." }
-        decoded.take(MAX_IMPORT_PRESETS).map(::sanitizeExportedPreset)
+        val truncated = (decoded.size - MAX_IMPORT_PRESETS).coerceAtLeast(0)
+        return Triple(schemaVer, decoded.take(MAX_IMPORT_PRESETS), truncated)
     }
 
     fun shareText(context: Context, title: String, payload: String): Boolean {

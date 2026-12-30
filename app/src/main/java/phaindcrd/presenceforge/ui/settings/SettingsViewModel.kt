@@ -23,6 +23,7 @@ import phaindcrd.presenceforge.domain.*
 import phaindcrd.presenceforge.engine.ActivityModel
 import phaindcrd.presenceforge.engine.BuiltInArtworkUrlResolver
 import phaindcrd.presenceforge.engine.DiscordAssetSanitizer
+import phaindcrd.presenceforge.service.AutomationCoordinator
 import phaindcrd.presenceforge.service.DiagnosticsLogger
 import phaindcrd.presenceforge.service.KeeperPublishStatus
 import phaindcrd.presenceforge.service.PresenceKeeperService
@@ -43,9 +44,11 @@ class SettingsViewModel @Inject constructor(
     private val backupManager: FullBackupManager,
     private val presetDao: PresetDao,
     private val ruleDao: AutomationRuleDao,
+    private val automationCoordinator: AutomationCoordinator,
     private val json: Json
 ) : ViewModel() {
     val prefs: StateFlow<UserPrefs> = appPreferences.prefs.stateIn(viewModelScope, SharingStarted.Eagerly, UserPrefs())
+    val automationDecision: StateFlow<AutoEvaluationDecision> = automationCoordinator.decision
 
     private val _prefsLoaded = MutableStateFlow(false)
     val prefsLoaded: StateFlow<Boolean> = _prefsLoaded.asStateFlow()
@@ -342,8 +345,11 @@ class SettingsViewModel @Inject constructor(
                         art.isEmpty() -> DiagCheckStatus.UNKNOWN to context.getString(phaindcrd.presenceforge.R.string.vm_diag_no_large_image)
                         DiscordAssetSanitizer.isLocalAndroidPath(art) ->
                             DiagCheckStatus.WARNING to context.getString(phaindcrd.presenceforge.R.string.vm_diag_local_image_only)
-                        BuiltInArtworkUrlResolver.isBuiltInArtworkKey(art) ->
-                            DiagCheckStatus.OK to "Built-in template artwork ($art)"
+                        BuiltInArtworkUrlResolver.isKnownPublicArtworkKey(art) -> {
+                            val resolved = BuiltInArtworkUrlResolver.resolvePublicUrl(art)
+                            if (resolved != null) DiagCheckStatus.OK to "Built-in public artwork ($art)"
+                            else DiagCheckStatus.WARNING to "Built-in key unresolved ($art)"
+                        }
                         art.startsWith("http://", ignoreCase = true) ->
                             DiagCheckStatus.WARNING to "Uses http://; prefer https:// for Discord media proxy"
                         art.startsWith("https://", ignoreCase = true) -> {

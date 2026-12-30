@@ -37,7 +37,9 @@ import phaindcrd.presenceforge.domain.ActivePresenceStateResolver
 import phaindcrd.presenceforge.domain.AutoEngineStatus
 import phaindcrd.presenceforge.domain.AutoPresenceRuleEngine
 import phaindcrd.presenceforge.domain.FallbackPolicy
+import phaindcrd.presenceforge.domain.PresenceScheduleSpec
 import phaindcrd.presenceforge.domain.RuleStatusBadge
+import phaindcrd.presenceforge.domain.ScheduleDay
 import phaindcrd.presenceforge.service.AutomationCoordinator
 import phaindcrd.presenceforge.service.PresenceKeeperService
 import phaindcrd.presenceforge.ui.theme.LocalPresenceColors
@@ -100,6 +102,12 @@ fun AutoScreen(viewModel: AutoViewModel = hiltViewModel()) {
     val presetById = remember(presets) { presets.associateBy { it.id } }
     val diagnosticByRuleId = remember(decision.ruleDiagnostics) {
         decision.ruleDiagnostics.associateBy { it.ruleId }
+    }
+    val overlappingScheduleIds = remember(rules) {
+        PresenceScheduleSpec.detectOverlappingRuleIds(rules)
+    }
+    val hasTimeScheduleRules = remember(rules) {
+        rules.any { it.triggerType == TriggerType.TIME_SCHEDULE.name }
     }
 
     LazyColumn(
@@ -255,19 +263,40 @@ fun AutoScreen(viewModel: AutoViewModel = hiltViewModel()) {
         }
 
         item(key = "auto_rules_header") {
-            Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-                Text(stringResource(R.string.auto_rules_title, rules.size), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                PresenceSecondaryButton(
-                    text = stringResource(R.string.auto_add_rule),
-                    onClick = { showAdd = true },
-                    enabled = presets.isNotEmpty()
-                )
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+                    Text(stringResource(R.string.auto_rules_title, rules.size), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    PresenceSecondaryButton(
+                        text = stringResource(R.string.auto_add_rule),
+                        onClick = { showAdd = true },
+                        enabled = presets.isNotEmpty()
+                    )
+                }
+                if (hasTimeScheduleRules) {
+                    Text(
+                        text = stringResource(R.string.auto_schedule_timing_note),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = semantic.mutedText
+                    )
+                }
             }
         }
 
         items(rules, key = { it.id }) { r ->
             val targetPreset = presetById[r.presetId]
             val diag = diagnosticByRuleId[r.id]
+            val scheduleSpec = remember(r.triggerType, r.triggerParam) {
+                if (r.triggerType == TriggerType.TIME_SCHEDULE.name) PresenceScheduleSpec.parse(r.triggerParam) else null
+            }
+            val nextTransition = remember(scheduleSpec, r.enabled, decision) {
+                if (scheduleSpec != null && r.enabled) {
+                    val nowMs = System.currentTimeMillis()
+                    scheduleSpec.computeNextTransition(nowMs)?.let { t ->
+                        t.becomingActive to PresenceScheduleSpec.formatTransitionLabel(t, nowMs)
+                    }
+                } else null
+            }
+            val hasOverlap = r.id in overlappingScheduleIds
             val ruleBadge = ActivePresenceStateResolver.resolveRuleBadge(r.id, decision, keeper)
             val isHighlighted = ruleBadge == RuleStatusBadge.PUBLISHED || ruleBadge == RuleStatusBadge.MATCHED_NOT_PUBLISHED
             val borderColor = when (ruleBadge) {
@@ -307,8 +336,30 @@ fun AutoScreen(viewModel: AutoViewModel = hiltViewModel()) {
                                     )
                                     RuleStatusBadge.NONE -> Unit
                                 }
+                                if (hasOverlap) {
+                                    PresenceStatusBadge(
+                                        label = stringResource(R.string.auto_schedule_overlap_badge),
+                                        color = semantic.warning
+                                    )
+                                }
                             }
-                            Text("${r.triggerType} ${r.triggerParam}".trim(), style = MaterialTheme.typography.labelSmall, color = semantic.mutedText)
+                            val triggerLine = if (scheduleSpec != null) {
+                                "${scheduleSpec.formatDaysSummary()} · ${scheduleSpec.formatTimeRange()}"
+                            } else {
+                                "${r.triggerType} ${r.triggerParam}".trim()
+                            }
+                            Text(triggerLine, style = MaterialTheme.typography.labelSmall, color = semantic.mutedText)
+                            if (nextTransition != null) {
+                                val (becomingActive, whenLabel) = nextTransition
+                                Text(
+                                    text = stringResource(
+                                        if (becomingActive) R.string.auto_schedule_next_start else R.string.auto_schedule_next_end,
+                                        whenLabel
+                                    ),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = semantic.mutedText
+                                )
+                            }
                             if (targetPreset != null) {
                                 Text("→ ${targetPreset.title}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                             } else {
@@ -388,11 +439,22 @@ private fun RuleEditorDialog(
     val initTrigger = remember(initialRule) {
         initialRule?.let { runCatching { TriggerType.valueOf(it.triggerType) }.getOrNull() } ?: TriggerType.TIME_SCHEDULE
     }
+    val initialSchedule = remember(initialRule) {
+        if (initTrigger == TriggerType.TIME_SCHEDULE) {
+            initialRule?.triggerParam?.let(PresenceScheduleSpec::parse)
+        } else null
+    }
     var title by remember(initialRule) { mutableStateOf(initialRule?.title.orEmpty()) }
     var trig by remember(initialRule) { mutableStateOf(initTrigger) }
+    var selectedDays by remember(initialRule) {
+        mutableStateOf(initialSchedule?.days ?: ScheduleDay.ALL)
+    }
     var param by remember(initialRule) {
         mutableStateOf(
-            initialRule?.triggerParam ?: if (initTrigger == TriggerType.TIME_SCHEDULE) "22:00-06:00" else ""
+            when {
+                initTrigger == TriggerType.TIME_SCHEDULE -> initialSchedule?.formatTimeRange() ?: "22:00-06:00"
+                else -> initialRule?.triggerParam.orEmpty()
+            }
         )
     }
     var pid by remember(initialRule, presets) {
@@ -402,12 +464,31 @@ private fun RuleEditorDialog(
     }
     var prio by remember(initialRule) { mutableStateOf((initialRule?.priority ?: 10).toString()) }
 
-    val draftValidation = remember(title, trig, param, pid, prio, presets) {
+    val effectiveParam = remember(trig, param, selectedDays) {
+        when (trig) {
+            TriggerType.TIME_SCHEDULE -> {
+                val range = param.trim()
+                val parsedRange = PresenceScheduleSpec.parse(range)
+                if (parsedRange != null && selectedDays.isNotEmpty()) {
+                    parsedRange.copy(days = selectedDays).formatParam()
+                } else {
+                    range
+                }
+            }
+            TriggerType.FOREGROUND_APP -> param.trim()
+            else -> ""
+        }
+    }
+
+    val draftValidation = remember(title, trig, effectiveParam, selectedDays, pid, prio, presets) {
+        if (trig == TriggerType.TIME_SCHEDULE && selectedDays.isEmpty()) {
+            return@remember phaindcrd.presenceforge.domain.RuleValidationIssue("NO_DAYS_SELECTED", "Select at least one day of the week")
+        }
         val candidate = AutomationRuleEntity(
             id = initialRule?.id ?: 0L,
             title = title.ifBlank { trig.label },
             triggerType = trig.name,
-            triggerParam = if (trig == TriggerType.TIME_SCHEDULE || trig == TriggerType.FOREGROUND_APP) param.trim() else "",
+            triggerParam = effectiveParam,
             presetId = pid,
             priority = prio.toIntOrNull() ?: 10
         )
@@ -430,13 +511,32 @@ private fun RuleEditorDialog(
                             onClick = {
                                 trig = t
                                 param = when (t) {
-                                    TriggerType.TIME_SCHEDULE -> if (AutoPresenceRuleEngine.parseTimeRangeMinutes(param) != null) param else "22:00-06:00"
+                                    TriggerType.TIME_SCHEDULE -> PresenceScheduleSpec.parse(param)?.formatTimeRange() ?: "22:00-06:00"
                                     TriggerType.FOREGROUND_APP -> if (param.contains(':')) "" else param
                                     else -> ""
                                 }
                             },
                             label = { Text(t.label) }
                         )
+                    }
+                }
+                if (trig == TriggerType.TIME_SCHEDULE) {
+                    Text(
+                        text = stringResource(R.string.auto_schedule_days_label),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = semantic.mutedText
+                    )
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        ScheduleDay.entries.forEach { day ->
+                            val isSelected = day in selectedDays
+                            FilterChip(
+                                selected = isSelected,
+                                onClick = {
+                                    selectedDays = if (isSelected) selectedDays - day else selectedDays + day
+                                },
+                                label = { Text(day.shortLabel) }
+                            )
+                        }
                     }
                 }
                 if (trig == TriggerType.TIME_SCHEDULE || trig == TriggerType.FOREGROUND_APP) {
@@ -469,7 +569,7 @@ private fun RuleEditorDialog(
         },
         confirmButton = {
             TextButton(
-                onClick = { onSave(title, trig, param, pid, prio.toIntOrNull() ?: 10) },
+                onClick = { onSave(title, trig, effectiveParam, pid, prio.toIntOrNull() ?: 10) },
                 enabled = draftValidation == null
             ) { Text(stringResource(R.string.action_save)) }
         },

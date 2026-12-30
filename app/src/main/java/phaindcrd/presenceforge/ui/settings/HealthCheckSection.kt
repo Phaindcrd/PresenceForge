@@ -85,6 +85,7 @@ fun HealthCheckSection(
     diagCheckRunning: Boolean = false,
     localConfigCheck: Pair<Boolean?, String?> = null to null,
     artworkCheck: Pair<DiagCheckStatus, String?> = DiagCheckStatus.UNKNOWN to null,
+    automationSummary: String = "",
     onRunDiagnostics: () -> Unit = {},
     onRetrySync: () -> Unit = {}
 ) {
@@ -94,6 +95,7 @@ fun HealthCheckSection(
     val lifecycleOwner = LocalLifecycleOwner.current
     val keeper by PresenceKeeperService.snapshot.collectAsStateWithLifecycle()
     val lastError by DiagnosticsLogger.lastError.collectAsStateWithLifecycle()
+    val lastAttemptAtMs by DiagnosticsLogger.lastPublishAttemptAtMs.collectAsStateWithLifecycle()
     val lastPublishedAtMs by DiagnosticsLogger.lastPublishedAtMs.collectAsStateWithLifecycle()
     val logEntries by DiagnosticsLogger.entries.collectAsStateWithLifecycle()
 
@@ -105,10 +107,18 @@ fun HealthCheckSection(
     var mediaGranted by remember(context) { mutableStateOf(MediaMonitorService.isNotificationAccessGranted(context)) }
 
     var logsExpanded by rememberSaveable { mutableStateOf(false) }
+    var logFilterKey by rememberSaveable { mutableStateOf(DiagnosticsLogFilter.ALL.name) }
     var diagBanner by remember { mutableStateOf<String?>(null) }
     val healthEggController = remember { HealthCheckEasterEggController() }
     var healthEggRemaining by remember { mutableIntStateOf(0) }
     var showHealthEasterEgg by rememberSaveable { mutableStateOf(false) }
+
+    val activeLogFilter = remember(logFilterKey) {
+        runCatching { DiagnosticsLogFilter.valueOf(logFilterKey) }.getOrDefault(DiagnosticsLogFilter.ALL)
+    }
+    val filteredLogEntries = remember(logEntries, activeLogFilter) {
+        DiagnosticsLogger.filterEntries(logEntries, activeLogFilter)
+    }
 
     fun refreshRuntimeChecks() {
         discordInstalled = DiscordSdkAndroidBridge.isDiscordInstalled(context)
@@ -141,7 +151,9 @@ fun HealthCheckSection(
             "DIAG_APP_ID",
             "DIAG_RP_SYNC",
             "DIAG_PERM_NOTIF",
-            "DIAG_PERM_BATTERY"
+            "DIAG_BATTERY",
+            "DIAG_LOCAL_CONFIG",
+            "DIAG_ARTWORK"
         )
     }
 
@@ -173,17 +185,25 @@ fun HealthCheckSection(
         )
     }
 
-    val visibleChecks = remember(checks) {
+    val visibleChecks = remember(checks, localConfigCheck, artworkCheck) {
         checks.filter { item ->
-            item.code in essentialCodes &&
-                !(item.code == "DIAG_PERM_NOTIF" && Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU)
+            if (item.code !in essentialCodes) return@filter false
+            if (item.code == "DIAG_PERM_NOTIF" && Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return@filter false
+            if (item.code == "DIAG_LOCAL_CONFIG" && localConfigCheck.first == null) return@filter false
+            if (item.code == "DIAG_ARTWORK" && artworkCheck.second == null && artworkCheck.first == DiagCheckStatus.UNKNOWN) return@filter false
+            true
         }
     }
+
+    val timeFmt = remember { java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.US) }
 
     fun buildSafeDiagnosticsHeader(): String = buildString {
         appendLine("PresenceForge Diagnostics (no tokens/credentials)")
         appendLine("App: v${BuildConfig.VERSION_NAME} (${BuildConfig.BUILD_TYPE})")
         appendLine("Android: ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")
+        if (automationSummary.isNotBlank()) {
+            appendLine("Automation: $automationSummary")
+        }
         checks.forEach { c ->
             appendLine("[${c.status.name}] ${c.code}: ${c.summary}")
         }
@@ -234,6 +254,53 @@ fun HealthCheckSection(
                 fontWeight = FontWeight.Medium,
                 modifier = Modifier.padding(top = 6.dp)
             )
+        }
+        Spacer(Modifier.height(6.dp))
+
+        // Presence Inspector live runtime summary
+        Surface(
+            color = semantic.elevatedSurface,
+            shape = MaterialTheme.shapes.small,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(3.dp)
+            ) {
+                val lifecycleNote = when (keeper.status) {
+                    KeeperPublishStatus.LIVE -> if (keeper.isSimulatedMode) {
+                        stringResource(R.string.inspector_state_simulated)
+                    } else {
+                        stringResource(R.string.inspector_state_published_unverified)
+                    }
+                    KeeperPublishStatus.CONNECTING,
+                    KeeperPublishStatus.PUBLISHING -> stringResource(R.string.inspector_state_in_flight)
+                    KeeperPublishStatus.ERROR -> stringResource(R.string.inspector_state_failed)
+                    KeeperPublishStatus.PAUSED -> stringResource(R.string.inspector_state_paused)
+                    KeeperPublishStatus.CLEARING,
+                    KeeperPublishStatus.OFF -> stringResource(R.string.inspector_state_idle)
+                }
+                Text(
+                    text = lifecycleNote,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    fontWeight = FontWeight.Medium
+                )
+                val attemptStr = lastAttemptAtMs?.let { timeFmt.format(java.util.Date(it)) } ?: "-"
+                val successStr = lastPublishedAtMs?.let { timeFmt.format(java.util.Date(it)) } ?: "-"
+                Text(
+                    text = stringResource(R.string.inspector_timestamps, attemptStr, successStr),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = semantic.mutedText
+                )
+                if (automationSummary.isNotBlank()) {
+                    Text(
+                        text = stringResource(R.string.inspector_automation_line, automationSummary),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = semantic.mutedText
+                    )
+                }
+            }
         }
         Spacer(Modifier.height(6.dp))
 
@@ -320,10 +387,10 @@ fun HealthCheckSection(
                     .padding(top = 8.dp)
                     .background(semantic.elevatedSurface, MaterialTheme.shapes.small)
                     .padding(10.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-                    Text(stringResource(R.string.diag_view_logs, logEntries.size), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.diag_view_logs, filteredLogEntries.size), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
                     TextButton(onClick = {
                         DiagnosticsLogger.clearLogs()
                         diagBanner = logsClearedMsg
@@ -331,17 +398,37 @@ fun HealthCheckSection(
                         Text(stringResource(R.string.diag_clear_logs))
                     }
                 }
-                if (logEntries.isEmpty()) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    val filterOptions = listOf(
+                        DiagnosticsLogFilter.ALL to R.string.lib_filter_all,
+                        DiagnosticsLogFilter.ERRORS to R.string.diag_filter_errors,
+                        DiagnosticsLogFilter.WARNINGS to R.string.diag_filter_warnings,
+                        DiagnosticsLogFilter.SYNC to R.string.diag_filter_sync,
+                        DiagnosticsLogFilter.AUTO to R.string.diag_filter_auto,
+                        DiagnosticsLogFilter.PRESET to R.string.diag_filter_presets
+                    )
+                    filterOptions.forEach { (filter, labelRes) ->
+                        FilterChip(
+                            selected = activeLogFilter == filter,
+                            onClick = { logFilterKey = filter.name },
+                            label = { Text(stringResource(labelRes), style = MaterialTheme.typography.labelSmall) }
+                        )
+                    }
+                }
+                if (filteredLogEntries.isEmpty()) {
                     Text(stringResource(R.string.diag_logs_empty), style = MaterialTheme.typography.bodySmall, color = semantic.mutedText)
                 } else {
-                    logEntries.asReversed().take(30).forEach { entry ->
+                    filteredLogEntries.asReversed().take(30).forEach { entry ->
                         val entryColor = when (entry.severity) {
                             DiagSeverity.ERROR -> semantic.error
                             DiagSeverity.WARN -> semantic.warning
                             DiagSeverity.INFO -> semantic.mutedText
                         }
                         Text(
-                            text = "${entry.formattedTime.substringAfter(' ')} [${entry.severity.name}/${entry.code}] ${entry.message}",
+                            text = "${entry.formattedTime.substringAfter(' ')} [${entry.severity.name}/${entry.tag}/${entry.code}] ${entry.message}",
                             style = MaterialTheme.typography.labelSmall,
                             color = entryColor
                         )
@@ -378,6 +465,22 @@ private fun DiagnosticCheckRow(
                 Text(item.summary, style = MaterialTheme.typography.labelSmall, color = semantic.mutedText)
             }
             PresenceStatusBadge(label = badgeText, color = tone)
+        }
+        if (item.status != DiagCheckStatus.OK) {
+            item.verifiedCause?.takeIf { it.isNotBlank() }?.let { cause ->
+                Text(
+                    text = cause,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = if (item.status == DiagCheckStatus.ERROR) semantic.error else semantic.warning
+                )
+            }
+            item.actionHint?.takeIf { it.isNotBlank() }?.let { hint ->
+                Text(
+                    text = hint,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = semantic.mutedText
+                )
+            }
         }
         if (item.status != DiagCheckStatus.OK && item.actionKind != DiagActionKind.NONE) {
             val btnLabel = when (item.actionKind) {

@@ -54,10 +54,12 @@ import phaindcrd.presenceforge.domain.AccountIdentityStatus
 import phaindcrd.presenceforge.domain.ActivePresenceStateResolver
 import phaindcrd.presenceforge.domain.AestheticDecorationStyle
 import phaindcrd.presenceforge.domain.AppIdValidator
+import phaindcrd.presenceforge.domain.ArtworkOrigin
 import phaindcrd.presenceforge.domain.DecorationLevel
 import phaindcrd.presenceforge.domain.DiscordLimits
 import phaindcrd.presenceforge.domain.DiscordOAuthProtocol
 import phaindcrd.presenceforge.domain.DiscordOAuthState
+import phaindcrd.presenceforge.domain.PresenceComposerHelper
 import phaindcrd.presenceforge.domain.PublishedSourceKind
 import phaindcrd.presenceforge.domain.StyleHelper
 import phaindcrd.presenceforge.domain.TimerRangeError
@@ -580,9 +582,9 @@ fun StudioScreen(
                         }
                     }
 
-                    CountedField(stringResource(R.string.field_name), a.name, DiscordLimits.NAME_MAX) { v -> viewModel.updateActivity { it.copy(name = v) } }
-                    CountedField(stringResource(R.string.field_details), a.details, DiscordLimits.DETAILS_MAX) { v -> viewModel.updateActivity { it.copy(details = v) } }
-                    CountedField(stringResource(R.string.field_state), a.state, DiscordLimits.STATE_MAX) { v -> viewModel.updateActivity { it.copy(state = v) } }
+                    CountedField(stringResource(R.string.field_name), a.name, DiscordLimits.NAME_MAX) { v -> viewModel.updateActivity("name") { it.copy(name = v) } }
+                    CountedField(stringResource(R.string.field_details), a.details, DiscordLimits.DETAILS_MAX) { v -> viewModel.updateActivity("details") { it.copy(details = v) } }
+                    CountedField(stringResource(R.string.field_state), a.state, DiscordLimits.STATE_MAX) { v -> viewModel.updateActivity("state") { it.copy(state = v) } }
 
                     // Compact quick-controls: Status Display source + 1-tap Details/State swap
                     Row(
@@ -692,6 +694,7 @@ fun StudioScreen(
                                             contentScale = ContentScale.Crop,
                                             targetSizePx = 128,
                                             showLoadingSpinner = false,
+                                            showRetryOnError = true,
                                             animate = false,
                                             modifier = Modifier.fillMaxSize()
                                         )
@@ -721,14 +724,35 @@ fun StudioScreen(
                                     }
                                 }
                             }
-                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                                Text(
-                                    text = a.largeImage.ifBlank { stringResource(R.string.studio_payload_empty) },
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = FontWeight.SemiBold,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
+                            val largeOrigin = remember(a.largeImage, state.portalAssetUrls) {
+                                PresenceComposerHelper.classifyArtworkOrigin(a.largeImage, state.portalAssetUrls.keys)
+                            }
+                            val (originLabelRes, originTone) = when (largeOrigin) {
+                                ArtworkOrigin.BUILT_IN_GIF -> R.string.studio_artwork_origin_gif to MaterialTheme.colorScheme.primary
+                                ArtworkOrigin.BUILT_IN_STATIC -> R.string.studio_artwork_origin_static to semantic.success
+                                ArtworkOrigin.DISCORD_PORTAL -> R.string.studio_artwork_origin_portal to MaterialTheme.colorScheme.secondary
+                                ArtworkOrigin.EXTERNAL_HTTPS -> R.string.studio_artwork_origin_https to MaterialTheme.colorScheme.tertiary
+                                ArtworkOrigin.LOCAL_ONLY -> R.string.studio_artwork_origin_local to semantic.warning
+                                ArtworkOrigin.CUSTOM_KEY -> R.string.studio_artwork_origin_custom to semantic.mutedText
+                                ArtworkOrigin.EMPTY -> null to semantic.mutedText
+                            }
+                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    Text(
+                                        text = a.largeImage.ifBlank { stringResource(R.string.studio_payload_empty) },
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = FontWeight.SemiBold,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.weight(1f, fill = false)
+                                    )
+                                    if (originLabelRes != null) {
+                                        PresenceStatusBadge(label = stringResource(originLabelRes), color = originTone)
+                                    }
+                                }
                                 Text(
                                     text = a.smallImage.ifBlank { stringResource(R.string.studio_tab_small) + ": " + stringResource(R.string.studio_payload_empty) },
                                     style = MaterialTheme.typography.labelSmall,
@@ -772,14 +796,16 @@ fun StudioScreen(
 
                     if (artworkSubTab == 0) {
                         var largePickerSource by rememberSaveable { mutableIntStateOf(0) } // 0 = GIFs, 1 = Static, 2 = Portal
+                        var largeArtworkQuery by rememberSaveable { mutableStateOf("") }
                         val hasPortalAssets = state.portalAssetUrls.isNotEmpty()
                         if (largePickerSource == 2 && !hasPortalAssets) largePickerSource = 0
-                        val largeKeys = remember(largePickerSource, state.portalAssetUrls) {
-                            when (largePickerSource) {
+                        val largeKeys = remember(largePickerSource, state.portalAssetUrls, largeArtworkQuery) {
+                            val sourceKeys = when (largePickerSource) {
                                 0 -> BuiltInArtworkUrlResolver.builtInHostedAnimatedKeys.toList()
                                 1 -> BuiltInArtworkUrlResolver.curatedStaticAnimeKeys
                                 else -> state.portalAssetUrls.keys.sorted()
                             }
+                            PresenceComposerHelper.filterArtworkKeys(sourceKeys, largeArtworkQuery)
                         }
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -815,44 +841,68 @@ fun StudioScreen(
                                 }
                             }
                         }
-                        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            items(largeKeys, key = { "lg_${largePickerSource}_$it" }) { key ->
-                                val selected = a.largeImage.equals(key, ignoreCase = true)
-                                val isAnim = BuiltInArtworkUrlResolver.isBuiltInAnimatedKey(key)
-                                val imageSrc = if (largePickerSource == 2) state.portalAssetUrls[key].orEmpty() else key
-                                Box(
-                                    modifier = Modifier
-                                        .size(56.dp)
-                                        .clip(MaterialTheme.shapes.small)
-                                        .border(
-                                            width = if (selected) 2.dp else 1.dp,
-                                            color = if (selected) MaterialTheme.colorScheme.primary else semantic.border,
-                                            shape = MaterialTheme.shapes.small
+                        OutlinedTextField(
+                            value = largeArtworkQuery,
+                            onValueChange = { largeArtworkQuery = it.take(40) },
+                            placeholder = { Text(stringResource(R.string.studio_artwork_search_hint), style = MaterialTheme.typography.bodySmall) },
+                            leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null, modifier = Modifier.size(18.dp)) },
+                            trailingIcon = {
+                                if (largeArtworkQuery.isNotEmpty()) {
+                                    IconButton(onClick = { largeArtworkQuery = "" }) {
+                                        Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.action_close), modifier = Modifier.size(16.dp))
+                                    }
+                                }
+                            },
+                            singleLine = true,
+                            textStyle = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        if (largeKeys.isEmpty()) {
+                            Text(
+                                text = stringResource(R.string.studio_artwork_no_match),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = semantic.mutedText
+                            )
+                        } else {
+                            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                items(largeKeys, key = { "lg_${largePickerSource}_$it" }) { key ->
+                                    val selected = a.largeImage.equals(key, ignoreCase = true)
+                                    val isAnim = BuiltInArtworkUrlResolver.isBuiltInAnimatedKey(key)
+                                    val imageSrc = if (largePickerSource == 2) state.portalAssetUrls[key].orEmpty() else key
+                                    Box(
+                                        modifier = Modifier
+                                            .size(56.dp)
+                                            .clip(MaterialTheme.shapes.small)
+                                            .border(
+                                                width = if (selected) 2.dp else 1.dp,
+                                                color = if (selected) MaterialTheme.colorScheme.primary else semantic.border,
+                                                shape = MaterialTheme.shapes.small
+                                            )
+                                            .clippedClickable(shape = MaterialTheme.shapes.small, role = Role.Button) {
+                                                viewModel.updateActivity { it.copy(largeImage = key) }
+                                            }
+                                    ) {
+                                        ManagedAsyncImage(
+                                            source = imageSrc,
+                                            contentDescription = key,
+                                            contentScale = ContentScale.Crop,
+                                            targetSizePx = 128,
+                                            animate = false,
+                                            modifier = Modifier.fillMaxSize()
                                         )
-                                        .clippedClickable(shape = MaterialTheme.shapes.small, role = Role.Button) {
-                                            viewModel.updateActivity { it.copy(largeImage = key) }
+                                        if (isAnim) {
+                                            GifMicroBadge(
+                                                fontFamily = StudioGifBadgeFont,
+                                                modifier = Modifier.align(Alignment.TopStart)
+                                            )
                                         }
-                                ) {
-                                    ManagedAsyncImage(
-                                        source = imageSrc,
-                                        contentDescription = key,
-                                        contentScale = ContentScale.Crop,
-                                        targetSizePx = 128,
-                                        animate = false,
-                                        modifier = Modifier.fillMaxSize()
-                                    )
-                                    if (isAnim) {
-                                        GifMicroBadge(
-                                            fontFamily = StudioGifBadgeFont,
-                                            modifier = Modifier.align(Alignment.TopStart)
-                                        )
                                     }
                                 }
                             }
                         }
 
-                        ClearableCountedField(stringResource(R.string.field_large_image), a.largeImage, DiscordLimits.ASSET_KEY_MAX) { v -> viewModel.updateActivity { it.copy(largeImage = v) } }
-                        CountedField(stringResource(R.string.field_large_text), a.largeText, DiscordLimits.ASSET_TEXT_MAX) { v -> viewModel.updateActivity { it.copy(largeText = v) } }
+                        ClearableCountedField(stringResource(R.string.field_large_image), a.largeImage, DiscordLimits.ASSET_KEY_MAX) { v -> viewModel.updateActivity("large_image") { it.copy(largeImage = v) } }
+                        CountedField(stringResource(R.string.field_large_text), a.largeText, DiscordLimits.ASSET_TEXT_MAX) { v -> viewModel.updateActivity("large_text") { it.copy(largeText = v) } }
 
                         Row(
                             modifier = Modifier
@@ -867,22 +917,24 @@ fun StudioScreen(
                         }
                         MotionAwareAnimatedVisibility(visible = showArtworkMoreLinks) {
                             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                CountedField(stringResource(R.string.field_large_url), a.largeUrl, DiscordLimits.ASSET_URL_MAX) { v -> viewModel.updateActivity { it.copy(largeUrl = v) } }
-                                ClearableCountedField(stringResource(R.string.field_invite_cover), a.inviteCoverImage, DiscordLimits.ASSET_KEY_MAX) { v -> viewModel.updateActivity { it.copy(inviteCoverImage = v) } }
+                                CountedField(stringResource(R.string.field_large_url), a.largeUrl, DiscordLimits.ASSET_URL_MAX) { v -> viewModel.updateActivity("large_url") { it.copy(largeUrl = v) } }
+                                ClearableCountedField(stringResource(R.string.field_invite_cover), a.inviteCoverImage, DiscordLimits.ASSET_KEY_MAX) { v -> viewModel.updateActivity("invite_cover") { it.copy(inviteCoverImage = v) } }
                             }
                         }
                     } else {
                         var smallPickerSource by rememberSaveable { mutableIntStateOf(0) } // 0 = Avatars, 1 = Mini GIFs, 2 = Portal
+                        var smallArtworkQuery by rememberSaveable { mutableStateOf("") }
                         val hasPortalAssets = state.portalAssetUrls.isNotEmpty()
                         if (smallPickerSource == 2 && !hasPortalAssets) smallPickerSource = 0
-                        val smallKeys = remember(smallPickerSource, state.portalAssetUrls) {
-                            when (smallPickerSource) {
+                        val smallKeys = remember(smallPickerSource, state.portalAssetUrls, smallArtworkQuery) {
+                            val sourceKeys = when (smallPickerSource) {
                                 0 -> BuiltInArtworkUrlResolver.curatedSmallPictureKeys.filter {
                                     it.startsWith("small_") || it.startsWith("avatar_")
                                 }
                                 1 -> BuiltInArtworkUrlResolver.curatedSmallPictureKeys.filter { it.startsWith("gif_") }
                                 else -> state.portalAssetUrls.keys.sorted()
                             }
+                            PresenceComposerHelper.filterArtworkKeys(sourceKeys, smallArtworkQuery)
                         }
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -918,36 +970,67 @@ fun StudioScreen(
                                 }
                             }
                         }
-                        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            items(smallKeys, key = { "sm_${smallPickerSource}_$it" }) { key ->
-                                val selected = a.smallImage.equals(key, ignoreCase = true)
-                                val imageSrc = if (smallPickerSource == 2) state.portalAssetUrls[key].orEmpty() else key
-                                Box(
-                                    modifier = Modifier
-                                        .size(46.dp)
-                                        .background(if (selected) MaterialTheme.colorScheme.primary else semantic.border, CircleShape)
-                                        .padding(if (selected) 2.dp else 1.dp)
-                                        .clip(CircleShape)
-                                        .clippedClickable(shape = CircleShape, role = Role.Button) {
-                                            viewModel.updateActivity { it.copy(smallImage = key) }
+                        OutlinedTextField(
+                            value = smallArtworkQuery,
+                            onValueChange = { smallArtworkQuery = it.take(40) },
+                            placeholder = { Text(stringResource(R.string.studio_artwork_search_hint), style = MaterialTheme.typography.bodySmall) },
+                            leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null, modifier = Modifier.size(18.dp)) },
+                            trailingIcon = {
+                                if (smallArtworkQuery.isNotEmpty()) {
+                                    IconButton(onClick = { smallArtworkQuery = "" }) {
+                                        Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.action_close), modifier = Modifier.size(16.dp))
+                                    }
+                                }
+                            },
+                            singleLine = true,
+                            textStyle = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        if (smallKeys.isEmpty()) {
+                            Text(
+                                text = stringResource(R.string.studio_artwork_no_match),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = semantic.mutedText
+                            )
+                        } else {
+                            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                items(smallKeys, key = { "sm_${smallPickerSource}_$it" }) { key ->
+                                    val selected = a.smallImage.equals(key, ignoreCase = true)
+                                    val isAnim = BuiltInArtworkUrlResolver.isBuiltInAnimatedKey(key)
+                                    val imageSrc = if (smallPickerSource == 2) state.portalAssetUrls[key].orEmpty() else key
+                                    Box(
+                                        modifier = Modifier
+                                            .size(46.dp)
+                                            .background(if (selected) MaterialTheme.colorScheme.primary else semantic.border, CircleShape)
+                                            .padding(if (selected) 2.dp else 1.dp)
+                                            .clip(CircleShape)
+                                            .clippedClickable(shape = CircleShape, role = Role.Button) {
+                                                viewModel.updateActivity { it.copy(smallImage = key) }
+                                            }
+                                    ) {
+                                        ManagedAsyncImage(
+                                            source = imageSrc,
+                                            contentDescription = key,
+                                            contentScale = ContentScale.Crop,
+                                            targetSizePx = 128,
+                                            showLoadingSpinner = false,
+                                            animate = false,
+                                            modifier = Modifier.fillMaxSize()
+                                        )
+                                        if (isAnim) {
+                                            GifMicroBadge(
+                                                fontFamily = StudioGifBadgeFont,
+                                                modifier = Modifier.align(Alignment.BottomCenter)
+                                            )
                                         }
-                                ) {
-                                    ManagedAsyncImage(
-                                        source = imageSrc,
-                                        contentDescription = key,
-                                        contentScale = ContentScale.Crop,
-                                        targetSizePx = 128,
-                                        showLoadingSpinner = false,
-                                        animate = false,
-                                        modifier = Modifier.fillMaxSize()
-                                    )
+                                    }
                                 }
                             }
                         }
 
-                        ClearableCountedField(stringResource(R.string.field_small_image), a.smallImage, DiscordLimits.ASSET_KEY_MAX) { v -> viewModel.updateActivity { it.copy(smallImage = v) } }
-                        CountedField(stringResource(R.string.field_small_text), a.smallText, DiscordLimits.ASSET_TEXT_MAX) { v -> viewModel.updateActivity { it.copy(smallText = v) } }
-                        CountedField(stringResource(R.string.field_small_url), a.smallUrl, DiscordLimits.ASSET_URL_MAX) { v -> viewModel.updateActivity { it.copy(smallUrl = v) } }
+                        ClearableCountedField(stringResource(R.string.field_small_image), a.smallImage, DiscordLimits.ASSET_KEY_MAX) { v -> viewModel.updateActivity("small_image") { it.copy(smallImage = v) } }
+                        CountedField(stringResource(R.string.field_small_text), a.smallText, DiscordLimits.ASSET_TEXT_MAX) { v -> viewModel.updateActivity("small_text") { it.copy(smallText = v) } }
+                        CountedField(stringResource(R.string.field_small_url), a.smallUrl, DiscordLimits.ASSET_URL_MAX) { v -> viewModel.updateActivity("small_url") { it.copy(smallUrl = v) } }
                     }
                 }
             }

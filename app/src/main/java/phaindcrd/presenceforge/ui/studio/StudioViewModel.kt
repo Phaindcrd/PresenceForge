@@ -73,8 +73,7 @@ class StudioViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(StudioUiState())
     val uiState: StateFlow<StudioUiState> = _uiState.asStateFlow()
 
-    private val undoStack = ArrayDeque<ActivityModel>()
-    private val redoStack = ArrayDeque<ActivityModel>()
+    private val undoHistory = PresenceUndoHistory<ActivityModel>(maxEntries = 40, coalesceWindowMs = 750L)
     private var restoredOnce = false
     private var loadedPortalAppId: Long = 0L
 
@@ -206,21 +205,28 @@ class StudioViewModel @Inject constructor(
         }
     }
 
-    fun updateActivity(transform: (ActivityModel) -> ActivityModel) {
-        updateActivityInternal(transform = transform, clearActiveMarkers = true, autoPublishTypeSwitch = true)
+    fun updateActivity(
+        coalesceGroup: String? = null,
+        transform: (ActivityModel) -> ActivityModel
+    ) {
+        updateActivityInternal(
+            transform = transform,
+            clearActiveMarkers = true,
+            autoPublishTypeSwitch = true,
+            coalesceGroup = coalesceGroup
+        )
     }
 
     private fun updateActivityInternal(
         transform: (ActivityModel) -> ActivityModel,
         clearActiveMarkers: Boolean,
-        autoPublishTypeSwitch: Boolean
+        autoPublishTypeSwitch: Boolean,
+        coalesceGroup: String? = null
     ) {
         val cur = _uiState.value.activity
         val upd = transform(cur)
         if (upd == cur) return
-        if (undoStack.size >= 40) undoStack.removeFirst()
-        undoStack.addLast(cur)
-        redoStack.clear()
+        undoHistory.recordBeforeChange(cur, groupKey = coalesceGroup)
         applyEdited(upd, clearActiveMarkers = clearActiveMarkers)
 
         if (autoPublishTypeSwitch && cur.type != upd.type && _uiState.value.keeper.status == KeeperPublishStatus.LIVE) {
@@ -252,14 +258,12 @@ class StudioViewModel @Inject constructor(
     }
 
     fun undo() {
-        val p = undoStack.removeLastOrNull() ?: return
-        redoStack.addLast(_uiState.value.activity)
+        val p = undoHistory.undo(_uiState.value.activity) ?: return
         applyEdited(p, clearActiveMarkers = false)
     }
 
     fun redo() {
-        val n = redoStack.removeLastOrNull() ?: return
-        undoStack.addLast(_uiState.value.activity)
+        val n = undoHistory.redo(_uiState.value.activity) ?: return
         applyEdited(n, clearActiveMarkers = false)
     }
 
@@ -268,8 +272,8 @@ class StudioViewModel @Inject constructor(
             it.copy(
                 activity = upd,
                 validation = ActivityValidator.validate(upd, it.portalAssetUrls.keys),
-                canUndo = undoStack.isNotEmpty(),
-                canRedo = redoStack.isNotEmpty(),
+                canUndo = undoHistory.canUndo,
+                canRedo = undoHistory.canRedo,
                 activeTemplateId = if (clearActiveMarkers) null else it.activeTemplateId
             )
         }

@@ -542,4 +542,46 @@ Vì trạng thái không chỉ là vài dòng chữ vô tri. Đó là lời chà
     <string name="cat_fine_art">Hội họa &amp; Nghệ thuật</string>
     <string name="cat_cinema_film">Điện ảnh &amp; Phim</string>
     <string name="cat_books_literature">Sách &amp; Văn chương</string>
+
+    <!-- Presence Composer, Preset Hub, Scheduler & Inspector -->
+    <string name="auto_schedule_days_label">Ngày hoạt động trong tuần</string>
+    <string name="auto_schedule_next_end">Tiếp theo: kết thúc %1$s</string>
+    <string name="auto_schedule_next_start">Tiếp theo: bắt đầu %1$s</string>
+    <string name="auto_schedule_overlap_badge">Trùng lịch</string>
+    <string name="auto_schedule_timing_note">Lịch chạy dùng Android WorkManager (có thể trễ nhẹ khi máy ngủ sâu Doze). Khi trùng lịch, mức ưu tiên cao hơn sẽ thắng.</string>
+    <string name="diag_filter_auto">Tự động</string>
+    <string name="diag_filter_errors">Lỗi</string>
+    <string name="diag_filter_presets">Preset</string>
+    <string name="diag_filter_sync">Đồng bộ</string>
+    <string name="diag_filter_warnings">Cảnh báo</string>
+    <string name="inspector_automation_line">Tự động hóa: %1$s</string>
+    <string name="inspector_state_failed">Cập nhật thất bại - xem chi tiết bên dưới trước khi thử lại.</string>
+    <string name="inspector_state_idle">Đang nghỉ - đã lưu cấu hình trên máy, chưa phát lên Discord.</string>
+    <string name="inspector_state_in_flight">Đang gửi cập nhật - chờ phản hồi từ Discord SDK.</string>
+    <string name="inspector_state_paused">Đang tạm dừng - cập nhật Rich Presence đã tạm ngưng.</string>
+    <string name="inspector_state_published_unverified">Đã gửi thành công qua SDK - không thể tự xác minh độc lập hiển thị từ xa trên Discord.</string>
+    <string name="inspector_state_simulated">Đang chạy giả lập - chỉ mô phỏng trên máy, không gửi lên Discord.</string>
+    <string name="inspector_timestamps">Lần thử gần nhất: %1$s · Thành công gần nhất: %2$s</string>
+    <string name="lib_export_file">Xuất tệp JSON</string>
+    <string name="lib_export_file_saved">Đã lưu "%1$s" ra tệp JSON</string>
+    <string name="lib_import_confirm">Nhập (%1$d)</string>
+    <string name="lib_import_done">Đã nhập %1$d preset</string>
+    <string name="lib_import_file">Nhập tệp</string>
+    <string name="lib_import_none_valid">Không có preset hợp lệ để nhập.</string>
+    <string name="lib_import_preview_btn">Xem trước</string>
+    <string name="lib_import_preview_collisions">%1$d preset trùng tên sẽ tự động đổi tên - dữ liệu cũ được giữ nguyên.</string>
+    <string name="lib_import_preview_local_stripped">Đã tự động gỡ đường dẫn ảnh cục bộ khỏi %1$d preset để đảm bảo an toàn.</string>
+    <string name="lib_import_preview_summary">Sẵn sàng nhập %1$d/%2$d preset · Phiên bản v%3$d</string>
+    <string name="lib_import_preview_title">Xem trước trước khi nhập</string>
+    <string name="lib_sort_created">Mới tạo</string>
+    <string name="lib_sort_name">Tên A-Z</string>
+    <string name="lib_sort_recent">Sửa gần đây</string>
+    <string name="studio_artwork_no_match">Không tìm thấy ảnh phù hợp.</string>
+    <string name="studio_artwork_origin_custom">Mã ảnh</string>
+    <string name="studio_artwork_origin_gif">GIF có sẵn</string>
+    <string name="studio_artwork_origin_https">Liên kết HTTPS</string>
+    <string name="studio_artwork_origin_local">Chỉ trên máy</string>
+    <string name="studio_artwork_origin_portal">Cổng Discord</string>
+    <string name="studio_artwork_origin_static">Ảnh tĩnh có sẵn</string>
+    <string name="studio_artwork_search_hint">Tìm ảnh / GIF (vd: kaguya, starry, vinyl)...</string>
 </resources>

@@ -513,4 +513,46 @@
     <string name="cat_fine_art">Art &amp; Peinture</string>
     <string name="cat_cinema_film">Cinéma &amp; Films</string>
     <string name="cat_books_literature">Livres &amp; Lecture</string>
+
+    <!-- Presence Composer, Preset Hub, Scheduler & Inspector -->
+    <string name="auto_schedule_days_label">Jours actifs de la semaine</string>
+    <string name="auto_schedule_next_end">Suivant : fin à %1$s</string>
+    <string name="auto_schedule_next_start">Suivant : début à %1$s</string>
+    <string name="auto_schedule_overlap_badge">Chevauchement</string>
+    <string name="auto_schedule_timing_note">Les horaires utilisent Android WorkManager (précision au mieux en mode Doze). La priorité la plus haute l\'emporte.</string>
+    <string name="diag_filter_auto">Autom.</string>
+    <string name="diag_filter_errors">Erreurs</string>
+    <string name="diag_filter_presets">Préréglages</string>
+    <string name="diag_filter_sync">Synchro</string>
+    <string name="diag_filter_warnings">Alertes</string>
+    <string name="inspector_automation_line">Automatisation : %1$s</string>
+    <string name="inspector_state_failed">Échec de publication - vérifiez les détails avant de réessayer.</string>
+    <string name="inspector_state_idle">Inactif - configuré localement, non publié sur Discord.</string>
+    <string name="inspector_state_in_flight">Publication en cours - en attente de confirmation du SDK Discord.</string>
+    <string name="inspector_state_paused">En pause - la publication Rich Presence est temporairement suspendue.</string>
+    <string name="inspector_state_published_unverified">Publié via le SDK - l\'affichage distant sur Discord n\'est pas vérifié indépendamment.</string>
+    <string name="inspector_state_simulated">Simulation EN LIGNE - exécution locale sans contacter Discord.</string>
+    <string name="inspector_timestamps">Dernier essai : %1$s · Dernière confirmation : %2$s</string>
+    <string name="lib_export_file">Exporter fichier JSON</string>
+    <string name="lib_export_file_saved">"%1$s" enregistré en fichier JSON</string>
+    <string name="lib_import_confirm">Importer (%1$d)</string>
+    <string name="lib_import_done">%1$d préréglage(s) importé(s)</string>
+    <string name="lib_import_file">Importer fichier</string>
+    <string name="lib_import_none_valid">Aucun préréglage valide à importer.</string>
+    <string name="lib_import_preview_btn">Vérifier l\'import</string>
+    <string name="lib_import_preview_collisions">%1$d conflit(s) de nom seront renommés automatiquement sans écraser vos préréglages.</string>
+    <string name="lib_import_preview_local_stripped">%1$d préréglage(s) contenaient des chemins d\'image locaux retirés par sécurité.</string>
+    <string name="lib_import_preview_summary">Prêt à importer %1$d sur %2$d préréglage(s) · Schéma v%3$d</string>
+    <string name="lib_import_preview_title">Aperçu de l\'import</string>
+    <string name="lib_sort_created">Plus récents</string>
+    <string name="lib_sort_name">Nom A-Z</string>
+    <string name="lib_sort_recent">Modifiés récemment</string>
+    <string name="studio_artwork_no_match">Aucune image ne correspond à cette recherche.</string>
+    <string name="studio_artwork_origin_custom">Clé</string>
+    <string name="studio_artwork_origin_gif">GIF intégré</string>
+    <string name="studio_artwork_origin_https">URL HTTPS</string>
+    <string name="studio_artwork_origin_local">Local uniquement</string>
+    <string name="studio_artwork_origin_portal">Portail</string>
+    <string name="studio_artwork_origin_static">Image intégrée</string>
+    <string name="studio_artwork_search_hint">Rechercher une image (ex. kaguya, starry, vinyl)...</string>
 </resources>

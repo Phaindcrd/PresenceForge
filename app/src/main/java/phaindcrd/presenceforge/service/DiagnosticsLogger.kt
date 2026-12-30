@@ -9,6 +9,15 @@ import java.util.Locale
 
 enum class DiagSeverity { INFO, WARN, ERROR }
 
+enum class DiagnosticsLogFilter {
+    ALL,
+    ERRORS,
+    WARNINGS,
+    SYNC,
+    AUTO,
+    PRESET
+}
+
 data class DiagnosticsEntry(
     val timestampMs: Long,
     val formattedTime: String,
@@ -37,6 +46,9 @@ object DiagnosticsLogger {
     private val _lastError = MutableStateFlow<String?>(null)
     val lastError: StateFlow<String?> = _lastError.asStateFlow()
 
+    private val _lastPublishAttemptAtMs = MutableStateFlow<Long?>(null)
+    val lastPublishAttemptAtMs: StateFlow<Long?> = _lastPublishAttemptAtMs.asStateFlow()
+
     private val _lastPublishedAtMs = MutableStateFlow<Long?>(null)
     val lastPublishedAtMs: StateFlow<Long?> = _lastPublishedAtMs.asStateFlow()
 
@@ -52,8 +64,30 @@ object DiagnosticsLogger {
         append(DiagSeverity.ERROR, tag, code, safe)
     }
 
+    fun markPublishAttempt(nowMs: Long = System.currentTimeMillis()) {
+        _lastPublishAttemptAtMs.value = nowMs
+    }
+
     fun markPublished(nowMs: Long = System.currentTimeMillis()) {
         _lastPublishedAtMs.value = nowMs
+    }
+
+    fun filterEntries(
+        entries: List<DiagnosticsEntry>,
+        filter: DiagnosticsLogFilter
+    ): List<DiagnosticsEntry> = when (filter) {
+        DiagnosticsLogFilter.ALL -> entries
+        DiagnosticsLogFilter.ERRORS -> entries.filter { it.severity == DiagSeverity.ERROR }
+        DiagnosticsLogFilter.WARNINGS -> entries.filter { it.severity == DiagSeverity.WARN || it.severity == DiagSeverity.ERROR }
+        DiagnosticsLogFilter.SYNC -> entries.filter {
+            it.tag.equals("SDK", true) || it.tag.equals("Gateway", true) || it.tag.equals("Keeper", true) || it.tag.equals("OAuth", true)
+        }
+        DiagnosticsLogFilter.AUTO -> entries.filter {
+            it.tag.equals("AUTO", true) || it.tag.equals("SCHED", true) || it.tag.equals("BOOT", true)
+        }
+        DiagnosticsLogFilter.PRESET -> entries.filter {
+            it.tag.equals("PRESET", true) || it.tag.equals("BACKUP", true) || it.tag.equals("DIAG", true)
+        }
     }
 
     fun clearError() {

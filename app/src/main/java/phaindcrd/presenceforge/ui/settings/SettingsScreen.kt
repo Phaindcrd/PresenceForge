@@ -87,6 +87,7 @@ fun SettingsScreen(
     val diagCheckRunning by viewModel.diagCheckRunning.collectAsStateWithLifecycle()
     val localConfigCheck by viewModel.localConfigCheck.collectAsStateWithLifecycle()
     val artworkCheck by viewModel.artworkCheck.collectAsStateWithLifecycle()
+    val automationDecision by viewModel.automationDecision.collectAsStateWithLifecycle()
 
     val exportDocLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("application/json")
@@ -789,6 +790,7 @@ fun SettingsScreen(
                 diagCheckRunning = diagCheckRunning,
                 localConfigCheck = localConfigCheck,
                 artworkCheck = artworkCheck,
+                automationSummary = automationDecision.summary,
                 onRunDiagnostics = viewModel::runOnDemandDiagnostics,
                 onRetrySync = viewModel::retryPresenceSync
             )

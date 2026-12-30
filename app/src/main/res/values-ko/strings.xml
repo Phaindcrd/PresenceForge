@@ -514,4 +514,46 @@
     <string name="cat_fine_art">회화 및 예술</string>
     <string name="cat_cinema_film">영화 및 시네마</string>
     <string name="cat_books_literature">독서 및 문학</string>
+
+    <!-- Presence Composer, Preset Hub, Scheduler & Inspector -->
+    <string name="auto_schedule_days_label">활성 요일</string>
+    <string name="auto_schedule_next_end">다음: %1$s 종료</string>
+    <string name="auto_schedule_next_start">다음: %1$s 시작</string>
+    <string name="auto_schedule_overlap_badge">겹침</string>
+    <string name="auto_schedule_timing_note">예약은 Android WorkManager를 사용합니다(Doze에서 다소 지연될 수 있음). 겹칠 때는 높은 우선순위가 적용됩니다.</string>
+    <string name="diag_filter_auto">자동</string>
+    <string name="diag_filter_errors">오류</string>
+    <string name="diag_filter_presets">프리셋</string>
+    <string name="diag_filter_sync">동기화</string>
+    <string name="diag_filter_warnings">경고</string>
+    <string name="inspector_automation_line">자동화: %1$s</string>
+    <string name="inspector_state_failed">게시 실패 - 아래 세부 정보를 확인한 후 다시 시도하세요.</string>
+    <string name="inspector_state_idle">대기 중 - 로컬에 구성되었으며 Discord에 게시되지 않음.</string>
+    <string name="inspector_state_in_flight">게시 진행 중 - Discord SDK 응답 대기 중.</string>
+    <string name="inspector_state_paused">일시 중지됨 - Rich Presence 게시가 일시 중단되었습니다.</string>
+    <string name="inspector_state_published_unverified">SDK 게시 성공 - 원격 Discord 클라이언트 표시는 별도로 검증되지 않습니다.</string>
+    <string name="inspector_state_simulated">시뮬레이션 LIVE - Discord에 연결하지 않고 로컬 실행 중.</string>
+    <string name="inspector_timestamps">최근 시도: %1$s · 최근 성공: %2$s</string>
+    <string name="lib_export_file">JSON 파일 내보내기</string>
+    <string name="lib_export_file_saved">"%1$s" JSON 파일로 저장됨</string>
+    <string name="lib_import_confirm">가져오기 (%1$d)</string>
+    <string name="lib_import_done">프리셋 %1$d개를 가져왔습니다</string>
+    <string name="lib_import_file">파일 가져오기</string>
+    <string name="lib_import_none_valid">가져올 수 있는 유효한 프리셋이 없습니다.</string>
+    <string name="lib_import_preview_btn">가져오기 미리보기</string>
+    <string name="lib_import_preview_collisions">이름이 겹치는 %1$d개는 자동 이름 변경되며 기존 프리셋은 유지됩니다.</string>
+    <string name="lib_import_preview_local_stripped">보안을 위해 %1$d개 프리셋의 기기 로컬 이미지 경로가 제거되었습니다.</string>
+    <string name="lib_import_preview_summary">%2$d개 중 %1$d개 가져오기 준비됨 · 스키마 v%3$d</string>
+    <string name="lib_import_preview_title">가져오기 미리보기</string>
+    <string name="lib_sort_created">생성순</string>
+    <string name="lib_sort_name">이름순</string>
+    <string name="lib_sort_recent">최근 수정순</string>
+    <string name="studio_artwork_no_match">검색어와 일치하는 아트워크가 없습니다.</string>
+    <string name="studio_artwork_origin_custom">키</string>
+    <string name="studio_artwork_origin_gif">기본 GIF</string>
+    <string name="studio_artwork_origin_https">HTTPS 링크</string>
+    <string name="studio_artwork_origin_local">로컬 전용</string>
+    <string name="studio_artwork_origin_portal">포털</string>
+    <string name="studio_artwork_origin_static">기본 이미지</string>
+    <string name="studio_artwork_search_hint">아트워크 검색 (예: kaguya, starry, vinyl)...</string>
 </resources>

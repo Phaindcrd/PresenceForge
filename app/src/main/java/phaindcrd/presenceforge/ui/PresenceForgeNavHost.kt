@@ -15,7 +15,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AutoMode
 import androidx.compose.material.icons.rounded.Bookmarks
+import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.*
@@ -56,16 +58,12 @@ import phaindcrd.presenceforge.ui.theme.PresenceEmphasizedEasing
 private enum class CoreTab(val route: String, val index: Int, val labelRes: Int, val icon: ImageVector) {
     STUDIO("studio", 0, R.string.nav_studio, Icons.Rounded.Tune),
     LIBRARY("library", 1, R.string.nav_library, Icons.Rounded.Bookmarks),
-    SETTINGS("settings", 2, R.string.nav_settings, Icons.Rounded.Settings);
+    AUTO("auto", 2, R.string.nav_auto, Icons.Rounded.AutoMode),
+    QUESTS("quests", 3, R.string.nav_quests, Icons.Rounded.EmojiEvents),
+    SETTINGS("settings", 4, R.string.nav_settings, Icons.Rounded.Settings);
 
     companion object {
-        fun indexOfRoute(route: String?): Int = when (route) {
-            STUDIO.route -> STUDIO.index
-            LIBRARY.route -> LIBRARY.index
-            SETTINGS.route -> SETTINGS.index
-            "auto", "quests" -> 3
-            else -> 0
-        }
+        fun indexOfRoute(route: String?): Int = entries.firstOrNull { it.route == route }?.index ?: 0
     }
 }
 
@@ -120,14 +118,11 @@ fun PresenceForgeNavHost(studioViewModel: StudioViewModel = hiltViewModel()) {
                     tonalElevation = 0.dp
                 ) {
                     CoreTab.entries.forEach { tab ->
-                        val selected = currentRoute == tab.route ||
-                            (tab == CoreTab.SETTINGS && (currentRoute == "auto" || currentRoute == "quests"))
+                        val selected = currentRoute == tab.route
                         NavigationBarItem(
                             selected = selected,
                             onClick = {
-                                if (tab == CoreTab.SETTINGS && (currentRoute == "auto" || currentRoute == "quests")) {
-                                    navController.popBackStack(CoreTab.SETTINGS.route, inclusive = false)
-                                } else if (currentRoute != tab.route) {
+                                if (currentRoute != tab.route) {
                                     navigateToTab(tab)
                                 }
                             },

@@ -2,10 +2,12 @@ package phaindcrd.presenceforge.ui.library
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
@@ -17,12 +19,15 @@ import phaindcrd.presenceforge.data.prefs.AppPreferences
 import phaindcrd.presenceforge.data.prefs.CustomizationPrefs
 import phaindcrd.presenceforge.domain.*
 import phaindcrd.presenceforge.engine.ActivityModel
+import phaindcrd.presenceforge.service.DiagnosticsLogger
+import java.io.ByteArrayOutputStream
 import javax.inject.Inject
 
 data class LibraryUiState(
     val searchQuery: String = "",
     val selectedFolder: String = "All",
     val favoritesOnly: Boolean = false,
+    val sortOrder: PresetSortOrder = PresetSortOrder.RECENTLY_EDITED,
     val statusMessage: String? = null,
     val isGeneratingQr: Boolean = false,
     val customization: CustomizationPrefs = CustomizationPrefs(),
@@ -49,6 +54,8 @@ class LibraryViewModel @Inject constructor(
     val uiState: StateFlow<LibraryUiState> = _uiState.asStateFlow()
     private val _qrPreview = MutableStateFlow<QrPreviewState?>(null)
     val qrPreview: StateFlow<QrPreviewState?> = _qrPreview.asStateFlow()
+    private val _pendingImport = MutableStateFlow<PresetImportPreview?>(null)
+    val pendingImport: StateFlow<PresetImportPreview?> = _pendingImport.asStateFlow()
 
     val presets: StateFlow<List<PresetEntity>> = presetDao.observeAll()
         .catch { emit(emptyList()) }
@@ -107,6 +114,7 @@ class LibraryViewModel @Inject constructor(
     fun onSearchChanged(q: String) = _uiState.update { it.copy(searchQuery = q) }
     fun onFolderSelected(f: String) = _uiState.update { it.copy(selectedFolder = f) }
     fun onToggleFavoritesOnly() = _uiState.update { it.copy(favoritesOnly = !it.favoritesOnly) }
+    fun onSortOrderChanged(order: PresetSortOrder) = _uiState.update { it.copy(sortOrder = order) }
     fun toggleFavorite(id: Long) = viewModelScope.launch { presetDao.toggleFavorite(id) }
     fun deletePreset(id: Long) = viewModelScope.launch {
         presetDao.deleteById(id)
@@ -156,8 +164,12 @@ class LibraryViewModel @Inject constructor(
                     updatedAt = now
                 )
             )
-            _uiState.update { it.copy(statusMessage = "Created \"$uniqueTitle\"") }
+            _uiState.update { it.copy(statusMessage = context.getString(phaindcrd.presenceforge.R.string.vm_preset_created, uniqueTitle)) }
         }
+    }
+
+    fun notifyStatus(message: String) {
+        _uiState.update { it.copy(statusMessage = message) }
     }
 
     /**
@@ -185,7 +197,7 @@ class LibraryViewModel @Inject constructor(
                     updatedAt = System.currentTimeMillis()
                 )
             )
-            _uiState.update { it.copy(statusMessage = "Updated \"$uniqueTitle\"") }
+            _uiState.update { it.copy(statusMessage = context.getString(phaindcrd.presenceforge.R.string.vm_preset_updated, uniqueTitle)) }
         }
     }
 
@@ -203,7 +215,7 @@ class LibraryViewModel @Inject constructor(
                 updatedAt = now
             )
         )
-        _uiState.update { it.copy(statusMessage = "Duplicated as \"$dupTitle\"") }
+        _uiState.update { it.copy(statusMessage = context.getString(phaindcrd.presenceforge.R.string.vm_preset_duplicated, dupTitle)) }
     }
 
     fun saveTemplateToLibrary(
@@ -224,7 +236,7 @@ class LibraryViewModel @Inject constructor(
                 updatedAt = now
             )
         )
-        _uiState.update { it.copy(statusMessage = "Saved \"$uniqueTitle\"") }
+        _uiState.update { it.copy(statusMessage = context.getString(phaindcrd.presenceforge.R.string.vm_preset_saved, uniqueTitle)) }
     }
 
     fun exportAllJson(): String = PresetTransfer.encodeBundle(json, presets.value.mapNotNull { e ->
@@ -264,6 +276,104 @@ class LibraryViewModel @Inject constructor(
         _qrPreview.value = null
     }
 
+    fun exportPresetToUri(e: PresetEntity, uri: Uri) = viewModelScope.launch {
+        try {
+            val payload = exportSingleJson(e)
+            withContext(Dispatchers.IO) {
+                val out = context.contentResolver.openOutputStream(uri, "wt")
+                    ?: error(context.getString(phaindcrd.presenceforge.R.string.vm_err_open_dest_file))
+                out.use { it.write(payload.toByteArray(Charsets.UTF_8)) }
+            }
+            _uiState.update { it.copy(statusMessage = context.getString(phaindcrd.presenceforge.R.string.lib_export_file_saved, e.title)) }
+            DiagnosticsLogger.info("PRESET", "Exported preset '${e.title}' to SAF JSON file", code = "PRESET_EXPORT_OK")
+        } catch (ce: CancellationException) {
+            throw ce
+        } catch (t: Throwable) {
+            val msg = t.message ?: t.javaClass.simpleName
+            _uiState.update { it.copy(statusMessage = context.getString(phaindcrd.presenceforge.R.string.vm_err_export_failed, msg)) }
+            DiagnosticsLogger.error("PRESET", "Preset SAF export failed: $msg", code = "PRESET_EXPORT_ERR")
+        }
+    }
+
+    fun inspectImportText(raw: String) = viewModelScope.launch {
+        val existingTitles = presetDao.observeAll().first().map { it.title }
+        val portalKeys = _uiState.value.portalAssetUrls.keys
+        val inspected = withContext(Dispatchers.Default) {
+            PresetTransfer.inspectImport(json, raw, existingTitles, portalKeys)
+        }
+        inspected.onSuccess { preview ->
+            _pendingImport.value = preview
+        }.onFailure { err ->
+            val msg = err.message ?: err.javaClass.simpleName
+            _uiState.update { it.copy(statusMessage = context.getString(phaindcrd.presenceforge.R.string.vm_err_import_failed, msg)) }
+            DiagnosticsLogger.error("PRESET", "Preset import inspection failed: $msg", code = "PRESET_IMPORT_ERR")
+        }
+    }
+
+    fun inspectImportUri(uri: Uri) = viewModelScope.launch {
+        try {
+            val raw = withContext(Dispatchers.IO) {
+                val input = context.contentResolver.openInputStream(uri)
+                    ?: error(context.getString(phaindcrd.presenceforge.R.string.vm_err_open_selected_file))
+                input.use { stream ->
+                    val out = ByteArrayOutputStream()
+                    val buf = ByteArray(8192)
+                    var total = 0
+                    while (true) {
+                        val read = stream.read(buf)
+                        if (read <= 0) break
+                        total += read
+                        require(total <= PresetTransfer.MAX_IMPORT_BYTES) {
+                            "File exceeds 512 KB safety limit."
+                        }
+                        out.write(buf, 0, read)
+                    }
+                    out.toString(Charsets.UTF_8.name())
+                }
+            }
+            inspectImportText(raw)
+        } catch (ce: CancellationException) {
+            throw ce
+        } catch (t: Throwable) {
+            val msg = t.message ?: t.javaClass.simpleName
+            _uiState.update { it.copy(statusMessage = context.getString(phaindcrd.presenceforge.R.string.vm_err_import_failed, msg)) }
+            DiagnosticsLogger.error("PRESET", "Preset SAF read failed: $msg", code = "PRESET_IMPORT_ERR")
+        }
+    }
+
+    fun cancelPendingImport() {
+        _pendingImport.value = null
+    }
+
+    fun confirmPendingImport() = viewModelScope.launch {
+        val preview = _pendingImport.value ?: return@launch
+        val validItems = preview.items.filter { it.isValid }
+        if (validItems.isEmpty()) {
+            _pendingImport.value = null
+            _uiState.update { it.copy(statusMessage = context.getString(phaindcrd.presenceforge.R.string.lib_import_none_valid)) }
+            return@launch
+        }
+        val existingTitles = presetDao.observeAll().first().map { it.title }.toMutableList()
+        val now = System.currentTimeMillis()
+        validItems.forEach { item ->
+            val uniqueTitle = PresetTransfer.deduplicateTitle(item.sanitizedPreset.title, existingTitles)
+            existingTitles += uniqueTitle
+            presetDao.upsert(
+                PresetEntity(
+                    title = uniqueTitle,
+                    folder = PresetTransfer.normalizeFolder(item.sanitizedPreset.folder),
+                    tagsJson = json.encodeToString(item.sanitizedPreset.tags),
+                    activityJson = json.encodeToString(item.sanitizedPreset.activity),
+                    createdAt = now,
+                    updatedAt = now
+                )
+            )
+        }
+        _pendingImport.value = null
+        _uiState.update { it.copy(statusMessage = context.getString(phaindcrd.presenceforge.R.string.lib_import_done, validItems.size)) }
+        DiagnosticsLogger.info("PRESET", "Imported ${validItems.size} preset(s) via preview confirmation", code = "PRESET_IMPORT_OK")
+    }
+
     fun importJson(raw: String) = viewModelScope.launch {
         val decoded = withContext(Dispatchers.Default) {
             PresetTransfer.decodeBundle(json, raw)
@@ -285,9 +395,11 @@ class LibraryViewModel @Inject constructor(
                     )
                 )
             }
-            _uiState.update { it.copy(statusMessage = "Imported ${list.size} preset(s)") }
+            _uiState.update { it.copy(statusMessage = context.getString(phaindcrd.presenceforge.R.string.lib_import_done, list.size)) }
         }.onFailure { err ->
-            _uiState.update { it.copy(statusMessage = "Import failed: ${err.message}") }
+            val msg = err.message ?: err.javaClass.simpleName
+            _uiState.update { it.copy(statusMessage = context.getString(phaindcrd.presenceforge.R.string.vm_err_import_failed, msg)) }
+            DiagnosticsLogger.error("PRESET", "Preset import failed: $msg", code = "PRESET_IMPORT_ERR")
         }
     }
 

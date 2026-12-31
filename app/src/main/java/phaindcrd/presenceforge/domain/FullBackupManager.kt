@@ -79,7 +79,13 @@ data class BackupQuest(
     val startAt: Long = 0L,
     val expireAt: Long = 0L,
     val status: String = "TODO",
-    val notes: String = ""
+    val notes: String = "",
+    val platform: String = QuestPlatform.ANDROID.name,
+    val packageName: String = "",
+    val sourceKind: String = QuestSourceKind.MANUAL.name,
+    val checklistJson: String = "[]",
+    val scheduledStartAt: Long = 0L,
+    val scheduledEndAt: Long = 0L
 )
 
 @Serializable
@@ -266,7 +272,27 @@ class FullBackupManager @Inject constructor(
                 BackupRule(it.title, it.triggerType, it.triggerParam, it.presetId, it.priority, it.enabled)
             },
             quests = questDao.observeAll().first().map {
-                BackupQuest(it.title, it.game, it.type, it.requiredMin, it.loggedSec, it.reward, it.rewardOrbs, it.startAt, it.expireAt, it.status, it.notes)
+                BackupQuest(
+                    title = it.title,
+                    game = it.game,
+                    type = it.type,
+                    requiredMin = it.requiredMin,
+                    loggedSec = it.loggedSec,
+                    reward = it.reward,
+                    rewardOrbs = it.rewardOrbs,
+                    startAt = it.startAt,
+                    expireAt = it.expireAt,
+                    status = it.status,
+                    notes = it.notes,
+                    platform = it.platform,
+                    packageName = it.packageName,
+                    sourceKind = it.sourceKind,
+                    checklistJson = QuestRequirementAnalyzer.encodeChecklist(
+                        QuestRequirementAnalyzer.decodeChecklist(it.checklistJson)
+                    ),
+                    scheduledStartAt = it.scheduledStartAt,
+                    scheduledEndAt = it.scheduledEndAt
+                )
             },
             orbs = orbsDao.observeAll().first().map {
                 BackupOrbs(it.note, it.deltaOrbs, it.createdAt)
@@ -405,6 +431,18 @@ class FullBackupManager @Inject constructor(
             val cleanQuests = decoded.quests.map { bq ->
                 val validType = runCatching { QuestType.valueOf(bq.type) }.getOrDefault(QuestType.PLAY).name
                 val validStatus = runCatching { QuestStatus.valueOf(bq.status) }.getOrDefault(QuestStatus.TODO).name
+                val validPlatform = QuestPlatform.fromKey(bq.platform).name
+                val validSourceKind = QuestSourceKind.fromKey(bq.sourceKind).name
+                val cleanPackage = bq.packageName.replace(Regex("[\\r\\n\\s]+"), "").trim().take(128)
+                val cleanChecklist = QuestRequirementAnalyzer.encodeChecklist(
+                    QuestRequirementAnalyzer.decodeChecklist(bq.checklistJson)
+                )
+                val safeSchedStart = bq.scheduledStartAt.coerceAtLeast(0L)
+                val safeSchedEnd = if (bq.scheduledEndAt > 0L && bq.scheduledEndAt >= safeSchedStart) {
+                    bq.scheduledEndAt
+                } else {
+                    0L
+                }
                 bq.copy(
                     title = PresetTransfer.normalizeTitle(bq.title, fallback = "Restored Quest"),
                     game = bq.game.trim().take(80),
@@ -414,7 +452,13 @@ class FullBackupManager @Inject constructor(
                     reward = bq.reward.trim().take(120),
                     rewardOrbs = bq.rewardOrbs.coerceIn(0, 1_000_000),
                     status = validStatus,
-                    notes = bq.notes.trim().take(500)
+                    notes = bq.notes.trim().take(500),
+                    platform = validPlatform,
+                    packageName = cleanPackage,
+                    sourceKind = validSourceKind,
+                    checklistJson = cleanChecklist,
+                    scheduledStartAt = safeSchedStart,
+                    scheduledEndAt = safeSchedEnd
                 )
             }
 
@@ -611,7 +655,14 @@ class FullBackupManager @Inject constructor(
                             startAt = bq.startAt,
                             expireAt = bq.expireAt,
                             status = bq.status,
-                            notes = bq.notes
+                            notes = bq.notes,
+                            platform = bq.platform,
+                            packageName = bq.packageName,
+                            sourceKind = bq.sourceKind,
+                            checklistJson = bq.checklistJson,
+                            scheduledStartAt = bq.scheduledStartAt,
+                            scheduledEndAt = bq.scheduledEndAt,
+                            lastObservationJson = ""
                         )
                     )
                     questsRestored++

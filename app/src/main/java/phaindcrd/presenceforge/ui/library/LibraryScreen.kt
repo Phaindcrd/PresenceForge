@@ -1,5 +1,7 @@
 package phaindcrd.presenceforge.ui.library
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -81,7 +83,27 @@ fun LibraryScreen(
     val ui by viewModel.uiState.collectAsStateWithLifecycle()
     val presets by viewModel.presets.collectAsStateWithLifecycle()
     val qrPreview by viewModel.qrPreview.collectAsStateWithLifecycle()
+    val pendingImport by viewModel.pendingImport.collectAsStateWithLifecycle()
     val clipboard = LocalClipboardManager.current
+    var exportingPreset by remember { mutableStateOf<PresetEntity?>(null) }
+
+    val exportPresetFileLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/json")
+    ) { uri ->
+        val target = exportingPreset
+        exportingPreset = null
+        if (uri != null && target != null) {
+            viewModel.exportPresetToUri(target, uri)
+        }
+    }
+
+    val importPresetFileLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) {
+            viewModel.inspectImportUri(uri)
+        }
+    }
 
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
     val safeTab = selectedTab.coerceIn(0, 1)
@@ -145,14 +167,16 @@ fun LibraryScreen(
                     LaunchedEffect(folders, ui.selectedFolder) {
                         if (ui.selectedFolder !in folders) viewModel.onFolderSelected("All")
                     }
-                    val filtered = remember(presets, ui.searchQuery, ui.selectedFolder, ui.favoritesOnly) {
-                        presets.filter { p ->
+                    val filtered = remember(presets, ui.searchQuery, ui.selectedFolder, ui.favoritesOnly, ui.sortOrder) {
+                        val matching = presets.filter { p ->
                             val normFolder = PresetTransfer.normalizeFolder(p.folder)
                             (ui.selectedFolder == "All" || normFolder == ui.selectedFolder) &&
                                 (!ui.favoritesOnly || p.favorite) &&
                                 (ui.searchQuery.isBlank() || p.title.contains(ui.searchQuery, true) || p.tagsJson.contains(ui.searchQuery, true))
                         }
+                        PresetTransfer.sortPresets(matching, ui.sortOrder)
                     }
+                    val copiedJsonMsg = stringResource(R.string.vm_copied_json)
                     LazyColumn(state = presetsListState, verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(vertical = 10.dp)) {
                         item(key = "preset_search") {
                             OutlinedTextField(
@@ -160,6 +184,13 @@ fun LibraryScreen(
                                 onValueChange = viewModel::onSearchChanged,
                                 label = { Text(stringResource(R.string.lib_search_hint)) },
                                 leadingIcon = { Icon(Icons.Rounded.Search, null) },
+                                trailingIcon = {
+                                    if (ui.searchQuery.isNotEmpty()) {
+                                        IconButton(onClick = { viewModel.onSearchChanged("") }) {
+                                            Icon(Icons.Rounded.Close, stringResource(R.string.action_close), modifier = Modifier.size(18.dp))
+                                        }
+                                    }
+                                },
                                 singleLine = true,
                                 modifier = Modifier.fillMaxWidth()
                             )
@@ -178,12 +209,44 @@ fun LibraryScreen(
                                 FilterChip(selected = ui.favoritesOnly, onClick = viewModel::onToggleFavoritesOnly, label = { Text(stringResource(R.string.lib_favorites), maxLines = 1) })
                                 PresenceOutlinedButton(
                                     text = stringResource(R.string.lib_export_json),
-                                    onClick = { clipboard.setText(AnnotatedString(viewModel.exportAllJson())) }
+                                    onClick = {
+                                        clipboard.setText(AnnotatedString(viewModel.exportAllJson()))
+                                        viewModel.notifyStatus(copiedJsonMsg)
+                                    }
                                 )
                                 PresenceOutlinedButton(
                                     text = stringResource(R.string.lib_import_json),
                                     onClick = { showImport = true }
                                 )
+                                PresenceOutlinedButton(
+                                    text = stringResource(R.string.lib_import_file),
+                                    onClick = { importPresetFileLauncher.launch(arrayOf("application/json", "text/plain", "*/*")) }
+                                )
+                            }
+                        }
+                        item(key = "preset_sort") {
+                            LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                item(key = "sort_recent") {
+                                    FilterChip(
+                                        selected = ui.sortOrder == PresetSortOrder.RECENTLY_EDITED,
+                                        onClick = { viewModel.onSortOrderChanged(PresetSortOrder.RECENTLY_EDITED) },
+                                        label = { Text(stringResource(R.string.lib_sort_recent), maxLines = 1) }
+                                    )
+                                }
+                                item(key = "sort_name") {
+                                    FilterChip(
+                                        selected = ui.sortOrder == PresetSortOrder.NAME_ASC,
+                                        onClick = { viewModel.onSortOrderChanged(PresetSortOrder.NAME_ASC) },
+                                        label = { Text(stringResource(R.string.lib_sort_name), maxLines = 1) }
+                                    )
+                                }
+                                item(key = "sort_newest") {
+                                    FilterChip(
+                                        selected = ui.sortOrder == PresetSortOrder.NEWEST_CREATED,
+                                        onClick = { viewModel.onSortOrderChanged(PresetSortOrder.NEWEST_CREATED) },
+                                        label = { Text(stringResource(R.string.lib_sort_created), maxLines = 1) }
+                                    )
+                                }
                             }
                         }
                         item(key = "preset_folders") {
@@ -210,6 +273,7 @@ fun LibraryScreen(
                             val isPublished = badge == PresetStatusBadge.PUBLISHED
                             val isSelected = badge == PresetStatusBadge.SELECTED
                             val decoded = remember(p.activityJson) { viewModel.decodeActivity(p) }
+                            val typeLabel = decoded?.let { stringResource(UiLabelLocalizer.activityTypeRes(it.type)) }
                             Surface(
                                 color = when {
                                     isPublished -> semantic.success.copy(alpha = 0.08f)
@@ -247,9 +311,9 @@ fun LibraryScreen(
                                             }
                                             val subtitle = buildString {
                                                 append(PresetTransfer.normalizeFolder(p.folder))
-                                                if (decoded != null) {
+                                                if (decoded != null && typeLabel != null) {
                                                     append(" · ")
-                                                    append(decoded.type.label)
+                                                    append(typeLabel)
                                                     if (decoded.name.isNotBlank()) {
                                                         append(" · ")
                                                         append(decoded.name)
@@ -281,6 +345,12 @@ fun LibraryScreen(
                                         }
                                         IconButton(onClick = { viewModel.duplicatePreset(p) }) {
                                             Icon(Icons.Rounded.ContentCopy, contentDescription = stringResource(R.string.lib_duplicate))
+                                        }
+                                        IconButton(onClick = {
+                                            exportingPreset = p
+                                            exportPresetFileLauncher.launch(PresetTransfer.buildExportFilename(p.title))
+                                        }) {
+                                            Icon(Icons.Rounded.Download, contentDescription = stringResource(R.string.lib_export_file))
                                         }
                                         IconButton(onClick = { viewModel.sharePreset(p) }) {
                                             Icon(Icons.Rounded.Share, contentDescription = stringResource(R.string.lib_share))
@@ -666,8 +736,87 @@ fun LibraryScreen(
             onDismissRequest = { showImport = false },
             title = { Text(stringResource(R.string.lib_import_title)) },
             text = { OutlinedTextField(value = raw, onValueChange = { raw = it }, label = { Text(stringResource(R.string.lib_import_hint)) }, minLines = 4, maxLines = 8) },
-            confirmButton = { TextButton(onClick = { viewModel.importJson(raw); showImport = false }) { Text(stringResource(R.string.lib_import_json)) } },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        viewModel.inspectImportText(raw)
+                        showImport = false
+                    },
+                    enabled = raw.isNotBlank()
+                ) { Text(stringResource(R.string.lib_import_preview_btn)) }
+            },
             dismissButton = { TextButton(onClick = { showImport = false }) { Text(stringResource(R.string.action_cancel)) } }
+        )
+    }
+    pendingImport?.let { preview ->
+        AlertDialog(
+            onDismissRequest = viewModel::cancelPendingImport,
+            title = { Text(stringResource(R.string.lib_import_preview_title)) },
+            text = {
+                Column(
+                    modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.lib_import_preview_summary, preview.validCount, preview.items.size, preview.schemaVersion),
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    if (preview.collisionCount > 0) {
+                        Text(
+                            text = stringResource(R.string.lib_import_preview_collisions, preview.collisionCount),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = semantic.warning
+                        )
+                    }
+                    if (preview.strippedLocalPathCount > 0) {
+                        Text(
+                            text = stringResource(R.string.lib_import_preview_local_stripped, preview.strippedLocalPathCount),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = semantic.warning
+                        )
+                    }
+                    preview.items.take(15).forEach { item ->
+                        Surface(
+                            color = semantic.elevatedSurface,
+                            shape = MaterialTheme.shapes.small,
+                            border = BorderStroke(1.dp, if (item.isValid) semantic.border else semantic.error),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(
+                                    text = if (item.renamedForCollision) "${item.sourceTitle} -> ${item.resolvedTitle}" else item.resolvedTitle,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Text(
+                                    text = "${item.folder} · ${stringResource(UiLabelLocalizer.activityTypeRes(item.sanitizedPreset.activity.type))}",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = semantic.mutedText
+                                )
+                                if (!item.isValid) {
+                                    Text(
+                                        text = item.validationErrors.first(),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = semantic.error
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = viewModel::confirmPendingImport,
+                    enabled = preview.validCount > 0
+                ) { Text(stringResource(R.string.lib_import_confirm, preview.validCount)) }
+            },
+            dismissButton = {
+                TextButton(onClick = viewModel::cancelPendingImport) { Text(stringResource(R.string.action_cancel)) }
+            }
         )
     }
     previewingPreset?.let { preset ->
@@ -1015,7 +1164,11 @@ private fun PresetEditorDialog(
                 OutlinedTextField(value = folder, onValueChange = { folder = it }, label = { Text(stringResource(R.string.save_dialog_folder_hint)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     ActivityType.entries.filter { !it.experimental || it == type }.forEach { t ->
-                        FilterChip(selected = type == t, onClick = { type = t }, label = { Text(t.label) })
+                        FilterChip(
+                            selected = type == t,
+                            onClick = { type = t },
+                            label = { Text(stringResource(UiLabelLocalizer.activityTypeRes(t))) }
+                        )
                     }
                 }
                 OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text(stringResource(R.string.field_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())

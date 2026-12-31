@@ -18,7 +18,8 @@ object DataModule {
     @Provides @Singleton
     fun provideDatabase(@ApplicationContext context: Context): PresenceForgeDatabase =
         Room.databaseBuilder(context, PresenceForgeDatabase::class.java, "presenceforge.db")
-            .fallbackToDestructiveMigration()
+            .addMigrations(PresenceForgeDatabase.MIGRATION_4_5)
+            .fallbackToDestructiveMigrationFrom(1, 2, 3)
             .build()
 
     @Provides fun providePresetDao(db: PresenceForgeDatabase): PresetDao = db.presetDao()

@@ -14,36 +14,30 @@ class AestheticPresetCatalogTest {
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
     @Test
-    fun catalogHasAtLeastSixtyDistinctValidPresetsAcrossAllTwelveCategories() {
+    fun catalogHasThirtyStandoutZeroReusePresetsAcrossAllFifteenCategories() {
         val templates = BuiltInTemplates.all
-        assertTrue("Expected at least 60 curated presets, got ${templates.size}", templates.size >= 60)
+        assertEquals("Expected exact 30 curated standout presets, got ${templates.size}", 30, templates.size)
 
         // Unique IDs
         val ids = templates.map { it.id }
         assertEquals("Duplicate template IDs detected", ids.size, ids.toSet().size)
 
-        // Every single AestheticCategory must have meaningful coverage
+        // Every single AestheticCategory must have exact balanced coverage (15 categories x 2 = 30)
         for (cat in AestheticCategory.entries) {
             val count = templates.count { it.aestheticCategory == cat }
-            assertTrue("Category $cat must have >= 6 presets (found $count)", count >= 6)
+            assertEquals("Category $cat must have exact 2 curated presets (found $count)", 2, count)
         }
 
-        // Preserve all legacy template IDs so existing saved references never break
-        val legacyIds = listOf(
-            "gaming_ranked", "gaming_coop", "gaming_tournament", "gaming_chill_rpg",
-            "coding", "coding_debug", "coding_ship", "design",
-            "study", "pomodoro", "exam_prep", "reading",
-            "music", "lofi_beats", "drive", "podcast", "rain",
-            "cinema", "anime_binge", "night_owl", "stargaze",
-            "work_focus", "work_meeting", "work_writing",
-            "afk_short", "coffee", "cooking", "workout", "travel",
-            "chill", "cozy", "cyberpunk", "minimal",
-            "creative_art", "creative_video", "creative_3d", "creative_beats",
-            "comp_scrims", "comp_speedrun", "minimal_dnd", "minimal_silent", "chill_tea"
+        // Key iconic template IDs remain preserved
+        val iconicIds = listOf(
+            "aes_cpk_kaguya_peace", "anime_manga_panel", "anime_sakura_blade",
+            "gaming_ranked", "gaming_tournament", "coding", "minimal",
+            "art_starry_night_gallery", "film_midnight_screening", "book_historic_library_hall",
+            "music_vinyl_midnight_spin", "drive", "cyberpunk", "y2k_chrome_heart", "villain_crimson_throne"
         )
         val idSet = ids.toSet()
-        for (legacy in legacyIds) {
-            assertTrue("Legacy template ID must be preserved: $legacy", legacy in idSet)
+        for (iconic in iconicIds) {
+            assertTrue("Key standout template ID must be preserved: $iconic", iconic in idSet)
         }
 
         // Every preset in Clean, Medium, and Expressive decoration must pass ActivityValidator with 0 errors
@@ -74,14 +68,11 @@ class AestheticPresetCatalogTest {
     @Test
     fun catalogFilterSupportsSearchCategoryFavoritesAndAnimated() {
         val anime = BuiltInTemplates.filter(category = AestheticCategory.ANIME_MANGA)
-        assertTrue(anime.size >= 10)
+        assertEquals(2, anime.size)
         assertTrue(anime.all { it.aestheticCategory == AestheticCategory.ANIME_MANGA })
 
         val byQuery = BuiltInTemplates.filter(query = "kaguya")
         assertTrue(byQuery.any { it.id == "aes_cpk_kaguya_peace" })
-        assertTrue(byQuery.any { it.id == "aes_cpk_yachiyo_bridge" })
-        assertTrue(byQuery.any { it.id == "aes_cpk_yachiyo_torii" })
-        assertTrue(byQuery.any { it.id == "aes_cpk_yachiyo_mendako" })
 
         val bySakura = BuiltInTemplates.filter(query = "sakura")
         assertTrue(bySakura.any { it.id == "anime_sakura_blade" })
@@ -93,39 +84,33 @@ class AestheticPresetCatalogTest {
         assertEquals(setOf("y2k_chrome_heart", "villain_crimson_throne"), favs.map { it.id }.toSet())
 
         val animated = BuiltInTemplates.filter(animatedOnly = true)
-        assertTrue("Expected >= 50 hosted animated Discord GIF presets, found ${animated.size}", animated.size >= 50)
+        assertTrue("Expected >= 15 hosted animated Discord GIF presets, found ${animated.size}", animated.size >= 15)
         assertTrue(animated.all { it.hasAnimatedPreview && it.hasHostedDiscordGif })
 
-        val distinctGifs = animated.map { it.activity.largeImage }.toSet()
-        assertTrue("Expected >= 58 distinct animated GIFs to avoid repetition, found ${distinctGifs.size}", distinctGifs.size >= 58)
+        val distinctLargeImages = BuiltInTemplates.all.map { it.activity.largeImage }.toSet()
+        assertEquals("Every template must have a unique largeImage (zero reuse)", 30, distinctLargeImages.size)
 
-        val distinctStaticAnime = BuiltInTemplates.all
-            .filter { !it.hasHostedDiscordGif }
-            .map { it.activity.largeImage }
-            .filter { it.startsWith("anime_") }
-            .toSet()
-        assertTrue("Expected >= 14 distinct static anime PNGs, found ${distinctStaticAnime.size}", distinctStaticAnime.size >= 14)
+        val distinctSmallImages = BuiltInTemplates.all.map { it.activity.smallImage }.toSet()
+        assertEquals("Every template must have a unique smallImage (zero reuse)", 30, distinctSmallImages.size)
 
-        val distinctSmallPictures = BuiltInTemplates.all
-            .map { it.activity.smallImage }
-            .filter { it.startsWith("avatar_") || it.startsWith("gif_") }
-            .toSet()
-        assertTrue("Expected >= 24 distinct natural anime avatars and mini-GIFs for smallImage, found ${distinctSmallPictures.size}", distinctSmallPictures.size >= 24)
+        val crossOverlap = distinctLargeImages.intersect(distinctSmallImages)
+        assertTrue("No artwork may be reused between any template's largeImage and smallImage: $crossOverlap", crossOverlap.isEmpty())
+
         assertTrue(
-            "Expected animated mini-GIFs used as small pictures",
+            "Expected animated mini-GIF used as a small picture",
             BuiltInTemplates.all.any { it.activity.smallImage.startsWith("gif_") }
         )
         assertFalse(
             "No template should still use synthetic badge_* smallImage",
             BuiltInTemplates.all.any { it.activity.smallImage.startsWith("badge_") }
         )
-        assertFalse(
-            "No template should duplicate largeImage as smallImage",
-            BuiltInTemplates.all.any { it.activity.largeImage.equals(it.activity.smallImage, ignoreCase = true) }
+        assertTrue(
+            "Curated small picture catalog should still expose at least 24 face-centered anime avatars for Studio customization",
+            BuiltInArtworkUrlResolver.curatedSmallPictureKeys.count { it.startsWith("avatar_") } >= 24
         )
         assertTrue(
-            "Curated small picture catalog should expose at least 24 face-centered anime avatars",
-            BuiltInArtworkUrlResolver.curatedSmallPictureKeys.count { it.startsWith("avatar_") } >= 24
+            "Full 217-asset library must remain available in BuiltInArtworkUrlResolver for custom Studio presences",
+            BuiltInArtworkUrlResolver.builtInHostedPaths.size >= 217
         )
     }
 

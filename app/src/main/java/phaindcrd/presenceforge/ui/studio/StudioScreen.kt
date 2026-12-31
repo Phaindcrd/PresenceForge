@@ -54,10 +54,12 @@ import phaindcrd.presenceforge.domain.AccountIdentityStatus
 import phaindcrd.presenceforge.domain.ActivePresenceStateResolver
 import phaindcrd.presenceforge.domain.AestheticDecorationStyle
 import phaindcrd.presenceforge.domain.AppIdValidator
+import phaindcrd.presenceforge.domain.ArtworkOrigin
 import phaindcrd.presenceforge.domain.DecorationLevel
 import phaindcrd.presenceforge.domain.DiscordLimits
 import phaindcrd.presenceforge.domain.DiscordOAuthProtocol
 import phaindcrd.presenceforge.domain.DiscordOAuthState
+import phaindcrd.presenceforge.domain.PresenceComposerHelper
 import phaindcrd.presenceforge.domain.PublishedSourceKind
 import phaindcrd.presenceforge.domain.StyleHelper
 import phaindcrd.presenceforge.domain.TimerRangeError
@@ -518,7 +520,8 @@ fun StudioScreen(
         state.statusBanner?.let { Text(it, color = semantic.mutedText, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(bottom = 4.dp)) }
 
         // 4. Clean 4-Card Progressive Editor Form
-        val artworkSummary = remember(a.largeImage, a.smallImage) {
+        val badgeShort = stringResource(R.string.studio_badge_short)
+        val artworkSummary = remember(a.largeImage, a.smallImage, badgeShort) {
             val lgTag = when {
                 a.largeImage.isBlank() -> null
                 BuiltInArtworkUrlResolver.isBuiltInAnimatedKey(a.largeImage) -> "GIF"
@@ -529,13 +532,14 @@ fun StudioScreen(
                 a.smallImage.isBlank() -> null
                 BuiltInArtworkUrlResolver.isBuiltInAnimatedKey(a.smallImage) -> "Mini GIF"
                 a.smallImage.startsWith("avatar_", ignoreCase = true) -> "Avatar"
-                else -> "Badge"
+                else -> badgeShort
             }
             listOfNotNull(lgTag, smTag).joinToString(" · ")
         }
-        val proSummary = remember(a.timeMode, a.buttons.size, a.partyCur, a.partyMax) {
+        val activeTimeModeLabel = stringResource(UiLabelLocalizer.timeModeRes(a.timeMode))
+        val proSummary = remember(a.timeMode, activeTimeModeLabel, a.buttons.size, a.partyCur, a.partyMax) {
             buildList {
-                if (a.timeMode != TimeMode.NONE) add(a.timeMode.label)
+                if (a.timeMode != TimeMode.NONE) add(activeTimeModeLabel)
                 if (a.buttons.isNotEmpty()) add("${a.buttons.size} btn")
                 if (a.partyCur != null && a.partyMax != null) add("${a.partyCur}/${a.partyMax}")
             }.joinToString(" · ")
@@ -554,12 +558,16 @@ fun StudioScreen(
                 CollapsibleSection(
                     title = stringResource(R.string.section_core),
                     icon = Icons.Rounded.EditNote,
-                    summary = "${a.type.label} · ${a.statusDisplay.label}",
+                    summary = "${stringResource(UiLabelLocalizer.activityTypeRes(a.type))} · ${stringResource(UiLabelLocalizer.statusDisplayRes(a.statusDisplay))}",
                     initiallyExpanded = true
                 ) {
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         items(StandardActivityTypes, key = { it.name }) { t ->
-                            FilterChip(selected = a.type == t, onClick = { viewModel.updateActivity { it.copy(type = t) } }, label = { Text(t.label) })
+                            FilterChip(
+                                selected = a.type == t,
+                                onClick = { viewModel.updateActivity { it.copy(type = t) } },
+                                label = { Text(stringResource(UiLabelLocalizer.activityTypeRes(t))) }
+                            )
                         }
                         item(key = "exp_toggle") {
                             FilterChip(
@@ -573,16 +581,26 @@ fun StudioScreen(
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 ExperimentalActivityTypes.forEach { t ->
-                                    FilterChip(selected = a.type == t, onClick = { viewModel.updateActivity { it.copy(type = t) } }, label = { Text("${t.label} (exp)") })
+                                    val tLabel = stringResource(UiLabelLocalizer.activityTypeRes(t))
+                                    FilterChip(
+                                        selected = a.type == t,
+                                        onClick = { viewModel.updateActivity { it.copy(type = t) } },
+                                        label = { Text(stringResource(R.string.studio_exp_tag, tLabel)) }
+                                    )
                                 }
                             }
-                            Text(stringResource(R.string.hint_experimental_warning), style = MaterialTheme.typography.labelSmall, color = semantic.warning)
+                            val expSpecificRes = UiLabelLocalizer.experimentalPreviewNoteRes(a.type)
+                            Text(
+                                text = stringResource(expSpecificRes ?: R.string.hint_experimental_warning),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = semantic.warning
+                            )
                         }
                     }
 
-                    CountedField(stringResource(R.string.field_name), a.name, DiscordLimits.NAME_MAX) { v -> viewModel.updateActivity { it.copy(name = v) } }
-                    CountedField(stringResource(R.string.field_details), a.details, DiscordLimits.DETAILS_MAX) { v -> viewModel.updateActivity { it.copy(details = v) } }
-                    CountedField(stringResource(R.string.field_state), a.state, DiscordLimits.STATE_MAX) { v -> viewModel.updateActivity { it.copy(state = v) } }
+                    CountedField(stringResource(R.string.field_name), a.name, DiscordLimits.NAME_MAX) { v -> viewModel.updateActivity("name") { it.copy(name = v) } }
+                    CountedField(stringResource(R.string.field_details), a.details, DiscordLimits.DETAILS_MAX) { v -> viewModel.updateActivity("details") { it.copy(details = v) } }
+                    CountedField(stringResource(R.string.field_state), a.state, DiscordLimits.STATE_MAX) { v -> viewModel.updateActivity("state") { it.copy(state = v) } }
 
                     // Compact quick-controls: Status Display source + 1-tap Details/State swap
                     Row(
@@ -621,7 +639,7 @@ fun StudioScreen(
                             FilterChip(
                                 selected = a.statusDisplay == sd,
                                 onClick = { viewModel.updateActivity { it.copy(statusDisplay = sd) } },
-                                label = { Text(sd.label) }
+                                label = { Text(stringResource(UiLabelLocalizer.statusDisplayRes(sd))) }
                             )
                         }
                     }
@@ -692,6 +710,7 @@ fun StudioScreen(
                                             contentScale = ContentScale.Crop,
                                             targetSizePx = 128,
                                             showLoadingSpinner = false,
+                                            showRetryOnError = true,
                                             animate = false,
                                             modifier = Modifier.fillMaxSize()
                                         )
@@ -721,14 +740,35 @@ fun StudioScreen(
                                     }
                                 }
                             }
-                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                                Text(
-                                    text = a.largeImage.ifBlank { stringResource(R.string.studio_payload_empty) },
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = FontWeight.SemiBold,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
+                            val largeOrigin = remember(a.largeImage, state.portalAssetUrls) {
+                                PresenceComposerHelper.classifyArtworkOrigin(a.largeImage, state.portalAssetUrls.keys)
+                            }
+                            val (originLabelRes, originTone) = when (largeOrigin) {
+                                ArtworkOrigin.BUILT_IN_GIF -> R.string.studio_artwork_origin_gif to MaterialTheme.colorScheme.primary
+                                ArtworkOrigin.BUILT_IN_STATIC -> R.string.studio_artwork_origin_static to semantic.success
+                                ArtworkOrigin.DISCORD_PORTAL -> R.string.studio_artwork_origin_portal to MaterialTheme.colorScheme.secondary
+                                ArtworkOrigin.EXTERNAL_HTTPS -> R.string.studio_artwork_origin_https to MaterialTheme.colorScheme.tertiary
+                                ArtworkOrigin.LOCAL_ONLY -> R.string.studio_artwork_origin_local to semantic.warning
+                                ArtworkOrigin.CUSTOM_KEY -> R.string.studio_artwork_origin_custom to semantic.mutedText
+                                ArtworkOrigin.EMPTY -> null to semantic.mutedText
+                            }
+                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    Text(
+                                        text = a.largeImage.ifBlank { stringResource(R.string.studio_payload_empty) },
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = FontWeight.SemiBold,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.weight(1f, fill = false)
+                                    )
+                                    if (originLabelRes != null) {
+                                        PresenceStatusBadge(label = stringResource(originLabelRes), color = originTone)
+                                    }
+                                }
                                 Text(
                                     text = a.smallImage.ifBlank { stringResource(R.string.studio_tab_small) + ": " + stringResource(R.string.studio_payload_empty) },
                                     style = MaterialTheme.typography.labelSmall,
@@ -772,14 +812,16 @@ fun StudioScreen(
 
                     if (artworkSubTab == 0) {
                         var largePickerSource by rememberSaveable { mutableIntStateOf(0) } // 0 = GIFs, 1 = Static, 2 = Portal
+                        var largeArtworkQuery by rememberSaveable { mutableStateOf("") }
                         val hasPortalAssets = state.portalAssetUrls.isNotEmpty()
                         if (largePickerSource == 2 && !hasPortalAssets) largePickerSource = 0
-                        val largeKeys = remember(largePickerSource, state.portalAssetUrls) {
-                            when (largePickerSource) {
+                        val largeKeys = remember(largePickerSource, state.portalAssetUrls, largeArtworkQuery) {
+                            val sourceKeys = when (largePickerSource) {
                                 0 -> BuiltInArtworkUrlResolver.builtInHostedAnimatedKeys.toList()
                                 1 -> BuiltInArtworkUrlResolver.curatedStaticAnimeKeys
                                 else -> state.portalAssetUrls.keys.sorted()
                             }
+                            PresenceComposerHelper.filterArtworkKeys(sourceKeys, largeArtworkQuery)
                         }
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -815,44 +857,68 @@ fun StudioScreen(
                                 }
                             }
                         }
-                        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            items(largeKeys, key = { "lg_${largePickerSource}_$it" }) { key ->
-                                val selected = a.largeImage.equals(key, ignoreCase = true)
-                                val isAnim = BuiltInArtworkUrlResolver.isBuiltInAnimatedKey(key)
-                                val imageSrc = if (largePickerSource == 2) state.portalAssetUrls[key].orEmpty() else key
-                                Box(
-                                    modifier = Modifier
-                                        .size(56.dp)
-                                        .clip(MaterialTheme.shapes.small)
-                                        .border(
-                                            width = if (selected) 2.dp else 1.dp,
-                                            color = if (selected) MaterialTheme.colorScheme.primary else semantic.border,
-                                            shape = MaterialTheme.shapes.small
+                        OutlinedTextField(
+                            value = largeArtworkQuery,
+                            onValueChange = { largeArtworkQuery = it.take(40) },
+                            placeholder = { Text(stringResource(R.string.studio_artwork_search_hint), style = MaterialTheme.typography.bodySmall) },
+                            leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null, modifier = Modifier.size(18.dp)) },
+                            trailingIcon = {
+                                if (largeArtworkQuery.isNotEmpty()) {
+                                    IconButton(onClick = { largeArtworkQuery = "" }) {
+                                        Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.action_close), modifier = Modifier.size(16.dp))
+                                    }
+                                }
+                            },
+                            singleLine = true,
+                            textStyle = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        if (largeKeys.isEmpty()) {
+                            Text(
+                                text = stringResource(R.string.studio_artwork_no_match),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = semantic.mutedText
+                            )
+                        } else {
+                            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                items(largeKeys, key = { "lg_${largePickerSource}_$it" }) { key ->
+                                    val selected = a.largeImage.equals(key, ignoreCase = true)
+                                    val isAnim = BuiltInArtworkUrlResolver.isBuiltInAnimatedKey(key)
+                                    val imageSrc = if (largePickerSource == 2) state.portalAssetUrls[key].orEmpty() else key
+                                    Box(
+                                        modifier = Modifier
+                                            .size(56.dp)
+                                            .clip(MaterialTheme.shapes.small)
+                                            .border(
+                                                width = if (selected) 2.dp else 1.dp,
+                                                color = if (selected) MaterialTheme.colorScheme.primary else semantic.border,
+                                                shape = MaterialTheme.shapes.small
+                                            )
+                                            .clippedClickable(shape = MaterialTheme.shapes.small, role = Role.Button) {
+                                                viewModel.updateActivity { it.copy(largeImage = key) }
+                                            }
+                                    ) {
+                                        ManagedAsyncImage(
+                                            source = imageSrc,
+                                            contentDescription = key,
+                                            contentScale = ContentScale.Crop,
+                                            targetSizePx = 128,
+                                            animate = false,
+                                            modifier = Modifier.fillMaxSize()
                                         )
-                                        .clippedClickable(shape = MaterialTheme.shapes.small, role = Role.Button) {
-                                            viewModel.updateActivity { it.copy(largeImage = key) }
+                                        if (isAnim) {
+                                            GifMicroBadge(
+                                                fontFamily = StudioGifBadgeFont,
+                                                modifier = Modifier.align(Alignment.TopStart)
+                                            )
                                         }
-                                ) {
-                                    ManagedAsyncImage(
-                                        source = imageSrc,
-                                        contentDescription = key,
-                                        contentScale = ContentScale.Crop,
-                                        targetSizePx = 128,
-                                        animate = false,
-                                        modifier = Modifier.fillMaxSize()
-                                    )
-                                    if (isAnim) {
-                                        GifMicroBadge(
-                                            fontFamily = StudioGifBadgeFont,
-                                            modifier = Modifier.align(Alignment.TopStart)
-                                        )
                                     }
                                 }
                             }
                         }
 
-                        ClearableCountedField(stringResource(R.string.field_large_image), a.largeImage, DiscordLimits.ASSET_KEY_MAX) { v -> viewModel.updateActivity { it.copy(largeImage = v) } }
-                        CountedField(stringResource(R.string.field_large_text), a.largeText, DiscordLimits.ASSET_TEXT_MAX) { v -> viewModel.updateActivity { it.copy(largeText = v) } }
+                        ClearableCountedField(stringResource(R.string.field_large_image), a.largeImage, DiscordLimits.ASSET_KEY_MAX) { v -> viewModel.updateActivity("large_image") { it.copy(largeImage = v) } }
+                        CountedField(stringResource(R.string.field_large_text), a.largeText, DiscordLimits.ASSET_TEXT_MAX) { v -> viewModel.updateActivity("large_text") { it.copy(largeText = v) } }
 
                         Row(
                             modifier = Modifier
@@ -867,22 +933,24 @@ fun StudioScreen(
                         }
                         MotionAwareAnimatedVisibility(visible = showArtworkMoreLinks) {
                             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                CountedField(stringResource(R.string.field_large_url), a.largeUrl, DiscordLimits.ASSET_URL_MAX) { v -> viewModel.updateActivity { it.copy(largeUrl = v) } }
-                                ClearableCountedField(stringResource(R.string.field_invite_cover), a.inviteCoverImage, DiscordLimits.ASSET_KEY_MAX) { v -> viewModel.updateActivity { it.copy(inviteCoverImage = v) } }
+                                CountedField(stringResource(R.string.field_large_url), a.largeUrl, DiscordLimits.ASSET_URL_MAX) { v -> viewModel.updateActivity("large_url") { it.copy(largeUrl = v) } }
+                                ClearableCountedField(stringResource(R.string.field_invite_cover), a.inviteCoverImage, DiscordLimits.ASSET_KEY_MAX) { v -> viewModel.updateActivity("invite_cover") { it.copy(inviteCoverImage = v) } }
                             }
                         }
                     } else {
                         var smallPickerSource by rememberSaveable { mutableIntStateOf(0) } // 0 = Avatars, 1 = Mini GIFs, 2 = Portal
+                        var smallArtworkQuery by rememberSaveable { mutableStateOf("") }
                         val hasPortalAssets = state.portalAssetUrls.isNotEmpty()
                         if (smallPickerSource == 2 && !hasPortalAssets) smallPickerSource = 0
-                        val smallKeys = remember(smallPickerSource, state.portalAssetUrls) {
-                            when (smallPickerSource) {
+                        val smallKeys = remember(smallPickerSource, state.portalAssetUrls, smallArtworkQuery) {
+                            val sourceKeys = when (smallPickerSource) {
                                 0 -> BuiltInArtworkUrlResolver.curatedSmallPictureKeys.filter {
                                     it.startsWith("small_") || it.startsWith("avatar_")
                                 }
                                 1 -> BuiltInArtworkUrlResolver.curatedSmallPictureKeys.filter { it.startsWith("gif_") }
                                 else -> state.portalAssetUrls.keys.sorted()
                             }
+                            PresenceComposerHelper.filterArtworkKeys(sourceKeys, smallArtworkQuery)
                         }
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -918,36 +986,67 @@ fun StudioScreen(
                                 }
                             }
                         }
-                        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            items(smallKeys, key = { "sm_${smallPickerSource}_$it" }) { key ->
-                                val selected = a.smallImage.equals(key, ignoreCase = true)
-                                val imageSrc = if (smallPickerSource == 2) state.portalAssetUrls[key].orEmpty() else key
-                                Box(
-                                    modifier = Modifier
-                                        .size(46.dp)
-                                        .background(if (selected) MaterialTheme.colorScheme.primary else semantic.border, CircleShape)
-                                        .padding(if (selected) 2.dp else 1.dp)
-                                        .clip(CircleShape)
-                                        .clippedClickable(shape = CircleShape, role = Role.Button) {
-                                            viewModel.updateActivity { it.copy(smallImage = key) }
+                        OutlinedTextField(
+                            value = smallArtworkQuery,
+                            onValueChange = { smallArtworkQuery = it.take(40) },
+                            placeholder = { Text(stringResource(R.string.studio_artwork_search_hint), style = MaterialTheme.typography.bodySmall) },
+                            leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null, modifier = Modifier.size(18.dp)) },
+                            trailingIcon = {
+                                if (smallArtworkQuery.isNotEmpty()) {
+                                    IconButton(onClick = { smallArtworkQuery = "" }) {
+                                        Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.action_close), modifier = Modifier.size(16.dp))
+                                    }
+                                }
+                            },
+                            singleLine = true,
+                            textStyle = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        if (smallKeys.isEmpty()) {
+                            Text(
+                                text = stringResource(R.string.studio_artwork_no_match),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = semantic.mutedText
+                            )
+                        } else {
+                            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                items(smallKeys, key = { "sm_${smallPickerSource}_$it" }) { key ->
+                                    val selected = a.smallImage.equals(key, ignoreCase = true)
+                                    val isAnim = BuiltInArtworkUrlResolver.isBuiltInAnimatedKey(key)
+                                    val imageSrc = if (smallPickerSource == 2) state.portalAssetUrls[key].orEmpty() else key
+                                    Box(
+                                        modifier = Modifier
+                                            .size(46.dp)
+                                            .background(if (selected) MaterialTheme.colorScheme.primary else semantic.border, CircleShape)
+                                            .padding(if (selected) 2.dp else 1.dp)
+                                            .clip(CircleShape)
+                                            .clippedClickable(shape = CircleShape, role = Role.Button) {
+                                                viewModel.updateActivity { it.copy(smallImage = key) }
+                                            }
+                                    ) {
+                                        ManagedAsyncImage(
+                                            source = imageSrc,
+                                            contentDescription = key,
+                                            contentScale = ContentScale.Crop,
+                                            targetSizePx = 128,
+                                            showLoadingSpinner = false,
+                                            animate = false,
+                                            modifier = Modifier.fillMaxSize()
+                                        )
+                                        if (isAnim) {
+                                            GifMicroBadge(
+                                                fontFamily = StudioGifBadgeFont,
+                                                modifier = Modifier.align(Alignment.BottomCenter)
+                                            )
                                         }
-                                ) {
-                                    ManagedAsyncImage(
-                                        source = imageSrc,
-                                        contentDescription = key,
-                                        contentScale = ContentScale.Crop,
-                                        targetSizePx = 128,
-                                        showLoadingSpinner = false,
-                                        animate = false,
-                                        modifier = Modifier.fillMaxSize()
-                                    )
+                                    }
                                 }
                             }
                         }
 
-                        ClearableCountedField(stringResource(R.string.field_small_image), a.smallImage, DiscordLimits.ASSET_KEY_MAX) { v -> viewModel.updateActivity { it.copy(smallImage = v) } }
-                        CountedField(stringResource(R.string.field_small_text), a.smallText, DiscordLimits.ASSET_TEXT_MAX) { v -> viewModel.updateActivity { it.copy(smallText = v) } }
-                        CountedField(stringResource(R.string.field_small_url), a.smallUrl, DiscordLimits.ASSET_URL_MAX) { v -> viewModel.updateActivity { it.copy(smallUrl = v) } }
+                        ClearableCountedField(stringResource(R.string.field_small_image), a.smallImage, DiscordLimits.ASSET_KEY_MAX) { v -> viewModel.updateActivity("small_image") { it.copy(smallImage = v) } }
+                        CountedField(stringResource(R.string.field_small_text), a.smallText, DiscordLimits.ASSET_TEXT_MAX) { v -> viewModel.updateActivity("small_text") { it.copy(smallText = v) } }
+                        CountedField(stringResource(R.string.field_small_url), a.smallUrl, DiscordLimits.ASSET_URL_MAX) { v -> viewModel.updateActivity("small_url") { it.copy(smallUrl = v) } }
                     }
                 }
             }
@@ -1096,7 +1195,7 @@ fun StudioScreen(
                                                 UnicodeDecorationEngine.truncateSafely(plain.uppercase(), maxLen)
                                             }
                                         },
-                                        label = { Text("UPPER") }
+                                        label = { Text(stringResource(R.string.studio_case_upper)) }
                                     )
                                 }
                                 item("case_lower") {
@@ -1107,7 +1206,7 @@ fun StudioScreen(
                                                 UnicodeDecorationEngine.truncateSafely(plain.lowercase(), maxLen)
                                             }
                                         },
-                                        label = { Text("lower") }
+                                        label = { Text(stringResource(R.string.studio_case_lower)) }
                                     )
                                 }
                                 item("case_title") {
@@ -1118,7 +1217,7 @@ fun StudioScreen(
                                                 UnicodeDecorationEngine.truncateSafely(StyleHelper.toTitleCase(plain), maxLen)
                                             }
                                         },
-                                        label = { Text("Title") }
+                                        label = { Text(stringResource(R.string.studio_case_title)) }
                                     )
                                 }
                                 item("case_spaced") {
@@ -1325,7 +1424,7 @@ fun StudioScreen(
                                 item("tm_now") {
                                     AssistChip(
                                         onClick = { viewModel.updateActivity { it.copy(timeMode = TimeMode.COUNT_UP_NOW, startEpoch = null, endEpoch = null) } },
-                                        label = { Text("Elapsed") }
+                                        label = { Text(stringResource(R.string.studio_timer_quick_elapsed)) }
                                     )
                                 }
                                 item("tm_pomo") {
@@ -1343,13 +1442,13 @@ fun StudioScreen(
                                 item("tm_loop") {
                                     AssistChip(
                                         onClick = { viewModel.updateActivity { it.copy(timeMode = TimeMode.LOOPING, durationSec = 900L, startEpoch = null, endEpoch = null) } },
-                                        label = { Text("Loop 15m") }
+                                        label = { Text(stringResource(R.string.studio_timer_quick_loop15)) }
                                     )
                                 }
                                 item("tm_off") {
                                     AssistChip(
                                         onClick = { viewModel.updateActivity { it.copy(timeMode = TimeMode.NONE, startEpoch = null, endEpoch = null) } },
-                                        label = { Text("Off") }
+                                        label = { Text(stringResource(R.string.studio_timer_quick_off)) }
                                     )
                                 }
                             }
@@ -1369,7 +1468,7 @@ fun StudioScreen(
                                                 )
                                             }
                                         },
-                                        label = { Text(m.label) }
+                                        label = { Text(stringResource(UiLabelLocalizer.timeModeRes(m))) }
                                     )
                                 }
                             }
@@ -1523,10 +1622,10 @@ fun StudioScreen(
                         2 -> {
                             Text(stringResource(R.string.studio_party_quick_presets), style = MaterialTheme.typography.labelSmall, color = semantic.mutedText)
                             LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                item("pty_duo") { AssistChip(onClick = { viewModel.updateActivity { it.copy(partyCur = 1, partyMax = 2) } }, label = { Text("Duo 1/2") }) }
-                                item("pty_trio") { AssistChip(onClick = { viewModel.updateActivity { it.copy(partyCur = 1, partyMax = 3) } }, label = { Text("Trio 1/3") }) }
-                                item("pty_squad") { AssistChip(onClick = { viewModel.updateActivity { it.copy(partyCur = 1, partyMax = 4) } }, label = { Text("Squad 1/4") }) }
-                                item("pty_5") { AssistChip(onClick = { viewModel.updateActivity { it.copy(partyCur = 1, partyMax = 5) } }, label = { Text("5-Stack 1/5") }) }
+                                item("pty_duo") { AssistChip(onClick = { viewModel.updateActivity { it.copy(partyCur = 1, partyMax = 2) } }, label = { Text(stringResource(R.string.studio_party_duo)) }) }
+                                item("pty_trio") { AssistChip(onClick = { viewModel.updateActivity { it.copy(partyCur = 1, partyMax = 3) } }, label = { Text(stringResource(R.string.studio_party_trio)) }) }
+                                item("pty_squad") { AssistChip(onClick = { viewModel.updateActivity { it.copy(partyCur = 1, partyMax = 4) } }, label = { Text(stringResource(R.string.studio_party_squad)) }) }
+                                item("pty_5") { AssistChip(onClick = { viewModel.updateActivity { it.copy(partyCur = 1, partyMax = 5) } }, label = { Text(stringResource(R.string.studio_party_5stack)) }) }
                                 if (a.partyCur != null || a.partyMax != null || a.partyId.isNotBlank()) {
                                     item("pty_clr") {
                                         AssistChip(
@@ -1615,7 +1714,11 @@ fun StudioScreen(
                             }
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 PartyPrivacy.entries.forEach { p ->
-                                    FilterChip(selected = a.partyPrivacy == p, onClick = { viewModel.updateActivity { it.copy(partyPrivacy = p) } }, label = { Text(p.label) })
+                                    FilterChip(
+                                        selected = a.partyPrivacy == p,
+                                        onClick = { viewModel.updateActivity { it.copy(partyPrivacy = p) } },
+                                        label = { Text(stringResource(UiLabelLocalizer.partyPrivacyRes(p))) }
+                                    )
                                 }
                             }
                         }

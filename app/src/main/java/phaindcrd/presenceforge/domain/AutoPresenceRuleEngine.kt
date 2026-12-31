@@ -46,7 +46,8 @@ data class TriggerSnapshot(
     val foregroundAppLabel: String = "",
     val mediaState: TriggerReadState = TriggerReadState.UNAVAILABLE,
     val mediaInfo: NowPlayingInfo? = null,
-    val currentMinuteOfDay: Int = 0
+    val currentMinuteOfDay: Int = 0,
+    val currentDayOfWeek: Int? = null
 )
 
 enum class AutoEngineStatus {
@@ -135,8 +136,8 @@ object AutoPresenceRuleEngine {
         }
         when (trigger) {
             TriggerType.TIME_SCHEDULE -> {
-                if (parseTimeRangeMinutes(rule.triggerParam) == null) {
-                    return RuleValidationIssue("INVALID_TIME_RANGE", "Time range must be HH:MM-HH:MM (24h)")
+                if (PresenceScheduleSpec.parse(rule.triggerParam) == null) {
+                    return RuleValidationIssue("INVALID_TIME_RANGE", "Time range must be HH:MM-HH:MM or MON,TUE@HH:MM-HH:MM")
                 }
             }
             TriggerType.FOREGROUND_APP -> {
@@ -154,17 +155,24 @@ object AutoPresenceRuleEngine {
     }
 
     fun parseTimeRangeMinutes(param: String): Pair<Int, Int>? {
-        val parts = param.split('-')
-        if (parts.size != 2) return null
-        val start = parseHhMm(parts[0]) ?: return null
-        val end = parseHhMm(parts[1]) ?: return null
-        return start to end
+        val spec = PresenceScheduleSpec.parse(param) ?: return null
+        return spec.startMinute to spec.endMinute
     }
 
     fun isMinuteInRange(minuteOfDay: Int, param: String): Boolean {
-        val (s, e) = parseTimeRangeMinutes(param) ?: return false
+        val spec = PresenceScheduleSpec.parse(param) ?: return false
         val m = minuteOfDay.coerceIn(0, 1439)
-        return if (s <= e) m in s..e else (m >= s || m <= e)
+        return if (!spec.crossesMidnight) m in spec.startMinute..spec.endMinute
+        else (m >= spec.startMinute || m <= spec.endMinute)
+    }
+
+    fun isScheduleActive(
+        param: String,
+        minuteOfDay: Int,
+        dayOfWeek: ScheduleDay
+    ): Boolean {
+        val spec = PresenceScheduleSpec.parse(param) ?: return false
+        return spec.isActiveAt(dayOfWeek, minuteOfDay)
     }
 
     fun computePayloadSignature(activity: ActivityModel): String =
@@ -223,7 +231,12 @@ object AutoPresenceRuleEngine {
             anyValidEnabledRule = true
 
             val trigger = TriggerType.valueOf(rule.triggerType)
-            val (matched, reasonCode, detail) = evaluateTrigger(trigger, rule.triggerParam, snapshot)
+            val effectiveDay = snapshot.currentDayOfWeek?.let(ScheduleDay::fromCalendarDay)
+                ?: ScheduleDay.fromCalendarDay(
+                    java.util.Calendar.getInstance(timeZone).apply { timeInMillis = nowMs }.get(java.util.Calendar.DAY_OF_WEEK)
+                )
+                ?: ScheduleDay.MON
+            val (matched, reasonCode, detail) = evaluateTrigger(trigger, rule.triggerParam, snapshot, effectiveDay)
             if (reasonCode == "MISSING_USAGE_ACCESS" || reasonCode == "MISSING_MEDIA_ACCESS") {
                 missingPermission = true
             } else if (reasonCode == "FOREGROUND_UNAVAILABLE" || reasonCode == "MEDIA_UNAVAILABLE") {
@@ -429,7 +442,8 @@ object AutoPresenceRuleEngine {
     private fun evaluateTrigger(
         trigger: TriggerType,
         param: String,
-        snapshot: TriggerSnapshot
+        snapshot: TriggerSnapshot,
+        currentDay: ScheduleDay
     ): Triple<Boolean, String, String> = when (trigger) {
         TriggerType.CHARGING -> if (snapshot.isCharging) {
             Triple(true, "MATCH_CHARGING", "Device is charging")
@@ -441,10 +455,13 @@ object AutoPresenceRuleEngine {
         } else {
             Triple(false, "NO_EXTERNAL_AUDIO", "No external audio device")
         }
-        TriggerType.TIME_SCHEDULE -> if (isMinuteInRange(snapshot.currentMinuteOfDay, param)) {
-            Triple(true, "MATCH_TIME_SCHEDULE", "Within $param")
-        } else {
-            Triple(false, "OUTSIDE_TIME_SCHEDULE", "Outside $param")
+        TriggerType.TIME_SCHEDULE -> {
+            val spec = PresenceScheduleSpec.parse(param)
+            if (spec != null && spec.isActiveAt(currentDay, snapshot.currentMinuteOfDay)) {
+                Triple(true, "MATCH_TIME_SCHEDULE", "Within ${spec.formatDaysSummary()} ${spec.formatTimeRange()}")
+            } else {
+                Triple(false, "OUTSIDE_TIME_SCHEDULE", "Outside ${spec?.let { "${it.formatDaysSummary()} ${it.formatTimeRange()}" } ?: param}")
+            }
         }
         TriggerType.FOREGROUND_APP -> when (snapshot.foregroundAppState) {
             TriggerReadState.PERMISSION_MISSING -> Triple(false, "MISSING_USAGE_ACCESS", "Usage Access permission required")

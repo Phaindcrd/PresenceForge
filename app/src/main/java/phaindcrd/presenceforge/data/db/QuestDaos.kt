@@ -26,6 +26,15 @@ interface QuestDao {
     @Query("UPDATE quests SET status = :status WHERE id = :id")
     suspend fun updateStatus(id: Long, status: String)
 
+    @Query("UPDATE quests SET checklistJson = :checklistJson WHERE id = :id")
+    suspend fun updateChecklist(id: Long, checklistJson: String)
+
+    @Query("UPDATE quests SET scheduledStartAt = :startAt, scheduledEndAt = :endAt WHERE id = :id")
+    suspend fun updateSchedule(id: Long, startAt: Long, endAt: Long)
+
+    @Query("UPDATE quests SET lastObservationJson = :observationJson WHERE id = :id")
+    suspend fun updateObservation(id: Long, observationJson: String)
+
     @Query("DELETE FROM quests WHERE id = :id")
     suspend fun deleteById(id: Long)
 

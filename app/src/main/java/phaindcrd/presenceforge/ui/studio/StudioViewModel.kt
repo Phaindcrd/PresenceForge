@@ -73,8 +73,7 @@ class StudioViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(StudioUiState())
     val uiState: StateFlow<StudioUiState> = _uiState.asStateFlow()
 
-    private val undoStack = ArrayDeque<ActivityModel>()
-    private val redoStack = ArrayDeque<ActivityModel>()
+    private val undoHistory = PresenceUndoHistory<ActivityModel>(maxEntries = 40, coalesceWindowMs = 750L)
     private var restoredOnce = false
     private var loadedPortalAppId: Long = 0L
 
@@ -206,21 +205,28 @@ class StudioViewModel @Inject constructor(
         }
     }
 
-    fun updateActivity(transform: (ActivityModel) -> ActivityModel) {
-        updateActivityInternal(transform = transform, clearActiveMarkers = true, autoPublishTypeSwitch = true)
+    fun updateActivity(
+        coalesceGroup: String? = null,
+        transform: (ActivityModel) -> ActivityModel
+    ) {
+        updateActivityInternal(
+            transform = transform,
+            clearActiveMarkers = true,
+            autoPublishTypeSwitch = true,
+            coalesceGroup = coalesceGroup
+        )
     }
 
     private fun updateActivityInternal(
         transform: (ActivityModel) -> ActivityModel,
         clearActiveMarkers: Boolean,
-        autoPublishTypeSwitch: Boolean
+        autoPublishTypeSwitch: Boolean,
+        coalesceGroup: String? = null
     ) {
         val cur = _uiState.value.activity
         val upd = transform(cur)
         if (upd == cur) return
-        if (undoStack.size >= 40) undoStack.removeFirst()
-        undoStack.addLast(cur)
-        redoStack.clear()
+        undoHistory.recordBeforeChange(cur, groupKey = coalesceGroup)
         applyEdited(upd, clearActiveMarkers = clearActiveMarkers)
 
         if (autoPublishTypeSwitch && cur.type != upd.type && _uiState.value.keeper.status == KeeperPublishStatus.LIVE) {
@@ -252,14 +258,12 @@ class StudioViewModel @Inject constructor(
     }
 
     fun undo() {
-        val p = undoStack.removeLastOrNull() ?: return
-        redoStack.addLast(_uiState.value.activity)
+        val p = undoHistory.undo(_uiState.value.activity) ?: return
         applyEdited(p, clearActiveMarkers = false)
     }
 
     fun redo() {
-        val n = redoStack.removeLastOrNull() ?: return
-        undoStack.addLast(_uiState.value.activity)
+        val n = undoHistory.redo(_uiState.value.activity) ?: return
         applyEdited(n, clearActiveMarkers = false)
     }
 
@@ -268,8 +272,8 @@ class StudioViewModel @Inject constructor(
             it.copy(
                 activity = upd,
                 validation = ActivityValidator.validate(upd, it.portalAssetUrls.keys),
-                canUndo = undoStack.isNotEmpty(),
-                canRedo = redoStack.isNotEmpty(),
+                canUndo = undoHistory.canUndo,
+                canRedo = undoHistory.canRedo,
                 activeTemplateId = if (clearActiveMarkers) null else it.activeTemplateId
             )
         }
@@ -373,11 +377,18 @@ class StudioViewModel @Inject constructor(
                     it.copy(
                         activePresetId = id,
                         activePresetTitle = uniqueTitle,
-                        statusBanner = "Saved \"$uniqueTitle\" ($normalizedFolder)"
+                        statusBanner = context.getString(phaindcrd.presenceforge.R.string.vm_preset_saved_folder, uniqueTitle, normalizedFolder)
                     )
                 }
             }.onFailure { e ->
-                _uiState.update { it.copy(statusBanner = "Save failed: ${e.message}") }
+                _uiState.update {
+                    it.copy(
+                        statusBanner = context.getString(
+                            phaindcrd.presenceforge.R.string.vm_err_save_failed,
+                            e.message ?: e.javaClass.simpleName
+                        )
+                    )
+                }
             }
         }
     }
@@ -420,11 +431,18 @@ class StudioViewModel @Inject constructor(
                     it.copy(
                         activePresetId = id,
                         activePresetTitle = finalTitle,
-                        statusBanner = "Updated \"$finalTitle\" ($normalizedFolder)"
+                        statusBanner = context.getString(phaindcrd.presenceforge.R.string.vm_preset_updated_folder, finalTitle, normalizedFolder)
                     )
                 }
             }.onFailure { e ->
-                _uiState.update { it.copy(statusBanner = "Save failed: ${e.message}") }
+                _uiState.update {
+                    it.copy(
+                        statusBanner = context.getString(
+                            phaindcrd.presenceforge.R.string.vm_err_save_failed,
+                            e.message ?: e.javaClass.simpleName
+                        )
+                    )
+                }
             }
         }
     }
@@ -491,12 +509,19 @@ class StudioViewModel @Inject constructor(
                         activeTemplateId = null,
                         activePresetId = entity.id,
                         activePresetTitle = entity.title,
-                        statusBanner = "Loaded \"${entity.title}\" (draft)"
+                        statusBanner = context.getString(phaindcrd.presenceforge.R.string.vm_preset_loaded_draft, entity.title)
                     )
                 }
             }
             .onFailure { e ->
-                _uiState.update { it.copy(statusBanner = "Load failed: ${e.message}") }
+                _uiState.update {
+                    it.copy(
+                        statusBanner = context.getString(
+                            phaindcrd.presenceforge.R.string.vm_err_load_failed,
+                            e.message ?: e.javaClass.simpleName
+                        )
+                    )
+                }
             }
     }
 
@@ -504,7 +529,15 @@ class StudioViewModel @Inject constructor(
     fun applyPreset(entity: PresetEntity) {
         val decoded = runCatching { json.decodeFromString<ActivityModel>(entity.activityJson) }
             .getOrElse { e ->
-                _uiState.update { it.copy(statusBanner = "Cannot apply \"${entity.title}\": ${e.message}") }
+                _uiState.update {
+                    it.copy(
+                        statusBanner = context.getString(
+                            phaindcrd.presenceforge.R.string.vm_preset_cannot_apply,
+                            entity.title,
+                            e.message ?: e.javaClass.simpleName
+                        )
+                    )
+                }
                 return
             }
         updateActivityInternal(
@@ -525,13 +558,17 @@ class StudioViewModel @Inject constructor(
                 val loaded = appPreferences.prefs.first()
                 _uiState.update { it.copy(prefsLoaded = true, userPrefs = loaded) }
                 if (applyPresenceInternal(_uiState.value, overrideReason = "Applied preset: ${entity.title}")) {
-                    _uiState.update { it.copy(statusBanner = "Applying \"${entity.title}\"…") }
+                    _uiState.update {
+                        it.copy(statusBanner = context.getString(phaindcrd.presenceforge.R.string.vm_preset_applying, entity.title))
+                    }
                 }
             }
             return
         }
         if (applyPresenceInternal(cur, overrideReason = "Applied preset: ${entity.title}")) {
-            _uiState.update { it.copy(statusBanner = "Applying \"${entity.title}\"…") }
+            _uiState.update {
+                it.copy(statusBanner = context.getString(phaindcrd.presenceforge.R.string.vm_preset_applying, entity.title))
+            }
         }
     }
 }

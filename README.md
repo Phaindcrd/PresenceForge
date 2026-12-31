@@ -7,8 +7,12 @@
 <p><strong>Custom Discord Rich Presence Studio for Android</strong></p>
 
 <p>
-  <a href="https://github.com/Phaindcrd/PresenceForge/releases/download/v1.0/PresenceForge-v1.0-universal.apk">
-    <img src="https://img.shields.io/badge/Download_APK-v1.0-16A34A?style=for-the-badge&logo=android&logoColor=white" alt="Download PresenceForge v1.0 APK" />
+  <a href="https://github.com/Phaindcrd/PresenceForge/releases/download/v1.0.0/PresenceForge-v1.0.0-universal.apk">
+    <img src="https://img.shields.io/badge/Download_Stable-v1.0.0-16A34A?style=for-the-badge&logo=android&logoColor=white" alt="Download PresenceForge v1.0.0 Stable APK" />
+  </a>
+  &nbsp;
+  <a href="https://github.com/Phaindcrd/PresenceForge/releases/tag/v1.1.0-alpha1">
+    <img src="https://img.shields.io/badge/Early_Preview-v1.1.0--alpha1-D97706?style=for-the-badge&logo=android&logoColor=white" alt="PresenceForge v1.1.0-alpha1 Pre-release" />
   </a>
 </p>
 
@@ -42,7 +46,7 @@
 
 ## Overview
 
-**PresenceForge** (`phaindcrd.presenceforge`, **`v1.0`**) is an open-source Android app for designing, previewing, and publishing custom **Discord Rich Presence** directly from your phone.
+**PresenceForge** (`phaindcrd.presenceforge`, Stable **`v1.0.0`** · Early Preview **`v1.1.0-alpha1`**) is an open-source Android app for designing, previewing, and publishing custom **Discord Rich Presence** directly from your phone.
 
 Built on the official **Discord Social SDK** (`1.11.24259`) via native JNI (`:engine`), PresenceForge connects through official **Discord OAuth2 PKCE (`S256`)** or local Discord IPC - without ever asking for your Discord password, cookies, or user token.
 
@@ -83,7 +87,7 @@ Built on the official **Discord Social SDK** (`1.11.24259`) via native JNI (`:en
 
 Everything is pre-built and signed - no extra files, terminal commands, or manual setup required:
 
-1. **Download:** Tap [**Download PresenceForge v1.0 (.apk)**](https://github.com/Phaindcrd/PresenceForge/releases/download/v1.0/PresenceForge-v1.0-universal.apk) on your Android device (Android 7.0+ / API 24-35), or open the [**Releases page**](https://github.com/Phaindcrd/PresenceForge/releases/tag/v1.0).
+1. **Download:** Tap [**Download PresenceForge v1.0.0 Stable (.apk)**](https://github.com/Phaindcrd/PresenceForge/releases/download/v1.0.0/PresenceForge-v1.0.0-universal.apk) for the stable release, try the early [**v1.1.0-alpha1 Pre-release**](https://github.com/Phaindcrd/PresenceForge/releases/tag/v1.1.0-alpha1), or browse the [**Releases page**](https://github.com/Phaindcrd/PresenceForge/releases).
 2. **Install:** Open the downloaded `.apk` file and tap **Install**. If Android prompts, allow your browser or Files app to install apps.
 3. **Launch:** Open PresenceForge and follow the in-app setup guide.
 
@@ -95,7 +99,7 @@ Everything is pre-built and signed - no extra files, terminal commands, or manua
 <details>
 <summary>Optional: APK signing certificate &amp; checksum verification (for advanced users)</summary>
 
-- Official release builds include `SHA256SUMS.txt` on the [Releases page](https://github.com/Phaindcrd/PresenceForge/releases/tag/v1.0).
+- Official release builds include `SHA256SUMS.txt` on the [Releases page](https://github.com/Phaindcrd/PresenceForge/releases).
 - Official signing certificate SHA-256 fingerprint:
   ```text
   83:F2:40:C0:1D:0E:12:22:C0:E9:73:04:A5:5C:77:76:36:10:D6:5F:06:D3:83:4F:A5:5E:55:C0:E8:4F:27:48
@@ -110,7 +114,7 @@ Everything is pre-built and signed - no extra files, terminal commands, or manua
 1. **Create a Discord Application** in the [Discord Developer Portal](https://discord.com/developers/applications) and copy its numeric **Application ID**.
 2. **Paste your Application ID** in **Settings &rarr; Discord Application** (tap the built-in guide inside Settings if you need step-by-step instructions).
 3. **Connect Discord** (recommended for reliable Android publishing & account tracking): tap **Connect Discord** in **Studio** and follow the 3-step in-app guide to add `presenceforge://oauth/callback`, enable **Public Client**, and sign in with Discord OAuth2 PKCE (`S256`).
-4. **Pick a Template & Publish:** Choose from 175 unique templates in **Library** or craft your own in **Studio**, then tap **Publish**.
+4. **Pick a Template & Publish:** Choose from 30 curated templates in **Library** or craft your own custom presence in **Studio**, then tap **Publish**.
 
 > [!IMPORTANT]
 > **Discord visibility requirement:** Discord displays Rich Presence only when your account status is not set to **Invisible** and **Activity Privacy** is enabled in Discord Settings.
@@ -121,14 +125,14 @@ Everything is pre-built and signed - no extra files, terminal commands, or manua
 
 | Area | Implemented Behavior |
 | :--- | :--- |
-| **Rich Presence Studio** | 4-card collapsible editor covering Activity Types (`Playing`, `Listening`, `Watching`, `Competing`, plus optional experimental modes), GIF & Static Artwork / Small Picture pickers, Text Styling, Timers (`Elapsed`, `Countdown`, `Looping`, `Exact Start/End`), Buttons, Party slots, Platform mask, interactive 3-step OAuth2 Connect Discord guide, and live payload inspector. |
-| **Live Discord Preview** | Real-time Discord profile popout, member list, and Friends/DM previews with pixel-aligned large/small artwork compositing, verified account badge (`DisplayName`, `@username`, avatar), live elapsed/remaining timer, stable status badges (`LIVE`, `EDITED`, `SYNCING`, `PAUSED`, `ERROR`, `PREVIEW`), and 1:1 parity with Discord Media Proxy URLs. |
+| **Presence Composer (Studio)** | 4-card collapsible editor covering Activity Types (`Playing`, `Listening`, `Watching`, `Competing`, plus optional experimental modes), searchable GIF & Static Artwork / Small Picture pickers with origin badges, coalesced undo/redo history, Text Styling, Timers (`Elapsed`, `Countdown`, `Looping`, `Exact Start/End`), Buttons, Party slots, Platform mask, interactive 3-step OAuth2 Connect Discord guide, and live payload inspector. |
+| **Live Discord Preview** | Real-time Discord profile popout, member list, and Friends/DM previews with pixel-aligned large/small artwork compositing, verified account badge (`DisplayName`, `@username`, avatar), live elapsed/remaining timer, stable status badges (`LIVE`, `EDITED`, `SYNCING`, `PAUSED`, `ERROR`, `PREVIEW`), retryable artwork preview, and explicit distinction between local SDK acknowledgement and Discord client display. |
 | **Text Style & Symbols** | **14** Unicode font styles (`Bold`, `Italic`, `Bold Italic`, `Serif Bold`, `Serif Italic`, `Script`, `Fraktur`, `Bold Fraktur`, `Double-Struck`, `Mono`, `Small Caps`, `Fullwidth`, `Circled`, `Squared`), **12** Aura presets, quick transforms (`UPPER`, `lower`, `Title`, `S p a c e d`), lossless plain-text reset, **20** aesthetic frames, **14** dividers, and **133** categorized symbols & kaomoji. |
-| **Templates & Preset Library** | **175** distinct templates (zero duplicate large artwork) across **15** balanced categories (Gaming, Music, Fine Art, Cinema, Books, Minimalist, Retro, Anime, Cybercore, Lo-Fi, Gothic, and more) backed by **217 validated public assets** (132 authentic static PNGs + 85 animated GIFs, zero synthetic placeholder icons) on [`Phaindcrd/PresenceForge-assets`](https://github.com/Phaindcrd/PresenceForge-assets), 3-tier Unicode Decoration Styles (`Clean`, `Styled`, `Maximalist`) with live in-preview style overrides, plus saved presets, folders, favorites, search, and JSON/QR sharing. |
-| **Performance & Low-Latency Sync** | 160 MB Coil GIF disk cache with static first-frame rendering in Library cards and pickers plus instant full animated playback in Template Preview and Studio Live Preview, validated public DNS caching, HTTP/2 connection pooling, and scroll-ahead prefetching; adaptive JNI callback pump (`0ms` wake-up, `6ms` active / `32ms` idle) and active gateway session reuse for fast Rich Presence updates on Discord. |
-| **Keeper, Widgets & Updates** | Foreground Keeper service (`specialUse`), Quick Settings tile, Glance home widget, optional boot restoration, background Auto Presence rule engine, and live GitHub Releases update indicator (clean `v1.0` when up to date, amber glow + amber Settings dot when an update is available). |
-| **Backup & Diagnostics** | Transactional Storage Access Framework (SAF) v2 JSON backup/restore (`MERGE` and `REPLACE` with strict ID remapping), streamlined Diagnostics health checks, and 200-entry redacted log export. |
-| **Customization & Locales** | **20** dark/light/AMOLED color themes, **10** built-in font families with **Nunito** as default, smooth precision sliders for Global UI Scale (`0-200%`) and Corner Radius (`0-28dp`), reduced-motion compliance, and full localization across **13 languages**. |
+| **Preset Hub & 30 Curated Templates** | **30** curated, zero-reuse standout templates (60 unique artworks across large & small images, zero overlap) balanced across **15** categories (Gaming, Music, Fine Art, Cinema, Books, Minimalist, Retro, Anime, Cybercore, Lo-Fi, Gothic, and more), plus **217 validated public assets** (132 authentic static PNGs + 85 animated GIFs, zero synthetic placeholder icons) on [`Phaindcrd/PresenceForge-assets`](https://github.com/Phaindcrd/PresenceForge-assets), 3-tier Unicode Decoration Styles (`Clean`, `Styled`, `Maximalist`), saved presets, folders, favorites, sorting, search, QR sharing, and single-preset SAF `.json` export/import with non-destructive Import Preview validation. |
+| **Weekly Presence Scheduler** | Priority-based Auto Presence rules with weekly day-of-week schedules, cross-midnight rollover, DST-safe next-transition labels, overlap indicators, WorkManager boundary wakeups, boot & timezone rescheduling, Now Playing integration, and a persistent 30-entry Execution History view. |
+| **Advanced Quest Companion** | Local-first, policy-compliant 4-section Quest workspace (`Quests`, `Plan`, `Health`, `Orbs`) strictly isolated from Rich Presence publishing: structured requirement analyzer, step-by-step workflow engine, honest local activity/timer monitor (requiring manual Discord verification and never auto-claiming or faking Quest progress), multi-quest planner, `CONFIRMED` / `POSSIBLE` / `UNKNOWN` failure diagnostics, and local JSON/CSV export & import. |
+| **Presence Inspector, Backup & Diagnostics** | Live publish-lifecycle overview, actionable troubleshooting hints, streamlined Diagnostics health checks, filterable 200-entry redacted event log, transactional SAF v2 JSON backup/restore (`MERGE` / `REPLACE` with strict ID remapping and lossless v5 Quest fields), and live GitHub Releases update indicator. |
+| **Performance, Customization & Locales** | 160 MB Coil GIF disk cache, adaptive JNI callback pump (`0ms` wake-up, `6ms` active / `32ms` idle), **5-tab navigation** (`Studio`, `Library`, `Schedule`, `Quests`, `Settings`), **20** dark/light/AMOLED color themes, **10** built-in font families with **Nunito** default, smooth UI Scale & Corner Radius sliders, reduced-motion compliance, and full **13-language** localization. |
 
 ---
 
@@ -157,11 +161,12 @@ Key parity, placeholder integrity, and XML validity are enforced automatically o
 
 ```text
 PresenceForge
-├── app/                     # Jetpack Compose UI, Hilt DI, Room DB, DataStore, Services
-│   ├── data/                # Room entities/DAOs (presets, rules, images, quests), DataStore prefs
-│   ├── domain/              # Template catalog, Unicode/Style engine, URL validator, OAuth2 PKCE, SafeBrowserLauncher, Backup v2
-│   ├── service/             # PresenceKeeperService, PresenceSessionController, AutomationCoordinator, MediaMonitor, Quick Tile
-│   └── ui/                  # Studio, Library, Settings, LivePreview, StartingScreen, SmoothComponents
+├── app/                     # Jetpack Compose UI, Hilt DI, Room DB (v5), DataStore, Services, Workers
+│   ├── data/                # Room entities/DAOs + lossless MIGRATION_4_5, DataStore prefs
+│   ├── domain/              # Composer, Preset Hub, Scheduler specs, Template catalog, Quest engines, URL validator, OAuth2 PKCE, Backup v2
+│   ├── service/             # PresenceKeeperService, PresenceSessionController, AutomationCoordinator, QuestTimerService, MediaMonitor, Quick Tile
+│   ├── worker/              # PresenceScheduleWorker (WorkManager boundary wakeups)
+│   └── ui/                  # Studio, Library, Schedule (Auto), Quests, Settings & Inspector, LivePreview, StartingScreen
 ├── engine/                  # Native JNI wrapper & Discord Social SDK bridge
 │   ├── src/main/cpp/        # CMake + discord_jni.cpp (adaptive callback pump & Rich Presence marshalling)
 │   └── src/main/java/       # BuiltInArtworkUrlResolver, DiscordAssetSanitizer, DiscordSdkAndroidBridge
@@ -213,7 +218,7 @@ Official releases are built and signed automatically via [Release PresenceForge]
 | [SECURITY.md](SECURITY.md) | Security architecture, vulnerability disclosure, and secret hygiene |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Environment setup, coding conventions, and PR checklist |
 | [SUPPORT.md](SUPPORT.md) | Rich Presence troubleshooting, Play Protect notes, and bug reporting |
-| [CHANGELOG.md](CHANGELOG.md) | Release history and `v1.0` release notes |
+| [CHANGELOG.md](CHANGELOG.md) | Release history (`v1.0.0` stable & `v1.1.0-alpha1` pre-release) |
 | [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) | Open-source dependency inventory and Discord Social SDK notice |
 | [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | Community standards and reporting expectations |
 | [LICENSE](LICENSE) | MIT License (applies to project-owned source code) |

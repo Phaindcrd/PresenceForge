@@ -520,7 +520,8 @@ fun StudioScreen(
         state.statusBanner?.let { Text(it, color = semantic.mutedText, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(bottom = 4.dp)) }
 
         // 4. Clean 4-Card Progressive Editor Form
-        val artworkSummary = remember(a.largeImage, a.smallImage) {
+        val badgeShort = stringResource(R.string.studio_badge_short)
+        val artworkSummary = remember(a.largeImage, a.smallImage, badgeShort) {
             val lgTag = when {
                 a.largeImage.isBlank() -> null
                 BuiltInArtworkUrlResolver.isBuiltInAnimatedKey(a.largeImage) -> "GIF"
@@ -531,13 +532,14 @@ fun StudioScreen(
                 a.smallImage.isBlank() -> null
                 BuiltInArtworkUrlResolver.isBuiltInAnimatedKey(a.smallImage) -> "Mini GIF"
                 a.smallImage.startsWith("avatar_", ignoreCase = true) -> "Avatar"
-                else -> "Badge"
+                else -> badgeShort
             }
             listOfNotNull(lgTag, smTag).joinToString(" · ")
         }
-        val proSummary = remember(a.timeMode, a.buttons.size, a.partyCur, a.partyMax) {
+        val activeTimeModeLabel = stringResource(UiLabelLocalizer.timeModeRes(a.timeMode))
+        val proSummary = remember(a.timeMode, activeTimeModeLabel, a.buttons.size, a.partyCur, a.partyMax) {
             buildList {
-                if (a.timeMode != TimeMode.NONE) add(a.timeMode.label)
+                if (a.timeMode != TimeMode.NONE) add(activeTimeModeLabel)
                 if (a.buttons.isNotEmpty()) add("${a.buttons.size} btn")
                 if (a.partyCur != null && a.partyMax != null) add("${a.partyCur}/${a.partyMax}")
             }.joinToString(" · ")
@@ -556,12 +558,16 @@ fun StudioScreen(
                 CollapsibleSection(
                     title = stringResource(R.string.section_core),
                     icon = Icons.Rounded.EditNote,
-                    summary = "${a.type.label} · ${a.statusDisplay.label}",
+                    summary = "${stringResource(UiLabelLocalizer.activityTypeRes(a.type))} · ${stringResource(UiLabelLocalizer.statusDisplayRes(a.statusDisplay))}",
                     initiallyExpanded = true
                 ) {
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         items(StandardActivityTypes, key = { it.name }) { t ->
-                            FilterChip(selected = a.type == t, onClick = { viewModel.updateActivity { it.copy(type = t) } }, label = { Text(t.label) })
+                            FilterChip(
+                                selected = a.type == t,
+                                onClick = { viewModel.updateActivity { it.copy(type = t) } },
+                                label = { Text(stringResource(UiLabelLocalizer.activityTypeRes(t))) }
+                            )
                         }
                         item(key = "exp_toggle") {
                             FilterChip(
@@ -575,10 +581,20 @@ fun StudioScreen(
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 ExperimentalActivityTypes.forEach { t ->
-                                    FilterChip(selected = a.type == t, onClick = { viewModel.updateActivity { it.copy(type = t) } }, label = { Text("${t.label} (exp)") })
+                                    val tLabel = stringResource(UiLabelLocalizer.activityTypeRes(t))
+                                    FilterChip(
+                                        selected = a.type == t,
+                                        onClick = { viewModel.updateActivity { it.copy(type = t) } },
+                                        label = { Text(stringResource(R.string.studio_exp_tag, tLabel)) }
+                                    )
                                 }
                             }
-                            Text(stringResource(R.string.hint_experimental_warning), style = MaterialTheme.typography.labelSmall, color = semantic.warning)
+                            val expSpecificRes = UiLabelLocalizer.experimentalPreviewNoteRes(a.type)
+                            Text(
+                                text = stringResource(expSpecificRes ?: R.string.hint_experimental_warning),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = semantic.warning
+                            )
                         }
                     }
 
@@ -623,7 +639,7 @@ fun StudioScreen(
                             FilterChip(
                                 selected = a.statusDisplay == sd,
                                 onClick = { viewModel.updateActivity { it.copy(statusDisplay = sd) } },
-                                label = { Text(sd.label) }
+                                label = { Text(stringResource(UiLabelLocalizer.statusDisplayRes(sd))) }
                             )
                         }
                     }
@@ -1179,7 +1195,7 @@ fun StudioScreen(
                                                 UnicodeDecorationEngine.truncateSafely(plain.uppercase(), maxLen)
                                             }
                                         },
-                                        label = { Text("UPPER") }
+                                        label = { Text(stringResource(R.string.studio_case_upper)) }
                                     )
                                 }
                                 item("case_lower") {
@@ -1190,7 +1206,7 @@ fun StudioScreen(
                                                 UnicodeDecorationEngine.truncateSafely(plain.lowercase(), maxLen)
                                             }
                                         },
-                                        label = { Text("lower") }
+                                        label = { Text(stringResource(R.string.studio_case_lower)) }
                                     )
                                 }
                                 item("case_title") {
@@ -1201,7 +1217,7 @@ fun StudioScreen(
                                                 UnicodeDecorationEngine.truncateSafely(StyleHelper.toTitleCase(plain), maxLen)
                                             }
                                         },
-                                        label = { Text("Title") }
+                                        label = { Text(stringResource(R.string.studio_case_title)) }
                                     )
                                 }
                                 item("case_spaced") {
@@ -1408,7 +1424,7 @@ fun StudioScreen(
                                 item("tm_now") {
                                     AssistChip(
                                         onClick = { viewModel.updateActivity { it.copy(timeMode = TimeMode.COUNT_UP_NOW, startEpoch = null, endEpoch = null) } },
-                                        label = { Text("Elapsed") }
+                                        label = { Text(stringResource(R.string.studio_timer_quick_elapsed)) }
                                     )
                                 }
                                 item("tm_pomo") {
@@ -1426,13 +1442,13 @@ fun StudioScreen(
                                 item("tm_loop") {
                                     AssistChip(
                                         onClick = { viewModel.updateActivity { it.copy(timeMode = TimeMode.LOOPING, durationSec = 900L, startEpoch = null, endEpoch = null) } },
-                                        label = { Text("Loop 15m") }
+                                        label = { Text(stringResource(R.string.studio_timer_quick_loop15)) }
                                     )
                                 }
                                 item("tm_off") {
                                     AssistChip(
                                         onClick = { viewModel.updateActivity { it.copy(timeMode = TimeMode.NONE, startEpoch = null, endEpoch = null) } },
-                                        label = { Text("Off") }
+                                        label = { Text(stringResource(R.string.studio_timer_quick_off)) }
                                     )
                                 }
                             }
@@ -1452,7 +1468,7 @@ fun StudioScreen(
                                                 )
                                             }
                                         },
-                                        label = { Text(m.label) }
+                                        label = { Text(stringResource(UiLabelLocalizer.timeModeRes(m))) }
                                     )
                                 }
                             }
@@ -1606,10 +1622,10 @@ fun StudioScreen(
                         2 -> {
                             Text(stringResource(R.string.studio_party_quick_presets), style = MaterialTheme.typography.labelSmall, color = semantic.mutedText)
                             LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                item("pty_duo") { AssistChip(onClick = { viewModel.updateActivity { it.copy(partyCur = 1, partyMax = 2) } }, label = { Text("Duo 1/2") }) }
-                                item("pty_trio") { AssistChip(onClick = { viewModel.updateActivity { it.copy(partyCur = 1, partyMax = 3) } }, label = { Text("Trio 1/3") }) }
-                                item("pty_squad") { AssistChip(onClick = { viewModel.updateActivity { it.copy(partyCur = 1, partyMax = 4) } }, label = { Text("Squad 1/4") }) }
-                                item("pty_5") { AssistChip(onClick = { viewModel.updateActivity { it.copy(partyCur = 1, partyMax = 5) } }, label = { Text("5-Stack 1/5") }) }
+                                item("pty_duo") { AssistChip(onClick = { viewModel.updateActivity { it.copy(partyCur = 1, partyMax = 2) } }, label = { Text(stringResource(R.string.studio_party_duo)) }) }
+                                item("pty_trio") { AssistChip(onClick = { viewModel.updateActivity { it.copy(partyCur = 1, partyMax = 3) } }, label = { Text(stringResource(R.string.studio_party_trio)) }) }
+                                item("pty_squad") { AssistChip(onClick = { viewModel.updateActivity { it.copy(partyCur = 1, partyMax = 4) } }, label = { Text(stringResource(R.string.studio_party_squad)) }) }
+                                item("pty_5") { AssistChip(onClick = { viewModel.updateActivity { it.copy(partyCur = 1, partyMax = 5) } }, label = { Text(stringResource(R.string.studio_party_5stack)) }) }
                                 if (a.partyCur != null || a.partyMax != null || a.partyId.isNotBlank()) {
                                     item("pty_clr") {
                                         AssistChip(
@@ -1698,7 +1714,11 @@ fun StudioScreen(
                             }
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 PartyPrivacy.entries.forEach { p ->
-                                    FilterChip(selected = a.partyPrivacy == p, onClick = { viewModel.updateActivity { it.copy(partyPrivacy = p) } }, label = { Text(p.label) })
+                                    FilterChip(
+                                        selected = a.partyPrivacy == p,
+                                        onClick = { viewModel.updateActivity { it.copy(partyPrivacy = p) } },
+                                        label = { Text(stringResource(UiLabelLocalizer.partyPrivacyRes(p))) }
+                                    )
                                 }
                             }
                         }

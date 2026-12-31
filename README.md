@@ -7,8 +7,12 @@
 <p><strong>Custom Discord Rich Presence Studio for Android</strong></p>
 
 <p>
-  <a href="https://github.com/Phaindcrd/PresenceForge/releases/download/v1.0/PresenceForge-v1.0-universal.apk">
-    <img src="https://img.shields.io/badge/Download_APK-v1.0-16A34A?style=for-the-badge&logo=android&logoColor=white" alt="Download PresenceForge v1.0 APK" />
+  <a href="https://github.com/Phaindcrd/PresenceForge/releases/download/v1.0.0/PresenceForge-v1.0.0-universal.apk">
+    <img src="https://img.shields.io/badge/Download_Stable-v1.0.0-16A34A?style=for-the-badge&logo=android&logoColor=white" alt="Download PresenceForge v1.0.0 Stable APK" />
+  </a>
+  &nbsp;
+  <a href="https://github.com/Phaindcrd/PresenceForge/releases/tag/v1.1.0-alpha1">
+    <img src="https://img.shields.io/badge/Early_Preview-v1.1.0--alpha1-D97706?style=for-the-badge&logo=android&logoColor=white" alt="PresenceForge v1.1.0-alpha1 Pre-release" />
   </a>
 </p>
 
@@ -42,7 +46,7 @@
 
 ## Overview
 
-**PresenceForge** (`phaindcrd.presenceforge`, **`v1.0`**) is an open-source Android app for designing, previewing, and publishing custom **Discord Rich Presence** directly from your phone.
+**PresenceForge** (`phaindcrd.presenceforge`, Stable **`v1.0.0`** · Early Preview **`v1.1.0-alpha1`**) is an open-source Android app for designing, previewing, and publishing custom **Discord Rich Presence** directly from your phone.
 
 Built on the official **Discord Social SDK** (`1.11.24259`) via native JNI (`:engine`), PresenceForge connects through official **Discord OAuth2 PKCE (`S256`)** or local Discord IPC - without ever asking for your Discord password, cookies, or user token.
 
@@ -83,7 +87,7 @@ Built on the official **Discord Social SDK** (`1.11.24259`) via native JNI (`:en
 
 Everything is pre-built and signed - no extra files, terminal commands, or manual setup required:
 
-1. **Download:** Tap [**Download PresenceForge v1.0 (.apk)**](https://github.com/Phaindcrd/PresenceForge/releases/download/v1.0/PresenceForge-v1.0-universal.apk) on your Android device (Android 7.0+ / API 24-35), or open the [**Releases page**](https://github.com/Phaindcrd/PresenceForge/releases/tag/v1.0).
+1. **Download:** Tap [**Download PresenceForge v1.0.0 Stable (.apk)**](https://github.com/Phaindcrd/PresenceForge/releases/download/v1.0.0/PresenceForge-v1.0.0-universal.apk) for the stable release, try the early [**v1.1.0-alpha1 Pre-release**](https://github.com/Phaindcrd/PresenceForge/releases/tag/v1.1.0-alpha1), or browse the [**Releases page**](https://github.com/Phaindcrd/PresenceForge/releases).
 2. **Install:** Open the downloaded `.apk` file and tap **Install**. If Android prompts, allow your browser or Files app to install apps.
 3. **Launch:** Open PresenceForge and follow the in-app setup guide.
 
@@ -95,7 +99,7 @@ Everything is pre-built and signed - no extra files, terminal commands, or manua
 <details>
 <summary>Optional: APK signing certificate &amp; checksum verification (for advanced users)</summary>
 
-- Official release builds include `SHA256SUMS.txt` on the [Releases page](https://github.com/Phaindcrd/PresenceForge/releases/tag/v1.0).
+- Official release builds include `SHA256SUMS.txt` on the [Releases page](https://github.com/Phaindcrd/PresenceForge/releases).
 - Official signing certificate SHA-256 fingerprint:
   ```text
   83:F2:40:C0:1D:0E:12:22:C0:E9:73:04:A5:5C:77:76:36:10:D6:5F:06:D3:83:4F:A5:5E:55:C0:E8:4F:27:48
@@ -214,7 +218,7 @@ Official releases are built and signed automatically via [Release PresenceForge]
 | [SECURITY.md](SECURITY.md) | Security architecture, vulnerability disclosure, and secret hygiene |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Environment setup, coding conventions, and PR checklist |
 | [SUPPORT.md](SUPPORT.md) | Rich Presence troubleshooting, Play Protect notes, and bug reporting |
-| [CHANGELOG.md](CHANGELOG.md) | Release history and `v1.0` release notes |
+| [CHANGELOG.md](CHANGELOG.md) | Release history (`v1.0.0` stable & `v1.1.0-alpha1` pre-release) |
 | [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) | Open-source dependency inventory and Discord Social SDK notice |
 | [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | Community standards and reporting expectations |
 | [LICENSE](LICENSE) | MIT License (applies to project-owned source code) |

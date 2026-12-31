@@ -213,14 +213,27 @@ fun HealthCheckSection(
         HealthCheckEasterEggDialog(onDismiss = { showHealthEasterEgg = false })
     }
 
+    val okCount = remember(visibleChecks) { visibleChecks.count { it.status == DiagCheckStatus.OK } }
+    val warnCount = remember(visibleChecks) { visibleChecks.count { it.status == DiagCheckStatus.WARNING } }
+    val errCount = remember(visibleChecks) { visibleChecks.count { it.status == DiagCheckStatus.ERROR } }
+
     ThemedCard {
         Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
+            Column(Modifier.weight(1f).padding(end = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(stringResource(R.string.health_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 Text(
                     text = "v${BuildConfig.VERSION_NAME} · Android ${Build.VERSION.RELEASE}",
                     style = MaterialTheme.typography.labelSmall,
                     color = semantic.mutedText
+                )
+                PresenceStatusBadge(
+                    label = stringResource(R.string.diag_summary_counts, okCount, warnCount, errCount),
+                    color = when {
+                        errCount > 0 -> semantic.error
+                        warnCount > 0 -> semantic.warning
+                        else -> semantic.success
+                    },
+                    showDot = errCount == 0 && warnCount == 0
                 )
             }
             PresenceOutlinedButton(
@@ -461,7 +474,7 @@ private fun DiagnosticCheckRow(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
-                Text(item.title, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
+                Text(UiLabelLocalizer.diagCheckTitle(item), style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
                 Text(item.summary, style = MaterialTheme.typography.labelSmall, color = semantic.mutedText)
             }
             PresenceStatusBadge(label = badgeText, color = tone)

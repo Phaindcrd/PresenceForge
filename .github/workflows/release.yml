@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag to build and attach artifacts to (e.g. v1.0)'
+        description: 'Release tag to build and attach artifacts to (e.g. v1.0.0 or v1.1.0-alpha1)'
         required: true
-        default: 'v1.0'
+        default: 'v1.0.0'
         type: string
       draft:
         description: 'Keep release as Draft for manual review before publishing'
@@ -185,16 +185,19 @@ jobs:
             fi
             echo "Uploaded signed release artifacts to existing release $TAG (draft=$IS_DRAFT)."
           else
-            DRAFT_FLAG=""
+            EXTRA_FLAGS=()
             if [[ "$IS_DRAFT" == "true" ]]; then
-              DRAFT_FLAG="--draft"
+              EXTRA_FLAGS+=(--draft)
+            fi
+            if [[ "$TAG" == *-* ]]; then
+              EXTRA_FLAGS+=(--prerelease)
             fi
             gh release create "$TAG" "$APK_PATH" "$SUMS_PATH" \
               --target "$GITHUB_SHA" \
               --title "PresenceForge $TAG" \
               --generate-notes \
-              $DRAFT_FLAG
-            echo "Created release $TAG (draft=$IS_DRAFT)."
+              "${EXTRA_FLAGS[@]}"
+            echo "Created release $TAG (draft=$IS_DRAFT, prerelease=$([[ "$TAG" == *-* ]] && echo true || echo false))."
           fi
 
       - name: Clean up temporary keystore

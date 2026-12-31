@@ -164,8 +164,12 @@ class LibraryViewModel @Inject constructor(
                     updatedAt = now
                 )
             )
-            _uiState.update { it.copy(statusMessage = "Created \"$uniqueTitle\"") }
+            _uiState.update { it.copy(statusMessage = context.getString(phaindcrd.presenceforge.R.string.vm_preset_created, uniqueTitle)) }
         }
+    }
+
+    fun notifyStatus(message: String) {
+        _uiState.update { it.copy(statusMessage = message) }
     }
 
     /**
@@ -193,7 +197,7 @@ class LibraryViewModel @Inject constructor(
                     updatedAt = System.currentTimeMillis()
                 )
             )
-            _uiState.update { it.copy(statusMessage = "Updated \"$uniqueTitle\"") }
+            _uiState.update { it.copy(statusMessage = context.getString(phaindcrd.presenceforge.R.string.vm_preset_updated, uniqueTitle)) }
         }
     }
 
@@ -211,7 +215,7 @@ class LibraryViewModel @Inject constructor(
                 updatedAt = now
             )
         )
-        _uiState.update { it.copy(statusMessage = "Duplicated as \"$dupTitle\"") }
+        _uiState.update { it.copy(statusMessage = context.getString(phaindcrd.presenceforge.R.string.vm_preset_duplicated, dupTitle)) }
     }
 
     fun saveTemplateToLibrary(
@@ -232,7 +236,7 @@ class LibraryViewModel @Inject constructor(
                 updatedAt = now
             )
         )
-        _uiState.update { it.copy(statusMessage = "Saved \"$uniqueTitle\"") }
+        _uiState.update { it.copy(statusMessage = context.getString(phaindcrd.presenceforge.R.string.vm_preset_saved, uniqueTitle)) }
     }
 
     fun exportAllJson(): String = PresetTransfer.encodeBundle(json, presets.value.mapNotNull { e ->
@@ -277,7 +281,7 @@ class LibraryViewModel @Inject constructor(
             val payload = exportSingleJson(e)
             withContext(Dispatchers.IO) {
                 val out = context.contentResolver.openOutputStream(uri, "wt")
-                    ?: error("Cannot open destination file for writing.")
+                    ?: error(context.getString(phaindcrd.presenceforge.R.string.vm_err_open_dest_file))
                 out.use { it.write(payload.toByteArray(Charsets.UTF_8)) }
             }
             _uiState.update { it.copy(statusMessage = context.getString(phaindcrd.presenceforge.R.string.lib_export_file_saved, e.title)) }
@@ -286,7 +290,7 @@ class LibraryViewModel @Inject constructor(
             throw ce
         } catch (t: Throwable) {
             val msg = t.message ?: t.javaClass.simpleName
-            _uiState.update { it.copy(statusMessage = "Export failed: $msg") }
+            _uiState.update { it.copy(statusMessage = context.getString(phaindcrd.presenceforge.R.string.vm_err_export_failed, msg)) }
             DiagnosticsLogger.error("PRESET", "Preset SAF export failed: $msg", code = "PRESET_EXPORT_ERR")
         }
     }
@@ -301,7 +305,7 @@ class LibraryViewModel @Inject constructor(
             _pendingImport.value = preview
         }.onFailure { err ->
             val msg = err.message ?: err.javaClass.simpleName
-            _uiState.update { it.copy(statusMessage = "Import failed: $msg") }
+            _uiState.update { it.copy(statusMessage = context.getString(phaindcrd.presenceforge.R.string.vm_err_import_failed, msg)) }
             DiagnosticsLogger.error("PRESET", "Preset import inspection failed: $msg", code = "PRESET_IMPORT_ERR")
         }
     }
@@ -310,7 +314,7 @@ class LibraryViewModel @Inject constructor(
         try {
             val raw = withContext(Dispatchers.IO) {
                 val input = context.contentResolver.openInputStream(uri)
-                    ?: error("Cannot open selected preset file.")
+                    ?: error(context.getString(phaindcrd.presenceforge.R.string.vm_err_open_selected_file))
                 input.use { stream ->
                     val out = ByteArrayOutputStream()
                     val buf = ByteArray(8192)
@@ -332,7 +336,7 @@ class LibraryViewModel @Inject constructor(
             throw ce
         } catch (t: Throwable) {
             val msg = t.message ?: t.javaClass.simpleName
-            _uiState.update { it.copy(statusMessage = "Import failed: $msg") }
+            _uiState.update { it.copy(statusMessage = context.getString(phaindcrd.presenceforge.R.string.vm_err_import_failed, msg)) }
             DiagnosticsLogger.error("PRESET", "Preset SAF read failed: $msg", code = "PRESET_IMPORT_ERR")
         }
     }
@@ -394,7 +398,7 @@ class LibraryViewModel @Inject constructor(
             _uiState.update { it.copy(statusMessage = context.getString(phaindcrd.presenceforge.R.string.lib_import_done, list.size)) }
         }.onFailure { err ->
             val msg = err.message ?: err.javaClass.simpleName
-            _uiState.update { it.copy(statusMessage = "Import failed: $msg") }
+            _uiState.update { it.copy(statusMessage = context.getString(phaindcrd.presenceforge.R.string.vm_err_import_failed, msg)) }
             DiagnosticsLogger.error("PRESET", "Preset import failed: $msg", code = "PRESET_IMPORT_ERR")
         }
     }

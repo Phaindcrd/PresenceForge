@@ -176,6 +176,7 @@ fun LibraryScreen(
                         }
                         PresetTransfer.sortPresets(matching, ui.sortOrder)
                     }
+                    val copiedJsonMsg = stringResource(R.string.vm_copied_json)
                     LazyColumn(state = presetsListState, verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(vertical = 10.dp)) {
                         item(key = "preset_search") {
                             OutlinedTextField(
@@ -183,6 +184,13 @@ fun LibraryScreen(
                                 onValueChange = viewModel::onSearchChanged,
                                 label = { Text(stringResource(R.string.lib_search_hint)) },
                                 leadingIcon = { Icon(Icons.Rounded.Search, null) },
+                                trailingIcon = {
+                                    if (ui.searchQuery.isNotEmpty()) {
+                                        IconButton(onClick = { viewModel.onSearchChanged("") }) {
+                                            Icon(Icons.Rounded.Close, stringResource(R.string.action_close), modifier = Modifier.size(18.dp))
+                                        }
+                                    }
+                                },
                                 singleLine = true,
                                 modifier = Modifier.fillMaxWidth()
                             )
@@ -201,7 +209,10 @@ fun LibraryScreen(
                                 FilterChip(selected = ui.favoritesOnly, onClick = viewModel::onToggleFavoritesOnly, label = { Text(stringResource(R.string.lib_favorites), maxLines = 1) })
                                 PresenceOutlinedButton(
                                     text = stringResource(R.string.lib_export_json),
-                                    onClick = { clipboard.setText(AnnotatedString(viewModel.exportAllJson())) }
+                                    onClick = {
+                                        clipboard.setText(AnnotatedString(viewModel.exportAllJson()))
+                                        viewModel.notifyStatus(copiedJsonMsg)
+                                    }
                                 )
                                 PresenceOutlinedButton(
                                     text = stringResource(R.string.lib_import_json),
@@ -262,6 +273,7 @@ fun LibraryScreen(
                             val isPublished = badge == PresetStatusBadge.PUBLISHED
                             val isSelected = badge == PresetStatusBadge.SELECTED
                             val decoded = remember(p.activityJson) { viewModel.decodeActivity(p) }
+                            val typeLabel = decoded?.let { stringResource(UiLabelLocalizer.activityTypeRes(it.type)) }
                             Surface(
                                 color = when {
                                     isPublished -> semantic.success.copy(alpha = 0.08f)
@@ -299,9 +311,9 @@ fun LibraryScreen(
                                             }
                                             val subtitle = buildString {
                                                 append(PresetTransfer.normalizeFolder(p.folder))
-                                                if (decoded != null) {
+                                                if (decoded != null && typeLabel != null) {
                                                     append(" · ")
-                                                    append(decoded.type.label)
+                                                    append(typeLabel)
                                                     if (decoded.name.isNotBlank()) {
                                                         append(" · ")
                                                         append(decoded.name)
@@ -780,7 +792,7 @@ fun LibraryScreen(
                                     overflow = TextOverflow.Ellipsis
                                 )
                                 Text(
-                                    text = "${item.folder} · ${item.sanitizedPreset.activity.type.label}",
+                                    text = "${item.folder} · ${stringResource(UiLabelLocalizer.activityTypeRes(item.sanitizedPreset.activity.type))}",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = semantic.mutedText
                                 )
@@ -1152,7 +1164,11 @@ private fun PresetEditorDialog(
                 OutlinedTextField(value = folder, onValueChange = { folder = it }, label = { Text(stringResource(R.string.save_dialog_folder_hint)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     ActivityType.entries.filter { !it.experimental || it == type }.forEach { t ->
-                        FilterChip(selected = type == t, onClick = { type = t }, label = { Text(t.label) })
+                        FilterChip(
+                            selected = type == t,
+                            onClick = { type = t },
+                            label = { Text(stringResource(UiLabelLocalizer.activityTypeRes(t))) }
+                        )
                     }
                 }
                 OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text(stringResource(R.string.field_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())

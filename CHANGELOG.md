@@ -8,21 +8,22 @@ All notable changes to **PresenceForge** are documented in this file.
 
 ---
 
-## `Unreleased`
+## `v1.1.0-alpha1` (Pre-release · 2026-12-31)
 
 ### Presence Composer, Preset Hub, Scheduler & Inspector
 - **Presence Composer Upgrades:** Added coalesced undo/redo history, searchable/filterable artwork catalog (`All` / `GIF` / `Static`), artwork origin badges, and retryable preview rendering in Studio.
-- **Preset Hub Enhancements:** Added preset sorting, single-preset SAF `.json` export/import, and a non-destructive Import Preview dialog surfacing validation issues, conflicts, and local-only artwork warnings before saving.
-- **Weekly Presence Scheduler & Execution History:** Added weekly day-of-week schedule specs, cross-midnight rollover, DST-safe next-transition labels, overlap indicators, WorkManager (`PresenceScheduleWorker`) boundary wakeups, boot & timezone rescheduling, and a bounded 30-entry persistent Execution History view.
-- **Presence Inspector & Diagnostics Fixes:** Added live publish-lifecycle status distinguishing local SDK acknowledgement from Discord client display, actionable troubleshooting hints, and a filterable 200-entry redacted event log; fixed hidden `DIAG_BATTERY` checks and public-artwork status classification.
+- **Preset Hub & 30 Zero-Reuse Templates:** Streamlined built-in templates to 30 curated zero-reuse presets (60 distinct artworks across 15 categories, preserving all 217 hosted public assets), added preset sorting, single-preset SAF `.json` export/import, clearable search, and a non-destructive Import Preview dialog surfacing validation errors, conflicts, and local-only artwork warnings before saving.
+- **Weekly Presence Scheduler & Execution History:** Redesigned Schedule cards into uncluttered 2-row layouts with `PresenceSlider` rotation control, weekly day-of-week schedule specs, one-tap Day Presets (`Every day` / `Weekdays` / `Weekends`) & Quick Time Windows, cross-midnight rollover, DST-safe next-transition labels refreshed on resume, overlap indicators, WorkManager (`PresenceScheduleWorker`) boundary wakeups, boot/timezone rescheduling, and a persistent 30-entry Execution History timeline.
+- **Presence Inspector & Diagnostics Fixes:** Added live publish-lifecycle status distinguishing local SDK acknowledgement from Discord client display, header OK/Warn/Error summary pill, actionable troubleshooting hints, and a filterable 200-entry redacted event log; fixed hidden `DIAG_BATTERY` checks and public-artwork status classification.
 
-### Advanced Quest Companion & Storage Reliability
-- **Policy-Compliant 4-Section Quest Workspace & 5-Tab Navigation:** Restored reachable 5-tab navigation (`Studio`, `Library`, `Schedule`, `Quests`, `Settings`) and added Quest Requirement Analyzer, Quest Workflow Engine, honest local Activity Verification Monitor, Multi-Quest Scheduler, `CONFIRMED` / `POSSIBLE` / `UNKNOWN` Quest Failure Analyzer, and Quest Intelligence with CSV formula-injection neutralization and bounded JSON import/export.
-- **Honest Timer & Lossless DB/Backup Upgrades:** Updated `QuestTimerService` to move completed local stopwatches to `NEEDS_ATTENTION` awaiting manual Discord confirmation while preserving `DONE` / `CLAIMED` states; added lossless Room `MIGRATION_4_5` (`fallbackToDestructiveMigrationFrom(1, 2, 3)` for pre-v1.0 builds) and extended `FullBackupManager` to export/restore portable v5 Quest fields cleanly across all 13 locales.
+### Advanced Quest Companion, 100% 13-Locale UI & Reliability Fixes
+- **Redesigned 4-Section Quest Workspace & 5-Tab Navigation:** Restored reachable 5-tab navigation (`Studio`, `Library`, `Schedule`, `Quests`, `Settings`) and built an animated 4-tab Quest Companion (`Quests`, `Plan`, `Health`, `Orbs`) strictly decoupled from Rich Presence publishing: 4-metric Hero Dashboard + Next Recommended spotlight, status/platform filters, animated progress cards with `+5m` quick log, Quest Requirement Analyzer, Workflow Engine, honest local Activity Verification Monitor, Multi-Quest Scheduler, `CONFIRMED` / `POSSIBLE` / `UNKNOWN` Failure Analyzer, Orbs balance hero + quick presets, CSV formula-injection neutralization (CWE-1236), and bounded JSON import/export.
+- **100% End-to-End 13-Language Localization:** Eliminated hardcoded English enum labels, ViewModel snackbars, diagnostic titles, and Quest issue messages via `UiLabelLocalizer` and +162 new localized keys across all 13 languages (`752` keys total, enforced by `LocalizationConsistencyTest`).
+- **Bug Fixes & Lossless Storage Upgrades:** Fixed missing-app non-local return in `QuestsViewModel.launchTargetApp`, prevented duplicate Orbs ledger credits on status cycling, cleared finished workflows cleanly, hardened `QuestTimerService` to preserve `DONE`/`CLAIMED` states and require manual Discord confirmation, added lossless Room `MIGRATION_4_5` (`fallbackToDestructiveMigrationFrom(1, 2, 3)` for pre-v1.0 builds), and extended `FullBackupManager` to preserve all portable v5 Quest fields cleanly.
 
 ---
 
-## `v1.0` (2026-12-28)
+## `v1.0.0` (2026-12-28)
 
 ### Studio, Library & Artwork
 - **30 Curated Templates & 217 Hosted Assets:** Streamlined 15-category template library (30 standout presets, 60 distinct large/small artworks with zero reuse across templates) backed by the full 217 validated public asset library (132 authentic static PNGs and 85 animated GIFs, zero synthetic placeholder icons) on `Phaindcrd/PresenceForge-assets` for Studio customization, with 1:1 in-app preview and Discord Media Proxy URL parity.

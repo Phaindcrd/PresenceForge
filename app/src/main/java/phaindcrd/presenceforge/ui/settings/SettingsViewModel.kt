@@ -165,7 +165,10 @@ class SettingsViewModel @Inject constructor(
         } catch (ce: CancellationException) {
             throw ce
         } catch (t: Throwable) {
-            _backupBanner.value = BackupBanner("Backup export failed: ${t.message ?: t.javaClass.simpleName}", isError = true)
+            _backupBanner.value = BackupBanner(
+                context.getString(phaindcrd.presenceforge.R.string.vm_backup_export_failed, t.message ?: t.javaClass.simpleName),
+                isError = true
+            )
             DiagnosticsLogger.error("BACKUP", "Export share failed: ${t.message}", code = "BACKUP_EXPORT_ERR")
         } finally {
             _isBackupBusy.value = false
@@ -188,12 +191,25 @@ class SettingsViewModel @Inject constructor(
                 }
                 encoded.size
             }
-            _backupBanner.value = BackupBanner("Backup exported to file (${(bytes / 1024).coerceAtLeast(1)} KB, schema v${FullBackupManager.CURRENT_SCHEMA_VERSION}).", isError = false)
+            _backupBanner.value = BackupBanner(
+                context.getString(
+                    phaindcrd.presenceforge.R.string.vm_backup_exported_file,
+                    (bytes / 1024).coerceAtLeast(1),
+                    FullBackupManager.CURRENT_SCHEMA_VERSION
+                ),
+                isError = false
+            )
             DiagnosticsLogger.info("BACKUP", "Exported backup file ($bytes bytes)", code = "BACKUP_EXPORT_OK")
         } catch (ce: CancellationException) {
             throw ce
         } catch (t: Throwable) {
-            _backupBanner.value = BackupBanner("Export failed: ${t.message ?: context.getString(phaindcrd.presenceforge.R.string.vm_err_open_dest_file)}", isError = true)
+            _backupBanner.value = BackupBanner(
+                context.getString(
+                    phaindcrd.presenceforge.R.string.vm_err_export_failed,
+                    t.message ?: context.getString(phaindcrd.presenceforge.R.string.vm_err_open_dest_file)
+                ),
+                isError = true
+            )
             DiagnosticsLogger.error("BACKUP", "File export failed: ${t.message}", code = "BACKUP_EXPORT_ERR")
         } finally {
             _isBackupBusy.value = false
@@ -227,11 +243,19 @@ class SettingsViewModel @Inject constructor(
             }
             validatedResult
                 .onSuccess { validated -> _pendingRestore.value = validated }
-                .onFailure { err -> _backupBanner.value = BackupBanner("Backup validation failed: ${err.message}", isError = true) }
+                .onFailure { err ->
+                    _backupBanner.value = BackupBanner(
+                        context.getString(phaindcrd.presenceforge.R.string.vm_backup_validate_failed, err.message ?: err.javaClass.simpleName),
+                        isError = true
+                    )
+                }
         } catch (ce: CancellationException) {
             throw ce
         } catch (t: Throwable) {
-            _backupBanner.value = BackupBanner("Unable to read backup file: ${t.message ?: t.javaClass.simpleName}", isError = true)
+            _backupBanner.value = BackupBanner(
+                context.getString(phaindcrd.presenceforge.R.string.vm_backup_read_failed, t.message ?: t.javaClass.simpleName),
+                isError = true
+            )
             DiagnosticsLogger.error("BACKUP", "File import read failed: ${t.message}", code = "BACKUP_READ_ERR")
         } finally {
             _isBackupBusy.value = false
@@ -248,7 +272,12 @@ class SettingsViewModel @Inject constructor(
             }
             validatedResult
                 .onSuccess { validated -> _pendingRestore.value = validated }
-                .onFailure { err -> _backupBanner.value = BackupBanner("Backup validation failed: ${err.message}", isError = true) }
+                .onFailure { err ->
+                    _backupBanner.value = BackupBanner(
+                        context.getString(phaindcrd.presenceforge.R.string.vm_backup_validate_failed, err.message ?: err.javaClass.simpleName),
+                        isError = true
+                    )
+                }
         } catch (ce: CancellationException) {
             throw ce
         } finally {
@@ -280,7 +309,10 @@ class SettingsViewModel @Inject constructor(
                 _backupBanner.value = BackupBanner(summary, isError = false)
                 DiagnosticsLogger.info("BACKUP", summary, code = "BACKUP_RESTORE_OK")
             }.onFailure { err ->
-                _backupBanner.value = BackupBanner("Restore failed (existing data unchanged): ${err.message}", isError = true)
+                _backupBanner.value = BackupBanner(
+                    context.getString(phaindcrd.presenceforge.R.string.vm_backup_restore_failed, err.message ?: err.javaClass.simpleName),
+                    isError = true
+                )
                 DiagnosticsLogger.error("BACKUP", "Restore failed: ${err.message}", code = "BACKUP_RESTORE_ERR")
             }
         } catch (ce: CancellationException) {

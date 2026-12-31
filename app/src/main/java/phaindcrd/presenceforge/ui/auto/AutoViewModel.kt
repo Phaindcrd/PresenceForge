@@ -49,6 +49,7 @@ class AutoViewModel @Inject constructor(
     fun togglePresetInRotation(id: Long) = coordinator.updateConfig { c -> c.copy(rotationPresetIds = if (id in c.rotationPresetIds) c.rotationPresetIds - id else c.rotationPresetIds + id) }
     fun resumeAutomation() = coordinator.resumeFromManualOverride()
     fun clearExecutionHistory() = coordinator.clearExecutionHistory()
+    fun clearRuleMessage() { _ruleMessage.value = null }
 
     fun saveRule(
         existingId: Long = 0L,
@@ -64,9 +65,10 @@ class AutoViewModel @Inject constructor(
         } else {
             ""
         }
+        val fallbackTitle = context.getString(phaindcrd.presenceforge.ui.theme.UiLabelLocalizer.triggerTypeRes(trigger))
         val candidate = AutomationRuleEntity(
             id = existingId,
-            title = title.trim().ifEmpty { trigger.label }.take(64),
+            title = title.trim().ifEmpty { fallbackTitle }.take(64),
             triggerType = trigger.name,
             triggerParam = cleanParam,
             presetId = presetId,

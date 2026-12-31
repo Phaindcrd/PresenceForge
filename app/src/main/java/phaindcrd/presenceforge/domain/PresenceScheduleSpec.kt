@@ -64,6 +64,8 @@ enum class ScheduleDay(val code: String, val calendarDay: Int, val shortLabel: S
 
     companion object {
         val ALL: Set<ScheduleDay> = entries.toSet()
+        val WEEKDAYS: Set<ScheduleDay> = setOf(MON, TUE, WED, THU, FRI)
+        val WEEKENDS: Set<ScheduleDay> = setOf(SAT, SUN)
 
         fun fromCode(raw: String): ScheduleDay? =
             entries.firstOrNull { it.code.equals(raw.trim(), ignoreCase = true) }

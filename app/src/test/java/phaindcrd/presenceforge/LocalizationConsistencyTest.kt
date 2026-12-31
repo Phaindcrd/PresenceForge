@@ -161,7 +161,16 @@ class LocalizationConsistencyTest {
             "theme_monochrome",
             "theme_sakura_pastel",
             "theme_synthwave",
-            "theme_vaporwave"
+            "theme_vaporwave",
+            // True Romance-language cognates & unit abbreviations (fr: Public/Console/Possible/Duo, es/fr/it/pt: min/m/s, it: PC / Desktop)
+            "act_privacy_public",
+            "quest_cert_possible",
+            "quest_plat_console",
+            "quest_plat_pc",
+            "quests_progress_min",
+            "quests_timer_progress",
+            "studio_party_duo",
+            "studio_party_trio"
         )
 
         val localeFiles = resDir.listFiles()
@@ -206,5 +215,66 @@ class LocalizationConsistencyTest {
             !sourceCorpus.contains("R.string.$key") && !sourceCorpus.contains("@string/$key")
         }
         assertTrue("Unused string keys found in values/strings.xml: $unused", unused.isEmpty())
+    }
+
+    @Test
+    fun uiLabelLocalizerCoversAllDomainAndEngineEnums() {
+        val loc = phaindcrd.presenceforge.ui.theme.UiLabelLocalizer
+        assertEquals(
+            phaindcrd.presenceforge.engine.ActivityType.entries.size,
+            phaindcrd.presenceforge.engine.ActivityType.entries.map { loc.activityTypeRes(it) }.toSet().size
+        )
+        assertEquals(
+            phaindcrd.presenceforge.engine.StatusDisplay.entries.size,
+            phaindcrd.presenceforge.engine.StatusDisplay.entries.map { loc.statusDisplayRes(it) }.toSet().size
+        )
+        assertEquals(
+            phaindcrd.presenceforge.engine.PartyPrivacy.entries.size,
+            phaindcrd.presenceforge.engine.PartyPrivacy.entries.map { loc.partyPrivacyRes(it) }.toSet().size
+        )
+        assertEquals(
+            phaindcrd.presenceforge.engine.TimeMode.entries.size,
+            phaindcrd.presenceforge.engine.TimeMode.entries.map { loc.timeModeRes(it) }.toSet().size
+        )
+        assertEquals(
+            phaindcrd.presenceforge.data.db.TriggerType.entries.size,
+            phaindcrd.presenceforge.data.db.TriggerType.entries.map { loc.triggerTypeRes(it) }.toSet().size
+        )
+        assertEquals(
+            phaindcrd.presenceforge.domain.ScheduleDay.entries.size,
+            phaindcrd.presenceforge.domain.ScheduleDay.entries.map { loc.scheduleDayRes(it) }.toSet().size
+        )
+        assertEquals(
+            phaindcrd.presenceforge.data.db.QuestType.entries.size,
+            phaindcrd.presenceforge.data.db.QuestType.entries.map { loc.questTypeRes(it) }.toSet().size
+        )
+        assertEquals(
+            phaindcrd.presenceforge.data.db.QuestPlatform.entries.size,
+            phaindcrd.presenceforge.data.db.QuestPlatform.entries.map { loc.questPlatformRes(it) }.toSet().size
+        )
+        assertEquals(
+            phaindcrd.presenceforge.data.db.QuestSourceKind.entries.size,
+            phaindcrd.presenceforge.data.db.QuestSourceKind.entries.map { loc.questSourceRes(it) }.toSet().size
+        )
+        assertEquals(
+            phaindcrd.presenceforge.data.db.QuestStatus.entries.size,
+            phaindcrd.presenceforge.data.db.QuestStatus.entries.map { loc.questStatusRes(it) }.toSet().size
+        )
+        assertEquals(
+            phaindcrd.presenceforge.domain.VerificationLevel.entries.size,
+            phaindcrd.presenceforge.domain.VerificationLevel.entries.map { loc.verificationLevelRes(it) }.toSet().size
+        )
+        assertEquals(
+            phaindcrd.presenceforge.domain.CauseCertainty.entries.size,
+            phaindcrd.presenceforge.domain.CauseCertainty.entries.map { loc.causeCertaintyRes(it) }.toSet().size
+        )
+        assertEquals(
+            phaindcrd.presenceforge.domain.WorkflowStepState.entries.size,
+            phaindcrd.presenceforge.domain.WorkflowStepState.entries.map { loc.workflowStepStateRes(it) }.toSet().size
+        )
+        assertEquals(
+            phaindcrd.presenceforge.domain.ExtractionConfidence.entries.size,
+            phaindcrd.presenceforge.domain.ExtractionConfidence.entries.map { loc.extractionConfidenceRes(it) }.toSet().size
+        )
     }
 }

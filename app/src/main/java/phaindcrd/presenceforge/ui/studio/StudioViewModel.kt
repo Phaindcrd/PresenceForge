@@ -377,11 +377,18 @@ class StudioViewModel @Inject constructor(
                     it.copy(
                         activePresetId = id,
                         activePresetTitle = uniqueTitle,
-                        statusBanner = "Saved \"$uniqueTitle\" ($normalizedFolder)"
+                        statusBanner = context.getString(phaindcrd.presenceforge.R.string.vm_preset_saved_folder, uniqueTitle, normalizedFolder)
                     )
                 }
             }.onFailure { e ->
-                _uiState.update { it.copy(statusBanner = "Save failed: ${e.message}") }
+                _uiState.update {
+                    it.copy(
+                        statusBanner = context.getString(
+                            phaindcrd.presenceforge.R.string.vm_err_save_failed,
+                            e.message ?: e.javaClass.simpleName
+                        )
+                    )
+                }
             }
         }
     }
@@ -424,11 +431,18 @@ class StudioViewModel @Inject constructor(
                     it.copy(
                         activePresetId = id,
                         activePresetTitle = finalTitle,
-                        statusBanner = "Updated \"$finalTitle\" ($normalizedFolder)"
+                        statusBanner = context.getString(phaindcrd.presenceforge.R.string.vm_preset_updated_folder, finalTitle, normalizedFolder)
                     )
                 }
             }.onFailure { e ->
-                _uiState.update { it.copy(statusBanner = "Save failed: ${e.message}") }
+                _uiState.update {
+                    it.copy(
+                        statusBanner = context.getString(
+                            phaindcrd.presenceforge.R.string.vm_err_save_failed,
+                            e.message ?: e.javaClass.simpleName
+                        )
+                    )
+                }
             }
         }
     }
@@ -495,12 +509,19 @@ class StudioViewModel @Inject constructor(
                         activeTemplateId = null,
                         activePresetId = entity.id,
                         activePresetTitle = entity.title,
-                        statusBanner = "Loaded \"${entity.title}\" (draft)"
+                        statusBanner = context.getString(phaindcrd.presenceforge.R.string.vm_preset_loaded_draft, entity.title)
                     )
                 }
             }
             .onFailure { e ->
-                _uiState.update { it.copy(statusBanner = "Load failed: ${e.message}") }
+                _uiState.update {
+                    it.copy(
+                        statusBanner = context.getString(
+                            phaindcrd.presenceforge.R.string.vm_err_load_failed,
+                            e.message ?: e.javaClass.simpleName
+                        )
+                    )
+                }
             }
     }
 
@@ -508,7 +529,15 @@ class StudioViewModel @Inject constructor(
     fun applyPreset(entity: PresetEntity) {
         val decoded = runCatching { json.decodeFromString<ActivityModel>(entity.activityJson) }
             .getOrElse { e ->
-                _uiState.update { it.copy(statusBanner = "Cannot apply \"${entity.title}\": ${e.message}") }
+                _uiState.update {
+                    it.copy(
+                        statusBanner = context.getString(
+                            phaindcrd.presenceforge.R.string.vm_preset_cannot_apply,
+                            entity.title,
+                            e.message ?: e.javaClass.simpleName
+                        )
+                    )
+                }
                 return
             }
         updateActivityInternal(
@@ -529,13 +558,17 @@ class StudioViewModel @Inject constructor(
                 val loaded = appPreferences.prefs.first()
                 _uiState.update { it.copy(prefsLoaded = true, userPrefs = loaded) }
                 if (applyPresenceInternal(_uiState.value, overrideReason = "Applied preset: ${entity.title}")) {
-                    _uiState.update { it.copy(statusBanner = "Applying \"${entity.title}\"…") }
+                    _uiState.update {
+                        it.copy(statusBanner = context.getString(phaindcrd.presenceforge.R.string.vm_preset_applying, entity.title))
+                    }
                 }
             }
             return
         }
         if (applyPresenceInternal(cur, overrideReason = "Applied preset: ${entity.title}")) {
-            _uiState.update { it.copy(statusBanner = "Applying \"${entity.title}\"…") }
+            _uiState.update {
+                it.copy(statusBanner = context.getString(phaindcrd.presenceforge.R.string.vm_preset_applying, entity.title))
+            }
         }
     }
 }
